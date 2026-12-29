@@ -1,0 +1,66 @@
+import numpy as np
+import pytest
+import torch
+from experiments.pamf_open_ground import metrics, model, source, worker
+
+
+def test_perfect_and_collapsed_ties():
+    z = np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,20,6)).copy()
+    t = metrics.threshold(z[:,:4])
+    ans = metrics.evaluate(z,t,(4,5))
+    assert ans['S']==ans['pair_id']==ans['ccr10']==ans['auc']==ans['oscr']==1
+    assert ans['domains']==120 and ans['loss']==0
+    z.fill(1)
+    tied = metrics.evaluate(z,.9,())
+    assert tied['auc']==tied['pair_id']==.5 and tied['oscr']==.125
+    assert tied['S']==tied['ccr10']==0 and tied['closed4']==.25
+
+
+def test_known_perfect_and_two_unenrolled_devices_indistinguishable():
+    z = np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,12,6)).copy()
+    z[:,5]=z[:,4]
+    a = metrics.evaluate(z,.9,(4,5))
+    assert a['auc']==a['oscr']==1 and a['S']==0 and a['pair_id']==.5
+    with pytest.raises(ValueError):
+        metrics.evaluate(z,.9,(5,5))
+    z[0,0,0,0]=np.nan
+    with pytest.raises(ValueError):
+        metrics.evaluate(z,.9,(4,5))
+
+
+def test_no_hidden_labels_or_cross_role_reuse(tmp_path):
+    for role in ('U_s','target','test','OE'):
+        with pytest.raises(ValueError):
+            source.source_rows(tmp_path,{},role)
+    counts = dict(L_s=6300,U_s=56700,V=27000)
+    ids = {k:list(range(i*100000,i*100000+n)) for i,(k,n) in enumerate(counts.items())}
+    c = dict(schema='core90_game_source_roles_v1',classes=source.OLD,source_rxs=source.RXS,
+             source_days=source.DAYS,checkpoint_init='scratch_only',target_access_before_freeze=False,
+             counts=counts,role_ids=ids)
+    source.check_contract(c)
+    ids['L_s'][1]=ids['V'][1]
+    with pytest.raises(ValueError):
+        source.check_contract(c)
+
+
+@pytest.mark.parametrize('n',[4,6])
+def test_episodes_and_gradient(n):
+    rng = torch.Generator().manual_seed(14)
+    torch.set_num_threads(1)
+    hits = np.zeros((15,n,70),int)
+    for d,e,i,j,(a,b) in worker.episodes(n):
+        assert d//3!=e//3 and d%3!=e%3
+        assert 0<=a<n and 0<=b<n and a!=b
+        hits[d,np.arange(n)[:,None],i]+=1
+    assert np.all(hits==4)
+    x = torch.randn(2,n,5,sum(model.WIDTHS),generator=rng)
+    net = model.Fingerprint()
+    for mode in model.MODES:
+        net.zero_grad()
+        loss,metric,risk = model.objective(net,x,mode,(a,b))
+        loss.backward()
+        assert all(q.grad is not None and q.grad.isfinite().all() and q.grad.norm()>0 for q in net.parameters())
+        if mode=='rank':
+            mean = risk
+        if mode=='tail':
+            assert risk > mean

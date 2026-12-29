@@ -1,0 +1,138 @@
+"""Dispatch only the registered source rows under shared N607 capacity locks."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from .source import read, require, write
+
+
+def outstanding(job,uid,apps,proc=Path('/proc')):
+    pid = job.get('pid')
+    resident = apps.get((uid,pid),0)
+    if job.get('status','RUNNING')=='RUNNING' and pid and (uid,pid) not in apps:
+        # A stopped dispatcher may not have reaped its finished workers.
+        # A queued, stopped or unobservable process retains the entire reservation.
+        try:
+            fields = (proc/str(pid)/'stat').read_bytes().rpartition(b') ')[2].split()
+        except (FileNotFoundError,PermissionError):
+            fields = []
+        if fields[:1]==[b'Z']:
+            return 0
+    return max(0,job['peak_mib']-resident)
+
+
+def devices():
+    def smi(query):
+        result = subprocess.check_output(['nvidia-smi','--query-'+query,'--format=csv,noheader,nounits'],text=True)
+        return [line.split(', ') for line in result.splitlines()]
+    cards = {int(i):(uid,int(free)) for i,uid,free in smi('gpu=index,uuid,memory.free')}
+    apps = {(uid,int(pid)):int(mem) for uid,pid,mem in smi('compute-apps=gpu_uuid,pid,used_memory')}
+    return cards,apps
+
+
+
+def main():
+    cfg = read(sys.argv[1])
+    project = Path.cwd().parents[1]
+    rid = cfg['run_id']
+    run = project/'runs'/rid
+    expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
+                for m in ('metric','rank','tail','virtual')]
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==840
+            and cfg['model_seed']==2026092701,'Incorrect matrix')
+    shared = project/'runtime/phase2_gpu'
+    queue = shared/('PAMF-'+rid+'.json')
+    require(not queue.exists(),'Existing reservation, reconcile first')
+    write(run/'started.json',dict(pid=os.getpid(),cwd=str(Path.cwd()),run_id=rid))
+    waiting = list(expected)
+    workers, scores, claims, failed, scored = {}, {}, {}, [], []
+    peak = cfg['peak_mib']
+    def publish():
+        tmp = queue.with_suffix('.tmp')
+        write(tmp,dict(owner='PAMF',run_id=rid,pid=os.getpid(),updated=time.time(),
+                       ready=[dict(task=r,peak_mib=peak) for r in waiting],
+                       reservations=list(claims.values()),status='ACTIVE' if waiting or claims else 'IDLE'))
+        os.replace(tmp,queue)
+    def start(row, gpu, uid, free, pending):
+        claims[row]=dict(task=row,peak_mib=peak,gpu=gpu,uuid=uid,status='RESERVED')
+        publish()
+        print('RESERVED',row,gpu,free,pending,flush=True)
+        env=dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
+        try:
+            p = subprocess.Popen([sys.executable,'-u','-m','experiments.pamf_open_ground.worker',row],env=env)
+        except OSError:
+            claims.pop(row)
+            publish()
+            raise
+        workers[row]=p
+        claims[row].update(pid=p.pid,status='RUNNING')
+        publish()
+        print('START',row,p.pid,gpu,flush=True)
+    publish()
+    live=set()
+    while workers or scores or waiting:
+        cards,apps = devices()
+        for row,p in list(workers.items()):
+            job = claims[row]
+            if p.poll() is None:
+                key=(job['uuid'],p.pid)
+                if key in apps and row not in live:
+                    proc=Path('/proc')/str(p.pid)
+                    try:
+                        info=dict(pid=p.pid,ppid=os.getpid(),cwd=str((proc/'cwd').resolve()),
+                            args=(proc/'cmdline').read_bytes().decode().split(chr(0)),gpu=job['gpu'],
+                            uuid=key[0],mib=apps[key],log_bytes=(run/'run.log').stat().st_size)
+                    except FileNotFoundError:
+                        continue
+                    print('LIVE',row,json.dumps(info),flush=True)
+                    live.add(row)
+                continue
+            del workers[row],claims[row]
+            if p.returncode or not (run/row/'predicted.json').exists():
+                failed.append(row)
+            else:
+                scores[row]=subprocess.Popen([sys.executable,'-u','-m','experiments.pamf_open_ground.score',row],
+                                              env=dict(os.environ,CUDA_VISIBLE_DEVICES=''))
+            publish()
+        for row,p in list(scores.items()):
+            if p.poll() is not None:
+                del scores[row]
+                if p.returncode or not (run/row/'complete.json').exists():
+                    failed.append(row)
+                else:
+                    scored.append(row)
+        if failed and waiting:
+            print('STOP_NEW_DISPATCH',failed,flush=True)
+            waiting.clear()
+            publish()
+        if waiting:
+            for gpu in sorted(cards,key=lambda g:-cards[g][1]):
+                if not waiting:
+                    break
+                if any(j['gpu']==gpu for j in claims.values()):
+                    continue
+                with (shared/f'gpu-{gpu}.lock').open('a') as lock:
+                    fcntl.flock(lock,fcntl.LOCK_EX)
+                    current,apps = devices()
+                    uid,free = current[gpu]
+                    pending=0
+                    for f in shared.glob('*.json'):
+                        item=read(f)
+                        for job in item.get('jobs',item.get('reservations',[])):
+                            if job.get('gpu')==gpu and job.get('status','RUNNING') in ('STARTING','RESERVED','RUNNING'):
+                                pending += outstanding(job,uid,apps)
+                    if free-pending >= peak+cfg['reserve_mib']:
+                        start(waiting.pop(0),gpu,uid,free,pending)
+        if workers or scores or waiting:
+            time.sleep(3 if workers else 8)
+    write(run/'status.json',dict(failed=failed,scored=scored,complete=set(scored)==set(expected)))
+    require(set(scored)==set(expected),'Incomplete matrix, see logs')
+    print('MATRIX_COMPLETE',len(scored),flush=True)
+
+
+if __name__=='__main__':
+    main()
