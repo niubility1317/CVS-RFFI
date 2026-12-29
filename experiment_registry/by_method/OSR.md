@@ -209,3 +209,4 @@
 |R195　短长训练频点的相对响应与信道不确定性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r195/report.md)|
 |R196　有限前导边界与相对频点响应 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r196/report.md)|
 |R197　共用与设备专属的复高斯过程 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r197/report.md)|
+|R198　长段输出误差的时间协方差与积分预测 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r198/report.md)|

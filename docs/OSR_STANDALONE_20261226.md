@@ -2261,3 +2261,9 @@ finite_field_verifier.Bank，版本 osr-finite-field-contrast-v1。沿用 R195 �
 [高斯过程](../experiments/osr/field_gp_verifier.py) · [联测入口](../experiments/osr/aligned_field_gp.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r197/report.md)
 
 field_gp_verifier.Bank，版本 osr-complex-field-gp-v1。输入同 R196。register 用合法登记支持拟合共享和设备相关协方差，verify(iq, name, margin, space=capsule, method="hierarchy") 比较给定名字与全新设备的预测证据。四期状态共 369564 字节。注册时更新全库模型，无查询状态。研究主版仅作开发诊断。
+
+## R198　复矩阵输出协方差的积分预测
+
+[时间协方差](../experiments/osr/matrix_gp_verifier.py) · [联测入口](../experiments/osr/aligned_matrix_gp.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r198/report.md)
+
+matrix_gp_verifier.Bank，版本 osr-matrix-gp-temporal-v1。按 R197 登记、加载，保留其行核并利用当前支持估算输出协方差。verify(iq, name, margin, space=capsule, method="student") 将候选与新设备的预测对数密度差加到基础分数。四期状态 369596 字节。未替换默认。
