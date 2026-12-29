@@ -45,3 +45,7 @@
 |PAMF 原版 E50 同机波动与近邻差异的比值训练 r37|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-contrast-wisig-m8-r37/report.md)|
 |PAMF 原版 E50 虚拟设备同族差分跨接收机训练 r36|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-delta-wisig-m8-r36/report.md)|
 |PAMF 原版 E50 三种子复核与虚拟身份距离比对照 r35|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-ratio-wisig-m8-r35/report.md)|
+|PAMF 原版 E50 原版同包干净特征和相似度矩阵蒸馏 r40|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-clean-geometry-wisig-m8-r40/report.md)|
+|PAMF 原版 E50 同景异域真实设备和虚拟库外联合约束 r38|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/report.md)|
+|PAMF 原版 E50 原版同包库外约束和已知接纳保护 r39|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/report.md)|
+|PAMF 原版 E50 干净短前导物理响应与多接收机训练 r41|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-shortfield-wisig-m8-r41/report.md)|

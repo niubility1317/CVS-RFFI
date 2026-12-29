@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-RUNS=["20261229-phase1-pamf-e50-open-extension-wisig-m6-r31","20261229-phase1-pamf-e50-open-retention-wisig-m6-r32","20261229-phase1-pamf-pgt2-paired-wisig-m3-r33","20261229-phase1-pamf-e50-virtual-open-wisig-m7-r34","20261229-phase1-pamf-e50-virtual-ratio-wisig-m8-r35","20261229-phase1-pamf-e50-virtual-delta-wisig-m8-r36","20261229-phase1-pamf-e50-virtual-contrast-wisig-m8-r37"]
+RUNS=["20261229-phase1-pamf-e50-open-extension-wisig-m6-r31","20261229-phase1-pamf-e50-open-retention-wisig-m6-r32","20261229-phase1-pamf-pgt2-paired-wisig-m3-r33","20261229-phase1-pamf-e50-virtual-open-wisig-m7-r34","20261229-phase1-pamf-e50-virtual-ratio-wisig-m8-r35","20261229-phase1-pamf-e50-virtual-delta-wisig-m8-r36","20261229-phase1-pamf-e50-virtual-contrast-wisig-m8-r37","20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38","20261229-phase1-pamf-e50-open-protection-wisig-m8-r39","20261229-phase1-pamf-e50-clean-geometry-wisig-m8-r40","20261229-phase1-pamf-e50-shortfield-wisig-m8-r41"]
 BASE=ROOT/'automation_reports/CV-SincNet'
 
 
@@ -17,14 +17,17 @@ def build():
     values={}
     for index,run in enumerate(RUNS,31):
         values[index]=load(run,'metrics')
-    values['sim']={i:load(RUNS[i-31],'virtual') for i in (34,35,36,37)}
+    values['sim']={i:load(RUNS[i-31],'virtual') for i in range(34,42)}
     for r in values[35]+values['sim'][35]:
         for prefix in ['E50','repl','weakpull']:
             if r['version'].startswith(prefix):
                 r['version']=prefix
     values[35].extend(dict(r,version=r['method'],seed='mean') for r in load(RUNS[4],'three_seeds'))
-    values['new']=load(RUNS[6],'fresh_mean')
-    values['new_sets']=load(RUNS[6],'fresh_diagnostic')
+    values['new']={i:load(RUNS[i-31],'fresh_mean') for i in range(37,42)}
+    values['new_sets']={i:load(RUNS[i-31],'fresh_diagnostic') for i in range(37,42)}
+    values['pairs']={i:[r for r in load(RUNS[i-31],'paired_stress') if r['seed']=='mean'] for i in (40,41)}
+    values['pools']=load(RUNS[10],'pools')
+    values['decisions']={i:load(RUNS[i-31],'decisions') for i in range(37,42)}
     values['published']=load(RUNS[2],'published_target')
     values['links']=RUNS
     return HTML.replace('__DATA__',json.dumps(values,ensure_ascii=False,separators=(',',':')))
@@ -38,7 +41,7 @@ HTML=r'''<!doctype html>
 </style>
 <header><div class="over">WISIG &nbsp; / &nbsp; PHASE 1 &nbsp; / &nbsp; MAIN SPLIT</div><h1>PAMF 开集增强与星地恢复对照</h1>
 <p>地面代理测量身份表征，原目标域测试衡量六类直接识别。两者分开计分。原始 E50 全程只读。</p></header>
-<div class="bar" id="tabs"><button data-m="37">新设备验证</button><button data-m="36">同族差分</button><button data-m="35">三种子复核</button><button data-m="33">PAGR 前后</button><button data-m="34">虚拟身份续训</button><button data-m="32">特征保持</button><button data-m="31">拉近与排斥</button></div>
+<div class="bar" id="tabs"><button data-m="41">R41 短前导</button><button data-m="40">R40 同包蒸馏</button><button data-m="39">R39 接纳保护</button><button data-m="38">R38 同景匹配</button><button data-m="37">R37 新设备验证</button><button data-m="36">同族差分</button><button data-m="35">三种子复核</button><button data-m="33">PAGR 前后</button><button data-m="34">虚拟身份续训</button><button data-m="32">特征保持</button><button data-m="31">拉近与排斥</button></div>
 <div id="note"></div>
 <div class="bar"><label>场景 <select id="scene"></select></label><label id="seedbox">原版种子 <select id="seed"><option value="mean">三个种子均值</option><option>2026092701</option><option>2026092702</option><option>2026092703</option></select></label><label>对照版本 <select id="variant"></select></label></div>
 <div id="boxes" class="boxes"></div>
@@ -55,15 +58,15 @@ HTML=r'''<!doctype html>
 const D=__DATA__, $=id=>document.getElementById(id);
 const names=['clean','高郊区','中郊区','低郊区','高城区','中城区','低城区','六景均值'];
 const scenes=[...new Set(D[33].map(r=>r.scene))], metrics=['S','auc','oscr','R','A','loss','target'];
-const notes={35:'三种子复核未通过。weakpull 对同预算 repl 的六景 S 改变依次为 +1.28、−0.24、−0.09 个百分点。选择首种子还可比较距离比及乱序对照。',36:'R36 比较在同族近邻之间共享与独立抽取环境扰动。共享噪声使差分方向稳定，但没有带来可靠的库外判别。',37:'R37 只续训原版首种子。强约束 ehigh 使新模拟设备的成员 AUROC 达到 51.58%，同时库外拒识率降至 5.31%。本批没有通过全部条件的版本。',33:'冻结前端诊断。PGT2 曾在 20% 开发面板上选版。此处单列它在原版 E50 上的作用，不计入 PAMF 续训增益。',34:'同一份 E50 独立续训 3 轮。仅 weakpull 通过首种子地面条件，R35 的三种子复核未通过。虚拟主版本 vblend 在未见模拟设备上的 OSCR 低于打乱配对的 vshuffle。',32:'减小真实设备拉近权重，或保持同包的 E50 特征。所有改造版仍超出已知损失上限。',31:'相同 E50 续训预算。拉近提高部分排序指标，也增加已知错拒。本批未通过地面条件。'};
-let tab='37';
+const notes={41:'R41 的短前导教师只用于训练。8 版都满足真实地面双基线，模拟新设备迁移条件均未通过。下方提供两端使用相同记录数时的对照。',40:'R40 用原版干净记录教受扰学生。正确配对和错配对照接近，未证明同包教师带来硬件迁移。',39:'R39 同包保护使模拟拒识率从 cbase 的 51.42% 升到 cguard 的 60.03%，但模拟 AUROC 没有提升。',38:'R38 强调真实设备在相同星地场景中的跨接收机、跨日匹配。brepel 的 S 比原配方续训高 3.02 个百分点，模拟成员 AUROC 为 48.70%。',35:'三种子复核未通过。weakpull 对同预算 repl 的六景 S 改变依次为 +1.28、−0.24、−0.09 个百分点。选择首种子还可比较距离比及乱序对照。',36:'R36 比较在同族近邻之间共享与独立抽取环境扰动。共享噪声使差分方向稳定，但没有带来可靠的库外判别。',37:'R37 只续训原版首种子。强约束 ehigh 使新模拟设备的成员 AUROC 达到 51.58%，同时库外拒识率降至 5.31%。本批没有通过全部条件的版本。',33:'冻结前端诊断。PGT2 曾在 20% 开发面板上选版。此处单列它在原版 E50 上的作用，不计入 PAMF 续训增益。',34:'同一份 E50 独立续训 3 轮。仅 weakpull 通过首种子地面条件，R35 的三种子复核未通过。虚拟主版本 vblend 在未见模拟设备上的 OSCR 低于打乱配对的 vshuffle。',32:'减小真实设备拉近权重，或保持同包的 E50 特征。所有改造版仍超出已知损失上限。',31:'相同 E50 续训预算。拉近提高部分排序指标，也增加已知错拒。本批未通过地面条件。'};
+let tab='41';
 const fmt=x=>(+x).toFixed(2), mul=x=>Number(x)>0?'+':'', diff=x=>'<span class="'+(x<0?'minus':'plus')+'">'+mul(x)+fmt(x)+'</span>';
 function tbl(head,rows){return '<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[0]===$('variant').value?'focus':'')+'">'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function filtered(){return D[tab].filter(r=>!['33','35'].includes(tab)||r.seed===$('seed').value).map(r=>({...r,v:r.version||r.mode,target:r.target||r.target_acc}))}
 function fill(id,choices,choice){$(id).innerHTML=choices.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('');$(id).value=choice}
 function select(t){
  tab=t;$('note').textContent=notes[t];$('seedbox').style.display=['33','35'].includes(t)?'inline-flex':'none';
- const m=[...new Set(filtered().map(r=>r.v))];fill('variant',m.slice(1).map(v=>[v,v]),({31:'joint',32:'anchorpull',33:'PGT2',34:'vblend',35:'weakpull',36:'dcross',37:'eratio'})[t]);
+ const m=[...new Set(filtered().map(r=>r.v))];fill('variant',m.slice(1).map(v=>[v,v]),({31:'joint',32:'anchorpull',33:'PGT2',34:'vblend',35:'weakpull',36:'dcross',37:'eratio',38:'brepel',39:'cguard',40:'tpair',41:'spool'})[t]);
  for (const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(t===b.dataset.m));
  paint()
 }
@@ -83,12 +86,28 @@ function paint(){
  $('groups').innerHTML=tbl(['版本','跨接收机','跨接收机 F1','跨接收机且跨日','跨接收机且跨日 F1'],a.filter(t=>t.v!=='fixed').map(t=>[t.v,...group(t,'cross_rx'),...group(t,'cross_both')]));
  const simrows=(D.sim[tab]||[]).filter(t=>tab!=='35'||t.seed===$('seed').value);
  $('sims').innerHTML=simrows.length?'<h2>仿真开发集 · 六景合计</h2><p>36 台新生成设备，180 次任务，每次 6 台入库和 6 台近邻库外。每次任务有 6 个未知探针，CCR@10% 实际允许零误收。</p><div class="wide">'+tbl(['版本','成员 AUROC','OSCR','CCR@10%','已知六选一','R','A','同族排序'],simrows.map(t=>[t.version,...['auc','oscr','ccr10','closed6','R','A','sibling_rank'].map(k=>fmt(t[k]))]))+'</div>':'';
- if(tab==='37')$('sims').innerHTML=showFresh()+$('sims').innerHTML;
+ if(D.new[tab])$('sims').innerHTML=detailsFor(key)+showFresh()+$('sims').innerHTML;
  if(tab==='35'&&$('seed').value==='mean')$('sims').innerHTML='<p class="foot">三种子均值不合并标定阈值。切换单一种子可查看该种子的虚拟设备评分。</p>';
 }
+function detailsFor(key){
+ const d=D.decisions[tab].find(v=>v.version===key);
+ let html=d?'<p><b>'+key+'</b>　地面双基线 '+(d.ground==='True'?'通过':'未通过')+'　完整迁移条件 '+(d.passed==='True'?'通过':'未通过')+'</p>':'';
+ if(D.pairs[tab])html+='<h2>同包加扰前后 · 模拟设备</h2><p>每组 36 台，沿用相同的支持和查询记录。每行取三组均值，单位 %。</p><div class="wide">'+tbl(['版本','加扰前 AUROC','加扰后','加扰前 OSCR','加扰后','加扰前六选一','加扰后'],D.pairs[tab].map(t=>[t.version,...['auc','oscr','closed6'].flatMap(k=>[fmt(t['before_'+k]),fmt(t['after_'+k])])]))+'</div>';
+ if(tab==='41'){
+   const arms=key==='repl'?['STF','E50']:['STF','E50',key];
+   const data=[];
+   for(const m of arms)for(const n of [5,33])for(const q of [1,33]){
+     const a=D.pools.filter(r=>r.method===m&&+r.support===n&&+r.query===q);
+     if(a.length!==3)throw Error('incomplete hardware comparison')
+     data.push([m,n,q,...['closed6','auc','oscr','pair_sibling'].map(k=>fmt(a.reduce((s,t)=>s+Number(t[k]),0)/3))]);
+   }
+   html+='<h2>相同记录数下的干净模拟信号</h2><p>STF 是解析短前导残差。33 条查询按已知模拟身份合并，只用于诊断。单包评估使用 5 条支持、1 条查询。</p><div class="wide">'+tbl(['方法','每机支持','每机查询','六选一','成员 AUROC','OSCR','同族单中心排序'],data)+'</div>';
+ }
+ return html;
+}
 function showFresh(){
- const a=D.new.slice().sort((x,y)=>(x.version==='E50'?-1:0)-(y.version==='E50'?-1:0));
- return '<h2>108 台新模拟设备 · 3 组配对</h2><p>训练后才生成。每组 36 台，各做 180 次注册任务。原阈值 R 使用同份特征与原始 E50 标定。每行表示该方法在全部六景的表现，不随上方场景切换。</p><div class="wide">'+tbl(['版本','组 37 AUROC','组 38','组 39','平均 AUROC','OSCR','R','原阈值 R','A'],a.map(t=>[t.version,...D.new_sets.filter(u=>u.version===t.version).map(u=>fmt(u.auc)),...['auc','oscr','R','fixed_R','A'].map(k=>fmt(t[k]))]))+'</div><h2>同机和近邻之间的距离</h2><p>取相同设备和同族另一台与注册中心的均方根距离。相对差基于平方距离。单中心排序是同机更近的比例，相等计半。</p><div class="wide">'+tbl(['版本','同机距离','同族异机距离','相对差 %','方向余弦','单中心排序 %'],a.map(t=>[t.version,...['same_rms','sibling_rms','excess_squared_pct','cosine','paired_win'].map(k=>(+t[k]).toFixed(3))]))+'</div>';
+ const a=D.new[tab].slice().sort((x,y)=>(x.version==='E50'?-1:0)-(y.version==='E50'?-1:0));
+ return '<h2>108 台模拟设备 · 3 组配对</h2><p>R37 首次使用，之后作为开发集。每组 36 台，各做 180 次注册任务。原阈值 R 使用同份特征与原始 E50 标定。每行表示该方法在全部六景的表现，不随上方场景切换。</p><div class="wide">'+tbl(['版本','组 37 AUROC','组 38','组 39','平均 AUROC','OSCR','R','原阈值 R','A'],a.map(t=>[t.version,...D.new_sets[tab].filter(u=>u.version===t.version).map(u=>fmt(u.auc)),...['auc','oscr','R','fixed_R','A'].map(k=>fmt(t[k]))]))+'</div><h2>同机和近邻之间的距离</h2><p>取相同设备和同族另一台与注册中心的均方根距离。相对差基于平方距离。单中心排序是同机更近的比例，相等计半。</p><div class="wide">'+tbl(['版本','同机距离','同族异机距离','相对差 %','方向余弦','单中心排序 %'],a.map(t=>[t.version,...['same_rms','sibling_rms','excess_squared_pct','cosine','paired_win'].map(k=>(+t[k]).toFixed(3))]))+'</div>';
 }
 fill('scene',scenes.map((v,i)=>[v,names[i]]),'six');
 $('links').innerHTML=D.links.map((run,i)=>'<a href="../automation_reports/CV-SincNet/'+run+'/report.md">R'+(31+i)+' 报告</a>').join('')+'<a href="PAMF_ORIGINAL_E50_20261229.html">原版 8 种子</a>';
