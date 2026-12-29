@@ -1443,6 +1443,57 @@ def admission_strata(frames,arms,y,keys=("birth_uniform","locked_clipped")):
     return {"strata":out}
 
 
+def alternative_rank(frames,arms,y,day):
+    """Explain frozen results only. Never use true alternative ranks in prediction."""
+    rank,matched=[],[]
+    for side,pre in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            table,actual,_,p=frames[n]
+            missed=(y<n)&(y!=p)
+            for role,mask in (("all",y>=0),("recent",p>=old),("negative",(p>=old)&
+                    (actual[:,arms.index(pre+"uniform")]<0))):
+                if not old and role!="all":
+                    continue
+                plus,minus=np.flatnonzero(mask&missed),np.flatnonzero(mask&(y>=n))
+                if not len(plus) or not len(minus):
+                    continue
+                base=dict(n=n,frontend=side,group=role,known=len(plus),unknown=len(minus))
+                for key in ("direct","uniform","tangent_link"):
+                    x=table[plus,:,arms.index(pre+key)].copy()
+                    r=np.arange(len(plus))
+                    x[r,p[plus]]=-np.inf
+                    truth=x[r,y[plus],None]
+                    greater=(x>truth).sum(1)
+                    same=(x==truth).sum(1)
+                    rank.append(dict(**base,evidence=key,
+                        top1=float((np.clip(1-greater,0,same)/same).sum()),
+                        top3=float((np.clip(3-greater,0,same)/same).sum()),
+                        mean_rank=float((greater+(same+1.)*.5).mean())))
+                iy,a=np.unique(y[plus],return_inverse=True)
+                jy,b=np.unique(y[minus],return_inverse=True)
+                code=(a[:,None]*len(jy)+b[None,:]).ravel()
+                shared=p[plus,None]==p[None,minus]
+                for label,cond in (("same_claim",shared),("same_claim_day",shared&
+                                  (day[plus,None]==day[None,minus]))):
+                    selected=cond.ravel()
+                    count=np.bincount(code[selected],minlength=len(iy)*len(jy))
+                    valid=count>0
+                    total=np.bincount(code,minlength=len(count))
+                    for key in ("split","runner","common","same","birth_guard","birth_uniform"):
+                        x=actual[:,arms.index(pre+key)]
+                        diff=(x[plus,None]-x[None,minus]).ravel()
+                        credit=(diff>0)+.5*(diff==0)
+                        score=np.bincount(code[selected],weights=credit[selected],minlength=len(count))
+                        full=np.bincount(code,weights=credit,minlength=len(count))/total
+                        matched.append(dict(**base,match=label,evidence=key,covered=int(valid.sum()),
+                                   possible=len(count),pairs=int(selected.sum()),available=len(code),
+                                   all=float(full.mean()),unmatched=float(full[valid].mean()) if valid.any() else None,
+                                   restricted=float((score[valid]/count[valid]).mean()) if valid.any() else None))
+            old=n
+    return dict(alternative_rank=rank,matched_claim=matched)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1481,6 +1532,8 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==ALTERNATIVE:
+        if flow:
+            return alternative_rank(frames,arms,y,day)
         data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),164)
         data.update(admission_strata(frames,arms,y,("birth_guard","birth_uniform")))
         return data
@@ -1879,7 +1932,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r164"]:
+    if sys.argv[1:]==["r164","ranks"]:
+        print(json.dumps(main(ALTERNATIVE,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r164"]:
         print(json.dumps(main(ALTERNATIVE),allow_nan=False))
     elif sys.argv[1:]==["r163","strata"]:
         print(json.dumps(main(NOMINATION,flow=True),allow_nan=False))
