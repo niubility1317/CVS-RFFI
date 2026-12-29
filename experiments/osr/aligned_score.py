@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_random_effects':
+        from . import aligned_random_effects
+        return aligned_random_effects
     if c['verifier']=='aligned_components':
         from . import aligned_components
         return aligned_components

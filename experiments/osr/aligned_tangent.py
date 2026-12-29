@@ -109,7 +109,7 @@ class Evidence:
         return np.concatenate((original[:,:,None],extra),axis=2)
 
 
-def calibrate(K,fields,features):
+def calibrate(K,fields,features,*,evidence=Evidence):
     n=len(fields)
     old,stats=agg.calibrate(K,fields,features)
     y=prev.witness(fields.reshape(-1,*SHAPE))
@@ -118,7 +118,7 @@ def calibrate(K,fields,features):
     for f in range(5):
         tr=np.delete(ix,f,axis=1).ravel()
         te=ix[:,f]
-        model=Evidence(K[np.ix_(tr,tr)],y[tr],4)
+        model=evidence(K[np.ix_(tr,tr)],y[tr],4)
         folds.append(model.score(K[np.ix_(te,tr)],y[te]))
     s=np.concatenate(folds)
     i,j=np.arange(n*5),np.tile(np.arange(n),5)
@@ -136,14 +136,17 @@ def calibrate(K,fields,features):
 
 class Model:
     modes=MODES
+    evidence=Evidence
+    direct=DIRECT
+    size=SIZE
 
     def __init__(self,bank,fields,rule):
-        require(rule.shape==(SIZE,) and np.isfinite(rule).all() and (rule[-len(DIRECT):]>0).all()
+        require(rule.shape==(self.size,) and np.isfinite(rule).all() and (rule[-len(self.direct):]>0).all()
                 and rule[24]>0 and (rule[agg.SIZE:agg.SIZE+6]>0).all(),"Invalid fisher rule")
         self.rule=rule
         self.gate=bank.gate
         self.cut,self.scale=rule[agg.SIZE+6:].reshape(2,-1)
-        self.fit=Evidence(self.gate.gram.mean(0),prev.witness(fields.reshape(-1,*SHAPE)),5)
+        self.fit=self.evidence(self.gate.gram.mean(0),prev.witness(fields.reshape(-1,*SHAPE)),5)
 
     def inputs(self,x,z):
         require(x.shape==(len(z),parent.DEPTH,320) and np.isfinite(x).all(),"Missing aligned pair")
