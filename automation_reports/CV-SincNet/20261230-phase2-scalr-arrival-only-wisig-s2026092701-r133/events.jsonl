@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:38:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:38:26+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:38:52+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1837107，实际工作进程 1837177 和 1837316 分别在 GPU 2 和 3，初查各 390 MiB。核实命令、路径、真实 PAMF 与 PGT2-E 无查询检查、日志增长和逐期旧类支持为 0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:40:58+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 8 个阶段的固定预测，旧类目标支持数均为 0，新增为 0、25、50、100，无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:40:58+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 96 行 C0 盲预测评分及逐身份、保持、开销与同预算配对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:42:03+00:00", "status": "ANALYZED", "note": "VERIFIED。R133 在旧设备没有登记支持的条件下，接入 PAGR 让 26 类 H 从同法直通 41.65% 提高到 47.45%。相比本轮重建的直通方向保护，H 高 6.27 个百分点，却少了 18.16 个百分点原六类召回，未通过原定扩验条件。单列 C0，不替代有旧类目标支持的 R117。", "evidence": ["report.md"], "row_id": null}
