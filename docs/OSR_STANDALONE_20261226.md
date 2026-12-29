@@ -2189,3 +2189,9 @@ carrier_verifier.Bank，版本 osr-carrier-competition-v1。登记、保存、�
 [独立分支](../experiments/osr/tilt_verifier.py) · [旧库提名](../experiments/osr/r88_enrollment.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r185/report.md)
 
 tilt_verifier.Bank，版本 osr-carrier-nomination-v1。初始六台 register(iq, names, ids, space=capsule, proposals=None)，后续三期在新设备加入前得到上一版 R88 对本批支持的提名索引，按登记顺序分别传入长度 25、25、50 的整数向量 proposals。保存与加载均绑定已注册支持顺序及版本。单包 verify(iq, name, margin, space=capsule, method="conditional") 只校正给定名字。四期状态共 62804 字节。研究版 locked_tilt_conditional 仅用于已曝光开发诊断。
+
+## R186　去载波与线性趋势的共同波动
+
+[特征与验证器](../experiments/osr/coherence_verifier.py) · [联测](../experiments/osr/aligned_coherence.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r186/report.md)
+
+coherence_verifier.Bank 版本 osr-stf-common-residual-v1。按 R183 的接口登记或重载，每台保留五组 18 维残差摘要与 2 维相对噪声。扩库更新设备内质量回归与预测分布。单条 verify(iq, name, margin, space=capsule, method="phase") 只判给定提名。附加四期状态共 93492 字节。实验主版 locked_coherence_phase 未通过单包区分度判据，保留为研究对照。
