@@ -83,6 +83,7 @@ TANGENT_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r219"
 CONDITIONAL_ALIGNMENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r221"
 ORBIT_RADIUS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r222"
 SET_LOGISTIC = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r223"
+PROJECTED_ROSTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r224"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5608,6 +5609,44 @@ def set_logistic_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def projected_roster_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("projectedset_"+k for k in ["paired","guarded","binary","set_base","binary_base","named","peak","veto","admit","latest","initial"])
+    data,x,e=physical_evaluation(PROJECTED_ROSTER,frames,arms,y,day,scene,records,"locked_projectedset_direction",224,
+                "projectedset_",rivals,tuple(map(tuple,[["projectedset_raw","projectedset_raw_binary"],["projectedset_raw","projectedset_raw_base"],["projectedset_raw","projectedset_raw_selected"]])))
+    cols=["projectedset_raw","projectedset_raw_binary","projectedset_raw_base","projectedset_raw_selected","locked_projectedset_direction","locked_projectedset_paired","locked_projectedset_guarded","locked_clipped","dura_locked_projectedset_direction","dura_locked_projectedset_paired","dura_locked_projectedset_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2241)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2242)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_projectedset_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_projectedset_","dura_locked_projectedset_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["projectedset_"+k for k in ["raw","raw_binary","raw_base","raw_selected"]],"locked_projectedset_paired")
+    prior,keys,ids=frozen_frames(SET_LOGISTIC)
+    with np.load(PROJECTED_ROSTER/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_projectedset_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_setlog_"+z)]).max()
+                  for pre in ("","dura_") for k,z in (("paired","paired"),("guarded","guarded"),("set_base","set"),("binary_base","binary")))
+        def col(k):
+            return t[:,:,arms.index("projectedset_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        entries=rec["calibration"]["projected"]
+        assert entries[:len(history)]==history
+        history=entries
+        stats.extend(entries[-2:])
+    data.update(projectedset_checks=checks,projectedset_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5645,6 +5684,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PROJECTED_ROSTER:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return projected_roster_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==SET_LOGISTIC:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return set_logistic_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6235,7 +6277,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r223"]:
+    if sys.argv[1:]==["r224"]:
+        print(json.dumps(main(PROJECTED_ROSTER),allow_nan=False))
+    elif sys.argv[1:]==["r223"]:
         print(json.dumps(main(SET_LOGISTIC),allow_nan=False))
     elif sys.argv[1:]==["r222"]:
         print(json.dumps(main(ORBIT_RADIUS),allow_nan=False))
