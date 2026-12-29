@@ -1831,3 +1831,9 @@ PAGR 四期 AUROC 为 83.56%、79.61%、75.98%、75.02%，DURA 为 80.27%、76.3
 末轮原方向、切向、减均值和切向收缩的单独 AUROC 分别为 52.35%、55.13%、54.77%、58.40%。但在 R215 判反两组中，切向收缩只有 47.84%、51.18%。主版 PAGR 四期 AUROC 为 83.39%、79.36%、76.04%、74.72%，DURA 为 79.80%、76.06%、73.23%、74.92%。P0、P1 均未过。
 
 相对 R215，固定未知累计新增误收降至 104、67 次，前拒后认也降至 265、292 次。补充分析修正旧对照与新增项前缀冲突后，R215 与 R218 的对照复算完全一致，未重跑预测。
+
+## R220　共享一次原始读出的单包接口
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/report.md) · [交互报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/compare.html) · [全量核对](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/results/shared_matches.csv) · [时延](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/results/shared_latency.csv)
+
+重建全部四期基础与动态状态。共用一次原始路 PAMF C8 后，509760 个分数最大差 3.51×10⁻¹⁴，零翻转，540 行评分一致。26 台单包中位耗时由 644.83 ms 降到 476.48 ms，减少 26.11%。包括 PAGR、PAMF 和 OSR，不含 R88。末轮每路 8 次配对计时。PAGR 四期 AUROC 为 83.56%、79.89%、76.30%、75.12%，DURA 历史匹配为 80.27%、76.80%、73.71%、75.95%。工程一致性通过，科学判据未变。

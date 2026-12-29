@@ -1,5 +1,7 @@
 # 独立拒识模块与 R88 开集联测
 
+[共享一次原始读出的单包接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
+
 **恢复器可替换。** 见 [通用判定接口](#osr-portable) 和 [同一算法的两种前端对照](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)。更换特征前端时按版本重新建立登记状态。
 
 **当前恢复器为 PAGR-Net PGT2-E。** 见 [R160 加载与增量接口](#r160pagr-net-pgt2-e-独立拒识入口)和[当前配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md)。旧版 DURA 配置保留历史身份。
@@ -2393,3 +2395,37 @@ spherical_identity_verifier.Bank，版本 osr-spherical-identity-c8-v1。verify(
 [实现](../experiments/osr/tangent_identity_verifier.py) · [联测入口](../experiments/osr/aligned_tangent_identity.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r219/report.md)
 
 tangent_identity_verifier.Bank，版本 osr-tangent-prediction-c8-v1。verify(observation, name, margin, space=space, method="tangent") 保留 R215 同期保护，在各名首次登记时计算去除公共方向的球面预测。whitened 为对同机变动子空间收缩的对照。四期附加状态 6092644 字节，未替换默认。
+
+<a id="osr-r220"></a>
+
+## R220　共享原始路的单包入口
+
+[独立接口](../experiments/osr/shared_readout_verifier.py) · [顺序登记、重载和联测](../experiments/osr/aligned_shared_readout.py) · [预计算](../experiments/osr/prepared_osr.py) · [实测](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/report.md)
+
+**外部输入为单个已对齐的 practical 观测和一项上游提名。** 以 N607 项目目录下的 `releases/20261230-phase2-osr-aligned-wisig-s2026092701-r220-release` 为 CWD，使用 CVS-RFFI 和 `PYTHONPATH=.:code`。当前上游仍为 R88 S0Q0 neighbor。R220 只返回输入的名字或拒绝。下例使用 R215 同期保护研究规则，原 locked_clipped 默认基线独立保留。
+
+```python
+from experiments.pamf_phase2_practical.scalr_pilot import runtime
+from experiments.osr import aligned_pagr as front
+from experiments.osr.shared_readout_verifier import load_pagr
+
+cfg, rt, root = runtime("configs/osr_aligned_220.json")
+readout, probe = front.frontend(cfg, rt, share_raw=True)
+endpoint = load_pagr(root / "osr", 26, readout, capsule=cfg["capsule"])
+
+def verify_one(received, candidate):
+    return endpoint.verify(received, candidate, space=front.INPUT, method="paired")
+```
+
+received 为 float32 的 (2,256) 数组，两个通道按 I、Q 排列。输入已统一补偿 24 点，调用方不重复移动窗口。candidate 是当前已登记名字。返回 candidate、accepted、margin 和 output。拒绝时 output 为 None。可用配对方法有 guarded、paired、split、now。每次只应用实参指定的一种。
+
+**注册与状态。** 从 6 台开始，每台 5 条合法支持，依次追加 5、5、10 台。在新批次用一次 readout 形成 f、h、x。基础 Bank.register(f,h,tx,ids,space=front.INPUT,params=...) 只在初次接收 R47 聚合表。附加 joint_history_verifier.Bank.register(x,tx,ids,space=key(capsule,front.INPUT)) 读取同批支持。基础 save_pair 和附加 save 产生三份状态。两边 ID 和名字完全一致后切换至新快照。完整调用参见联测入口。推理不回写登记状态。R220 的在机路径如下。
+
+```text
+/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r220/osr
+  base-{6,11,16,26}.npz
+  plane-{6,11,16,26}.npz
+  state-{6,11,16,26}.npz
+```
+
+26 台三文件共 30129922 字节，基础预计算另有 32714240 字节。体积不含上游网络、R88 和其余内存。地面原始 IQ 与地面逐条特征均无参与。测评对照、查询和真值表不属于部署输入。加载的两个状态空间均绑定前端版本。更换恢复器时用相应读出函数、同包三项输出和新空间重建基础与附加登记，构造 Endpoint，沿用同一验证规则。当前 load_pagr 专用于 PGT2-E。R220 仅在已曝光开发面板上做一致性复验。
