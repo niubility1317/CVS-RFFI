@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:25:29+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:25:40+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:26:29+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1666800。前四个进程 1666842、1666856、1667080、1667181 分布于 GPU 2、3、0、1，核对时各 432 MiB。目录、命令和进程一致，真实模型无查询检查通过，四份日志均增长至末轮注册。其余行由共享调度按显存余量补位，开集优先。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:33:37+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:33:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 2520 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:34:18+00:00", "status": "ANALYZED", "note": "VERIFIED。R117 末轮 H 为 80.92%，比 R88 高 2.54 个百分点，比同结构直通高 0.57 个百分点，比 R114 高 0.19 个百分点。三个比较在十个单元都为正。9/10 个单元满足 P0，9/10 个单元满足旧类损失 5 个百分点的目标。", "evidence": ["report.md"], "row_id": null}
