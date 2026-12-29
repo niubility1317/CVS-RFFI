@@ -90,6 +90,7 @@ ROSTER_SIGNATURE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r226"
 EDGE_COUPLING = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r227"
 NESTED_TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r229"
 ANGULAR_MEMBER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r231"
+PREQUENTIAL_MIX = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r232"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5890,6 +5891,55 @@ def angular_member_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def prequential_mix_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("premix_"+k for k in ["paired","guarded","direction","absolute","uniform","negatives","positive","exact","logit","current","later"])
+    data,x,e=physical_evaluation(PREQUENTIAL_MIX,frames,arms,y,day,scene,records,"locked_premix_balanced",232,
+                "premix_",rivals,tuple(map(tuple,[["premix_raw","premix_raw_direction"],["premix_raw","premix_raw_absolute"],["premix_raw","premix_raw_uniform"]])))
+    cols=["premix_raw","premix_raw_direction","premix_raw_absolute","premix_raw_uniform","locked_premix_balanced","locked_premix_paired","locked_premix_guarded","locked_clipped","dura_locked_premix_balanced","dura_locked_premix_paired","dura_locked_premix_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2321)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2322)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_premix_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_premix_","dura_locked_premix_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["premix_"+k for k in ["raw","raw_direction","raw_absolute","raw_uniform"]],"locked_premix_paired")
+    prior,keys,ids=frozen_frames(PROJECTED_ROSTER)
+    with np.load(PREQUENTIAL_MIX/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_premix_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_projectedset_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded","direction"))
+        def col(k):
+            return t[:,:,arms.index("premix_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        rows=rec["calibration"]["prequential"]
+        assert rows[:len(history)]==history
+        if rows:
+            v=rows[-1]
+            weights=history[-1]["weights"] if history else [.2]*5
+            assert np.allclose(weights,v["prior"],rtol=0.,atol=1.e-12)
+            losses=np.array(v["loss"])
+            w=np.array(weights)*np.exp(-.5*(n-v["old"])*(losses[0]+losses[1]))
+            assert np.allclose(w/w.sum(),v["weights"],rtol=0.,atol=1.e-10)
+            for j,name in enumerate(("direction","absolute","binary_angle","binary","neutral")):
+                stats.append(dict(n=n,old=v["old"],count=v["count"],mode=name,
+                           prior=weights[j],after=v["weights"][j],known=losses[0,j],foreign=losses[1,j],
+                           full=losses[2,j],nonnegative=v["incoming"][j],pre_loss=v["forecast"][0],
+                           equal_loss=v["forecast"][4],pre_positive=v["positive"][0],equal_positive=v["positive"][4]))
+        history=rows
+    data.update(premix_checks=checks,premix_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5927,6 +5977,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PREQUENTIAL_MIX:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return prequential_mix_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ANGULAR_MEMBER:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return angular_member_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6538,7 +6591,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r231"]:
+    if sys.argv[1:]==["r232"]:
+        print(json.dumps(main(PREQUENTIAL_MIX),allow_nan=False))
+    elif sys.argv[1:]==["r231"]:
         print(json.dumps(main(ANGULAR_MEMBER),allow_nan=False))
     elif sys.argv[1:]==["r229"]:
         print(json.dumps(main(NESTED_TILT),allow_nan=False))
