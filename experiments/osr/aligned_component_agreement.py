@@ -95,8 +95,12 @@ def run(path,config,*,algorithm=core,verifier="aligned_component_agreement",arms
         if stages:
             before=stages[-1][0]
             _,_,_,support=separate(iq)
-            _,trial=observe(api,before.proposer,support)
-            obs=algorithm.evidence(trial)[0]
+            old_scores,trial=observe(api,before.proposer,support)
+            if verifier=="aligned_group_risk":
+                old_winner=api._decisions(old_scores,before.names)[0]
+                obs=algorithm.arrival(trial,old_winner)
+            else:
+                obs=algorithm.evidence(trial)[0]
             diagnostics=algorithm.describe(obs,prior) if algorithm is not core else dict(
                 count=len(obs),mean=np.exp(obs).mean(0).tolist(),
                              predicted=np.exp(obs-prior).mean(0).tolist())
