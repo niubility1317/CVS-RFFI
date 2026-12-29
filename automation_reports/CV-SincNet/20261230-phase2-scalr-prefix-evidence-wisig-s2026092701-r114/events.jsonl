@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:00:33+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:00:47+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:01:11+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1636386，物理 GPU 2、3、6 对应 PID 1636467、1636559、1636648，各约 388 MiB。实际工作目录、启动命令和设备都已核对。三行通过 PGT2_SMOKE_PASS 并产生逐期注册日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:02:27+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:02:27+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 780 行闭集身份与 260 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:03:46+00:00", "status": "ANALYZED", "note": "VERIFIED。R114 两个声明单元均通过 P0，H 为 82.92%，累计新增 79.12%，原六类 87.22%，旧类损失 2.32 个百分点，历史新增最低相邻保持 90.89%。已达到两池复验条件。", "evidence": ["report.md"], "row_id": null}
