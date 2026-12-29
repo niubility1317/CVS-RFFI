@@ -69,4 +69,5 @@ def guidance(api, side):
         return api.b.forward(ref,projector(x),side)
     def evaluate(x):
         return api.b.forward(ref,exact(x),side)
+    project.params=sum(p.numel() for p in ref.parameters())
     return project,evaluate

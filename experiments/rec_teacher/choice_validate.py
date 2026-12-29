@@ -1,0 +1,79 @@
+"""One fixed source-only decision per dataset before launching any formal prediction."""
+import time
+
+import numpy as np
+import torch
+
+from common import DATA,N,SIDE,VIEWS,check,read,save
+from choice import A,ARMS,ROOT,select
+from rec_model import distance
+from train import tensor
+from validation import episodes
+
+
+def choose(results):
+    eligible=[a for a in ARMS if results[a]["six"]>0 and results[a]["clean"]>=-.005-1e-9
+              and results[a]["worst_rx"]>=-.02 and results[a]["open"]>=-.005]
+    return max(eligible,key=lambda a:results[a]["six"]) if eligible else "PARENT"
+
+
+@torch.no_grad()
+def validate(port,gates):
+    tic=time.perf_counter()
+    src=DATA/"validation"/SIDE
+    cfg=read(src/"complete.json")
+    check(cfg["role"]=="V" and cfg["side"]==SIDE and cfg["crop"]==[24,24+N[SIDE]]
+          and cfg["additional_shift"]==0 and cfg["n"]==(1080 if SIDE=="wisig" else 600),"source V")
+    stats={a:{} for a in ARMS}
+    by_rx={a:[] for a in ARMS}
+    step=48 if SIDE=="wisig" else 16
+    with np.load(src/"panel.npz",allow_pickle=False) as data:
+        tx,rx=data["tx"],data["rx"]
+        labels=torch.tensor(tx.tolist(),device="cuda")
+        groups=torch.tensor(np.searchsorted(np.unique(rx),rx).tolist(),device="cuda")
+        check(len(np.unique(rx))==5 and len(tx)==cfg["n"],"source receivers")
+        clean=data["clean"]
+        for view,raw in zip(VIEWS,[clean,*data["y"].transpose(1,0,2)]):
+            pred,feats,err,take=[],[],[],[]
+            for i in range(0,len(tx),step):
+                z,x,p=port(tensor(raw[i:i+step]).cuda())
+                gold=tensor(clean[i:i+step]).cuda()
+                take.append(torch.stack([g(x,p) for g in gates.values()],1))
+                logits,h=port.exact(z.flatten(0,1))
+                check(torch.isfinite(logits).all() and torch.isfinite(h).all(),"invalid V")
+                pred.append(logits.argmax(1).view(-1,A))
+                feats.append(h.reshape(len(z),A,-1))
+                err.append(distance(z.flatten(0,1),gold.repeat_interleave(A,0)).view(-1,A))
+            hit=torch.cat(pred)==labels[:,None]
+            h=torch.cat(feats)
+            e=torch.cat(err)
+            idx=torch.cat(take)
+            baseline=episodes(h[:,0],tx,rx)["open_margin"]
+            for j,a in enumerate(gates):
+                ix=idx[:,j]
+                good=select(hit,ix)
+                diff=good.long()-hit[:,0].long()
+                if view!="clean":
+                    by_rx[a].append([int(diff[groups==k].sum()) for k in range(5)])
+                def ordered(values):
+                    return torch.cat((values[:,[1,3,2,0,4]],select(values,ix)[:,None]),1).float().mean(0).tolist()
+                stats[a][view]=dict(n=len(tx),step_accuracy=ordered(hit),phase_aligned_error=ordered(e),
+                     fix=int((good&~hit[:,1]).sum()),harm=int((~good&hit[:,1]).sum()),
+                     parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
+                     available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
+                     parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
+            print("SOURCE_V",view,[stats[a][view]["parent_fix"]-stats[a][view]["parent_harm"] for a in gates],
+                  flush=True)
+    results={}
+    for arm,rows in stats.items():
+        change=np.array([r["parent_fix"]-r["parent_harm"] for r in rows.values()])/len(tx)
+        raw=np.array([r["fix"]-r["harm"] for r in rows.values()])/len(tx)
+        opened=np.mean([r["open_margin"]-r["parent_open_margin"] for k,r in rows.items() if k!="clean"])
+        rx_delta=np.sum(by_rx[arm],0)/(6*np.unique(rx,return_counts=True)[1])
+        results[arm]=dict(six=change[1:].mean(),clean=change[0],open=opened,
+                          worst_rx=rx_delta.min(),per_rx=rx_delta.tolist())
+        save(ROOT/arm/"validation.json",dict(side=SIDE,arm=arm,views=rows,clean_delta=raw[0],six_delta=raw[1:].mean(),
+             parent_clean_delta=change[0],parent_six_delta=change[1:].mean(),seconds=time.perf_counter()-tic,
+             peak_mib=torch.cuda.max_memory_reserved()//2**20))
+    save(ROOT/"selected.json",dict(side=SIDE,results=results,selected=choose(results),query_reads=0,
+         peak_mib=torch.cuda.max_memory_reserved()//2**20))

@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import CHOICE, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -80,6 +80,10 @@ def states(shared):
 
 
 def jobs():
+    if CHOICE:
+        from choice_jobs import matrix
+        yield from matrix()
+        return
     yield "smoke",SIDE,"ALL",[],BASE/SIDE/"smoke.json"
     yield "predict",SIDE,"PARENT",["smoke-"+SIDE+"-ALL"],BASE/SIDE/"PARENT"/"predicted.json"
     for arm in ARMS:
@@ -110,7 +114,7 @@ def dispatch():
     def available(name,job):
         if job[1] not in SIDES or not set(job[3]).issubset(done):
             return False
-        if job[0]!="fit":
+        if CHOICE or job[0]!="fit":
             return True
         old=read(PROJECT/"runs"/ORIGINAL/"state.json")
         # Failed dispatchers stop taking new tasks, but their healthy workers are allowed to finish.
@@ -127,12 +131,14 @@ def dispatch():
     def need(job):
         stage,side,arm = job[:3]
         key = bucket(stage,side,arm)
-        if stage in ("score","cycle"):
+        if stage in ("score","cycle","merge"):
             return 0
+        if CHOICE and stage!="smoke":
+            return max(4800,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2400,peaks.get(key,0))
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 4600
+            return 6500 if CHOICE else 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
@@ -160,7 +166,7 @@ def dispatch():
         size = need(job)
         if size is None:
             return
-        if stage in ("score","cycle"):
+        if stage in ("score","cycle","merge"):
             if sum(r["gpu"] is None for _,r,_ in live.values())>=2:
                 return
             del wait[name]
@@ -198,7 +204,7 @@ def dispatch():
             print("END",name,rc,flush=True)
             publish()
         ready = [(k,j) for k,j in wait.items() if available(k,j)]
-        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3}[v[1][0]])
+        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3,"cache":3,"merge":0}[v[1][0]])
         for name,job in ready:
             if failed:
                 break
@@ -238,6 +244,9 @@ if __name__=="__main__":
         if stage=="cycle":
             from prior import next_cycle
             next_cycle()
+        elif CHOICE and stage!="score":
+            from choice_jobs import execute
+            execute(stage,arm)
         elif stage=="smoke":
             from continue_pagr import smoke
             smoke(side,arm,BASE/side)

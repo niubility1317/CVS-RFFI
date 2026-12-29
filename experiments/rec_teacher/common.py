@@ -9,6 +9,12 @@ PREVIOUS = {"wisig":"20261228-phase1-pagr-response-wisig-m6-r01",
 ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
             "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
 RUN = ORIGINAL.removesuffix("-r01")+"-r02"
+INHERITED_RUN = RUN
+CHOICE = os.environ.get("REC_STAGE")=="choice"
+if CHOICE:
+    PREVIOUS=ORIGINAL
+    RUN=f"20261229-phase1-pagr-choice-{SIDE}-m6-r01"
+CYCLE=4 if CHOICE else 3
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"
@@ -43,13 +49,13 @@ def save(path, data):
 
 def source(side, arm):
     check(side == SIDE and arm in ARMS,"wrong dataset or candidate")
-    return PROJECT/"runs"/PREVIOUS/"cycle3"/SIDE
+    return PROJECT/"runs"/PREVIOUS/f"cycle{CYCLE}"/SIDE
 
 
 def validate_bank(side, arm, folder):
     cfg, done = read(folder/"config.json"), read(folder/"complete.json")
     check(all(done[k] == v for k, v in cfg.items()), "bad completion record")
-    check(cfg["side"] == side and cfg["cycle"] == 3 and cfg["seed"] == 2026122809
+    check(cfg["side"] == side and cfg["cycle"] == CYCLE and cfg["seed"] == 2026122809
           and cfg.get("design", "cross") == "cross" and folder == source(side,arm)
           and cfg["additional_shift"] == 0 and cfg["crop"] == [24,24+N[side]]
           and cfg["tx_visible_on"] == "L_s" and cfg["query_reads"] == 0
