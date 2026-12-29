@@ -8,6 +8,13 @@ def render(folder, dest):
     data = {k:json.loads((folder/(k+'.json')).read_text('utf8')) for k in ('status','metrics','devices','pairs')}
     if not data['status']['complete']:
         raise ValueError('Incomplete predictions')
+    if 'builder' not in data['status']:
+        spec = json.loads((dest.parent/'experiment.json').read_text('utf8'))
+        if (data['status']['capsule'] != spec['data']['capsule_id'] or
+                data['status']['split_ids'] != spec['data']['split_id']):
+            raise ValueError('Report capsule differs from scored predictions')
+        receiver, = spec['data']['target_receivers']
+        data['status']['builder'] = dict(receiver=receiver)
     payload = json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
     page = PAGE
     costs = data['status']['costs']
@@ -23,6 +30,11 @@ def render(folder, dest):
                             '拒识单包计时含接收与 DURA 双路及 PAMF，以合成观测实测。R88 的提名和状态单独复用。')
         original = next(t for t in page.splitlines() if "table('cost'" in t)
         page = page.replace(original, """ table('cost',['类别数','新增支持','提取 ms','注册 ms','状态 KiB','中位 ms','P95 ms'],data.status.costs.osr.records.map(x=>[x.classes,x.added,...[x.support_feature_s*1000,x.fit_s*1000,x.state_bytes/1024,x.b1_median_ms,x.b1_p95_ms].map(v=>v.toFixed(2))]),n)""")
+        if any('correct_at_far10' in x for x in data['metrics']):
+            page = page.replace('下表为留接收机开发结果。','下表为公共时延补偿 24 点后的 WiSig 开发结果。')
+            page = page.replace("'OSCR','R 上限'", "'OSCR','R 上限','A@FAR≤10%'")
+            page = page.replace('x.oscr,x.upper_R]', 'x.oscr,x.upper_R,x.correct_at_far10]')
+            page = page.replace('模型使用支持集冻结的门限。','A@FAR≤10% 是总体曲线中误收至多 10% 的最高正确接收率，仅在全部场景合并时计算。两项上限均不用于设置部署门限。')
         dest.write_text(page.replace('DATA_JSON',payload),encoding='utf8')
         return
     if data['status']['costs']['raw']['records'][0].get('candidate_reused'):
