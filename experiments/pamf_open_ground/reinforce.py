@@ -17,6 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
+from . import boundary
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -25,12 +26,12 @@ REAL=['weakpull',*VIRTUAL]
 DELTA_WEIGHT=.005
 SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
 ROW_SEEDS.update(SEEDS36)
-ROW_SEEDS.update(dict.fromkeys(ENERGY_ROWS,SEED))
+ROW_SEEDS.update(dict.fromkeys(ENERGY_ROWS+boundary.ROWS,SEED))
 
 
 def method(row):
     require(row in ROW_SEEDS,'Unregistered E50 continuation')
-    return row if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else row[:-2]
+    return row if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS or row in boundary.ROWS else row[:-2]
 
 
 def parent_name(row):
@@ -46,6 +47,16 @@ SCALE=24.
 
 
 def validate(cfg):
+    if cfg['rows']==boundary.ROWS:
+        require(cfg['boundary_weights']==boundary.WEIGHTS and cfg['scale']==boundary.SLOPE and
+                cfg['real_seed']==boundary.RADIO_SEED and cfg['source_run']==SOURCE_RUN and
+                cfg['row_seeds']==dict.fromkeys(boundary.ROWS,SEED) and cfg['model_seed']==SEED and
+                (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
+                and (cfg['lr'],cfg['min_lr'])==(LR,1.e-6) and cfg['fresh']==FRESH and
+                (cfg['virtual_seed'],cfg['virtual_test_seed'],cfg['virtual_devices'])==(TRAIN,HELD,N)
+                and cfg['energy_floor']==1.e-5 and cfg['secondary']=='fixed_parent_tau' and
+                cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Incorrect boundary plan')
+        return
     energy=cfg['rows']==ENERGY_ROWS
     if energy:
         require(cfg['fresh']==FRESH and cfg['energy_weights']==ENERGY_WEIGHTS and
@@ -129,12 +140,16 @@ def extension(mode,bank,tau,stats,episodes):
         return a
 
     def hook(self,**kw):
-        if mode in DELTA_ROWS or mode in ENERGY_ROWS:
+        if mode in DELTA_ROWS or mode in ENERGY_ROWS or mode in boundary.ROWS:
             value,metrics=old_hook(self,**kw)
             reader=self.id_backbone.encoder
             reader.eval()
             try:
                 z=reader.features(episodes.batch(len(stats)))
+                if mode in boundary.ROWS:
+                    extra,summary=boundary.boundary_loss(z,mode,tau)
+                    stats.append(summary)
+                    return value+extra,metrics
                 delta,summary=energy_loss(z,mode) if mode in ENERGY_ROWS else difference_loss(z)
             finally:
                 reader.train()
@@ -189,7 +204,7 @@ def extension(mode,bank,tau,stats,episodes):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau):
+def fit(out,row,parent,reference,tau,source=None):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -207,7 +222,12 @@ def fit(out,row,parent,reference,tau):
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
                virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
-    if row in ENERGY_ROWS:
+    if row in boundary.ROWS:
+        w=boundary.WEIGHTS[row]
+        cfg.update(boundary_weights=w,extension_scale=boundary.SLOPE,extension_weight=w[0],
+                   virtual_weight=w[2],virtual_episodes=STEPS if any(w[2:]) else 0,real_seed=boundary.RADIO_SEED)
+        episodes=boundary.BoundaryEpisodes(mode,source)
+    elif row in ENERGY_ROWS:
         episodes=DifferenceEpisodes({'efree':'dfree','eflip':'dcrossflip'}.get(row,'dcross'))
     elif row in DELTA_ROWS:
         episodes=DifferenceEpisodes(row)
@@ -242,7 +262,11 @@ def fit(out,row,parent,reference,tau):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in ENERGY_ROWS:
+    if row in boundary.ROWS:
+        log=torch.stack(stats).reshape(EPOCHS,222,len(boundary.COLUMNS)).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=boundary.COLUMNS,real=True,
+              virtual=any(boundary.WEIGHTS[row][2:]),epochs=log))
+    elif row in ENERGY_ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,5).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['drift_sq','separation_sq','cosine','energy_objective',
               'weighted_loss'],real=False,virtual=True,epochs=log))
@@ -285,14 +309,14 @@ def run(row):
     torch.set_num_threads(1)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
-    x,order,_,_=source_rows(files,contract,'L_s')
+    x,order,rx,day=source_rows(files,contract,'L_s')
     samples=x[order.ravel()]
     with torch.no_grad():
         z,original_logits=native_features(reader,samples)
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,initial)
+    weights,state=fit(out,row,parent,bank,initial,(x,order,rx,day,contract['role_ids']['L_s']))
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
     if method(row)=='repl':
@@ -300,7 +324,7 @@ def run(row):
         with (out/'virtual_parent.npy').open('xb') as f:
             np.save(f,array(parent_z).reshape(6,N,11,160))
     fresh={}
-    if row in ENERGY_ROWS:
+    if row in ENERGY_ROWS or row in boundary.ROWS:
         for sd in FRESH:
             iq=synthesize(sd,'blend',True).reshape(-1,2,256)
             fresh[sd]=iq
@@ -420,7 +444,7 @@ def score(row):
     if method(row)=='repl':
         parent=np.load(out/'virtual_parent.npy',allow_pickle=False)
         diagnostic['parent']=score_features(parent,freeze['initial_tau'])
-    if row in ENERGY_ROWS:
+    if row in ENERGY_ROWS or row in boundary.ROWS:
         diagnostic['fresh']={}
         for sd in FRESH:
             group={}

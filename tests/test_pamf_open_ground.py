@@ -1053,3 +1053,59 @@ def test_energy_new_radio_seeds_never_reuse_development_or_training():
         r.validate(dict(cfg,fresh=[s.HELD]+s.FRESH[1:]))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,energy_weights=dict(s.ENERGY_WEIGHTS,ehigh=.005)))
+
+
+def test_boundary_bank_exposes_only_labeled_iq_with_disjoint_training_views(monkeypatch):
+    from experiments.pamf_open_ground import boundary as bd
+    calls=[]
+    def simulate(x,idx,rx,day,ids,scene,*,training_seed):
+        calls.append((idx,training_seed,scene))
+        return np.broadcast_to(idx[:,None,None],(len(idx),2,256)).astype('f')
+    monkeypatch.setattr(bd,'simulate',simulate)
+    order=np.arange(6300).reshape(15,6,70)
+    bank=bd.real_bank(np.zeros(6300),order,None,None,np.arange(6300))
+    assert bank.shape==(6,15,6,2,5,2,256)
+    assert len(calls)==6 and len(np.unique(np.concatenate([c[0] for c in calls])))==5400
+    assert all(c[1]==bd.RADIO_SEED for c in calls)
+    ep=bd.BoundaryEpisodes.__new__(bd.BoundaryEpisodes)
+    ep.plan=bd.plan()
+    ep.real=torch.from_numpy(bank)
+    ep.virtual=None
+    assert len(ep.plan)==666 and np.all(np.bincount([v[0] for v in ep.plan])==111)
+    for i,(s,a,b,g,h,p) in enumerate(ep.plan):
+        assert a//3!=b//3 and a%3!=b%3
+        samples=ep.batch(i)[:,0,0].long()
+        assert (samples[:30]//420==a).all() and (samples[30:]//420==b).all()
+        assert torch.equal((samples//70)%6,torch.cat((torch.arange(6).repeat_interleave(5),torch.arange(6).repeat_interleave(3))))
+    with pytest.raises(ValueError):
+        bd.real_bank(np.zeros(27000),np.arange(27000).reshape(15,6,300),None,None,np.arange(27000))
+
+
+def test_boundary_excludes_own_center_and_suppresses_virtual_intrusion():
+    from experiments.pamf_open_ground import boundary as bd
+    eye=torch.eye(160)
+    z=torch.cat((eye[:6].repeat_interleave(5,0),eye[:6].repeat_interleave(3,0)))
+    g,b=bd.scores(z)
+    assert g.shape==b.shape==(6,3) and (g==1).all() and (b==0).all()
+    virtual=torch.cat((eye[:12].repeat_interleave(5,0),eye[:12]))
+    good,h=bd.boundary_loss(torch.cat((z,virtual)),'bonly',.95)
+    virtual[-6:]=eye[:6]
+    bad,k=bd.boundary_loss(torch.cat((z,virtual)),'bonly',.95)
+    assert good<bad and h[3]==0 and k[3]==1
+    pairs=torch.randn(120,160,requires_grad=True)
+    loss,stats=bd.boundary_loss(pairs,'bguard',.95)
+    grad,=torch.autograd.grad(loss,pairs)
+    assert all(x.isfinite().all() and x.norm()>0 for x in [grad[:30],grad[30:48],grad[48:108],grad[108:]])
+    torch.testing.assert_close(loss,torch.tensor(bd.WEIGHTS['bguard'])@stats[4:8])
+
+
+def test_boundary_training_never_borrows_validation_rng_or_queries():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_38.json').read_text())
+    r.validate(cfg)
+    assert all(r.method(m)==m and r.ROW_SEEDS[m]==r.SEED for m in cfg['rows'])
+    for key,value in [('real_seed',2026122901),('scale',1.),('target_counts',[126000])]:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**{key:value}))

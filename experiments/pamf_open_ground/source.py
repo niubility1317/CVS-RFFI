@@ -114,15 +114,17 @@ def frozen(rt,c,device,seed=SEED,*,training_runtime=False):
     return reader.eval().requires_grad_(False)
 
 
-def simulate(x,indices,rx,day,ids,scene):
+def simulate(x,indices,rx,day,ids,scene,*,training_seed=None):
     from leo_practical.channel import Config,receiver_for_session,stable_seed,normalize_input
     from leo_practical.residual import ResidualChannel
     cfg=Config(fs_hz=25e6,fc_hz=2462e6,scenario=scene,processing_route='residual',
                mode='post_sync',equalization_enabled=False,reference_snr_db=30.,boundary='reflect')
+    receiver_seed,noise_seed,role=(20261016423,2026122901,'source-V') if training_seed is None else (
+        training_seed,training_seed,'source-L')
     values=[]
     for i in indices:
-        hw=receiver_for_session(cfg,20261016423,f'rx{rx[i]}:day{day[i]}:eq1')
+        hw=receiver_for_session(cfg,receiver_seed,f'rx{rx[i]}:day{day[i]}:eq1')
         z,_=normalize_input(x[i,0].astype(float)+1j*x[i,1].astype(float))
-        y,_=ResidualChannel(cfg,stable_seed(2026122901,'source-V',scene,ids[i]),hw).process(z)
+        y,_=ResidualChannel(cfg,stable_seed(noise_seed,role,scene,ids[i]),hw).process(z)
         values.append(np.stack([y.real,y.imag]))
     return np.array(values,dtype=np.float32)
