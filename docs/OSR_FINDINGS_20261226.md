@@ -1783,3 +1783,9 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 旧设备和到达设备都用其余四组视图选参照名，再读出留出组的后验，并扣除整体匹配、优势和同机内时钟变化。后两次登记前预报均值方向正确。R204 判反的两组包上，单独条件项 AUROC 为 49.34%、57.76%，PAGR 上接近随机。两端固定未知新增误收累计从 R204 的 113、48 升至 119、71 次，尽管同名重开都为零。主要遗留问题是新提名引入新的接收区域。
 
 主版 PAGR 四期 AUROC 为 83.56%、79.49%、76.17%、74.13%，DURA 为 80.27%、76.31%、73.76%、74.66%。P0、P1 未过。两种证据各自保留历史最小值的对照末轮为 75.21%、75.79%，需要查明跨时期拼接极值的代价。
+
+## R215　逐身份保护同一期联合证据
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/compare.html) · [逐包代价](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/results/component_price.csv) · [上下界](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/results/joint_proof.csv)
+
+把同一期的 R204 关联判别与 R214 条件证据相加，再逐身份取登记以来的最低值。主版 PAGR 四期 AUROC 为 83.56%、79.89%、76.30%、75.12%，DURA 为 80.27%、76.80%、73.71%、75.95%。相对 locked_clipped 末轮 AUROC 提高 3.33 和 3.34 个百分点。两端同名重开均为零。与两项分别取最低分相比，PAGR 多接对 14 条同时多误收 14 条，DURA 分别为 8 和 11。对旧区域的控制仍无法约束新名字获提名后的边界，P0、P1 未过。

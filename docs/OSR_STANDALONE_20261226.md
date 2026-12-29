@@ -2363,3 +2363,9 @@ arrival_errors_verifier.Bank，版本 osr-previous-errors-c8-v1。沿用 R200 �
 [实现](../experiments/osr/matched_selection_verifier.py) · [联测入口](../experiments/osr/aligned_matched_selection.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r214/report.md)
 
 matched_selection_verifier.Bank，版本 osr-matched-view-conditional-c8-v1。复用 R200 encode 和基础 locked_clipped 余量，按固定顺序登记可用支持。verify(observation, name, margin, space=space, method="conditioned") 按该名字首次登记的标定头计算条件项，外部名字保持 R88 提名。另有 protected 分别取两种证据的前缀最小值。四期共 6092740 字节附加状态，未更换默认。
+
+## R215　配对保护同一次登记的证据
+
+[实现](../experiments/osr/joint_history_verifier.py) · [联测入口](../experiments/osr/aligned_joint_history.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/report.md)
+
+joint_history_verifier.Bank，版本 osr-joint-enrollment-history-c8-v1。保存登记支持的 C8 和同包时钟读出，重建 R204 和 R214 历史头。verify(observation, name, margin, space=space, method="paired") 只读名字首次登记以来的实际时期，每期两项先相加再取最小值。基础 margin 对同一包和同一名字若随登记不增，最终余量也不增。重换基础模块要重新核实这个前提。四期附加文件 6092740 字节，未替换默认。

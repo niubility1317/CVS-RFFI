@@ -226,3 +226,4 @@
 |R212　等规模留设备对照与绝对匹配程度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/report.md)|
 |R213　实际登记前对旧库误收分组 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/report.md)|
 |R214　已知和未登记设备的同规则选择 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r214/report.md)|
+|R215　逐身份保护同一期联合证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/report.md)|
