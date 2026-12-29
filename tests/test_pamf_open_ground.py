@@ -1456,3 +1456,25 @@ def test_repeated_e75_keeps_seed_matched_to_published_parent():
         r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],2026092701)))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,steps=666))
+
+
+def test_population_pairs_are_new_and_seed_matched():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import new_population as pop, synthetic
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_48.json').read_text())
+    pop.validate(cfg)
+    assert len(set(pop.POPULATIONS))==24
+    assert not set(pop.POPULATIONS).intersection([synthetic.TRAIN,synthetic.HELD,2026122942,*synthetic.FRESH])
+    for seed in pop.ROWS.values():
+        for method in pop.METHODS[1:]:
+            run,row=pop.resolve(method,seed)
+            batch=json.loads((root/f'pamf_transfer_{run[-2:]}.json').read_text())
+            assert batch['methods'][row]==method and batch['row_seeds'][row]==seed
+    with pytest.raises(ValueError):
+        pop.validate(dict(cfg,populations=synthetic.FRESH))
+    with pytest.raises(ValueError):
+        pop.validate(dict(cfg,steps=5550))
+    with pytest.raises(ValueError):
+        pop.resolve('p60a',2026092704)
