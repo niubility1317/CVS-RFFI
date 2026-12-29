@@ -2297,3 +2297,9 @@ within_clock_verifier.Bank，版本 osr-packet-clock-components-c8-v1。保持 R
 [逐名前缀保护](../experiments/osr/protected_cohort_verifier.py) · [联测入口](../experiments/osr/aligned_protected_cohort.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r204/report.md)
 
 protected_cohort_verifier.Bank，版本 osr-protected-cohort-c8-v1。沿用 R202 登记及观察接口。verify(observation, name, margin, space=capsule, method="guarded") 要求基础 margin 为同版本单调的 locked_clipped。按名字首次出现到当前的各期分别计算注册证据，使用最小值附加到基础余量。换用允许扩张的基础规则时只保证附加项不增。各期状态只存当时获准的目标支持测量，合计 6092612 字节。加载后按历史前缀重建，无需保留查询。不更换默认。
+
+## R205　按名字固定首次条件贡献
+
+[单名条件分](../experiments/osr/birth_witness_verifier.py) · [联测入口](../experiments/osr/aligned_birth_witness.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r205/report.md)
+
+birth_witness_verifier.Bank，版本 osr-conditional-birth-raw-c8-v1。R200 的 encode，R185 的旧库提名接口。register 新增支持时同时提交旧库在该批的 proposals。verify(observation, name, margin, space=capsule, method="conditional") 使用 R204 的前缀保护基础和该名字首次出现时的条件证据。四期状态共 6095060 字节。未替换默认。
