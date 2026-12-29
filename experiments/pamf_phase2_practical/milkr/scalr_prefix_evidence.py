@@ -67,6 +67,9 @@ class PrefixEvidence(SpectralDomain):
 
     def evaluate(self,a,b,full,native,*,prefixes=None):
         scores,aux=super().evaluate(a,b,full,native,controls=prefixes is None)
+        return self._review(a,b,scores,aux,prefixes)
+
+    def _review(self,a,b,scores,aux,prefixes):
         cut=self.previous.cut
         paired,direct=scores['spectral_domain'],scores['sd_direct']
         x,y=[review_cases(z,aux['subband_peak'],aux['whitened_z'],aux[key],cut)

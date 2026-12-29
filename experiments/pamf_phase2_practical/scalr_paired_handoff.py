@@ -63,10 +63,10 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
     return model
 
 
-def prepare(model):
+def prepare(model, *, cached=False):
     """Prepare an R114 or R117 signature-preserving single-packet readout."""
     from .milkr.scalr_runtime import Prepared
-    return Prepared.prepare(model)
+    return Prepared.prepare(model,cached=cached)
 
 
 def _transfer(model):

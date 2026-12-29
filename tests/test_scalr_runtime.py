@@ -71,3 +71,61 @@ def test_old_predictions_are_not_read_before_blind_freeze(tmp_path):
     (tmp_path/'predictions_complete.json').write_text('{"status":"RUNNING"}')
     with pytest.raises(ValueError):
         compare_offline({},tmp_path)
+
+
+def test_cached_registration_preserves_packet_evidence_without_updating_support():
+    from experiments.pamf_phase2_practical.milkr.scalr_shared_budget import fit_block
+    from tests.test_milkr_adaptive_residual import example,fixed
+    rng=np.random.default_rng(2301)
+    names=tuple(f'device-{j}' for j in range(11))
+    ids=np.asarray([f'fixed-{k}' for k in range(55)])
+    iq=rng.normal(size=(58,2,256))
+    features=[dict(example(seed,58),observed_iq=iq) for seed in (77,103)]
+    def take(start,end):
+        return [{k:v[start:end] for k,v in f.items()} for f in features]
+    previous=None
+    for lo,hi in [(0,6),(6,11)]:
+        ix=slice(5*lo,5*hi)
+        previous=fit_block(previous,names[lo:hi],np.arange(55)[ix]//5,ids[ix],take(5*lo,5*hi),
+                           dict(fixed(),ridge=.001),'t'+str(hi))
+        model=api.Originals.fit(previous)
+        ordinary=api.prepare(model)
+        fast=api.prepare(model,cached=True)
+        assert fast.projections.nbytes>0
+        results=[]
+        for k in [55,56,57,55]:
+            inputs=take(k,k+1)
+            result=api.candidates(fast,*inputs)
+            reference=api.candidates(ordinary,*inputs)
+            assert job.compare_outputs(reference,result)<1.e-7
+            results.append(result)
+        assert job.compare_outputs(results[0],results[-1])==0
+        with pytest.raises(ValueError):
+            api.candidates(fast,*take(55,57))
+    previous.pair.raw.policies[-1].models[0].vectors[0,0,0]+=1
+    with pytest.raises(ValueError,match='support columns'):
+        api.prepare(model,cached=True)
+
+
+def test_cache_keeps_the_exact_reference_and_uses_lexical_ties_in_separation():
+    from experiments.pamf_phase2_practical.scalr_handoff_score import separation_scores
+    root=Path(__file__).parents[1]
+    cfg=json.loads((root/'configs/pamf_phase2_scalr_cached_handoff_20261230.json').read_text())
+    job.check(cfg)
+    for k in ('backcheck','units','verifiers','alignment','arms','source','gate'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{k:'wrong'}))
+    z=np.zeros((4,7))
+    z[0,0]=z[0,1]=2
+    z[1,6]=5
+    z[2,2]=3
+    z[3,5]=1
+    names=np.array(list('BACDEFG'))
+    y=np.array([0,6,6,12])
+    p=np.array([1,6,2,5])
+    table={r['group']:r for r in separation_scores(y,names,{'raw':z},{'raw':p})}
+    assert table['old']['top2']==1 and table['old']['same_group_error']==1
+    assert table['new']['cross_error']==1 and table['new']['top1']==1
+    assert table['known']['top1']==1 and table['unknown']['top1'] is None
+    with pytest.raises(ValueError):
+        list(separation_scores(y,names,{'raw':z},{'raw':z.argmax(1)}))

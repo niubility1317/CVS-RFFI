@@ -27,6 +27,46 @@ def switching_curve(y,size,base,proposal,s,t):
     return dict(OSCR=area,A_at10=100*max(good[far<=.1+1.e-12]),max_R=100*(1-min(far[feasible])))
 
 
+def separation_scores(y,names,logits,winners):
+    """Compare only frozen same-packet rankings. No operating threshold is fitted."""
+    from scipy.stats import rankdata
+    def area(a,b):
+        if not len(a) or not len(b):
+            return None
+        ranks=rankdata(np.r_[a,b],method='average')
+        return 100*(ranks[:len(a)].sum()-len(a)*(len(a)+1)/2)/(len(a)*len(b))
+    size=len(names)
+    known=y<size
+    groups=dict(known=known,old=y<6,new=(y>=6)&known,unknown=~known)
+    by_name=np.argsort(names)
+    for k,v in logits.items():
+        order=by_name[np.argsort(-v[:,by_name],axis=1,kind='stable')]
+        pred=order[:,0]
+        require(np.array_equal(pred,winners[k]),'Saved class scores predict a different name')
+        z=(v-v.mean(1,keepdims=True))/v.std(1,keepdims=True).clip(min=1.e-8)
+        i=np.arange(len(y))
+        gap=z[i,pred]-z[i,order[:,1]]
+        correct=y==pred
+        roc=area(gap[known],gap[~known])
+        stability=area(gap[correct],gap[known&~correct])
+        for role,mask in groups.items():
+            if not mask.any():
+                continue
+            r=i[mask]
+            row=dict(classes=size,arm=k,group=role,count=len(r),median_gap=float(np.median(gap[r])),
+                     gap_auc=roc,correct_auc=stability)
+            if role=='unknown':
+                yield dict(row,top1=None,top2=None,top5=None,truth_gap=None,same_group_error=None,cross_error=None)
+                continue
+            truth=y[r]
+            pos=(order[r]==truth[:,None]).argmax(1)
+            competitor=np.where(pos==0,order[r,1],order[r,0])
+            same=(truth<6)==(pred[r]<6)
+            yield dict(row,top1=int((pos==0).sum()),top2=int((pos<2).sum()),top5=int((pos<5).sum()),
+                       truth_gap=float(np.median(z[r,truth]-z[r,competitor])),
+                       same_group_error=int(((pos>0)&same).sum()),cross_error=int((~same).sum()))
+
+
 def score(cfg,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Incomplete handoff')
@@ -35,7 +75,8 @@ def score(cfg,root):
     out=root/'results'
     out.mkdir()
     scores,roles,deltas,trace,slices=[],[],[],[],[]
-    if cfg['solver']=='live_handoff':
+    geometry=[]
+    if cfg['solver'] in ('live_handoff','cached_handoff'):
         controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
     else:
         controls=['raw','guarded','background','bg_direct']
@@ -57,6 +98,9 @@ def score(cfg,root):
                 rows=[refs[i] for i in f['ids']]
                 y=np.array([r['y'] for r in rows])
                 p,s=dict(zip(f['policies'],f['winners'],strict=True)),dict(zip(f['policies'],f['scores'],strict=True))
+                if cfg['solver']=='cached_handoff' and tag=='R220':
+                    record=dict(zip(('raw','orig_direct','originals'),f['class_scores'],strict=True))
+                    geometry.extend(separation_scores(y,f['names'],record,p))
             known=y<size
             fixed=y>=26
             roles_by_mask=dict(old=y<6,history=(y>=6)&(y<cut),batch=(y>=cut)&known,
@@ -112,6 +156,9 @@ def score(cfg,root):
     for key,records in [('summary',scores),('roles',roles),('changes',deltas),('trace',trace),('slices',slices)]:
         csv_file(out,key+'.csv',records)
     require(len(scores)==len(cfg['arms'])*len(cfg['sessions'])*len(cfg['verifiers']),'Wrong panel size')
+    if cfg['solver']=='cached_handoff':
+        require(len(geometry)==45,'Incomplete registered class separation report')
+        csv_file(out,'separation.csv',geometry)
     write(out/'verdict.json',dict(status='SCORED',rows=len(scores),stages=len(cfg['sessions']),
           verifiers=len(cfg['verifiers']),queries=len(refs),policies=len(cfg['arms']),threshold=0,
           membership_mismatches=0))

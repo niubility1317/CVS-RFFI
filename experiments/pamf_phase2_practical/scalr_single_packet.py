@@ -87,7 +87,7 @@ class Snapshot:
     sid: str
 
     @classmethod
-    def load(cls,frontend,cfg,home,n):
+    def load(cls,frontend,cfg,home,n,*,cached=False):
         from experiments.osr.shared_readout_verifier import load_pagr
         u=cfg['units'][0]
         sid=u['splits'][cfg['sessions'].index(n)]
@@ -100,7 +100,7 @@ class Snapshot:
         head=model.previous.pair.raw.methods[-1]
         require(tuple(head.names)==tuple(endpoint.names) and tuple(head.ids)==tuple(endpoint.ids),
                 'Classifier and verifier do not have the same enrolled observations')
-        return cls(frontend,prepare(model),endpoint,sid)
+        return cls(frontend,prepare(model,cached=cached),endpoint,sid)
 
     def evaluate(self,payload):
         """Use a supplied same-packet readout and this prefix only."""

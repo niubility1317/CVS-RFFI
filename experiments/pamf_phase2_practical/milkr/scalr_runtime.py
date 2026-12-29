@@ -18,9 +18,10 @@ from .scalr_stacking import apply
 from .scalr_trust import combine
 
 
-def parallel(core, f, normalized, initial):
+def parallel(core, f, normalized, initial, compiled=None):
     """The R13 parallel decision does not depend on its history diagnostics."""
-    table = core.head.evaluate(f, normalized=normalized)
+    table = (core.head.evaluate(f, normalized=normalized) if compiled is None else
+             compiled.scores(core.head.reference,normalized,f))
     if core.anchor is None:
         return {'B_R':table['reference']}
     r, w = table['reference'],table['whiten']
@@ -59,7 +60,7 @@ def physical(bank, x, iq):
     return out
 
 
-def classify(bank, x, f, features, support_features, shared):
+def classify(bank, x, f, features, support_features, shared, cached=None):
     """Return all earlier R88 prefix scores of this observation as well as the last."""
     chain = bank.methods
     clean = {k:v for k,v in f.items() if k!='observed_iq'}
@@ -69,7 +70,7 @@ def classify(bank, x, f, features, support_features, shared):
     initial = ridge._outputs(normalized,source.views,source.experts,source.gate,source.count)[0] @ source.weights
     result = []
     for i,(h,op) in enumerate(zip(chain,bank.frontiers,strict=True)):
-        base = parallel(h.anchor.core,clean,normalized,initial)
+        base = parallel(h.anchor.core,clean,normalized,initial,None if cached is None else cached[1][i])
         scores,_,raw = loc.point(h,clean,blocks,anchor_scores=base)
         now = scores['local_joint']
         local,joint,phase,term = shared[i][:4]
@@ -81,14 +82,16 @@ def classify(bank, x, f, features, support_features, shared):
             result.append(first)
         else:
             cut = len(chain[i-1].names)
-            estimate,z = resample.adjust(now,previous,raw,bank.policies[i].evaluate(blocks,h))
+            g = loc.affinity(blocks,h.banks['joint'].vectors)
+            samples = bank.policies[i].evaluate(blocks,h) if cached is None else cached[0][i].score(g,h)
+            estimate,z = resample.adjust(now,previous,raw,samples)
             pressure = bank.corrections[i]
             confidence = np.where(pressure.hard*z>=0,1.,1-z*z)
             voted = estimate['resample'].copy()
             voted[:,:cut] += (.5*(pressure.hard+pressure.soft)*confidence)[:,None]
-            extra,kernel,cross,shift,pooled,anchor = shared[i][4:]
+            extra,kernel,cross,shift,pooled,anchor = shared[i][4:10]
             updated = .25*wave.fuse(voted,joint,True)+.75*fused+.5*extra+1.5*local
-            context = loc.affinity(blocks,h.banks['joint'].vectors).mean(0)+kernel+cross.mean(0)
+            context = g.mean(0)+kernel+cross.mean(0)
             coordinates = .25*(context+shift)
             space = op.spaces[0]
             dist = space.distances(coordinates)
@@ -99,7 +102,12 @@ def classify(bank, x, f, features, support_features, shared):
             current = updated+phase.mean(0)+term
             chosen = renew.advance(result[-1],first,prior,updated,raw,phase,term,f['teacher_probs'],
                                    pooled,anchor,dist,native,'align',response=response)
-            candidates = (*near.match(cross[0],similarities,h.y),near.conditioned(op.changes[0],x,similarities,h.y))
+            if cached is None:
+                conditioned = near.conditioned(op.changes[0],x,similarities,h.y)
+                candidates = (*near.match(cross[0],similarities,h.y),conditioned)
+            else:
+                records = cross[0],cross[0]*similarities,similarities/shared[i][10]
+                candidates = tuple(v.reshape(1,-1,5).max(2) for v in records)
             result.append(near.update(chosen,cut,6,.5*(pooled+anchor),current,native,response[0],
                                       candidates,'neighbor'))
         previous = now
@@ -109,9 +117,10 @@ def classify(bank, x, f, features, support_features, shared):
 @dataclass(frozen=True)
 class Prepared:
     registration: object
+    projections: object = None
 
     @classmethod
-    def prepare(cls, model):
+    def prepare(cls, model, *, cached=False):
         if not isinstance(model,PrefixEvidence) or model.primary not in ('originals','prefix_evidence'):
             raise ValueError('Use a registered R114 or R117 model')
         pair = model.previous.pair
@@ -119,6 +128,9 @@ class Prepared:
         for a,b in zip(pair.raw.methods,pair.restored.methods,strict=True):
             if a.names!=b.names or a.ids!=b.ids or not np.array_equal(a.y,b.y):
                 raise ValueError('Mismatched registration prefixes')
+        if cached:
+            from .scalr_support_cache import Registered
+            return cls(model,Registered.build(model))
         return cls(model)
 
     def predict_one(self, a, b):
@@ -133,22 +145,36 @@ class Prepared:
         transfer = steering.parent
         pair = transfer.base
         x,r,p = views(a,b)
-        common = physical(pair.raw,x,a['observed_iq'])
-        raw = classify(pair.raw,x,a,r,model.support[1],common)
-        rec = classify(pair.restored,x,b,p,model.support[2],common)
+        cache = self.projections
+        if cache is None:
+            common = physical(pair.raw,x,a['observed_iq'])
+            d1 = d2 = None
+        else:
+            common = cache.physical(pair.raw,x)
+            d1,d2 = cache.branches
+        raw = classify(pair.raw,x,a,r,model.support[1],common,d1)
+        rec = classify(pair.restored,x,b,p,model.support[2],common,d2)
         s,t = raw[-1],rec[-1]
-        evidence,_ = transfer.predict(a,b,dict(raw=s,pagr=t,mean=.5*(s+t)))
-        phase = steering.spaces['joint'].evidence(x)
-        inputs = dict(s_raw=s,s_pagr=t,s_steer=add_evidence(evidence['transfer'],phase),
-                      s_ac_direct=add_evidence(evidence['direct'],phase))
-        path,detail = continuity.evaluate(x,r,p,inputs)
-        direct,paired = path['native'],path['continuity']
+        if cache is None:
+            evidence,_ = transfer.predict(a,b,dict(raw=s,pagr=t,mean=.5*(s+t)))
+            phase = steering.spaces['joint'].evidence(x)
+            inputs = dict(s_raw=s,s_pagr=t,s_steer=add_evidence(evidence['transfer'],phase),
+                          s_ac_direct=add_evidence(evidence['direct'],phase))
+            path,detail = continuity.evaluate(x,r,p,inputs)
+            direct,paired = path['native'],path['continuity']
+        else:
+            direct,paired,phase,detail,matched = cache.transfer(continuity,x,r,p,s,t,old.cut)
         mixed = combine(direct,paired,trust.weight)
         stacked = apply(mixed,stack.weight,s,t)
         native = apply(direct,stack.direct,s)
         prior = (raw[-2],rec[-2]) if len(raw)>1 else None
         memory,count = old.evaluate(a,b,stacked,native,paired,direct,previous_pair=prior)
-        decisions,info = model.evaluate(a,b,memory['memory'],memory['mem_direct'],prefixes=(raw,rec))
+        if cache is None:
+            decisions,info = model.evaluate(a,b,memory['memory'],memory['mem_direct'],prefixes=(raw,rec))
+        else:
+            from .scalr_support_cache import matching
+            evidence,local = matching(model,memory['memory'],memory['mem_direct'],matched)
+            decisions,info = model._review(a,b,evidence,local,(raw,rec))
         v = decisions[model.primary][0]
         prob = softmax(v)
         ranked = np.sort(v)

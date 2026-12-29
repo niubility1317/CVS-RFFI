@@ -9,13 +9,19 @@ from .io import read,write,require
 from . import scalr_dual as dual
 from .scalr_shared_run import context
 from .scalr_single_packet import Frontend,Snapshot,POLICIES,OSR_RELEASE
-from .scalr_paired_handoff import candidates
+from .scalr_paired_handoff import candidates,prepare
 
 
 MODULE='experiments.pamf_phase2_practical.scalr_live_run'
 
 
 def check(cfg):
+    if cfg['solver']=='cached_handoff':
+        live=read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_live_handoff_20261230.json')
+        require(live['solver']=='live_handoff' and cfg['run_id']!=live['run_id']
+                and cfg==dict(live,run_id=cfg['run_id'],solver='cached_handoff',backcheck=live['run_id']),
+                'Cached readout requires the same live experiment')
+        return check(live)
     from .scalr_handoff_panel import check as check_source
     prior=read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_confirmed_handoff_20261230.json')
     check_source(prior)
@@ -64,9 +70,12 @@ def predict(cfg,rt,root):
     print('SHARED_PAMF_SMOKE_PASS',flush=True)
     states={}
     times={}
+    cached=cfg['solver']=='cached_handoff'
+    references={}
+    logits={n:[] for n in cfg['sessions']}
     for n in cfg['sessions']:
         start=perf_counter()
-        snapshot=Snapshot.load(front,cfg,home,n)
+        snapshot=Snapshot.load(front,cfg,home,n,cached=cached)
         elapsed=perf_counter()-start
         result,item,table,_,_=snapshot.evaluate(payload)
         error=compare_outputs(candidates(snapshot.classifier.registration,*payload[0]),item)
@@ -80,9 +89,14 @@ def predict(cfg,rt,root):
         idx,s=result['R220']['hold_consensus']
         require(live['candidate']==snapshot.verifier.names[idx] and abs(live['margin']-s)<1.e-7
                 and live['accepted']==(s>=0),'Inconsistent public endpoint')
+        if cached:
+            references[n]=prepare(snapshot.classifier.registration)
         states[n]=snapshot
         times[n]=dict(load_s=elapsed,probe_error=error,frontend=[],classify=[],verify=[],legacy=[],paired_fast=[],
                       max_error=error,fields=len(item),early=0,history=0,reviewed=0)
+        if cached:
+            times[n]['cache_bytes']=snapshot.classifier.projections.nbytes
+            times[n]['reference']='R123'
         print('REAL_STATE_PASS',n+6,error,flush=True)
     before=[[v.clone() for v in m.state_dict().values()] for m in (front.reader,front.net)]
     with np.load(cap/'query.npz',allow_pickle=False) as z:
@@ -98,6 +112,11 @@ def predict(cfg,rt,root):
         payload=front.extract(iq)
         extraction=perf_counter()-tick
         for n,state in states.items():
+            # Alternate execution order. Reference and cached classifier use the same packet and features.
+            if cached and i%2==0:
+                start=perf_counter()
+                ref=candidates(references[n],*payload[0])
+                ref_s=perf_counter()-start
             values,item,_,a,b=state.evaluate(payload)
             t=times[n]
             t['frontend'].append(extraction)
@@ -107,10 +126,14 @@ def predict(cfg,rt,root):
             t['early']+=int(item['initial_vote']>=0)
             t['history']+=int(item['prior_vote']>=0)
             t['reviewed']+=int(item['replayed'])
-            if i%32==0 or i==len(records)-1:
-                start=perf_counter()
-                ref=candidates(state.classifier.registration,*payload[0])
-                t['legacy'].append(perf_counter()-start)
+            if cached:
+                logits[n].append([item[k] for k in ('raw','direct','scores')])
+            if cached or i%32==0 or i==len(records)-1:
+                if not cached or i%2:
+                    start=perf_counter()
+                    ref=candidates(references[n] if cached else state.classifier.registration,*payload[0])
+                    ref_s=perf_counter()-start
+                t['legacy'].append(ref_s)
                 t['paired_fast'].append(a)
                 t['max_error']=max(t['max_error'],compare_outputs(ref,item))
             for g,arms in values.items():
@@ -123,15 +146,20 @@ def predict(cfg,rt,root):
     for (tag,n),trace in rows.items():
         data=np.asarray(trace)
         state=states[n]
+        extra={'class_scores':np.asarray(logits[n]).transpose(1,0,2)} if cached and tag=='R220' else {}
         with (out/f'{tag}-{n+6}.npz').open('xb') as f:
             np.savez_compressed(f,ids=ids,sid=state.sid,names=state.verifier.names,policies=POLICIES,
-                                winners=data[:,:,0].T.astype(np.int64),scores=data[:,:,1].T)
+                                winners=data[:,:,0].T.astype(np.int64),scores=data[:,:,1].T,**extra)
     def quantiles(seconds):
         return dict(zip(('p50_ms','p95_ms','mean_ms'),
                    [float(x)*1000 for x in (*np.percentile(seconds,[50,95]),np.mean(seconds))],strict=True))
     for t in times.values():
         t['total']=np.sum([t[k] for k in ('frontend','classify','verify')],axis=0)
         t['paired_count']=len(t['legacy'])
+        if cached:
+            require(t['paired_count']==len(ids),'Every packet must be compared')
+            t['reference_total']=quantiles(np.sum([t[k] for k in ('frontend','legacy','verify')],axis=0))
+            t['faster_packets']=int((np.asarray(t['legacy'])>np.asarray(t['paired_fast'])).sum())
         for k in ('frontend','classify','verify','total','legacy','paired_fast'):
             t[k]=quantiles(t[k])
     write(out/'timing.json',{str(n+6):v for n,v in times.items()})
@@ -156,6 +184,9 @@ def verify(cfg,rt,root):
                         and list(f['policies'])==cfg['arms'] and p.shape==s.shape==(len(POLICIES),len(ids))
                         and ((p>=0)&(p<n+6)).all() and np.isfinite(s).all(),'Invalid joint result')
                 require(np.array_equal(s[0],s[-1]),'Changed original membership score')
+                if cfg['solver']=='cached_handoff' and gate=='R220':
+                    z=f['class_scores']
+                    require(z.shape==(3,len(ids),n+6) and np.isfinite(z).all(),'Missing classification geometry')
 
 
 def main():
