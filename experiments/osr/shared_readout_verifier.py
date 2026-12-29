@@ -32,7 +32,12 @@ class Endpoint:
         self._check(space)
         require(name in self.names and method in METHODS and received.shape==(2,256)
                 and received.dtype==np.float32 and np.isfinite(received).all(),"Need one packet and a registered name")
-        f,h,x=self.readout(received[None])
+        return self.verify_readout(*self.readout(received[None]),name,space=space,method=method)
+
+    def verify_readout(self,f,h,x,name,*,space,method="paired"):
+        self._check(space)
+        require(len(f)==len(h)==len(x)==1 and method in METHODS and name in self.names,
+                "Need a single matched readout and a registered name")
         a=self.base.verify(f[0],h[0],name,space=space)
         return self.extra.verify(x[0],name,a["margin"],space=self.side,method=method)
 

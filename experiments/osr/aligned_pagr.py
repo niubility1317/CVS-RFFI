@@ -136,7 +136,7 @@ def choices(seq,features,fields):
         yield n,history,z,perf_counter()-tic
 
 
-def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False):
+def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False,with_proposal=False):
     from experiments.pamf_phase2_practical.scalr_pilot import _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import head_columns
     reader,bridge,_=_freeze(c,rt)
@@ -152,21 +152,32 @@ def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False):
         # Preserve the native C8 output before the comparison tensor casts to float32.
         from .gallery import views
         native=[]
+        proposal=[]
         def capture(x,restored):
             mapped,f,extra=encode(x,restored)
             if not restored:
                 native.append(views(f,f)[:,:8].reshape(len(x),-1))
+                if with_proposal:
+                    proposal.append(dict(mapped,observed_iq=x))
             return mapped,f,extra
         rec=restore(net,iq,c["batch"])
         features=parent.extract(iq,rec,capture)
         require(len(native)==1,"Expected exactly one raw feature pass")
-        return features,paired(iq,rec),np.column_stack((native[0],iq.reshape(len(iq),512)))
+        result=features,paired(iq,rec),np.column_stack((native[0],iq.reshape(len(iq),512)))
+        return result+(proposal[0],) if with_proposal else result
     probe=np.random.default_rng(90).normal(size=(2,2,256)).astype("f")
     rec=restore(net,probe,2)
     require(np.allclose(rec[:1],restore(net,probe[:1],1),atol=.001,rtol=.001),"Cross-packet coupling")
     feature,fields=extract(probe)
     require(np.isfinite(feature).all() and np.isfinite(fields).all(),"Invalid PAGR pair")
     print("PAGR_E_SMOKE_PASS",E_RUN,559019,flush=True)
+    if with_proposal:
+        require(share_raw and raw_adapter is None,"Request the joint readout for an upstream proposal")
+        def independent(iq):
+            from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features
+            f,_=orbit_features(reader,iq,"cuda:0",c["batch"],True)
+            return dict(bridge.transform(f,restored=False,old_columns=columns),observed_iq=iq)
+        return joint,probe[:1],independent
     if share_raw and raw_adapter is None:
         return joint,probe[:1]
     if raw_adapter is not None:
