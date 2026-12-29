@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:31:32+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:38:55+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:39:37+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1838174，worker 1838192、1838268、1838814、1839478、1839677、1839754 依次使用物理 GPU 2、3、4、5、6、7。各卡初查本任务各占 386 MiB。已核实进程参数、发布目录、实时显存和日志增长，六行真实权重的 PAMF 和 PGT2-E 检查均已通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:49:05+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 6 行、30 期、576 次单包对照已固定，无查询拟合和提前接触真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:49:05+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 30 行单包开销和 120 行首选比较与独立评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:49:34+00:00", "status": "ANALYZED", "note": "VERIFIED。26 类时每类 5、10、20 条登记的分类耗时中位数依次从 299.72、588.44、1142.72 ms 降到 54.43、104.36、202.93 ms。共 576 次同包运行均变快，2,304 次首选与上一版和既存 R120 预测均一致。", "evidence": ["report.md"], "row_id": null}
