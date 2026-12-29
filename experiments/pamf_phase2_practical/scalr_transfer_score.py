@@ -33,6 +33,8 @@ def by_change(meta,roles,y,pred,rho):
     result = []
     methods = [('raw','pagr'),('direct','transfer'),('native','continuity'),
                ('native','trust'),('stack_direct','stack'),('mem_direct','memory')]
+    if 'guarded' in pred:
+        methods.append(('guard_direct','guarded'))
     for idx,label in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
         for tag,mask in [('all',np.ones(len(y),bool)),*roles]:
             keep = mask & (group==idx)

@@ -1,0 +1,54 @@
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from experiments.pamf_phase2_practical import scalr_cross_guarded as job
+from experiments.pamf_phase2_practical.milkr.scalr_corroboration import guarded, rerank
+
+
+def test_wrong_receiver_or_scope_fails():
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_cross_guarded_20261230.json').read_text())
+    job.check(cfg)
+    for key in ('seed','units','reference','gate','alignment','aligned','arms','primary'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{key:'other'}))
+
+
+def test_replay_matches_dense_for_both_paths_and_keeps_incumbent(monkeypatch):
+    rng=np.random.default_rng(917)
+    size=16
+    names=[f'T{i:02d}' for i in range(size)][::-1]
+    prev=SimpleNamespace(cut=11,pair=SimpleNamespace(raw=SimpleNamespace(methods=[SimpleNamespace(y=[])])))
+    obj=SimpleNamespace(previous=prev,support=None)
+    left,right=[rng.normal(size=(90,size)) for _ in range(2)]
+    left[0,:] = -2.
+    left[0,7],left[0,13] = 2.,1.99
+    local,joint,single=[rng.random(left.shape) for _ in range(3)]
+    local[::2,13]=joint[::2,13]=4.
+    local[1::4,6]=single[1::4,6]=4.
+    # One row has a tied historical/arrival pair; another has a tied old/new maximum.
+    left[2,7]=left[2,13]=4.
+    left[4,1]=left[4,10]=4.
+    payload=dict(row=np.arange(len(left)))
+    monkeypatch.setattr(job,'witnesses',lambda *_:(local,joint,single))
+    monkeypatch.setattr(job,'parent_scores',lambda o,a,b:(left[a['row']],right[a['row']]))
+    def pack(d):
+        out={}
+        for k,v in d.items():
+            out[k],out['old_'+k]=job._decisions(v,names)
+            out['new_'+k]=job._decisions(v[:,6:],names[6:])[0]+6
+        return out
+    prior=pack(dict(memory=left,mem_direct=right))
+    expected=pack(dict(guarded=guarded(left,local,joint,11),
+                       guard_direct=guarded(right,local,single,11),
+                       guard_free=rerank(left,local,joint,scale=.5)))
+    out,used=job.replay(obj,payload,payload,prior,names)
+    assert 0<used<len(left) and out['guarded'][0]==7 and out['guard_free'][0]==13
+    assert set(out)==set(expected)
+    for key in expected:
+        np.testing.assert_array_equal(out[key],expected[key])
+    prior['memory'][0]=3
+    with pytest.raises(ValueError):
+        job.replay(obj,payload,payload,prior,names)

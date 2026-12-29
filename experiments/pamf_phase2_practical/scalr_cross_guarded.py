@@ -1,0 +1,255 @@
+"""Confirm the fixed R107 protected arrival correction on R105's own blind predictions."""
+import argparse
+from pathlib import Path
+from time import perf_counter
+import numpy as np
+
+from . import scalr_cross_pool as prior, scalr_dual as dual, scalr_transfer_run as src
+from .milkr.scalr_corroboration import Guarded, witnesses, rerank, preserve
+from .milkr.scalr_paired_metric import views
+from .milkr.scalr_pool_steer import add_evidence
+from .milkr.scalr_stacking import apply
+from .milkr.scalr_trust import combine
+from .milkr.prior_fusion import head_columns
+from .scalr_paired_handoff import load
+from .scalr_shared_run import context
+from .io import read,write,require
+from .r42_suite_worker import _decisions
+
+
+MODULE = 'experiments.pamf_phase2_practical.scalr_cross_guarded'
+SOURCE = '20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105'
+EXTRA = ('guard_direct','guard_free','guarded')
+ALL = (*prior.ARMS,*EXTRA)
+
+
+def check(cfg):
+    reference = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_pool_20261230.json')
+    prior.check(reference)
+    require(cfg['reference']==SOURCE==reference['run_id'] and cfg['solver']=='cross_guarded' and
+            cfg['paths']==['CONFIRM'] and cfg['arms']==list(ALL) and cfg['primary']=='guarded' and
+            all(cfg[k]==reference[k] for k in ('parent','parent_commit','seed','source_data','aligned',
+                          'recipe','shots','sessions','alignment','units','gate')), 'Unmatched panel')
+
+
+def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
+    states = []
+    seen,names = [],[]
+    for n,sid in zip(cfg['sessions'],u['splits'],strict=True):
+        start = perf_counter()
+        model = load(srcdir,srcdir,n=n,split_id=sid,steering_dir=srcdir,continuity_dir=srcdir,
+                     trust_dir=srcdir,stack_dir=srcdir,memory_dir=srcdir)
+        h = model.pair.raw.methods[-1]
+        spec = read(cap/'splits'/(sid+'.json'))
+        require(spec['protocol_schema']=='p2_min_v1' and spec['phase2_data_status']=='VALIDATED_ONCE'
+                and spec['split_id']==sid and spec['capsule_id']==u['capsule_id'] and spec['k']==5
+                and spec['new_count']==n and spec['registered_classes']==list(h.names), 'Wrong source split')
+        ids = np.load(cap/'ids.npy',mmap_mode='r',allow_pickle=False)[spec['support_indices']]
+        require(np.array_equal(h.ids,ids) and list(h.names[:6])==rt['old_classes'] and h.fixed==rule
+                and np.array_equal(ids[:len(seen)],seen) and list(h.names[:len(names)])==names,
+                'Wrong order or receiver state')
+        seen,names = list(h.ids), list(h.names)
+        elapsed = perf_counter()-start
+        start = perf_counter()
+        obj = Guarded.fit(model)
+        extra = perf_counter()-start
+        dst = dest/f'guarded-{n}.npz'
+        obj.save(dst)
+        obj = Guarded.load(dst,model)
+        row = dict(n=n,sid=sid,load_s=elapsed,fit_s=extra,state_bytes=dst.stat().st_size)
+        states.append((row,obj))
+        print('REGISTERED',u['pool'],u['rx'],n,len(seen),flush=True)
+    return states
+
+
+def parent_scores(old,a,b):
+    stack = old.previous
+    trust = stack.previous
+    continuity = trust.previous
+    angular = continuity.previous
+    tr = angular.parent
+    x,r,p = views(a,b)
+    early,_ = tr.predict(a,b)
+    angle = angular.spaces['joint'].evidence(x)
+    inc = dict(s_raw=early['raw'],s_pagr=early['pagr'],
+               s_steer=add_evidence(early['transfer'],angle),
+               s_ac_direct=add_evidence(early['direct'],angle))
+    arms,_ = continuity.evaluate(x,r,p,inc)
+    result = combine(arms['native'],arms['continuity'],trust.weight)
+    paired = apply(result,stack.weight,early['raw'],early['pagr'])
+    direct = apply(arms['native'],stack.direct,early['raw'])
+    memory,_ = old.evaluate(a,b,paired,direct,arms['continuity'],arms['native'])
+    return memory['memory'],memory['mem_direct']
+
+
+def active_rows(local,joint,single,prev,control):
+    """If the witness is absent or already wins, the prior name is unchanged."""
+    i = local[:,6:].argmax(1)+6
+    p = joint[:,6:].argmax(1)+6
+    d = single[:,6:].argmax(1)+6
+    return ((i==p)&(p!=prev)) | ((i==d)&(d!=control))
+
+
+def replay(obj,a,b,previous,names):
+    local,paired,native = witnesses(obj.support,obj.previous.pair.raw.methods[-1].y,a,b)
+    out = {}
+    for key in EXTRA:
+        source = 'mem_direct' if key=='guard_direct' else 'memory'
+        for prefix in ('','old_','new_'):
+            if prefix+source in previous:
+                out[prefix+key] = previous[prefix+source].copy()
+    if len(names)==6:
+        return out,0
+    need = active_rows(local,paired,native,previous['new_memory'],previous['new_mem_direct'])
+    if not need.any():
+        return out,0
+    x,y = [{k:v[need] for k,v in side.items()} for side in (a,b)]
+    left,right = parent_scores(obj.previous,x,y)
+    for source,values in [('memory',left),('mem_direct',right)]:
+        require(np.array_equal(_decisions(values,names)[0],previous[source][need])
+                and np.array_equal(_decisions(values[:,6:],names[6:])[0]+6,previous['new_'+source][need]),
+                'Parent did not reproduce its decisions')
+    for key in EXTRA:
+        ordinary = key=='guard_direct'
+        score = rerank(right if ordinary else left,local[need],(native if ordinary else paired)[need],
+                       scale=.5)
+        if key!='guard_free':
+            score = preserve(right if ordinary else left,score,obj.previous.cut)
+        picked,old = _decisions(score,names)
+        require(np.array_equal(picked<6,out[key][need]<6) and np.array_equal(old,out['old_'+key][need]),
+                'Cross-group update')
+        cut = obj.previous.cut
+        if key!='guard_free' and cut>6:
+            prior_name = out[key][need]
+            require((picked[(prior_name>=6)&(prior_name<cut)]<cut).all(),
+                    'Protected historical arrival lost to new cohort')
+        out[key][need] = picked
+        out['new_'+key][need] = _decisions(score[:,6:],names[6:])[0]+6
+    return out,int(need.sum())
+
+
+def predict(cfg,rt,root,u):
+    import torch
+    reader,bridge,rule = dual._freeze(cfg,rt)
+    net = dual.load_pgt2(cfg,rt,'cuda:0',aligned_run=dual.E_RUN)
+    probe = np.random.default_rng(0).normal(size=(2,2,256)).astype('float32')
+    require(np.allclose(dual.restore(net,probe,2)[:1],dual.restore(net,probe[:1],1),
+                        atol=.001,rtol=.001),'Cross-packet coupling')
+    print('PGT2_SMOKE_PASS',u['rx'],flush=True)
+    before = [[v.clone() for v in m.state_dict().values()] for m in (reader,net)]
+    parent = root.parent/cfg['reference']
+    require(read(parent/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
+            'Missing frozen inputs')
+    cap = dual.inputs(cfg,rt,parent,u)
+    srcdir = prior.leaf(parent,u)
+    meta = read(srcdir/'complete.json')
+    require(meta['seed']==cfg['seed'] and meta['capsule_id']==u['capsule_id'] and
+            not meta['query_fit'] and not meta['truth_read'] and meta['model']==cfg['aligned'],
+            'Wrong parent scope')
+    dest = prior.leaf(root,u)
+    dest.mkdir(exist_ok=False,parents=True)
+    states = registration(cfg,rt,root,u,cap,srcdir,dest,rule)
+    start = perf_counter()
+    ids = src.query_ids(cap,u,u['splits'][-1])
+    x = np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[ids]
+    cols = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    features = dual.mapped(reader,bridge,net,cols,x,rt['batch_size'])
+    query_s = perf_counter()-start
+    print('FEATURES',u['rx'],len(ids),flush=True)
+    index = {v:i for i,v in enumerate(ids)}
+    rows = []
+    for row,model in states:
+        n,sid = row['n'],row['sid']
+        q = src.query_ids(cap,u,sid)
+        names = model.previous.pair.raw.methods[-1].names
+        pos = np.array([index[v] for v in q])
+        with np.load(srcdir/f'pred-{n}.npz',allow_pickle=False) as z:
+            require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
+                    np.array_equal(z['ids'],q),'Mismatched frozen record')
+            arr = {t+k:z[t+k] for t in (('','old_','new_') if n else ('','old_')) for k in prior.ARMS}
+            rho = z['coherence']
+        start = perf_counter()
+        parts = []
+        used = 0
+        for j in range(0,len(q),256):
+            items = pos[j:j+256]
+            batch = [{k:v[items] for k,v in side.items()} for side in features]
+            prev = {k:v[j:j+256] for k,v in arr.items() if k.endswith(('memory','mem_direct'))}
+            block,count = replay(model,*batch,prev,names)
+            parts.append(block)
+            used += count
+        arr.update({k:np.concatenate([part[k] for part in parts]) for k in parts[0]})
+        changed = np.flatnonzero(arr['guarded']!=arr['memory'])
+        row.update(rescored=used,switches=len(changed),count=len(q),decision_s=perf_counter()-start)
+        loc = int(changed[0]) if len(changed) else 0
+        idx = pos[loc]
+        one = [{k:v[idx:idx+1] for k,v in path.items()} for path in features]
+        tick = perf_counter()
+        result = model.predict_one(*one)
+        row['one_s'] = perf_counter()-tick
+        for arm,key in [('guarded','scores'),('guard_direct','direct'),('memory','parent_scores')]:
+            v = result[key][None]
+            require(_decisions(v,names)[0][0]==arr[arm][loc], 'Single packet replay changed')
+            if n:
+                require(_decisions(v[:,6:],names[6:])[0][0]+6==arr['new_'+arm][loc],
+                        'Single packet newcomer mismatch')
+        with (dest/f'pred-{n}.npz').open('xb') as f:
+            np.savez_compressed(f,names=names,sid=sid,ids=q,coherence=rho,**arr)
+        rows.append(row)
+        print('PREDICTED',u['pool'],u['rx'],n,len(q),used,len(changed),flush=True)
+    for model,frozen in zip((reader,net),before,strict=True):
+        require(all(torch.equal(a,b) for a,b in zip(model.state_dict().values(),frozen,strict=True)),
+                'Frozen front end changed')
+    write(dest/'complete.json',dict(rows=rows,query_s=query_s,capsule_id=u['capsule_id'],
+          model=cfg['aligned'],seed=cfg['seed'],truth_read=False,query_fit=False,
+          peak_mib=torch.cuda.max_memory_reserved()/2**20))
+
+
+def verify(cfg,rt,root):
+    parent = root.parent/cfg['reference']
+    for u in cfg['units']:
+        cap = dual.inputs(cfg,rt,parent,u)
+        dest,srcdir = prior.leaf(root,u),prior.leaf(parent,u)
+        result = read(dest/'complete.json')
+        require(not result['truth_read'] and not result['query_fit'] and result['seed']==cfg['seed']
+                and result['model']==cfg['aligned'] and result['capsule_id']==u['capsule_id'],'Wrong run')
+        for n,sid,row in zip(cfg['sessions'],u['splits'],result['rows'],strict=True):
+            q = src.query_ids(cap,u,sid)
+            with np.load(dest/f'pred-{n}.npz',allow_pickle=False) as z, \
+                 np.load(srcdir/f'pred-{n}.npz',allow_pickle=False) as orig:
+                require(row['sid']==sid==str(z['sid']) and n==row['n'] and np.array_equal(z['ids'],q)
+                        and np.array_equal(z['names'],orig['names']) and np.array_equal(orig['ids'],q),
+                        'Wrong stage or order')
+                for arm in EXTRA:
+                    first = 'mem_direct' if arm=='guard_direct' else 'memory'
+                    require(z[arm].shape==q.shape and ((z[arm]>=0)&(z[arm]<n+6)).all() and
+                            np.array_equal(z[arm]<6,orig[first]<6) and
+                            np.array_equal(z['old_'+arm],orig['old_'+first]), 'Group changed')
+                    if n:
+                        w = z['new_'+arm]
+                        require(w.shape==q.shape and ((w>=6)&(w<n+6)).all(),'Wrong new class')
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('op',choices=['launch','predict','score'])
+    p.add_argument('--config',required=True)
+    p.add_argument('--index',type=int)
+    p.add_argument('--path')
+    args = p.parse_args()
+    cfg,rt,root = context(args.config)
+    check(cfg)
+    require(Path(rt['data_root']).name==cfg['source_data']==dual.LEGACY,'Wrong source episode')
+    if args.op=='launch':
+        from .scalr_shared_dispatch import launch
+        launch(args.config,module=MODULE,verify_rows=verify)
+    elif args.op=='predict':
+        require(0<=args.index<len(cfg['units']) and args.path=='CONFIRM','Wrong row')
+        predict(cfg,rt,root,cfg['units'][args.index])
+    else:
+        from .scalr_transfer_score import score
+        score(cfg,rt,root,fresh=True)
+
+
+if __name__=='__main__':
+    main()
