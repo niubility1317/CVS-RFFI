@@ -33,6 +33,7 @@ RENEWAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r168"
 COUPLED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r169"
 PROJECTED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r170"
 SCALE_PRIOR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r171"
+VIEW_CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r172"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2063,7 +2064,7 @@ def scale_diagnostics(frames,arms,y,day,scene):
     return data
 
 
-def fractional_bound(edges,hit):
+def fractional_bound(edges,hit,*,method="highs"):
     """Dual certificate only. Round DOWN the edge weights, verify capacities as integers."""
     from scipy.optimize import linprog
     from scipy.sparse import coo_matrix
@@ -2080,7 +2081,7 @@ def fractional_bound(edges,hit):
                    shape=(known+foreign,len(i)+2)).tocsr()
     # Each unit entering a rejected unknown must come from a rejected known.
     opt=linprog(np.r_[-np.ones(len(i)),all_cap,hit_cap],A_ub=mat,
-                b_ub=np.r_[np.zeros(known),np.ones(foreign)],bounds=(0,None),method="highs")
+                b_ub=np.r_[np.zeros(known),np.ones(foreign)],bounds=(0,None),method=method)
     if not opt.success:
         raise RuntimeError(opt.message)
     weights=np.floor(np.maximum(0.,opt.x[:-2])*1.e6).astype(np.int64)
@@ -2154,6 +2155,124 @@ def scale_limits(frames,arms,y):
     return dict(scale_limits=out)
 
 
+def view_contrasts(frames,arms,y,day,scene,ids):
+    extras=("floor_direct_conditional","live_direct_conditional","review_direct_none",
+            "review_difference_none","review_difference_conditional","review_joint_conditional",
+            "review_direct_residual","review_direct_dependent","review_direct_diagonal",
+            "review_direct_top","review_direct_selected","review_direct_scalar")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="review_direct_conditional",seed=172,extra=extras)
+    pairs,matched,roles=[],[],[]
+    rng=np.random.default_rng(172)
+    for side,pre,source in (("current","",PAGR),("historical","dura_",ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r127")):
+        old=0
+        for n in SIZES:
+            _,s,names,p=frames[n]
+            meta=dict(frontend=side,n=n)
+            def col(key):
+                return s[:,arms.index(pre+key)]
+            with np.load(source/f"osr/choices-{n}.npz",allow_pickle=False) as source_file:
+                assert np.array_equal(source_file["ids"],ids) and source_file["names"].tolist()==names
+                z=source_file["predictive"][:,:6]
+            win=z==z.max(-1,keepdims=True)
+            vote=(win/win.sum(-1,keepdims=True))[np.arange(len(y)),:,p].sum(1)
+            L=col("identity_lr")
+            d=col("view_conditional")
+            np.testing.assert_allclose(col("enhanced_lr"),L+d)
+            np.testing.assert_allclose(d,col("view_residual")+col("view_dependent"),atol=1.e-9)
+            np.testing.assert_allclose(col("floor_direct_none"),col("locked_clipped"))
+            foreign=y>=n
+            hit=p==y
+            eligible=np.zeros(len(y),bool)
+            if old:
+                ix=np.flatnonzero(p<old)
+                eligible[ix]=frames[old][0][ix,p[ix],arms.index(pre+"review_direct_conditional")]<0
+            active=col("live_direct_conditional")>=0
+            reopened=eligible&active&(col("tangent_link")>=0)&(col("h_conjugate")+d>=np.log(n))
+            assert np.array_equal(col("review_direct_conditional")>=0,active&(~eligible|reopened))
+            for label,region in (("hit",hit),("wrong",~hit&~foreign),("foreign",foreign)):
+                def count(event):
+                    return int((event&region).sum())
+                roles.append(dict(**meta,role=label,count=int(region.sum()),
+                    mean_votes=float(vote[region].mean()),zero_votes=count(vote==0),
+                    median_delta=float(np.median(d[region])),median_L=float(np.median(L[region])),
+                    positive=count(d>=0),reopened=count(reopened),eligible=count(eligible&active)))
+            for role,known in (("hit",hit),("miss",~hit&~foreign)):
+                i,j=np.flatnonzero(known),np.flatnonzero(foreign)
+                def same(x):
+                    return x[i,None]==x[None,j]
+                narrow=np.abs(L[i,None]-L[None,j])<=.1
+                same_day=same(day)&same(p)
+                cells=y[i,None]*36+y[j]
+                for label,mask in (("day_name",same_day),("close",narrow),("day_name_close",same_day&narrow),
+                                   ("day_name_close_votes",same_day&narrow&same(vote))):
+                    row=dict(**meta,role=role,match=label,possible=int(mask.size),pairs=int(mask.sum()),
+                             positive_covered=int(mask.any(1).sum()),negative_covered=int(mask.any(0).sum()))
+                    if mask.any():
+                        _,inv,counts=np.unique(cells[mask],return_inverse=True,return_counts=True)
+                        row["tx_pairs"]=int(len(counts))
+                        for k in ("identity_lr","enhanced_lr","view_conditional","view_residual","view_dependent","view_diagonal"):
+                            a=col(k)
+                            diff=(a[i,None]-a[None,j])[mask]
+                            row[k]=float((np.bincount(inv,weights=(diff>0)+.5*(diff==0))/counts).mean())
+                    matched.append(row)
+                for tag,subset in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+                    region=subset&(known|foreign)
+                    if not (region&known).any():
+                        continue
+                    def measure(key):
+                        return panel_auc(y[region],n,col(key)[region])
+                    checks=[("enhanced_lr","identity_lr"),("view_conditional","view_residual"),
+                            ("view_conditional","view_diagonal"),("review_direct_conditional","review_direct_none")]
+                    if tag=="all":
+                        checks.extend(("view_conditional","view_"+k) for k in ("dependent","scalar","top","selected"))
+                    for key,ref in checks:
+                        a,b=measure(key),measure(ref)
+                        pairs.append(dict(**meta,role=role,subset=tag,arm=key,control=ref,
+                             auc=float(a.mean()),reference=float(b.mean()),**bootstrap(a-b,rng)))
+            old=n
+    data.update(view_auc=pairs,view_match=matched,view_roles=roles)
+    return data
+
+
+def additional_bounds(frames,arms,y):
+    """Same nominee, all existing versions. Audit incremental coordinates against existing orders."""
+    assert np.array_equal(np.bincount(y),np.full(36,48))
+    result=[]
+    for side,pre in (("current",""),("historical","dura_")):
+        for n in SIZES:
+            _,s,_,p=frames[n]
+            known=y<n
+            hit=p[known]==y[known]
+            primary=p[known,None]==p[~known][None,:]
+            diff,view=primary.copy(),primary.copy()
+            for size in SIZES:
+                if size>n:
+                    break
+                ix=np.flatnonzero(p<size)
+                t=frames[size][0][ix,p[ix]]
+                def column(k):
+                    return t[:,arms.index(pre+k)]
+                def order(v):
+                    z=np.zeros(len(y))
+                    z[ix]=v
+                    return z[known,None]<=z[None,~known]
+                for k in ("tangent_link","clipped","h_conjugate"):
+                    primary &= order(column(k))
+                diff &= order(column("h_conjugate")-column("identity_lr"))
+                view &= order(column("view_conditional"))
+            for kind,graph in (("primary",primary),("difference",primary&diff)):
+                reduced=graph&view
+                rule="review_"+("direct" if kind=="primary" else "difference")+"_conditional"
+                accept=s[:,arms.index(pre+rule)]>=0
+                assert not (reduced&accept[known,None]&~accept[None,~known]).any()
+                bounds=necessary_errors(reduced,hit)
+                dual=fractional_bound(reduced,hit,method="highs-ipm")
+                result.append(dict(n=n,frontend=side,base=kind,before=int(graph.sum()),
+                            before_hit=int(graph[hit].sum()),after_hit=int(reduced[hit].sum()),
+                            **bounds,**dual,certified_FA=max(bounds["min_fa"],dual["dual_min_fa"])))
+    return dict(view_limits=result)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2191,6 +2310,10 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==VIEW_CONDITIONAL:
+        if flow:
+            return additional_bounds(frames,arms,y)
+        return view_contrasts(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),ids)
     if run==SCALE_PRIOR:
         if flow:
             return scale_limits(frames,arms,y)
@@ -2622,7 +2745,11 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r171","bounds"]:
+    if sys.argv[1:]==["r172","bounds"]:
+        print(json.dumps(main(VIEW_CONDITIONAL,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r172"]:
+        print(json.dumps(main(VIEW_CONDITIONAL),allow_nan=False))
+    elif sys.argv[1:]==["r171","bounds"]:
         print(json.dumps(main(SCALE_PRIOR,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r171"]:
         print(json.dumps(main(SCALE_PRIOR),allow_nan=False))
