@@ -1,0 +1,4827 @@
+{
+  "panels": {
+    "all": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 288,
+          "unknown": 1440,
+          "hit": 251,
+          "wrong": 37,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.8715277777777777,
+          "prior_unknown_same": 0,
+          "new": 288,
+          "correct_at_enrollment": 251,
+          "correct_lifetime": 207
+        },
+        {
+          "n": 11,
+          "known": 528,
+          "unknown": 1200,
+          "hit": 389,
+          "wrong": 139,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.7367424242424244,
+          "prior_unknown_same": 63,
+          "new": 240,
+          "correct_at_enrollment": 161,
+          "correct_lifetime": 150
+        },
+        {
+          "n": 16,
+          "known": 768,
+          "unknown": 960,
+          "hit": 567,
+          "wrong": 201,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.73828125,
+          "prior_unknown_same": 95,
+          "new": 240,
+          "correct_at_enrollment": 192,
+          "correct_lifetime": 173
+        },
+        {
+          "n": 26,
+          "known": 1248,
+          "unknown": 480,
+          "hit": 842,
+          "wrong": 406,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.6746794871794871,
+          "prior_unknown_same": 180,
+          "new": 480,
+          "correct_at_enrollment": 308,
+          "correct_lifetime": 308
+        }
+      ],
+      "patterns": {
+        "..UK/48": 40,
+        ".UK./48": 5,
+        ".UKK/48": 10,
+        ".UUK/48": 25,
+        "U..K/48": 1,
+        "U.UK/48": 1,
+        "UK../48": 10,
+        "UKK./48": 17,
+        "UKKK/48": 36,
+        "UUK./48": 8,
+        "UUKK/48": 19,
+        "UUUK/48": 48
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.7604166666666666,
+            "W": 0.11458333333333333,
+            "FAR": 0.4791666666666667,
+            "correct": 219,
+            "wrong": 33,
+            "unknown": 690,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.672348484848485,
+            "W": 0.14393939393939392,
+            "FAR": 0.41249999999999987,
+            "correct": 355,
+            "wrong": 76,
+            "unknown": 495,
+            "correct_locked": 11,
+            "known_locked": 38,
+            "locked_while_unknown": 24
+          },
+          {
+            "A": 0.6341145833333333,
+            "W": 0.13541666666666666,
+            "FAR": 0.4333333333333334,
+            "correct": 487,
+            "wrong": 104,
+            "unknown": 416,
+            "correct_locked": 23,
+            "known_locked": 91,
+            "locked_while_unknown": 33
+          },
+          {
+            "A": 0.5280448717948718,
+            "W": 0.18830128205128205,
+            "FAR": 0.45000000000000007,
+            "correct": 659,
+            "wrong": 235,
+            "unknown": 216,
+            "correct_locked": 64,
+            "known_locked": 151,
+            "locked_while_unknown": 57
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.8194444444444443,
+            "W": 0.1111111111111111,
+            "FAR": 0.5152777777777778,
+            "correct": 236,
+            "wrong": 32,
+            "unknown": 742,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6647727272727274,
+            "W": 0.12310606060606061,
+            "FAR": 0.4133333333333333,
+            "correct": 351,
+            "wrong": 65,
+            "unknown": 496,
+            "correct_locked": 3,
+            "known_locked": 31,
+            "locked_while_unknown": 24
+          },
+          {
+            "A": 0.6380208333333333,
+            "W": 0.11588541666666667,
+            "FAR": 0.4156250000000001,
+            "correct": 490,
+            "wrong": 89,
+            "unknown": 399,
+            "correct_locked": 31,
+            "known_locked": 108,
+            "locked_while_unknown": 33
+          },
+          {
+            "A": 0.5360576923076923,
+            "W": 0.16987179487179488,
+            "FAR": 0.3583333333333334,
+            "correct": 669,
+            "wrong": 212,
+            "unknown": 172,
+            "correct_locked": 63,
+            "known_locked": 166,
+            "locked_while_unknown": 64
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.8194444444444443,
+            "W": 0.1111111111111111,
+            "FAR": 0.5152777777777778,
+            "correct": 236,
+            "wrong": 32,
+            "unknown": 742,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6799242424242425,
+            "W": 0.13068181818181815,
+            "FAR": 0.455,
+            "correct": 359,
+            "wrong": 69,
+            "unknown": 546,
+            "correct_locked": 3,
+            "known_locked": 31,
+            "locked_while_unknown": 24
+          },
+          {
+            "A": 0.6484374999999999,
+            "W": 0.12760416666666669,
+            "FAR": 0.4562500000000001,
+            "correct": 498,
+            "wrong": 98,
+            "unknown": 438,
+            "correct_locked": 24,
+            "known_locked": 98,
+            "locked_while_unknown": 33
+          },
+          {
+            "A": 0.5488782051282051,
+            "W": 0.1939102564102564,
+            "FAR": 0.37500000000000006,
+            "correct": 685,
+            "wrong": 242,
+            "unknown": 180,
+            "correct_locked": 57,
+            "known_locked": 146,
+            "locked_while_unknown": 58
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.8194444444444443,
+            "W": 0.1111111111111111,
+            "FAR": 0.5152777777777778,
+            "correct": 236,
+            "wrong": 32,
+            "unknown": 742,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6818181818181819,
+            "W": 0.13446969696969693,
+            "FAR": 0.46833333333333327,
+            "correct": 360,
+            "wrong": 71,
+            "unknown": 562,
+            "correct_locked": 3,
+            "known_locked": 31,
+            "locked_while_unknown": 24
+          },
+          {
+            "A": 0.6575520833333333,
+            "W": 0.14062500000000003,
+            "FAR": 0.4770833333333334,
+            "correct": 505,
+            "wrong": 108,
+            "unknown": 458,
+            "correct_locked": 23,
+            "known_locked": 95,
+            "locked_while_unknown": 33
+          },
+          {
+            "A": 0.5641025641025641,
+            "W": 0.1955128205128205,
+            "FAR": 0.41458333333333347,
+            "correct": 704,
+            "wrong": 244,
+            "unknown": 199,
+            "correct_locked": 52,
+            "known_locked": 139,
+            "locked_while_unknown": 57
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.7604166666666666,
+            "W": 0.07638888888888887,
+            "FAR": 0.4743055555555556,
+            "correct": 219,
+            "wrong": 22,
+            "unknown": 683,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.509469696969697,
+            "W": 0.049242424242424254,
+            "FAR": 0.18416666666666667,
+            "correct": 269,
+            "wrong": 26,
+            "unknown": 221,
+            "correct_locked": 16,
+            "known_locked": 50,
+            "locked_while_unknown": 23
+          },
+          {
+            "A": 0.45052083333333337,
+            "W": 0.050781250000000014,
+            "FAR": 0.1760416666666667,
+            "correct": 346,
+            "wrong": 39,
+            "unknown": 169,
+            "correct_locked": 106,
+            "known_locked": 230,
+            "locked_while_unknown": 44
+          },
+          {
+            "A": 0.40624999999999994,
+            "W": 0.10576923076923075,
+            "FAR": 0.22291666666666674,
+            "correct": 507,
+            "wrong": 132,
+            "unknown": 107,
+            "correct_locked": 193,
+            "known_locked": 375,
+            "locked_while_unknown": 119
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.7743055555555557,
+            "W": 0.07986111111111109,
+            "FAR": 0.49236111111111114,
+            "correct": 223,
+            "wrong": 23,
+            "unknown": 709,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5359848484848485,
+            "W": 0.06250000000000001,
+            "FAR": 0.21916666666666662,
+            "correct": 283,
+            "wrong": 33,
+            "unknown": 263,
+            "correct_locked": 19,
+            "known_locked": 58,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.5091145833333334,
+            "W": 0.05989583333333334,
+            "FAR": 0.24062500000000003,
+            "correct": 391,
+            "wrong": 46,
+            "unknown": 231,
+            "correct_locked": 92,
+            "known_locked": 212,
+            "locked_while_unknown": 51
+          },
+          {
+            "A": 0.4334935897435897,
+            "W": 0.09535256410256412,
+            "FAR": 0.19375,
+            "correct": 541,
+            "wrong": 119,
+            "unknown": 93,
+            "correct_locked": 159,
+            "known_locked": 337,
+            "locked_while_unknown": 114
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.7743055555555557,
+            "W": 0.07986111111111109,
+            "FAR": 0.49236111111111114,
+            "correct": 223,
+            "wrong": 23,
+            "unknown": 709,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5606060606060608,
+            "W": 0.08522727272727275,
+            "FAR": 0.28,
+            "correct": 296,
+            "wrong": 45,
+            "unknown": 336,
+            "correct_locked": 19,
+            "known_locked": 58,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.5299479166666667,
+            "W": 0.06640624999999999,
+            "FAR": 0.28958333333333336,
+            "correct": 407,
+            "wrong": 51,
+            "unknown": 278,
+            "correct_locked": 81,
+            "known_locked": 186,
+            "locked_while_unknown": 45
+          },
+          {
+            "A": 0.4487179487179487,
+            "W": 0.12019230769230768,
+            "FAR": 0.19583333333333333,
+            "correct": 560,
+            "wrong": 150,
+            "unknown": 94,
+            "correct_locked": 142,
+            "known_locked": 306,
+            "locked_while_unknown": 104
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.7743055555555557,
+            "W": 0.07986111111111109,
+            "FAR": 0.49236111111111114,
+            "correct": 223,
+            "wrong": 23,
+            "unknown": 709,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5587121212121213,
+            "W": 0.09090909090909091,
+            "FAR": 0.2966666666666667,
+            "correct": 295,
+            "wrong": 48,
+            "unknown": 356,
+            "correct_locked": 19,
+            "known_locked": 58,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.5533854166666666,
+            "W": 0.08072916666666663,
+            "FAR": 0.32395833333333335,
+            "correct": 425,
+            "wrong": 62,
+            "unknown": 311,
+            "correct_locked": 81,
+            "known_locked": 185,
+            "locked_while_unknown": 46
+          },
+          {
+            "A": 0.4855769230769231,
+            "W": 0.11858974358974358,
+            "FAR": 0.2395833333333334,
+            "correct": 606,
+            "wrong": 148,
+            "unknown": 115,
+            "correct_locked": 127,
+            "known_locked": 289,
+            "locked_while_unknown": 103
+          }
+        ]
+      }
+    },
+    "2021_03_15": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 144,
+          "unknown": 720,
+          "hit": 128,
+          "wrong": 16,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.8888888888888887,
+          "prior_unknown_same": 0,
+          "new": 144,
+          "correct_at_enrollment": 128,
+          "correct_lifetime": 110
+        },
+        {
+          "n": 11,
+          "known": 264,
+          "unknown": 600,
+          "hit": 201,
+          "wrong": 63,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.7613636363636365,
+          "prior_unknown_same": 33,
+          "new": 120,
+          "correct_at_enrollment": 77,
+          "correct_lifetime": 74
+        },
+        {
+          "n": 16,
+          "known": 384,
+          "unknown": 480,
+          "hit": 290,
+          "wrong": 94,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.7552083333333333,
+          "prior_unknown_same": 46,
+          "new": 120,
+          "correct_at_enrollment": 98,
+          "correct_lifetime": 90
+        },
+        {
+          "n": 26,
+          "known": 624,
+          "unknown": 240,
+          "hit": 434,
+          "wrong": 190,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.6955128205128205,
+          "prior_unknown_same": 88,
+          "new": 240,
+          "correct_at_enrollment": 159,
+          "correct_lifetime": 159
+        }
+      ],
+      "patterns": {
+        "..UK/24": 21,
+        ".UK./24": 3,
+        ".UKK/24": 6,
+        ".UUK/24": 10,
+        "U.UK/24": 1,
+        "UK../24": 6,
+        "UKK./24": 13,
+        "UKKK/24": 14,
+        "UUK./24": 3,
+        "UUKK/24": 7,
+        "UUUK/24": 29
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.8125000000000001,
+            "W": 0.09722222222222221,
+            "FAR": 0.4555555555555556,
+            "correct": 117,
+            "wrong": 14,
+            "unknown": 328,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6893939393939394,
+            "W": 0.11742424242424249,
+            "FAR": 0.44666666666666655,
+            "correct": 182,
+            "wrong": 31,
+            "unknown": 268,
+            "correct_locked": 8,
+            "known_locked": 21,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6536458333333333,
+            "W": 0.12499999999999999,
+            "FAR": 0.4354166666666667,
+            "correct": 251,
+            "wrong": 48,
+            "unknown": 209,
+            "correct_locked": 11,
+            "known_locked": 44,
+            "locked_while_unknown": 15
+          },
+          {
+            "A": 0.5608974358974359,
+            "W": 0.17948717948717946,
+            "FAR": 0.41666666666666685,
+            "correct": 350,
+            "wrong": 112,
+            "unknown": 100,
+            "correct_locked": 30,
+            "known_locked": 68,
+            "locked_while_unknown": 19
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.8750000000000001,
+            "W": 0.09722222222222221,
+            "FAR": 0.5,
+            "correct": 126,
+            "wrong": 14,
+            "unknown": 360,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6969696969696971,
+            "W": 0.1022727272727273,
+            "FAR": 0.4316666666666666,
+            "correct": 184,
+            "wrong": 27,
+            "unknown": 259,
+            "correct_locked": 2,
+            "known_locked": 15,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6692708333333333,
+            "W": 0.11979166666666669,
+            "FAR": 0.4000000000000001,
+            "correct": 257,
+            "wrong": 46,
+            "unknown": 192,
+            "correct_locked": 13,
+            "known_locked": 50,
+            "locked_while_unknown": 16
+          },
+          {
+            "A": 0.5592948717948718,
+            "W": 0.16185897435897442,
+            "FAR": 0.3375000000000001,
+            "correct": 349,
+            "wrong": 101,
+            "unknown": 81,
+            "correct_locked": 28,
+            "known_locked": 72,
+            "locked_while_unknown": 25
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.8750000000000001,
+            "W": 0.09722222222222221,
+            "FAR": 0.5,
+            "correct": 126,
+            "wrong": 14,
+            "unknown": 360,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7045454545454547,
+            "W": 0.1060606060606061,
+            "FAR": 0.46166666666666656,
+            "correct": 186,
+            "wrong": 28,
+            "unknown": 277,
+            "correct_locked": 2,
+            "known_locked": 15,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6796874999999999,
+            "W": 0.12760416666666666,
+            "FAR": 0.43750000000000006,
+            "correct": 261,
+            "wrong": 49,
+            "unknown": 210,
+            "correct_locked": 11,
+            "known_locked": 46,
+            "locked_while_unknown": 15
+          },
+          {
+            "A": 0.5753205128205129,
+            "W": 0.1842948717948718,
+            "FAR": 0.35833333333333334,
+            "correct": 359,
+            "wrong": 115,
+            "unknown": 86,
+            "correct_locked": 23,
+            "known_locked": 61,
+            "locked_while_unknown": 22
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.8750000000000001,
+            "W": 0.09722222222222221,
+            "FAR": 0.5,
+            "correct": 126,
+            "wrong": 14,
+            "unknown": 360,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7121212121212124,
+            "W": 0.1098484848484849,
+            "FAR": 0.47,
+            "correct": 188,
+            "wrong": 29,
+            "unknown": 282,
+            "correct_locked": 2,
+            "known_locked": 15,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6874999999999999,
+            "W": 0.13281249999999997,
+            "FAR": 0.45416666666666666,
+            "correct": 264,
+            "wrong": 51,
+            "unknown": 218,
+            "correct_locked": 9,
+            "known_locked": 43,
+            "locked_while_unknown": 15
+          },
+          {
+            "A": 0.5865384615384617,
+            "W": 0.18589743589743593,
+            "FAR": 0.39166666666666666,
+            "correct": 366,
+            "wrong": 116,
+            "unknown": 94,
+            "correct_locked": 21,
+            "known_locked": 57,
+            "locked_while_unknown": 21
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.8055555555555557,
+            "W": 0.0625,
+            "FAR": 0.44722222222222224,
+            "correct": 116,
+            "wrong": 9,
+            "unknown": 322,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.537878787878788,
+            "W": 0.05303030303030303,
+            "FAR": 0.18666666666666665,
+            "correct": 142,
+            "wrong": 14,
+            "unknown": 112,
+            "correct_locked": 10,
+            "known_locked": 27,
+            "locked_while_unknown": 13
+          },
+          {
+            "A": 0.4791666666666667,
+            "W": 0.05729166666666665,
+            "FAR": 0.15625,
+            "correct": 184,
+            "wrong": 22,
+            "unknown": 75,
+            "correct_locked": 51,
+            "known_locked": 103,
+            "locked_while_unknown": 20
+          },
+          {
+            "A": 0.43589743589743585,
+            "W": 0.10096153846153841,
+            "FAR": 0.17500000000000004,
+            "correct": 272,
+            "wrong": 63,
+            "unknown": 42,
+            "correct_locked": 92,
+            "known_locked": 180,
+            "locked_while_unknown": 59
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.8125000000000001,
+            "W": 0.0625,
+            "FAR": 0.48055555555555557,
+            "correct": 117,
+            "wrong": 9,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5681818181818182,
+            "W": 0.04924242424242425,
+            "FAR": 0.22333333333333327,
+            "correct": 150,
+            "wrong": 13,
+            "unknown": 134,
+            "correct_locked": 11,
+            "known_locked": 27,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.5442708333333333,
+            "W": 0.07031250000000001,
+            "FAR": 0.21875000000000003,
+            "correct": 209,
+            "wrong": 27,
+            "unknown": 105,
+            "correct_locked": 43,
+            "known_locked": 98,
+            "locked_while_unknown": 21
+          },
+          {
+            "A": 0.46153846153846156,
+            "W": 0.09775641025641021,
+            "FAR": 0.1583333333333334,
+            "correct": 288,
+            "wrong": 61,
+            "unknown": 38,
+            "correct_locked": 73,
+            "known_locked": 155,
+            "locked_while_unknown": 53
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.8125000000000001,
+            "W": 0.0625,
+            "FAR": 0.48055555555555557,
+            "correct": 117,
+            "wrong": 9,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5757575757575759,
+            "W": 0.07196969696969696,
+            "FAR": 0.2816666666666667,
+            "correct": 152,
+            "wrong": 19,
+            "unknown": 169,
+            "correct_locked": 11,
+            "known_locked": 27,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.5546875,
+            "W": 0.07552083333333336,
+            "FAR": 0.27291666666666664,
+            "correct": 213,
+            "wrong": 29,
+            "unknown": 131,
+            "correct_locked": 42,
+            "known_locked": 87,
+            "locked_while_unknown": 16
+          },
+          {
+            "A": 0.4839743589743589,
+            "W": 0.11858974358974358,
+            "FAR": 0.17083333333333336,
+            "correct": 302,
+            "wrong": 74,
+            "unknown": 41,
+            "correct_locked": 67,
+            "known_locked": 142,
+            "locked_while_unknown": 45
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.8125000000000001,
+            "W": 0.0625,
+            "FAR": 0.48055555555555557,
+            "correct": 117,
+            "wrong": 9,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.590909090909091,
+            "W": 0.06818181818181818,
+            "FAR": 0.2966666666666667,
+            "correct": 156,
+            "wrong": 18,
+            "unknown": 178,
+            "correct_locked": 11,
+            "known_locked": 27,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.578125,
+            "W": 0.07812500000000003,
+            "FAR": 0.30000000000000004,
+            "correct": 222,
+            "wrong": 30,
+            "unknown": 144,
+            "correct_locked": 37,
+            "known_locked": 84,
+            "locked_while_unknown": 17
+          },
+          {
+            "A": 0.5176282051282051,
+            "W": 0.11858974358974358,
+            "FAR": 0.21666666666666665,
+            "correct": 323,
+            "wrong": 74,
+            "unknown": 52,
+            "correct_locked": 60,
+            "known_locked": 134,
+            "locked_while_unknown": 44
+          }
+        ]
+      }
+    },
+    "2021_03_23": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 144,
+          "unknown": 720,
+          "hit": 123,
+          "wrong": 21,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.8541666666666666,
+          "prior_unknown_same": 0,
+          "new": 144,
+          "correct_at_enrollment": 123,
+          "correct_lifetime": 97
+        },
+        {
+          "n": 11,
+          "known": 264,
+          "unknown": 600,
+          "hit": 188,
+          "wrong": 76,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.7121212121212124,
+          "prior_unknown_same": 30,
+          "new": 120,
+          "correct_at_enrollment": 84,
+          "correct_lifetime": 76
+        },
+        {
+          "n": 16,
+          "known": 384,
+          "unknown": 480,
+          "hit": 277,
+          "wrong": 107,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.7213541666666665,
+          "prior_unknown_same": 49,
+          "new": 120,
+          "correct_at_enrollment": 94,
+          "correct_lifetime": 83
+        },
+        {
+          "n": 26,
+          "known": 624,
+          "unknown": 240,
+          "hit": 408,
+          "wrong": 216,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.6538461538461539,
+          "prior_unknown_same": 92,
+          "new": 240,
+          "correct_at_enrollment": 149,
+          "correct_lifetime": 149
+        }
+      ],
+      "patterns": {
+        "..UK/24": 19,
+        ".UK./24": 2,
+        ".UKK/24": 4,
+        ".UUK/24": 15,
+        "U..K/24": 1,
+        "UK../24": 4,
+        "UKK./24": 4,
+        "UKKK/24": 22,
+        "UUK./24": 5,
+        "UUKK/24": 12,
+        "UUUK/24": 19
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.7083333333333336,
+            "W": 0.13194444444444442,
+            "FAR": 0.5027777777777779,
+            "correct": 102,
+            "wrong": 19,
+            "unknown": 362,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6553030303030304,
+            "W": 0.1704545454545455,
+            "FAR": 0.3783333333333333,
+            "correct": 173,
+            "wrong": 45,
+            "unknown": 227,
+            "correct_locked": 3,
+            "known_locked": 17,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6145833333333333,
+            "W": 0.14583333333333331,
+            "FAR": 0.4312500000000002,
+            "correct": 236,
+            "wrong": 56,
+            "unknown": 207,
+            "correct_locked": 12,
+            "known_locked": 47,
+            "locked_while_unknown": 18
+          },
+          {
+            "A": 0.4951923076923077,
+            "W": 0.1971153846153846,
+            "FAR": 0.4833333333333335,
+            "correct": 309,
+            "wrong": 123,
+            "unknown": 116,
+            "correct_locked": 34,
+            "known_locked": 83,
+            "locked_while_unknown": 38
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.7638888888888892,
+            "W": 0.12499999999999999,
+            "FAR": 0.5305555555555556,
+            "correct": 110,
+            "wrong": 18,
+            "unknown": 382,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6325757575757576,
+            "W": 0.143939393939394,
+            "FAR": 0.395,
+            "correct": 167,
+            "wrong": 38,
+            "unknown": 237,
+            "correct_locked": 1,
+            "known_locked": 16,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6067708333333333,
+            "W": 0.11197916666666667,
+            "FAR": 0.4312500000000002,
+            "correct": 233,
+            "wrong": 43,
+            "unknown": 207,
+            "correct_locked": 18,
+            "known_locked": 58,
+            "locked_while_unknown": 17
+          },
+          {
+            "A": 0.5128205128205129,
+            "W": 0.17788461538461545,
+            "FAR": 0.3791666666666667,
+            "correct": 320,
+            "wrong": 111,
+            "unknown": 91,
+            "correct_locked": 35,
+            "known_locked": 94,
+            "locked_while_unknown": 39
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.7638888888888892,
+            "W": 0.12499999999999999,
+            "FAR": 0.5305555555555556,
+            "correct": 110,
+            "wrong": 18,
+            "unknown": 382,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6553030303030304,
+            "W": 0.15530303030303033,
+            "FAR": 0.4483333333333333,
+            "correct": 173,
+            "wrong": 41,
+            "unknown": 269,
+            "correct_locked": 1,
+            "known_locked": 16,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6171875,
+            "W": 0.12760416666666666,
+            "FAR": 0.4750000000000001,
+            "correct": 237,
+            "wrong": 49,
+            "unknown": 228,
+            "correct_locked": 13,
+            "known_locked": 52,
+            "locked_while_unknown": 18
+          },
+          {
+            "A": 0.5224358974358974,
+            "W": 0.20352564102564108,
+            "FAR": 0.39166666666666666,
+            "correct": 326,
+            "wrong": 127,
+            "unknown": 94,
+            "correct_locked": 34,
+            "known_locked": 85,
+            "locked_while_unknown": 36
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.7638888888888892,
+            "W": 0.12499999999999999,
+            "FAR": 0.5305555555555556,
+            "correct": 110,
+            "wrong": 18,
+            "unknown": 382,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6515151515151516,
+            "W": 0.15909090909090912,
+            "FAR": 0.4666666666666666,
+            "correct": 172,
+            "wrong": 42,
+            "unknown": 280,
+            "correct_locked": 1,
+            "known_locked": 16,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.6276041666666665,
+            "W": 0.14843749999999997,
+            "FAR": 0.5,
+            "correct": 241,
+            "wrong": 57,
+            "unknown": 240,
+            "correct_locked": 14,
+            "known_locked": 52,
+            "locked_while_unknown": 18
+          },
+          {
+            "A": 0.5416666666666667,
+            "W": 0.2051282051282051,
+            "FAR": 0.43750000000000006,
+            "correct": 338,
+            "wrong": 128,
+            "unknown": 105,
+            "correct_locked": 31,
+            "known_locked": 82,
+            "locked_while_unknown": 36
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.7152777777777781,
+            "W": 0.09027777777777778,
+            "FAR": 0.5013888888888889,
+            "correct": 103,
+            "wrong": 13,
+            "unknown": 361,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.48106060606060624,
+            "W": 0.04545454545454546,
+            "FAR": 0.18166666666666673,
+            "correct": 127,
+            "wrong": 12,
+            "unknown": 109,
+            "correct_locked": 6,
+            "known_locked": 23,
+            "locked_while_unknown": 10
+          },
+          {
+            "A": 0.421875,
+            "W": 0.04427083333333333,
+            "FAR": 0.19583333333333333,
+            "correct": 162,
+            "wrong": 17,
+            "unknown": 94,
+            "correct_locked": 55,
+            "known_locked": 127,
+            "locked_while_unknown": 24
+          },
+          {
+            "A": 0.3766025641025641,
+            "W": 0.11057692307692304,
+            "FAR": 0.27083333333333337,
+            "correct": 235,
+            "wrong": 69,
+            "unknown": 65,
+            "correct_locked": 101,
+            "known_locked": 195,
+            "locked_while_unknown": 60
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.7361111111111112,
+            "W": 0.09722222222222221,
+            "FAR": 0.5041666666666668,
+            "correct": 106,
+            "wrong": 14,
+            "unknown": 363,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5037878787878788,
+            "W": 0.07575757575757576,
+            "FAR": 0.215,
+            "correct": 133,
+            "wrong": 20,
+            "unknown": 129,
+            "correct_locked": 8,
+            "known_locked": 31,
+            "locked_while_unknown": 17
+          },
+          {
+            "A": 0.4739583333333333,
+            "W": 0.04947916666666666,
+            "FAR": 0.26250000000000007,
+            "correct": 182,
+            "wrong": 19,
+            "unknown": 126,
+            "correct_locked": 49,
+            "known_locked": 114,
+            "locked_while_unknown": 30
+          },
+          {
+            "A": 0.40544871794871784,
+            "W": 0.09294871794871792,
+            "FAR": 0.2291666666666666,
+            "correct": 253,
+            "wrong": 58,
+            "unknown": 55,
+            "correct_locked": 86,
+            "known_locked": 182,
+            "locked_while_unknown": 61
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.7361111111111112,
+            "W": 0.09722222222222221,
+            "FAR": 0.5041666666666668,
+            "correct": 106,
+            "wrong": 14,
+            "unknown": 363,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5454545454545455,
+            "W": 0.09848484848484851,
+            "FAR": 0.27833333333333327,
+            "correct": 144,
+            "wrong": 26,
+            "unknown": 167,
+            "correct_locked": 8,
+            "known_locked": 31,
+            "locked_while_unknown": 17
+          },
+          {
+            "A": 0.5052083333333334,
+            "W": 0.05729166666666665,
+            "FAR": 0.3062500000000001,
+            "correct": 194,
+            "wrong": 22,
+            "unknown": 147,
+            "correct_locked": 39,
+            "known_locked": 99,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.4134615384615384,
+            "W": 0.12179487179487178,
+            "FAR": 0.2208333333333333,
+            "correct": 258,
+            "wrong": 76,
+            "unknown": 53,
+            "correct_locked": 75,
+            "known_locked": 164,
+            "locked_while_unknown": 59
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.7361111111111112,
+            "W": 0.09722222222222221,
+            "FAR": 0.5041666666666668,
+            "correct": 106,
+            "wrong": 14,
+            "unknown": 363,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5265151515151515,
+            "W": 0.1136363636363637,
+            "FAR": 0.2966666666666667,
+            "correct": 139,
+            "wrong": 30,
+            "unknown": 178,
+            "correct_locked": 8,
+            "known_locked": 31,
+            "locked_while_unknown": 17
+          },
+          {
+            "A": 0.5286458333333334,
+            "W": 0.08333333333333333,
+            "FAR": 0.34791666666666665,
+            "correct": 203,
+            "wrong": 32,
+            "unknown": 167,
+            "correct_locked": 44,
+            "known_locked": 101,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.453525641025641,
+            "W": 0.11858974358974358,
+            "FAR": 0.2624999999999999,
+            "correct": 283,
+            "wrong": 74,
+            "unknown": 63,
+            "correct_locked": 67,
+            "known_locked": 155,
+            "locked_while_unknown": 59
+          }
+        ]
+      }
+    },
+    "practical_high": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 16,
+          "unknown": 61,
+          "hit": 16,
+          "wrong": 0,
+          "known_devices": 5,
+          "unknown_devices": 26,
+          "B": 1.0,
+          "prior_unknown_same": 0,
+          "new": 16,
+          "correct_at_enrollment": 16,
+          "correct_lifetime": 13
+        },
+        {
+          "n": 11,
+          "known": 28,
+          "unknown": 49,
+          "hit": 23,
+          "wrong": 5,
+          "known_devices": 10,
+          "unknown_devices": 21,
+          "B": 0.7416666666666667,
+          "prior_unknown_same": 2,
+          "new": 12,
+          "correct_at_enrollment": 9,
+          "correct_lifetime": 9
+        },
+        {
+          "n": 16,
+          "known": 38,
+          "unknown": 39,
+          "hit": 33,
+          "wrong": 5,
+          "known_devices": 14,
+          "unknown_devices": 17,
+          "B": 0.8154761904761904,
+          "prior_unknown_same": 2,
+          "new": 10,
+          "correct_at_enrollment": 10,
+          "correct_lifetime": 8
+        },
+        {
+          "n": 26,
+          "known": 56,
+          "unknown": 21,
+          "hit": 42,
+          "wrong": 14,
+          "known_devices": 23,
+          "unknown_devices": 8,
+          "B": 0.6702898550724637,
+          "prior_unknown_same": 4,
+          "new": 18,
+          "correct_at_enrollment": 12,
+          "correct_lifetime": 12
+        }
+      ],
+      "patterns": {
+        "..UK/1": 1,
+        "..UK/2": 2,
+        "..UK/4": 1,
+        "UKK./1": 1,
+        "UKK./2": 1
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.9000000000000001,
+            "W": 0.0,
+            "FAR": 0.2916666666666667,
+            "correct": 15,
+            "wrong": 0,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7416666666666667,
+            "W": 0.075,
+            "FAR": 0.2698412698412698,
+            "correct": 23,
+            "wrong": 2,
+            "unknown": 13,
+            "correct_locked": 0,
+            "known_locked": 1,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.7457482993197279,
+            "W": 0.05357142857142857,
+            "FAR": 0.33823529411764713,
+            "correct": 30,
+            "wrong": 2,
+            "unknown": 15,
+            "correct_locked": 0,
+            "known_locked": 3,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.5020703933747412,
+            "W": 0.1956521739130435,
+            "FAR": 0.43750000000000006,
+            "correct": 34,
+            "wrong": 9,
+            "unknown": 8,
+            "correct_locked": 2,
+            "known_locked": 5,
+            "locked_while_unknown": 2
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.32371794871794873,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7416666666666667,
+            "W": 0.075,
+            "FAR": 0.36507936507936506,
+            "correct": 23,
+            "wrong": 2,
+            "unknown": 15,
+            "correct_locked": 0,
+            "known_locked": 1,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.8052721088435373,
+            "W": 0.05357142857142857,
+            "FAR": 0.4480392156862746,
+            "correct": 32,
+            "wrong": 2,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 3,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.5600414078674948,
+            "W": 0.17391304347826086,
+            "FAR": 0.45833333333333337,
+            "correct": 36,
+            "wrong": 8,
+            "unknown": 8,
+            "correct_locked": 1,
+            "known_locked": 4,
+            "locked_while_unknown": 2
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.32371794871794873,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7416666666666667,
+            "W": 0.10833333333333332,
+            "FAR": 0.30158730158730157,
+            "correct": 23,
+            "wrong": 3,
+            "unknown": 13,
+            "correct_locked": 0,
+            "known_locked": 1,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.7916666666666666,
+            "W": 0.05357142857142857,
+            "FAR": 0.4480392156862746,
+            "correct": 32,
+            "wrong": 2,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 2,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.5408902691511387,
+            "W": 0.1956521739130435,
+            "FAR": 0.37500000000000006,
+            "correct": 37,
+            "wrong": 8,
+            "unknown": 7,
+            "correct_locked": 1,
+            "known_locked": 4,
+            "locked_while_unknown": 2
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.32371794871794873,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7416666666666667,
+            "W": 0.10833333333333332,
+            "FAR": 0.40079365079365076,
+            "correct": 23,
+            "wrong": 3,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 1,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.8154761904761904,
+            "W": 0.07738095238095237,
+            "FAR": 0.4480392156862746,
+            "correct": 33,
+            "wrong": 3,
+            "unknown": 17,
+            "correct_locked": 0,
+            "known_locked": 2,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.5553830227743272,
+            "W": 0.21014492753623187,
+            "FAR": 0.42083333333333334,
+            "correct": 38,
+            "wrong": 9,
+            "unknown": 8,
+            "correct_locked": 0,
+            "known_locked": 2,
+            "locked_while_unknown": 2
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.3878205128205129,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 21,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6273809523809525,
+            "W": 0.025,
+            "FAR": 0.19444444444444442,
+            "correct": 21,
+            "wrong": 1,
+            "unknown": 9,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6147959183673469,
+            "W": 0.017857142857142856,
+            "FAR": 0.18137254901960786,
+            "correct": 27,
+            "wrong": 1,
+            "unknown": 7,
+            "correct_locked": 2,
+            "known_locked": 6,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.4285714285714285,
+            "W": 0.08695652173913043,
+            "FAR": 0.22916666666666669,
+            "correct": 31,
+            "wrong": 5,
+            "unknown": 4,
+            "correct_locked": 4,
+            "known_locked": 9,
+            "locked_while_unknown": 4
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.3653846153846154,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 19,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6273809523809525,
+            "W": 0.075,
+            "FAR": 0.27380952380952384,
+            "correct": 21,
+            "wrong": 2,
+            "unknown": 11,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6267006802721088,
+            "W": 0.05357142857142857,
+            "FAR": 0.32549019607843144,
+            "correct": 27,
+            "wrong": 2,
+            "unknown": 11,
+            "correct_locked": 2,
+            "known_locked": 5,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.4358178053830228,
+            "W": 0.17391304347826086,
+            "FAR": 0.22916666666666669,
+            "correct": 32,
+            "wrong": 8,
+            "unknown": 4,
+            "correct_locked": 5,
+            "known_locked": 8,
+            "locked_while_unknown": 2
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.3653846153846154,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 19,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6273809523809525,
+            "W": 0.10833333333333332,
+            "FAR": 0.25,
+            "correct": 21,
+            "wrong": 3,
+            "unknown": 12,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6505102040816327,
+            "W": 0.05357142857142857,
+            "FAR": 0.32549019607843144,
+            "correct": 28,
+            "wrong": 2,
+            "unknown": 11,
+            "correct_locked": 2,
+            "known_locked": 4,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5119047619047619,
+            "W": 0.15217391304347827,
+            "FAR": 0.20833333333333334,
+            "correct": 35,
+            "wrong": 7,
+            "unknown": 4,
+            "correct_locked": 4,
+            "known_locked": 7,
+            "locked_while_unknown": 2
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.3653846153846154,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 19,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6273809523809525,
+            "W": 0.10833333333333332,
+            "FAR": 0.2976190476190476,
+            "correct": 21,
+            "wrong": 3,
+            "unknown": 13,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6743197278911565,
+            "W": 0.07738095238095237,
+            "FAR": 0.38431372549019616,
+            "correct": 29,
+            "wrong": 3,
+            "unknown": 14,
+            "correct_locked": 2,
+            "known_locked": 4,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5263975155279503,
+            "W": 0.16666666666666666,
+            "FAR": 0.22916666666666669,
+            "correct": 36,
+            "wrong": 8,
+            "unknown": 4,
+            "correct_locked": 3,
+            "known_locked": 5,
+            "locked_while_unknown": 2
+          }
+        ]
+      }
+    },
+    "practical_high_urban": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 8,
+          "unknown": 66,
+          "hit": 8,
+          "wrong": 0,
+          "known_devices": 6,
+          "unknown_devices": 29,
+          "B": 1.0,
+          "prior_unknown_same": 0,
+          "new": 8,
+          "correct_at_enrollment": 8,
+          "correct_lifetime": 7
+        },
+        {
+          "n": 11,
+          "known": 14,
+          "unknown": 60,
+          "hit": 13,
+          "wrong": 1,
+          "known_devices": 10,
+          "unknown_devices": 25,
+          "B": 0.9,
+          "prior_unknown_same": 0,
+          "new": 6,
+          "correct_at_enrollment": 6,
+          "correct_lifetime": 5
+        },
+        {
+          "n": 16,
+          "known": 27,
+          "unknown": 47,
+          "hit": 24,
+          "wrong": 3,
+          "known_devices": 15,
+          "unknown_devices": 20,
+          "B": 0.8833333333333333,
+          "prior_unknown_same": 1,
+          "new": 13,
+          "correct_at_enrollment": 12,
+          "correct_lifetime": 8
+        },
+        {
+          "n": 26,
+          "known": 47,
+          "unknown": 27,
+          "hit": 35,
+          "wrong": 12,
+          "known_devices": 25,
+          "unknown_devices": 10,
+          "B": 0.8233333333333334,
+          "prior_unknown_same": 3,
+          "new": 20,
+          "correct_at_enrollment": 15,
+          "correct_lifetime": 15
+        }
+      ],
+      "patterns": {
+        "..UK/3": 2,
+        ".UK./4": 1,
+        ".UUK/3": 1
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.8333333333333334,
+            "W": 0.0,
+            "FAR": 0.3477011494252874,
+            "correct": 7,
+            "wrong": 0,
+            "unknown": 23,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8,
+            "W": 0.1,
+            "FAR": 0.30333333333333334,
+            "correct": 11,
+            "wrong": 1,
+            "unknown": 21,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8166666666666667,
+            "W": 0.06666666666666667,
+            "FAR": 0.36250000000000004,
+            "correct": 21,
+            "wrong": 1,
+            "unknown": 21,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7,
+            "W": 0.10333333333333333,
+            "FAR": 0.38333333333333336,
+            "correct": 27,
+            "wrong": 7,
+            "unknown": 14,
+            "correct_locked": 3,
+            "known_locked": 5,
+            "locked_while_unknown": 2
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.4339080459770115,
+            "correct": 8,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8,
+            "W": 0.1,
+            "FAR": 0.31999999999999995,
+            "correct": 11,
+            "wrong": 1,
+            "unknown": 24,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8166666666666667,
+            "W": 0.08333333333333333,
+            "FAR": 0.39166666666666666,
+            "correct": 21,
+            "wrong": 2,
+            "unknown": 23,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7333333333333334,
+            "W": 0.14333333333333334,
+            "FAR": 0.33333333333333337,
+            "correct": 29,
+            "wrong": 10,
+            "unknown": 13,
+            "correct_locked": 2,
+            "known_locked": 3,
+            "locked_while_unknown": 1
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.4339080459770115,
+            "correct": 8,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.85,
+            "W": 0.1,
+            "FAR": 0.38,
+            "correct": 12,
+            "wrong": 1,
+            "unknown": 26,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8333333333333334,
+            "W": 0.08333333333333333,
+            "FAR": 0.4833333333333334,
+            "correct": 22,
+            "wrong": 2,
+            "unknown": 26,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7433333333333334,
+            "W": 0.14333333333333334,
+            "FAR": 0.33333333333333337,
+            "correct": 30,
+            "wrong": 10,
+            "unknown": 13,
+            "correct_locked": 1,
+            "known_locked": 2,
+            "locked_while_unknown": 1
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 1.0,
+            "W": 0.0,
+            "FAR": 0.4339080459770115,
+            "correct": 8,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.85,
+            "W": 0.1,
+            "FAR": 0.4033333333333334,
+            "correct": 12,
+            "wrong": 1,
+            "unknown": 28,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.85,
+            "W": 0.08333333333333333,
+            "FAR": 0.5208333333333335,
+            "correct": 23,
+            "wrong": 2,
+            "unknown": 28,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7733333333333334,
+            "W": 0.14333333333333334,
+            "FAR": 0.35833333333333334,
+            "correct": 32,
+            "wrong": 10,
+            "unknown": 14,
+            "correct_locked": 1,
+            "known_locked": 2,
+            "locked_while_unknown": 1
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.75,
+            "W": 0.0,
+            "FAR": 0.41954022988505746,
+            "correct": 6,
+            "wrong": 0,
+            "unknown": 28,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.65,
+            "W": 0.0,
+            "FAR": 0.10666666666666666,
+            "correct": 9,
+            "wrong": 0,
+            "unknown": 8,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5833333333333334,
+            "W": 0.06666666666666667,
+            "FAR": 0.1916666666666667,
+            "correct": 13,
+            "wrong": 1,
+            "unknown": 12,
+            "correct_locked": 3,
+            "known_locked": 4,
+            "locked_while_unknown": 1
+          },
+          {
+            "A": 0.5333333333333334,
+            "W": 0.07333333333333335,
+            "FAR": 0.26666666666666666,
+            "correct": 20,
+            "wrong": 4,
+            "unknown": 9,
+            "correct_locked": 8,
+            "known_locked": 10,
+            "locked_while_unknown": 2
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.4166666666666667,
+            "correct": 7,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.75,
+            "W": 0.1,
+            "FAR": 0.21666666666666665,
+            "correct": 10,
+            "wrong": 1,
+            "unknown": 16,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7666666666666667,
+            "W": 0.08333333333333333,
+            "FAR": 0.25833333333333336,
+            "correct": 20,
+            "wrong": 2,
+            "unknown": 16,
+            "correct_locked": 2,
+            "known_locked": 2,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5966666666666667,
+            "W": 0.11000000000000001,
+            "FAR": 0.19999999999999998,
+            "correct": 24,
+            "wrong": 7,
+            "unknown": 8,
+            "correct_locked": 3,
+            "known_locked": 5,
+            "locked_while_unknown": 2
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.4166666666666667,
+            "correct": 7,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7,
+            "W": 0.1,
+            "FAR": 0.2766666666666666,
+            "correct": 10,
+            "wrong": 1,
+            "unknown": 18,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6833333333333333,
+            "W": 0.08333333333333333,
+            "FAR": 0.39166666666666666,
+            "correct": 18,
+            "wrong": 2,
+            "unknown": 20,
+            "correct_locked": 3,
+            "known_locked": 3,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5700000000000001,
+            "W": 0.12333333333333334,
+            "FAR": 0.16666666666666666,
+            "correct": 24,
+            "wrong": 8,
+            "unknown": 7,
+            "correct_locked": 5,
+            "known_locked": 6,
+            "locked_while_unknown": 1
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.4166666666666667,
+            "correct": 7,
+            "wrong": 0,
+            "unknown": 30,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8,
+            "W": 0.1,
+            "FAR": 0.30666666666666664,
+            "correct": 11,
+            "wrong": 1,
+            "unknown": 21,
+            "correct_locked": 1,
+            "known_locked": 1,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.75,
+            "W": 0.11666666666666667,
+            "FAR": 0.4250000000000001,
+            "correct": 19,
+            "wrong": 3,
+            "unknown": 22,
+            "correct_locked": 2,
+            "known_locked": 2,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6400000000000001,
+            "W": 0.12333333333333334,
+            "FAR": 0.21666666666666665,
+            "correct": 27,
+            "wrong": 8,
+            "unknown": 9,
+            "correct_locked": 4,
+            "known_locked": 5,
+            "locked_while_unknown": 1
+          }
+        ]
+      }
+    },
+    "practical_low_suburban": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 117,
+          "unknown": 533,
+          "hit": 110,
+          "wrong": 7,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.9292328042328042,
+          "prior_unknown_same": 0,
+          "new": 117,
+          "correct_at_enrollment": 110,
+          "correct_lifetime": 92
+        },
+        {
+          "n": 11,
+          "known": 210,
+          "unknown": 440,
+          "hit": 168,
+          "wrong": 42,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.8026672825013786,
+          "prior_unknown_same": 21,
+          "new": 93,
+          "correct_at_enrollment": 67,
+          "correct_lifetime": 66
+        },
+        {
+          "n": 16,
+          "known": 278,
+          "unknown": 372,
+          "hit": 225,
+          "wrong": 53,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.8238559487486833,
+          "prior_unknown_same": 21,
+          "new": 68,
+          "correct_at_enrollment": 63,
+          "correct_lifetime": 57
+        },
+        {
+          "n": 26,
+          "known": 470,
+          "unknown": 180,
+          "hit": 361,
+          "wrong": 109,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.7749173462031467,
+          "prior_unknown_same": 43,
+          "new": 192,
+          "correct_at_enrollment": 146,
+          "correct_lifetime": 146
+        }
+      ],
+      "patterns": {
+        "..UK/18": 1,
+        "..UK/20": 7,
+        "..UK/21": 1,
+        "..UK/25": 1,
+        ".UUK/17": 1,
+        ".UUK/18": 3,
+        ".UUK/20": 5,
+        ".UUK/21": 3,
+        "UK../16": 1,
+        "UK../19": 1,
+        "UK../23": 1,
+        "UKK./19": 5,
+        "UKK./23": 1,
+        "UKKK/16": 1,
+        "UKKK/19": 9,
+        "UKKK/23": 2,
+        "UUK./12": 1,
+        "UUKK/12": 1,
+        "UUKK/16": 1,
+        "UUUK/16": 2,
+        "UUUK/17": 1,
+        "UUUK/20": 1,
+        "UUUK/21": 1,
+        "UUUK/25": 2
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.8181216931216929,
+            "W": 0.04695767195767195,
+            "FAR": 0.3503386669329932,
+            "correct": 94,
+            "wrong": 5,
+            "unknown": 187,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7410896870363153,
+            "W": 0.06320911798600584,
+            "FAR": 0.3147312605179478,
+            "correct": 153,
+            "wrong": 14,
+            "unknown": 138,
+            "correct_locked": 7,
+            "known_locked": 18,
+            "locked_while_unknown": 10
+          },
+          {
+            "A": 0.6950036518377227,
+            "W": 0.06038335194871236,
+            "FAR": 0.3141901511800892,
+            "correct": 191,
+            "wrong": 18,
+            "unknown": 117,
+            "correct_locked": 9,
+            "known_locked": 34,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.588544675275587,
+            "W": 0.09102806651029828,
+            "FAR": 0.36005316321105796,
+            "correct": 275,
+            "wrong": 43,
+            "unknown": 67,
+            "correct_locked": 27,
+            "known_locked": 54,
+            "locked_while_unknown": 17
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.8736772486772486,
+            "W": 0.04695767195767195,
+            "FAR": 0.3888100047925731,
+            "correct": 102,
+            "wrong": 5,
+            "unknown": 206,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7624219353506606,
+            "W": 0.07907264042847566,
+            "FAR": 0.34774594689795923,
+            "correct": 159,
+            "wrong": 17,
+            "unknown": 149,
+            "correct_locked": 2,
+            "known_locked": 12,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.7113592325315388,
+            "W": 0.06266770867385857,
+            "FAR": 0.37025642258498287,
+            "correct": 194,
+            "wrong": 18,
+            "unknown": 134,
+            "correct_locked": 6,
+            "known_locked": 29,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6155449505593561,
+            "W": 0.11319488532959386,
+            "FAR": 0.3248428837244626,
+            "correct": 287,
+            "wrong": 55,
+            "unknown": 59,
+            "correct_locked": 25,
+            "known_locked": 50,
+            "locked_while_unknown": 15
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.8736772486772486,
+            "W": 0.04695767195767195,
+            "FAR": 0.3888100047925731,
+            "correct": 102,
+            "wrong": 5,
+            "unknown": 206,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.761323999470116,
+            "W": 0.07626588704963991,
+            "FAR": 0.3757440651196069,
+            "correct": 159,
+            "wrong": 17,
+            "unknown": 163,
+            "correct_locked": 2,
+            "known_locked": 12,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.7450105902318095,
+            "W": 0.0692466560422796,
+            "FAR": 0.3906026792694749,
+            "correct": 203,
+            "wrong": 20,
+            "unknown": 142,
+            "correct_locked": 6,
+            "known_locked": 29,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6369528666972546,
+            "W": 0.12794574285105156,
+            "FAR": 0.32810207336523123,
+            "correct": 298,
+            "wrong": 62,
+            "unknown": 60,
+            "correct_locked": 17,
+            "known_locked": 39,
+            "locked_while_unknown": 15
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.8736772486772486,
+            "W": 0.04695767195767195,
+            "FAR": 0.3888100047925731,
+            "correct": 102,
+            "wrong": 5,
+            "unknown": 206,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.761323999470116,
+            "W": 0.08005376583751869,
+            "FAR": 0.397366165241707,
+            "correct": 159,
+            "wrong": 18,
+            "unknown": 172,
+            "correct_locked": 2,
+            "known_locked": 12,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.7498182825395018,
+            "W": 0.08158218235806909,
+            "FAR": 0.424838790380586,
+            "correct": 204,
+            "wrong": 25,
+            "unknown": 155,
+            "correct_locked": 6,
+            "known_locked": 28,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6533030684278912,
+            "W": 0.1304411640964728,
+            "FAR": 0.39865762892078677,
+            "correct": 305,
+            "wrong": 63,
+            "unknown": 73,
+            "correct_locked": 16,
+            "known_locked": 37,
+            "locked_while_unknown": 14
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.8630291005291004,
+            "W": 0.0400132275132275,
+            "FAR": 0.3754873490329137,
+            "correct": 101,
+            "wrong": 4,
+            "unknown": 200,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6380102536819457,
+            "W": 0.024535771246297564,
+            "FAR": 0.116428428262484,
+            "correct": 132,
+            "wrong": 5,
+            "unknown": 51,
+            "correct_locked": 3,
+            "known_locked": 14,
+            "locked_while_unknown": 10
+          },
+          {
+            "A": 0.5776136453892124,
+            "W": 0.026726973684210526,
+            "FAR": 0.14650438373116387,
+            "correct": 159,
+            "wrong": 8,
+            "unknown": 54,
+            "correct_locked": 30,
+            "known_locked": 63,
+            "locked_while_unknown": 8
+          },
+          {
+            "A": 0.484206167039774,
+            "W": 0.057961876089988894,
+            "FAR": 0.17200862003493583,
+            "correct": 229,
+            "wrong": 28,
+            "unknown": 32,
+            "correct_locked": 60,
+            "known_locked": 105,
+            "locked_while_unknown": 30
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.8815476190476189,
+            "W": 0.0281084656084656,
+            "FAR": 0.4241806286510486,
+            "correct": 104,
+            "wrong": 3,
+            "unknown": 224,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6822884392644791,
+            "W": 0.053294674433118375,
+            "FAR": 0.20000932620870696,
+            "correct": 142,
+            "wrong": 12,
+            "unknown": 87,
+            "correct_locked": 3,
+            "known_locked": 14,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6320065539601101,
+            "W": 0.04575467200610221,
+            "FAR": 0.24975727922748048,
+            "correct": 173,
+            "wrong": 15,
+            "unknown": 90,
+            "correct_locked": 21,
+            "known_locked": 49,
+            "locked_while_unknown": 8
+          },
+          {
+            "A": 0.5324205986832828,
+            "W": 0.08093503768931148,
+            "FAR": 0.1989554378370168,
+            "correct": 249,
+            "wrong": 40,
+            "unknown": 36,
+            "correct_locked": 47,
+            "known_locked": 87,
+            "locked_while_unknown": 24
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.8815476190476189,
+            "W": 0.0281084656084656,
+            "FAR": 0.4241806286510486,
+            "correct": 104,
+            "wrong": 3,
+            "unknown": 224,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6878126252234477,
+            "W": 0.05807936342833367,
+            "FAR": 0.23655827725765805,
+            "correct": 144,
+            "wrong": 13,
+            "unknown": 103,
+            "correct_locked": 3,
+            "known_locked": 14,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6699981894381587,
+            "W": 0.045137895690312735,
+            "FAR": 0.2702328861369109,
+            "correct": 183,
+            "wrong": 14,
+            "unknown": 98,
+            "correct_locked": 19,
+            "known_locked": 46,
+            "locked_while_unknown": 8
+          },
+          {
+            "A": 0.5469679046136303,
+            "W": 0.10154209704725095,
+            "FAR": 0.19043831168831168,
+            "correct": 255,
+            "wrong": 48,
+            "unknown": 35,
+            "correct_locked": 38,
+            "known_locked": 74,
+            "locked_while_unknown": 22
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.8815476190476189,
+            "W": 0.0281084656084656,
+            "FAR": 0.4241806286510486,
+            "correct": 104,
+            "wrong": 3,
+            "unknown": 224,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6899771273879499,
+            "W": 0.06186724221621247,
+            "FAR": 0.28019380839318925,
+            "correct": 144,
+            "wrong": 14,
+            "unknown": 122,
+            "correct_locked": 3,
+            "known_locked": 14,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.6957966097678289,
+            "W": 0.06076289569031274,
+            "FAR": 0.34427058454960935,
+            "correct": 189,
+            "wrong": 20,
+            "unknown": 125,
+            "correct_locked": 19,
+            "known_locked": 45,
+            "locked_while_unknown": 8
+          },
+          {
+            "A": 0.6033502648212412,
+            "W": 0.10300630313102224,
+            "FAR": 0.26369227994227995,
+            "correct": 281,
+            "wrong": 49,
+            "unknown": 48,
+            "correct_locked": 32,
+            "known_locked": 66,
+            "locked_while_unknown": 21
+          }
+        ]
+      }
+    },
+    "practical_low_urban": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 106,
+          "unknown": 555,
+          "hit": 79,
+          "wrong": 27,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.7574645398174807,
+          "prior_unknown_same": 0,
+          "new": 106,
+          "correct_at_enrollment": 79,
+          "correct_lifetime": 64
+        },
+        {
+          "n": 11,
+          "known": 200,
+          "unknown": 461,
+          "hit": 127,
+          "wrong": 73,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.6438991470267855,
+          "prior_unknown_same": 29,
+          "new": 94,
+          "correct_at_enrollment": 55,
+          "correct_lifetime": 47
+        },
+        {
+          "n": 16,
+          "known": 308,
+          "unknown": 353,
+          "hit": 195,
+          "wrong": 113,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.6368308404524164,
+          "prior_unknown_same": 56,
+          "new": 108,
+          "correct_at_enrollment": 72,
+          "correct_lifetime": 67
+        },
+        {
+          "n": 26,
+          "known": 487,
+          "unknown": 174,
+          "hit": 265,
+          "wrong": 222,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.5398270780425692,
+          "prior_unknown_same": 105,
+          "new": 179,
+          "correct_at_enrollment": 83,
+          "correct_lifetime": 83
+        }
+      ],
+      "patterns": {
+        "..UK/14": 3,
+        "..UK/16": 8,
+        "..UK/17": 2,
+        "..UK/19": 4,
+        "..UK/23": 1,
+        ".UK./22": 1,
+        ".UK./23": 1,
+        ".UK./26": 1,
+        ".UKK/18": 2,
+        ".UKK/19": 3,
+        ".UKK/22": 2,
+        ".UKK/23": 2,
+        ".UKK/26": 1,
+        ".UUK/14": 1,
+        ".UUK/16": 7,
+        ".UUK/19": 1,
+        ".UUK/23": 2,
+        "U..K/23": 1,
+        "U.UK/16": 1,
+        "UK../17": 1,
+        "UK../19": 3,
+        "UK../24": 2,
+        "UKK./17": 3,
+        "UKK./18": 1,
+        "UKK./19": 2,
+        "UKKK/16": 1,
+        "UKKK/17": 2,
+        "UKKK/18": 2,
+        "UKKK/19": 9,
+        "UKKK/24": 3,
+        "UUK./18": 1,
+        "UUK./22": 1,
+        "UUK./23": 5,
+        "UUKK/18": 5,
+        "UUKK/19": 1,
+        "UUKK/22": 3,
+        "UUKK/23": 3,
+        "UUKK/26": 1,
+        "UUUK/14": 2,
+        "UUUK/16": 12,
+        "UUUK/17": 4,
+        "UUUK/19": 5,
+        "UUUK/23": 11
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.6685756509285921,
+            "W": 0.22515578103813397,
+            "FAR": 0.6694541927514064,
+            "correct": 71,
+            "wrong": 25,
+            "unknown": 372,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5855183121753625,
+            "W": 0.251876474371549,
+            "FAR": 0.5617616547165613,
+            "correct": 116,
+            "wrong": 51,
+            "unknown": 260,
+            "correct_locked": 1,
+            "known_locked": 9,
+            "locked_while_unknown": 6
+          },
+          {
+            "A": 0.5432838495293276,
+            "W": 0.23988870307688456,
+            "FAR": 0.5760501600745913,
+            "correct": 166,
+            "wrong": 75,
+            "unknown": 203,
+            "correct_locked": 10,
+            "known_locked": 38,
+            "locked_while_unknown": 14
+          },
+          {
+            "A": 0.4168102550586863,
+            "W": 0.3147464186002736,
+            "FAR": 0.5794804499280202,
+            "correct": 203,
+            "wrong": 152,
+            "unknown": 100,
+            "correct_locked": 24,
+            "known_locked": 64,
+            "locked_while_unknown": 26
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.7019089842619254,
+            "W": 0.2175800234623764,
+            "FAR": 0.6973088412935634,
+            "correct": 74,
+            "wrong": 24,
+            "unknown": 388,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5270331624468974,
+            "W": 0.189497636085027,
+            "FAR": 0.5075693840865465,
+            "correct": 105,
+            "wrong": 39,
+            "unknown": 236,
+            "correct_locked": 1,
+            "known_locked": 11,
+            "locked_while_unknown": 7
+          },
+          {
+            "A": 0.518113530150396,
+            "W": 0.1855925618835331,
+            "FAR": 0.45878088137502254,
+            "correct": 161,
+            "wrong": 57,
+            "unknown": 163,
+            "correct_locked": 21,
+            "known_locked": 59,
+            "locked_while_unknown": 15
+          },
+          {
+            "A": 0.3969324293392783,
+            "W": 0.2423711125369517,
+            "FAR": 0.39708842734418176,
+            "correct": 196,
+            "wrong": 117,
+            "unknown": 69,
+            "correct_locked": 28,
+            "known_locked": 87,
+            "locked_while_unknown": 36
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.7019089842619254,
+            "W": 0.2175800234623764,
+            "FAR": 0.6973088412935634,
+            "correct": 74,
+            "wrong": 24,
+            "unknown": 388,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5573847552984901,
+            "W": 0.20539343619135345,
+            "FAR": 0.5790227030937087,
+            "correct": 111,
+            "wrong": 42,
+            "unknown": 268,
+            "correct_locked": 1,
+            "known_locked": 11,
+            "locked_while_unknown": 7
+          },
+          {
+            "A": 0.5110207171186526,
+            "W": 0.20710362843136434,
+            "FAR": 0.5265895191615342,
+            "correct": 158,
+            "wrong": 64,
+            "unknown": 186,
+            "correct_locked": 15,
+            "known_locked": 51,
+            "locked_while_unknown": 15
+          },
+          {
+            "A": 0.4105222942163285,
+            "W": 0.2776990959239968,
+            "FAR": 0.4461575466306923,
+            "correct": 201,
+            "wrong": 134,
+            "unknown": 78,
+            "correct_locked": 32,
+            "known_locked": 80,
+            "locked_while_unknown": 30
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.7019089842619254,
+            "W": 0.2175800234623764,
+            "FAR": 0.6973088412935634,
+            "correct": 74,
+            "wrong": 24,
+            "unknown": 388,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5639949751440042,
+            "W": 0.21044394124185847,
+            "FAR": 0.5736295407005462,
+            "correct": 112,
+            "wrong": 43,
+            "unknown": 266,
+            "correct_locked": 1,
+            "known_locked": 11,
+            "locked_while_unknown": 7
+          },
+          {
+            "A": 0.5198144973118894,
+            "W": 0.21195560211557488,
+            "FAR": 0.5289658484117699,
+            "correct": 161,
+            "wrong": 65,
+            "unknown": 186,
+            "correct_locked": 14,
+            "known_locked": 50,
+            "locked_while_unknown": 16
+          },
+          {
+            "A": 0.42295798037997273,
+            "W": 0.2762697234276906,
+            "FAR": 0.453619675294867,
+            "correct": 208,
+            "wrong": 133,
+            "unknown": 79,
+            "correct_locked": 29,
+            "known_locked": 78,
+            "locked_while_unknown": 30
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.6098399421928833,
+            "W": 0.15484863720157838,
+            "FAR": 0.6115005762323704,
+            "correct": 65,
+            "wrong": 17,
+            "unknown": 339,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.3334019441639762,
+            "W": 0.09182015056276244,
+            "FAR": 0.2646665594318038,
+            "correct": 66,
+            "wrong": 19,
+            "unknown": 123,
+            "correct_locked": 8,
+            "known_locked": 25,
+            "locked_while_unknown": 9
+          },
+          {
+            "A": 0.2757428466057656,
+            "W": 0.07732367112825032,
+            "FAR": 0.21769673842370363,
+            "correct": 86,
+            "wrong": 25,
+            "unknown": 76,
+            "correct_locked": 57,
+            "known_locked": 124,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.2579798717475131,
+            "W": 0.16572699715185762,
+            "FAR": 0.28382947827960614,
+            "correct": 127,
+            "wrong": 80,
+            "unknown": 50,
+            "correct_locked": 95,
+            "known_locked": 201,
+            "locked_while_unknown": 68
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.5926286132168483,
+            "W": 0.16777198836022367,
+            "FAR": 0.6247002264622401,
+            "correct": 63,
+            "wrong": 19,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.327336849128293,
+            "W": 0.08053323837872108,
+            "FAR": 0.23867857539926463,
+            "correct": 65,
+            "wrong": 16,
+            "unknown": 111,
+            "correct_locked": 12,
+            "known_locked": 30,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.3288806443753484,
+            "W": 0.07461763266085855,
+            "FAR": 0.2291958609266625,
+            "correct": 103,
+            "wrong": 22,
+            "unknown": 80,
+            "correct_locked": 57,
+            "known_locked": 129,
+            "locked_while_unknown": 34
+          },
+          {
+            "A": 0.2634485553163784,
+            "W": 0.11298229615466122,
+            "FAR": 0.1967309175621196,
+            "correct": 129,
+            "wrong": 53,
+            "unknown": 34,
+            "correct_locked": 83,
+            "known_locked": 192,
+            "locked_while_unknown": 70
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.5926286132168483,
+            "W": 0.16777198836022367,
+            "FAR": 0.6247002264622401,
+            "correct": 63,
+            "wrong": 19,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.3838208063475443,
+            "W": 0.12043404065990612,
+            "FAR": 0.3285700457392476,
+            "correct": 77,
+            "wrong": 25,
+            "unknown": 153,
+            "correct_locked": 12,
+            "known_locked": 30,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.3528847279475098,
+            "W": 0.085756028256491,
+            "FAR": 0.3008663554461273,
+            "correct": 110,
+            "wrong": 26,
+            "unknown": 105,
+            "correct_locked": 46,
+            "known_locked": 107,
+            "locked_while_unknown": 29
+          },
+          {
+            "A": 0.2853806038208121,
+            "W": 0.14564604033570508,
+            "FAR": 0.21325243809898545,
+            "correct": 139,
+            "wrong": 70,
+            "unknown": 37,
+            "correct_locked": 74,
+            "known_locked": 176,
+            "locked_while_unknown": 63
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.5926286132168483,
+            "W": 0.16777198836022367,
+            "FAR": 0.6247002264622401,
+            "correct": 63,
+            "wrong": 19,
+            "unknown": 346,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.37368266017998636,
+            "W": 0.13104010126596674,
+            "FAR": 0.3208515262724443,
+            "correct": 74,
+            "wrong": 26,
+            "unknown": 150,
+            "correct_locked": 12,
+            "known_locked": 30,
+            "locked_while_unknown": 12
+          },
+          {
+            "A": 0.3733068321292048,
+            "W": 0.09452642452688727,
+            "FAR": 0.2896993258812649,
+            "correct": 117,
+            "wrong": 28,
+            "unknown": 102,
+            "correct_locked": 48,
+            "known_locked": 110,
+            "locked_while_unknown": 30
+          },
+          {
+            "A": 0.3137486980557148,
+            "W": 0.14122469975545762,
+            "FAR": 0.2304635120491898,
+            "correct": 154,
+            "wrong": 67,
+            "unknown": 41,
+            "correct_locked": 69,
+            "known_locked": 171,
+            "locked_while_unknown": 63
+          }
+        ]
+      }
+    },
+    "practical_mid": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 18,
+          "unknown": 111,
+          "hit": 18,
+          "wrong": 0,
+          "known_devices": 6,
+          "unknown_devices": 29,
+          "B": 1.0,
+          "prior_unknown_same": 0,
+          "new": 18,
+          "correct_at_enrollment": 18,
+          "correct_lifetime": 16
+        },
+        {
+          "n": 11,
+          "known": 36,
+          "unknown": 93,
+          "hit": 29,
+          "wrong": 7,
+          "known_devices": 11,
+          "unknown_devices": 24,
+          "B": 0.8181818181818182,
+          "prior_unknown_same": 5,
+          "new": 18,
+          "correct_at_enrollment": 13,
+          "correct_lifetime": 13
+        },
+        {
+          "n": 16,
+          "known": 53,
+          "unknown": 76,
+          "hit": 45,
+          "wrong": 8,
+          "known_devices": 16,
+          "unknown_devices": 19,
+          "B": 0.8541666666666667,
+          "prior_unknown_same": 5,
+          "new": 17,
+          "correct_at_enrollment": 16,
+          "correct_lifetime": 15
+        },
+        {
+          "n": 26,
+          "known": 88,
+          "unknown": 41,
+          "hit": 74,
+          "wrong": 14,
+          "known_devices": 26,
+          "unknown_devices": 9,
+          "B": 0.847069597069597,
+          "prior_unknown_same": 6,
+          "new": 35,
+          "correct_at_enrollment": 30,
+          "correct_lifetime": 30
+        }
+      ],
+      "patterns": {
+        "..UK/3": 2,
+        "UK../5": 1,
+        "UKK./5": 2,
+        "UKKK/5": 2,
+        "UUKK/3": 1,
+        "UUUK/4": 1
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.8333333333333334,
+            "W": 0.0,
+            "FAR": 0.2659003831417625,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 36,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8181818181818182,
+            "W": 0.09090909090909091,
+            "FAR": 0.26306216931216936,
+            "correct": 29,
+            "wrong": 2,
+            "unknown": 26,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7552083333333334,
+            "W": 0.03125000000000001,
+            "FAR": 0.2994569757727653,
+            "correct": 41,
+            "wrong": 1,
+            "unknown": 26,
+            "correct_locked": 0,
+            "known_locked": 5,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7037545787545787,
+            "W": 0.075,
+            "FAR": 0.3067901234567901,
+            "correct": 65,
+            "wrong": 6,
+            "unknown": 13,
+            "correct_locked": 3,
+            "known_locked": 7,
+            "locked_while_unknown": 4
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33897099069512865,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 41,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8181818181818182,
+            "W": 0.09090909090909091,
+            "FAR": 0.33201058201058203,
+            "correct": 29,
+            "wrong": 2,
+            "unknown": 35,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.8072916666666669,
+            "W": 0.06458333333333334,
+            "FAR": 0.3351712614870511,
+            "correct": 43,
+            "wrong": 3,
+            "unknown": 31,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.7477106227106227,
+            "W": 0.11254578754578756,
+            "FAR": 0.27901234567901234,
+            "correct": 68,
+            "wrong": 9,
+            "unknown": 12,
+            "correct_locked": 2,
+            "known_locked": 5,
+            "locked_while_unknown": 3
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33897099069512865,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 41,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8181818181818182,
+            "W": 0.09090909090909091,
+            "FAR": 0.3528439153439154,
+            "correct": 29,
+            "wrong": 2,
+            "unknown": 36,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7916666666666669,
+            "W": 0.06458333333333334,
+            "FAR": 0.36461988304093573,
+            "correct": 42,
+            "wrong": 3,
+            "unknown": 34,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.7037545787545789,
+            "W": 0.11254578754578756,
+            "FAR": 0.27901234567901234,
+            "correct": 64,
+            "wrong": 9,
+            "unknown": 12,
+            "correct_locked": 3,
+            "known_locked": 6,
+            "locked_while_unknown": 3
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33897099069512865,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 41,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.8181818181818182,
+            "W": 0.09090909090909091,
+            "FAR": 0.3632605820105821,
+            "correct": 29,
+            "wrong": 2,
+            "unknown": 37,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7916666666666669,
+            "W": 0.09583333333333334,
+            "FAR": 0.43040935672514635,
+            "correct": 42,
+            "wrong": 4,
+            "unknown": 37,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.7092490842490842,
+            "W": 0.10100732600732601,
+            "FAR": 0.3067901234567901,
+            "correct": 65,
+            "wrong": 9,
+            "unknown": 13,
+            "correct_locked": 3,
+            "known_locked": 6,
+            "locked_while_unknown": 3
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.8333333333333334,
+            "W": 0.0,
+            "FAR": 0.36819923371647506,
+            "correct": 16,
+            "wrong": 0,
+            "unknown": 42,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7142857142857143,
+            "W": 0.0,
+            "FAR": 0.08697089947089948,
+            "correct": 24,
+            "wrong": 0,
+            "unknown": 9,
+            "correct_locked": 0,
+            "known_locked": 2,
+            "locked_while_unknown": 2
+          },
+          {
+            "A": 0.6785714285714286,
+            "W": 0.0,
+            "FAR": 0.12067669172932333,
+            "correct": 36,
+            "wrong": 0,
+            "unknown": 10,
+            "correct_locked": 5,
+            "known_locked": 12,
+            "locked_while_unknown": 2
+          },
+          {
+            "A": 0.63003663003663,
+            "W": 0.059981684981684984,
+            "FAR": 0.29444444444444445,
+            "correct": 58,
+            "wrong": 5,
+            "unknown": 8,
+            "correct_locked": 8,
+            "known_locked": 13,
+            "locked_while_unknown": 3
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33494800218938153,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 40,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.75,
+            "W": 0.045454545454545456,
+            "FAR": 0.21494708994709003,
+            "correct": 26,
+            "wrong": 1,
+            "unknown": 22,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7202380952380953,
+            "W": 0.043750000000000004,
+            "FAR": 0.22406015037593985,
+            "correct": 37,
+            "wrong": 2,
+            "unknown": 21,
+            "correct_locked": 3,
+            "known_locked": 8,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.674908424908425,
+            "W": 0.0728021978021978,
+            "FAR": 0.29444444444444445,
+            "correct": 61,
+            "wrong": 6,
+            "unknown": 8,
+            "correct_locked": 8,
+            "known_locked": 12,
+            "locked_while_unknown": 3
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33494800218938153,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 40,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7142857142857143,
+            "W": 0.045454545454545456,
+            "FAR": 0.2566137566137566,
+            "correct": 24,
+            "wrong": 1,
+            "unknown": 26,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7410714285714286,
+            "W": 0.043750000000000004,
+            "FAR": 0.3061403508771931,
+            "correct": 38,
+            "wrong": 2,
+            "unknown": 28,
+            "correct_locked": 5,
+            "known_locked": 10,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6556776556776556,
+            "W": 0.0728021978021978,
+            "FAR": 0.2111111111111111,
+            "correct": 60,
+            "wrong": 6,
+            "unknown": 8,
+            "correct_locked": 7,
+            "known_locked": 11,
+            "locked_while_unknown": 3
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.9166666666666666,
+            "W": 0.0,
+            "FAR": 0.33494800218938153,
+            "correct": 17,
+            "wrong": 0,
+            "unknown": 40,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.7272727272727273,
+            "W": 0.09090909090909091,
+            "FAR": 0.26355820105820105,
+            "correct": 25,
+            "wrong": 2,
+            "unknown": 25,
+            "correct_locked": 0,
+            "known_locked": 4,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.7514880952380953,
+            "W": 0.07500000000000001,
+            "FAR": 0.35000000000000014,
+            "correct": 39,
+            "wrong": 3,
+            "unknown": 29,
+            "correct_locked": 4,
+            "known_locked": 8,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6877289377289377,
+            "W": 0.0728021978021978,
+            "FAR": 0.3222222222222222,
+            "correct": 62,
+            "wrong": 6,
+            "unknown": 9,
+            "correct_locked": 6,
+            "known_locked": 10,
+            "locked_while_unknown": 3
+          }
+        ]
+      }
+    },
+    "practical_mid_urban": {
+      "stages": [
+        {
+          "n": 6,
+          "known": 23,
+          "unknown": 114,
+          "hit": 20,
+          "wrong": 3,
+          "known_devices": 6,
+          "unknown_devices": 30,
+          "B": 0.8777777777777779,
+          "prior_unknown_same": 0,
+          "new": 23,
+          "correct_at_enrollment": 20,
+          "correct_lifetime": 15
+        },
+        {
+          "n": 11,
+          "known": 40,
+          "unknown": 97,
+          "hit": 29,
+          "wrong": 11,
+          "known_devices": 11,
+          "unknown_devices": 25,
+          "B": 0.743939393939394,
+          "prior_unknown_same": 6,
+          "new": 17,
+          "correct_at_enrollment": 11,
+          "correct_lifetime": 10
+        },
+        {
+          "n": 16,
+          "known": 64,
+          "unknown": 73,
+          "hit": 45,
+          "wrong": 19,
+          "known_devices": 16,
+          "unknown_devices": 20,
+          "B": 0.7229166666666665,
+          "prior_unknown_same": 10,
+          "new": 24,
+          "correct_at_enrollment": 19,
+          "correct_lifetime": 18
+        },
+        {
+          "n": 26,
+          "known": 100,
+          "unknown": 37,
+          "hit": 65,
+          "wrong": 35,
+          "known_devices": 26,
+          "unknown_devices": 10,
+          "B": 0.6730769230769231,
+          "prior_unknown_same": 19,
+          "new": 36,
+          "correct_at_enrollment": 22,
+          "correct_lifetime": 22
+        }
+      ],
+      "patterns": {
+        "..UK/3": 2,
+        "..UK/5": 2,
+        ".UK./6": 1,
+        ".UUK/4": 1,
+        "UKK./4": 1,
+        "UKKK/4": 5,
+        "UUKK/5": 1,
+        "UUKK/6": 2,
+        "UUUK/4": 2,
+        "UUUK/5": 4
+      },
+      "decisions": {
+        "locked_clipped": [
+          {
+            "A": 0.711111111111111,
+            "W": 0.12222222222222225,
+            "FAR": 0.4883333333333333,
+            "correct": 16,
+            "wrong": 3,
+            "unknown": 55,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.593939393939394,
+            "W": 0.14696969696969694,
+            "FAR": 0.3786666666666666,
+            "correct": 23,
+            "wrong": 6,
+            "unknown": 37,
+            "correct_locked": 3,
+            "known_locked": 6,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6041666666666665,
+            "W": 0.10104166666666665,
+            "FAR": 0.4841666666666667,
+            "correct": 38,
+            "wrong": 7,
+            "unknown": 34,
+            "correct_locked": 3,
+            "known_locked": 10,
+            "locked_while_unknown": 5
+          },
+          {
+            "A": 0.5794871794871793,
+            "W": 0.15320512820512822,
+            "FAR": 0.45000000000000007,
+            "correct": 55,
+            "wrong": 18,
+            "unknown": 14,
+            "correct_locked": 5,
+            "known_locked": 16,
+            "locked_while_unknown": 6
+          }
+        ],
+        "locked_entry_guarded": [
+          {
+            "A": 0.8361111111111112,
+            "W": 0.12222222222222225,
+            "FAR": 0.5161111111111111,
+            "correct": 19,
+            "wrong": 3,
+            "unknown": 60,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6393939393939394,
+            "W": 0.10606060606060605,
+            "FAR": 0.3433333333333334,
+            "correct": 24,
+            "wrong": 4,
+            "unknown": 37,
+            "correct_locked": 0,
+            "known_locked": 3,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6229166666666665,
+            "W": 0.10625,
+            "FAR": 0.42333333333333323,
+            "correct": 39,
+            "wrong": 7,
+            "unknown": 31,
+            "correct_locked": 3,
+            "known_locked": 12,
+            "locked_while_unknown": 5
+          },
+          {
+            "A": 0.5557692307692307,
+            "W": 0.12051282051282053,
+            "FAR": 0.30000000000000004,
+            "correct": 53,
+            "wrong": 13,
+            "unknown": 11,
+            "correct_locked": 5,
+            "known_locked": 17,
+            "locked_while_unknown": 7
+          }
+        ],
+        "locked_entry_paired": [
+          {
+            "A": 0.8361111111111112,
+            "W": 0.12222222222222225,
+            "FAR": 0.5161111111111111,
+            "correct": 19,
+            "wrong": 3,
+            "unknown": 60,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6621212121212121,
+            "W": 0.10606060606060605,
+            "FAR": 0.3693333333333333,
+            "correct": 25,
+            "wrong": 4,
+            "unknown": 40,
+            "correct_locked": 0,
+            "known_locked": 3,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6666666666666666,
+            "W": 0.10104166666666665,
+            "FAR": 0.4508333333333333,
+            "correct": 41,
+            "wrong": 7,
+            "unknown": 33,
+            "correct_locked": 2,
+            "known_locked": 11,
+            "locked_while_unknown": 5
+          },
+          {
+            "A": 0.5878205128205127,
+            "W": 0.16923076923076924,
+            "FAR": 0.275,
+            "correct": 55,
+            "wrong": 19,
+            "unknown": 10,
+            "correct_locked": 3,
+            "known_locked": 15,
+            "locked_while_unknown": 7
+          }
+        ],
+        "locked_entry_conditional": [
+          {
+            "A": 0.8361111111111112,
+            "W": 0.12222222222222225,
+            "FAR": 0.5161111111111111,
+            "correct": 19,
+            "wrong": 3,
+            "unknown": 60,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.6621212121212121,
+            "W": 0.10606060606060605,
+            "FAR": 0.38799999999999996,
+            "correct": 25,
+            "wrong": 4,
+            "unknown": 42,
+            "correct_locked": 0,
+            "known_locked": 3,
+            "locked_while_unknown": 3
+          },
+          {
+            "A": 0.6822916666666665,
+            "W": 0.13229166666666664,
+            "FAR": 0.48,
+            "correct": 42,
+            "wrong": 9,
+            "unknown": 35,
+            "correct_locked": 2,
+            "known_locked": 10,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.5910256410256409,
+            "W": 0.1935897435897436,
+            "FAR": 0.32000000000000006,
+            "correct": 56,
+            "wrong": 20,
+            "unknown": 12,
+            "correct_locked": 3,
+            "known_locked": 14,
+            "locked_while_unknown": 7
+          }
+        ],
+        "dura_locked_clipped": [
+          {
+            "A": 0.6861111111111113,
+            "W": 0.05555555555555556,
+            "FAR": 0.4738888888888888,
+            "correct": 15,
+            "wrong": 1,
+            "unknown": 53,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.44090909090909086,
+            "W": 0.0303030303030303,
+            "FAR": 0.23866666666666667,
+            "correct": 17,
+            "wrong": 1,
+            "unknown": 21,
+            "correct_locked": 4,
+            "known_locked": 8,
+            "locked_while_unknown": 2
+          },
+          {
+            "A": 0.4114583333333333,
+            "W": 0.059375,
+            "FAR": 0.1825,
+            "correct": 25,
+            "wrong": 4,
+            "unknown": 10,
+            "correct_locked": 9,
+            "known_locked": 21,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.46282051282051284,
+            "W": 0.08717948717948718,
+            "FAR": 0.17500000000000004,
+            "correct": 42,
+            "wrong": 10,
+            "unknown": 4,
+            "correct_locked": 18,
+            "known_locked": 37,
+            "locked_while_unknown": 12
+          }
+        ],
+        "dura_locked_entry_guarded": [
+          {
+            "A": 0.727777777777778,
+            "W": 0.05555555555555556,
+            "FAR": 0.4616666666666666,
+            "correct": 16,
+            "wrong": 1,
+            "unknown": 50,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.4772727272727273,
+            "W": 0.0303030303030303,
+            "FAR": 0.15333333333333335,
+            "correct": 19,
+            "wrong": 1,
+            "unknown": 16,
+            "correct_locked": 3,
+            "known_locked": 9,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.4802083333333334,
+            "W": 0.046875,
+            "FAR": 0.19416666666666668,
+            "correct": 31,
+            "wrong": 3,
+            "unknown": 13,
+            "correct_locked": 7,
+            "known_locked": 19,
+            "locked_while_unknown": 6
+          },
+          {
+            "A": 0.4826923076923076,
+            "W": 0.04935897435897436,
+            "FAR": 0.07,
+            "correct": 46,
+            "wrong": 5,
+            "unknown": 3,
+            "correct_locked": 13,
+            "known_locked": 33,
+            "locked_while_unknown": 13
+          }
+        ],
+        "dura_locked_entry_paired": [
+          {
+            "A": 0.727777777777778,
+            "W": 0.05555555555555556,
+            "FAR": 0.4616666666666666,
+            "correct": 16,
+            "wrong": 1,
+            "unknown": 50,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5227272727272727,
+            "W": 0.0606060606060606,
+            "FAR": 0.226,
+            "correct": 20,
+            "wrong": 2,
+            "unknown": 24,
+            "correct_locked": 3,
+            "known_locked": 9,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.4802083333333334,
+            "W": 0.08854166666666666,
+            "FAR": 0.21416666666666667,
+            "correct": 30,
+            "wrong": 5,
+            "unknown": 16,
+            "correct_locked": 6,
+            "known_locked": 16,
+            "locked_while_unknown": 5
+          },
+          {
+            "A": 0.49551282051282036,
+            "W": 0.10833333333333334,
+            "FAR": 0.07,
+            "correct": 47,
+            "wrong": 11,
+            "unknown": 3,
+            "correct_locked": 14,
+            "known_locked": 32,
+            "locked_while_unknown": 13
+          }
+        ],
+        "dura_locked_entry_conditional": [
+          {
+            "A": 0.727777777777778,
+            "W": 0.05555555555555556,
+            "FAR": 0.4616666666666666,
+            "correct": 16,
+            "wrong": 1,
+            "unknown": 50,
+            "correct_locked": 0,
+            "known_locked": 0,
+            "locked_while_unknown": 0
+          },
+          {
+            "A": 0.5227272727272727,
+            "W": 0.053030303030303025,
+            "FAR": 0.24133333333333332,
+            "correct": 20,
+            "wrong": 2,
+            "unknown": 25,
+            "correct_locked": 3,
+            "known_locked": 9,
+            "locked_while_unknown": 4
+          },
+          {
+            "A": 0.50625,
+            "W": 0.08333333333333333,
+            "FAR": 0.2658333333333333,
+            "correct": 32,
+            "wrong": 5,
+            "unknown": 19,
+            "correct_locked": 6,
+            "known_locked": 16,
+            "locked_while_unknown": 5
+          },
+          {
+            "A": 0.48269230769230764,
+            "W": 0.10512820512820512,
+            "FAR": 0.09000000000000002,
+            "correct": 46,
+            "wrong": 10,
+            "unknown": 4,
+            "correct_locked": 13,
+            "known_locked": 32,
+            "locked_while_unknown": 13
+          }
+        ]
+      }
+    }
+  },
+  "solution": {
+    "all": {
+      "ceiling": 0.9479166666666666,
+      "edge_count": 220,
+      "optimum": {
+        "rejected_known": [
+          0,
+          27,
+          30,
+          65
+        ],
+        "accepted_unknown": [
+          56,
+          38,
+          49,
+          0
+        ],
+        "min_rate": 0.9479166666666666,
+        "false_events": 143
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          27,
+          49,
+          124
+        ],
+        "accepted_unknown": [
+          37,
+          10,
+          9,
+          0
+        ],
+        "min_rate": 0.9006410256410257,
+        "false_events": 56
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        63,
+        95,
+        180
+      ],
+      "full_accept_false": [
+        140,
+        115,
+        114,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.8806818181818182,
+        0.8763020833333334,
+        0.8557692307692308
+      ]
+    },
+    "2021_03_15": {
+      "ceiling": 0.9439102564102564,
+      "edge_count": 113,
+      "optimum": {
+        "rejected_known": [
+          0,
+          14,
+          14,
+          35
+        ],
+        "accepted_unknown": [
+          40,
+          33,
+          26,
+          0
+        ],
+        "min_rate": 0.9439102564102564,
+        "false_events": 99
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          19,
+          26,
+          62
+        ],
+        "accepted_unknown": [
+          14,
+          6,
+          6,
+          0
+        ],
+        "min_rate": 0.9006410256410257,
+        "false_events": 26
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        33,
+        46,
+        88
+      ],
+      "full_accept_false": [
+        73,
+        58,
+        61,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.875,
+        0.8802083333333334,
+        0.858974358974359
+      ]
+    },
+    "2021_03_23": {
+      "ceiling": 0.9513888888888888,
+      "edge_count": 107,
+      "optimum": {
+        "rejected_known": [
+          0,
+          8,
+          11,
+          30
+        ],
+        "accepted_unknown": [
+          35,
+          29,
+          23,
+          0
+        ],
+        "min_rate": 0.9513888888888888,
+        "false_events": 87
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          8,
+          23,
+          62
+        ],
+        "accepted_unknown": [
+          23,
+          4,
+          3,
+          0
+        ],
+        "min_rate": 0.9006410256410257,
+        "false_events": 30
+      },
+      "p95": {
+        "rejected_known": [
+          0,
+          8,
+          11,
+          31
+        ],
+        "accepted_unknown": [
+          35,
+          19,
+          22,
+          0
+        ],
+        "min_rate": 0.9503205128205128,
+        "false_events": 76
+      },
+      "no_false_misses": [
+        0,
+        30,
+        49,
+        92
+      ],
+      "full_accept_false": [
+        67,
+        57,
+        53,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.8863636363636364,
+        0.8723958333333334,
+        0.8525641025641025
+      ]
+    },
+    "practical_high": {
+      "ceiling": 0.9411764705882353,
+      "edge_count": 6,
+      "optimum": {
+        "rejected_known": [
+          0,
+          1,
+          1,
+          3
+        ],
+        "accepted_unknown": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "min_rate": 0.9411764705882353,
+        "false_events": 2
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          1,
+          1,
+          4
+        ],
+        "accepted_unknown": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.9,
+        "false_events": 1
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        2,
+        2,
+        4
+      ],
+      "full_accept_false": [
+        2,
+        0,
+        4,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.85,
+        0.8928571428571429,
+        0.9021739130434783
+      ]
+    },
+    "practical_high_urban": {
+      "ceiling": 0.9733333333333334,
+      "edge_count": 4,
+      "optimum": {
+        "rejected_known": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "accepted_unknown": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "min_rate": 0.9733333333333334,
+        "false_events": 1
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "accepted_unknown": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.96,
+        "false_events": 0
+      },
+      "p95": {
+        "rejected_known": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "accepted_unknown": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.96,
+        "false_events": 0
+      },
+      "no_false_misses": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "full_accept_false": [
+        0,
+        2,
+        3,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        1.0,
+        0.9833333333333333,
+        0.96
+      ]
+    },
+    "practical_low_suburban": {
+      "ceiling": 0.9679787043022337,
+      "edge_count": 53,
+      "optimum": {
+        "rejected_known": [
+          0,
+          7,
+          6,
+          16
+        ],
+        "accepted_unknown": [
+          17,
+          13,
+          13,
+          0
+        ],
+        "min_rate": 0.9679787043022337,
+        "false_events": 43
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          21,
+          21,
+          43
+        ],
+        "accepted_unknown": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.901055752028292,
+        "false_events": 0
+      },
+      "p95": {
+        "rejected_known": [
+          0,
+          10,
+          10,
+          24
+        ],
+        "accepted_unknown": [
+          11,
+          0,
+          8,
+          0
+        ],
+        "min_rate": 0.9516645939312179,
+        "false_events": 19
+      },
+      "no_false_misses": [
+        0,
+        21,
+        21,
+        43
+      ],
+      "full_accept_false": [
+        31,
+        22,
+        29,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.901055752028292,
+        0.9275660278413425,
+        0.9137715928946243
+      ]
+    },
+    "practical_low_urban": {
+      "ceiling": 0.9202925977643301,
+      "edge_count": 127,
+      "optimum": {
+        "rejected_known": [
+          0,
+          12,
+          16,
+          34
+        ],
+        "accepted_unknown": [
+          47,
+          41,
+          30,
+          0
+        ],
+        "min_rate": 0.9202925977643301,
+        "false_events": 118
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          12,
+          28,
+          49
+        ],
+        "accepted_unknown": [
+          20,
+          19,
+          27,
+          0
+        ],
+        "min_rate": 0.900412619842453,
+        "false_events": 66
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        29,
+        56,
+        105
+      ],
+      "full_accept_false": [
+        85,
+        78,
+        64,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.8611560652969321,
+        0.825373140905493,
+        0.7799635768753028
+      ]
+    },
+    "practical_mid": {
+      "ceiling": 0.9649122807017544,
+      "edge_count": 9,
+      "optimum": {
+        "rejected_known": [
+          0,
+          1,
+          2,
+          2
+        ],
+        "accepted_unknown": [
+          4,
+          0,
+          2,
+          0
+        ],
+        "min_rate": 0.9649122807017544,
+        "false_events": 6
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          5,
+          5,
+          6
+        ],
+        "accepted_unknown": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.9090909090909091,
+        "false_events": 0
+      },
+      "p95": {
+        "rejected_known": [
+          0,
+          2,
+          2,
+          4
+        ],
+        "accepted_unknown": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "min_rate": 0.9519230769230769,
+        "false_events": 3
+      },
+      "no_false_misses": [
+        0,
+        5,
+        5,
+        6
+      ],
+      "full_accept_false": [
+        7,
+        2,
+        3,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.9090909090909091,
+        0.9291666666666667,
+        0.9365384615384615
+      ]
+    },
+    "practical_mid_urban": {
+      "ceiling": 0.9405555555555556,
+      "edge_count": 21,
+      "optimum": {
+        "rejected_known": [
+          0,
+          1,
+          2,
+          7
+        ],
+        "accepted_unknown": [
+          8,
+          4,
+          4,
+          0
+        ],
+        "min_rate": 0.9405555555555556,
+        "false_events": 16
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          2,
+          6,
+          12
+        ],
+        "accepted_unknown": [
+          4,
+          0,
+          3,
+          0
+        ],
+        "min_rate": 0.9025641025641026,
+        "false_events": 7
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        6,
+        10,
+        19
+      ],
+      "full_accept_false": [
+        15,
+        11,
+        11,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.8636363636363636,
+        0.8625,
+        0.8307692307692307
+      ]
+    },
+    "joint": {
+      "ceiling": 0.9202924590888987,
+      "edge_count": 220,
+      "optimum": {
+        "rejected_known": [
+          0,
+          36,
+          45,
+          97
+        ],
+        "accepted_unknown": [
+          50,
+          41,
+          33,
+          0
+        ],
+        "min_rate": 0.9202924590888987,
+        "false_events": 124
+      },
+      "p90": {
+        "rejected_known": [
+          0,
+          40,
+          61,
+          117
+        ],
+        "accepted_unknown": [
+          26,
+          19,
+          29,
+          0
+        ],
+        "min_rate": 0.9,
+        "false_events": 74
+      },
+      "p95": null,
+      "no_false_misses": [
+        0,
+        63,
+        95,
+        180
+      ],
+      "full_accept_false": [
+        140,
+        115,
+        114,
+        0
+      ],
+      "no_false_C": [
+        1.0,
+        0.8806818181818182,
+        0.8763020833333334,
+        0.8557692307692307
+      ]
+    }
+  },
+  "comparisons": {
+    "scenes": [
+      {
+        "tag": "总体",
+        "conflicts": 114,
+        "lower": 0.9483695652173914,
+        "rate": 0.9479166666666666,
+        "cost": 56,
+        "rate95": false
+      },
+      {
+        "tag": "3 月 15 日",
+        "conflicts": 61,
+        "lower": 0.9447463768115942,
+        "rate": 0.9439102564102564,
+        "cost": 26,
+        "rate95": false
+      },
+      {
+        "tag": "3 月 23 日",
+        "conflicts": 53,
+        "lower": 0.9519927536231885,
+        "rate": 0.9513888888888888,
+        "cost": 30,
+        "rate95": true
+      },
+      {
+        "tag": "高仰角郊区",
+        "conflicts": 4,
+        "lower": 0.94375,
+        "rate": 0.9411764705882353,
+        "cost": 1,
+        "rate95": false
+      },
+      {
+        "tag": "中仰角郊区",
+        "conflicts": 3,
+        "lower": 0.9796296296296296,
+        "rate": 0.9649122807017544,
+        "cost": 0,
+        "rate95": true
+      },
+      {
+        "tag": "低仰角郊区",
+        "conflicts": 29,
+        "lower": 0.9679790321925872,
+        "rate": 0.9679787043022337,
+        "cost": 0,
+        "rate95": true
+      },
+      {
+        "tag": "高仰角城区",
+        "conflicts": 3,
+        "lower": 0.9777777777777777,
+        "rate": 0.9733333333333334,
+        "cost": 0,
+        "rate95": true
+      },
+      {
+        "tag": "中仰角城区",
+        "conflicts": 11,
+        "lower": 0.9431159420289855,
+        "rate": 0.9405555555555556,
+        "cost": 7,
+        "rate95": false
+      },
+      {
+        "tag": "低仰角城区",
+        "conflicts": 64,
+        "lower": 0.9202929555067475,
+        "rate": 0.9202925977643301,
+        "cost": 66,
+        "rate95": false
+      },
+      {
+        "tag": "总体及六景同时满足",
+        "conflicts": 114,
+        "lower": 0.9483695652173914,
+        "rate": 0.9202924590888987,
+        "cost": 74,
+        "rate95": false
+      }
+    ],
+    "rules": [
+      {
+        "name": "PAGR · 原基线",
+        "roc": [
+          0.8319565007715994,
+          0.8010779671717401,
+          0.7646077473958606,
+          0.7178518963675167
+        ],
+        "hit": 659,
+        "lost": 183,
+        "locked": 64,
+        "known": 151,
+        "before": 57
+      },
+      {
+        "name": "DURA · 原基线",
+        "roc": [
+          0.8101755401234516,
+          0.7796527777778,
+          0.755350748697944,
+          0.726103432158115
+        ],
+        "hit": 507,
+        "lost": 335,
+        "locked": 193,
+        "known": 375,
+        "before": 119
+      },
+      {
+        "name": "PAGR · R204",
+        "roc": [
+          0.8356168016975256,
+          0.7926594065656789,
+          0.7569892035590544,
+          0.7346220619658073
+        ],
+        "hit": 669,
+        "lost": 173,
+        "locked": 63,
+        "known": 166,
+        "before": 64
+      },
+      {
+        "name": "DURA · R204",
+        "roc": [
+          0.8027126736111061,
+          0.7547080176767885,
+          0.7232231987847476,
+          0.7329660790598242
+        ],
+        "hit": 541,
+        "lost": 301,
+        "locked": 159,
+        "known": 337,
+        "before": 114
+      },
+      {
+        "name": "PAGR · R215",
+        "roc": [
+          0.8356168016975256,
+          0.7988589015151742,
+          0.7629570855034994,
+          0.7511685363247815
+        ],
+        "hit": 685,
+        "lost": 157,
+        "locked": 57,
+        "known": 146,
+        "before": 58
+      },
+      {
+        "name": "DURA · R215",
+        "roc": [
+          0.8027126736111061,
+          0.7679797979798194,
+          0.7370985243055819,
+          0.7594734909187985
+        ],
+        "hit": 560,
+        "lost": 282,
+        "locked": 142,
+        "known": 306,
+        "before": 104
+      },
+      {
+        "name": "PAGR · R216",
+        "roc": [
+          0.8356168016975256,
+          0.7976688762626487,
+          0.7578681098090547,
+          0.7456029647435849
+        ],
+        "hit": 704,
+        "lost": 138,
+        "locked": 52,
+        "known": 139,
+        "before": 57
+      },
+      {
+        "name": "DURA · R216",
+        "roc": [
+          0.8027126736111061,
+          0.7673390151515366,
+          0.7291707356771091,
+          0.7489700186965763
+        ],
+        "hit": 606,
+        "lost": 236,
+        "locked": 127,
+        "known": 289,
+        "before": 103
+      }
+    ]
+  }
+}
