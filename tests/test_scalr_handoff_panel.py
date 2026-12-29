@@ -101,3 +101,40 @@ def test_route_agreement_deployed_packet_and_role_safety():
     assert np.all(view['route_strict'][1]<=view['raw'][1])
     assert np.all(view['route_strict'][1]<=view['route_selective'][1])
     np.testing.assert_array_equal(view['route_held'][1],view['guarded'][1])
+
+
+def test_roster_replay_holds_membership_and_exact_single_packet():
+    from experiments.pamf_phase2_practical.scalr_verified_choice import roster_handoff,ROSTER_ANCHORS
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_verified_roster_20261230.json').read_text())
+    panel.check(cfg)
+    for key in ('solver','source','arms','units','primary'):
+        with pytest.raises(ValueError):
+            panel.check(dict(cfg,**{key:'other'}))
+    rng=np.random.default_rng(2604)
+    table=rng.normal(size=(21,11))
+    table[0]=1.
+    table[1]=-1.
+    nominees={k:rng.integers(0,11,len(table)) for k in (*panel.NOMINATIONS,*panel.MORE,*panel.LATEST)}
+    nominees['pe_direct'][::2]=nominees['prefix_evidence'][::2]
+    view=panel.policies(nominees,table,table,table)
+    assert list(view)==cfg['arms']
+    labels=tuple('KJIHGFEDCBA')
+    for key,base in ROSTER_ANCHORS.items():
+        who,member=view[key]
+        np.testing.assert_array_equal(member,view[base][1])
+        assert np.all(table[np.arange(len(table)),who]>=table[np.arange(len(table)),view[base][0]])
+        np.testing.assert_array_equal(who[:2],view[base][0][:2])
+        for i,v in enumerate(table):
+            obj=dict(classes=labels,coordinate_version='aligned/S0Q0/trial/path/originals117')
+            for slot,arm in [('scores','originals'),('direct','orig_direct'),('raw','raw'),
+                             ('prefix_scores','prefix_evidence'),('prefix_direct','pe_direct'),
+                             ('guarded_scores','guarded')]:
+                obj[slot]=np.eye(11)[nominees[arm][i]]
+            r=roster_handoff(obj,v,classes=labels,split_id='trial',policy=key)
+            assert r['candidate']==labels[who[i]] and r['membership_score']==member[i]
+            assert r['identity']==(labels[who[i]] if member[i]>=0 else None)
+            assert r['identity_score']>=r['membership_score']
+    with pytest.raises(ValueError):
+        roster_handoff(obj,table[-1],classes=labels,split_id='mismatch')
+    with pytest.raises(ValueError):
+        roster_handoff(obj,table[-1],classes=labels[::-1],split_id='trial')

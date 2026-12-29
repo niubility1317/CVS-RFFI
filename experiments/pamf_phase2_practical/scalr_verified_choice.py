@@ -84,3 +84,65 @@ def route_handoff(decision,verified,*,classes,split_id,policy='route_agreement')
                 candidate=names[i],membership_score=float(member[0]),identity_score=float(values[i]),
                 reference=names[g[0]],proposed=names[a[0]],direct=names[d[0]],agree=bool(a[0]==d[0]),
                 policy=policy)
+
+
+ROSTER_ANCHORS = {
+    'roster_selective':'route_selective', 'roster_strict':'route_strict',
+    'roster_agreement':'route_agreement', 'roster_prefix':'route_selective',
+    'roster_latest':'route_selective', 'roster_inside':'route_selective',
+    'roster_raw':'raw', 'roster_raw_direct':'raw', 'roster_raw_paired':'raw',
+}
+
+
+def roster_scores(named,table,routes):
+    """Use verifier evidence only to choose among current-packet nominations."""
+    row=np.arange(len(table))
+    raw=named['raw']
+    initial=routes['route_agreement'][0]
+    p,d=named['prefix_evidence'],named['pe_direct']
+    last,control=named['originals'],named['orig_direct']
+    def best(incumbent,*nominations):
+        # A tie always favors the incumbent. No candidate may reopen a rejection.
+        who=incumbent.copy()
+        for j in nominations:
+            use=table[row,j]>table[row,who]
+            who[use]=j[use]
+        return who
+    winner=best(initial,last,control,p,d)
+    internal=np.where((initial<6)&(last<6),last,initial)
+    names=dict(roster_selective=winner,roster_strict=winner,roster_agreement=winner,
+               roster_prefix=best(initial,p,d),roster_latest=best(initial,last,control),
+               roster_inside=best(initial,internal),roster_raw=best(raw,last,control,p,d),
+               roster_raw_direct=best(raw,control,d),roster_raw_paired=best(raw,last,p))
+    return {k:(names[k],table[row,raw] if base=='raw' else routes[base][1])
+            for k,base in ROSTER_ANCHORS.items()}
+
+
+def roster_handoff(decision,verified,*,classes,split_id,policy='roster_selective'):
+    """Frozen membership from R116 or R88 and per-name verification for R117."""
+    names=tuple(classes)
+    values=np.asarray(verified,dtype=float)
+    if (not names or names!=tuple(decision['classes']) or len(set(names))!=len(names)
+            or values.shape!=(len(names),) or not np.isfinite(values).all()
+            or not decision['coordinate_version'].startswith('aligned/S0Q0/'+split_id+'/')
+            or not decision['coordinate_version'].endswith('/originals117')
+            or policy not in ROSTER_ANCHORS):
+        raise ValueError('Incompatible roster, policy, or verifier')
+    def best(key):
+        v=np.asarray(decision[key])
+        if v.shape!=values.shape or not np.isfinite(v).all():
+            raise ValueError('Bad candidate table')
+        return np.asarray([min(range(len(v)),key=lambda i:(-v[i],names[i]))])
+    source=dict(originals='scores',orig_direct='direct',prefix_evidence='prefix_scores',
+                pe_direct='prefix_direct',guarded='guarded_scores',raw='raw')
+    named={k:best(v) for k,v in source.items()}
+    table=values[None]
+    routes=route_scores(named['prefix_evidence'],named['pe_direct'],named['guarded'],named['raw'],table)
+    who,member=roster_scores(named,table,routes)[policy]
+    anchor=ROSTER_ANCHORS[policy]
+    ref=int(named['raw'][0] if anchor=='raw' else routes[anchor][0][0])
+    i=int(who[0])
+    return dict(identity=names[i] if member[0]>=0 else None,accepted=bool(member[0]>=0),
+                candidate=names[i],membership_score=float(member[0]),identity_score=float(values[i]),
+                reference=names[ref],policy=policy,member_policy=anchor,
+                switched=bool(member[0]>=0 and i!=ref))

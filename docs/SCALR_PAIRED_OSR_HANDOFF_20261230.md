@@ -124,3 +124,30 @@ result = route_handoff(item, verifier_scores, classes=verifier_classes,
 | `route_held` | 始终用 R107 的分数作成员判断，仅在共识提名核验分更高时才换名 |
 
 调用方提供的 `verifier_scores` 必须指向同一包和当前登记前缀。`agree` 表示 R114 两路是否同名。拒绝时 `identity` 为空，`candidate` 仍供计算已知闭集准确率。该函数不更新验证器或登记状态。
+
+## R119 保持接收集合的受限换名
+
+加载带有 `originals_dir` 的 R117。返回的单包结果同时含有 R88、R107、R114 和 R117 的候选，历史方法均在当前包上计算。使用同一接收机和当前登记前缀的已冻结逐名核验分。
+
+```python
+from experiments.pamf_phase2_practical.scalr_verified_choice import roster_handoff
+
+result = roster_handoff(item, verifier_scores, classes=verifier_classes,
+                        split_id=sid, policy="roster_selective")
+```
+
+`member_policy` 给出成员判定方式，`membership_score` 逐包等于该方式的原分。门限为 0 时，只有此分数不小于 0 才接受。该包的 `candidate` 从下面规定的候选中取核验分最高者。平分先保留原提名，再按表述顺序处理。输出的 `identity_score` 不低于原提名的核验分。拒绝时 `identity` 为 `None`，`switched` 仅标识已接收且换名的包。
+
+| 参数 | 沿用的成员判定 | 除原提名外可复核的名称 |
+|---|---|---|
+| `roster_selective` | R116 分歧时加验 R88 | R117 双路、直通和 R114 双路、直通 |
+| `roster_strict` | R116 始终加验 R88 | 同上 |
+| `roster_agreement` | R116 共识提名 | 同上 |
+| `roster_prefix` | R116 分歧时加验 R88 | R114 双路与直通 |
+| `roster_latest` | R116 分歧时加验 R88 | R117 双路与直通 |
+| `roster_inside` | R116 分歧时加验 R88 | 原提名和 R117 双路均属最初六类时复核后者 |
+| `roster_raw` | R88 | R117 双路、直通和 R114 双路、直通 |
+| `roster_raw_direct` | R88 | R117、R114 的直通提名 |
+| `roster_raw_paired` | R88 | R117、R114 的双路提名 |
+
+R116 共识首选在两条 R114 同名时用 R114，存在分歧时用同一物理包的 R107 提名。核验分只在当前包的候选中比较。每套验证器单独计算，保持该验证器的原门限。分类及拒识均不更新参数。

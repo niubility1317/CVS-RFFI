@@ -4,6 +4,7 @@ from .io import read,write,require
 from .scalr_shared_score import csv_file
 from .scalr_dual_score import os_metrics
 from .scalr_transfer_score import open_bounds
+from .scalr_verified_choice import ROSTER_ANCHORS
 
 
 def score(cfg,root):
@@ -17,6 +18,9 @@ def score(cfg,root):
     controls=['raw','guarded','background','bg_direct']
     if 'prefix_evidence' in cfg['arms']:
         controls.extend(['prefix_evidence','pe_direct','spectral_domain'])
+    if 'originals' in cfg['arms']:
+        controls.extend(['originals','orig_direct','route_selective','route_strict','route_agreement',
+                         'roster_prefix','roster_raw_direct'])
     for tag in cfg['verifiers']:
         prior={}
         for n in cfg['sessions']:
@@ -68,6 +72,8 @@ def score(cfg,root):
                         count_unknown=int((sub&~known).sum())
                         slices.append(dict(meta,axis=axis,value=str(val),known=count_known,unknown=count_unknown,
                             correct_accept=int(good[sub].sum()),false_accept=int((sub&~known&take).sum())))
+                if key in ROSTER_ANCHORS:
+                    require(np.array_equal(s[key],s[ROSTER_ANCHORS[key]]),'Changed base score')
                 if key.startswith('choose_') or key=='route_held':
                     require(np.array_equal(s[key],s['guarded']),'Changed incumbent acceptance')
     for key,records in [('summary',scores),('roles',roles),('changes',deltas),('trace',trace),('slices',slices)]:

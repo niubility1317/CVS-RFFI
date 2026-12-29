@@ -10,7 +10,7 @@ from .io import read,write,require
 from . import scalr_corroborate_run as upstream, scalr_transfer_run as src, scalr_dual as dual
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
-from .scalr_verified_choice import choose,route_scores
+from .scalr_verified_choice import choose,route_scores,roster_scores,ROSTER_ANCHORS
 
 
 MODULE='experiments.pamf_phase2_practical.scalr_handoff_panel'
@@ -33,15 +33,24 @@ ROUTES=(*POLICIES,*MORE,'raw_spectral','raw_prefix','match_prefix','route_agreem
 CURRENT='20261230-phase2-scalr-prefix-evidence-wisig-s2026092701-r114'
 
 
+LATEST=('orig_direct','originals')
+UPDATED='20261230-phase2-scalr-originals-wisig-s2026092701-r117'
+VARIANTS={
+    'handoff_panel':('background',SOURCE,POLICIES,'choose_either'),
+    'route_agreement':('prefix_evidence',CURRENT,ROUTES,'route_agreement'),
+    'verified_roster':('originals',UPDATED,(*ROUTES,*LATEST,*ROSTER_ANCHORS),'roster_selective'),
+}
+
+
 def check(cfg):
-    newest=cfg['solver']=='route_agreement'
-    filename='pamf_phase2_scalr_prefix_evidence_20261230.json' if newest else 'pamf_phase2_scalr_background_20261230.json'
+    require(cfg['solver'] in VARIANTS,'Unknown handoff')
+    method,source,policies,primary=VARIANTS[cfg['solver']]
+    filename=f'pamf_phase2_scalr_{method}_20261230.json'
     prev=read(Path(__file__).parents[2]/'configs'/filename)
     upstream.check(prev)
-    require(cfg['solver'] in ('handoff_panel','route_agreement') and
-            cfg['source']==(CURRENT if newest else SOURCE)==prev['run_id'] and
-            cfg['units']==[prev['units'][2]] and cfg['arms']==list(ROUTES if newest else POLICIES)
-            and cfg['primary']==('route_agreement' if newest else 'choose_either') and cfg['paths']==['CPU']
+    require(cfg['source']==source==prev['run_id'] and
+            cfg['units']==[prev['units'][2]] and cfg['arms']==list(policies)
+            and cfg['primary']==primary and cfg['paths']==['CPU']
             and all(cfg[k]==prev[k] for k in ('parent','parent_commit','seed','source_data','aligned',
                 'open_source','sessions','shots','alignment','reference','cached','prior','source_pair',
                 'prior_weight','calibration','memory_source','recipe')), 'Wrong paired matrix')
@@ -84,6 +93,15 @@ def policies(named,physical,joint,table):
         results.update(route_scores(named['prefix_evidence'],named['pe_direct'],named['guarded'],named['raw'],table))
         require(list(results)==list(ROUTES) and
                 all(np.all(table[rows,j]>=s) for j,s in results.values()),'Unverified nominee')
+    if 'originals' in named:
+        results.update({k:(named[k],table[rows,named[k]]) for k in LATEST})
+        results.update(roster_scores(named,table,results))
+        for arm,anchor in ROSTER_ANCHORS.items():
+            who,score=results[arm]
+            base,before=results[anchor]
+            require(np.array_equal(before,score) and np.all(table[rows,who]>=table[rows,base])
+                    and np.all(table[rows,who]>=score),'Changed member or unverified identity')
+        require(list(results)==list(VARIANTS['verified_roster'][2]),'Mismatched roster policies')
     return results
 
 
@@ -97,10 +115,13 @@ def predict(cfg,rt,root):
             dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),'Unfrozen source')
     meta=read(leaf('source')/'complete.json')
     require(meta['capsule_id']==u['capsule_id'] and meta['model']==cfg['aligned'] and
-            not meta['truth_read'] and not meta['query_fit'],'Unpaired R109 source')
-    newest=cfg['solver']=='route_agreement'
+            not meta['truth_read'] and not meta['query_fit'],'Unpaired SCALR source')
+    newest=cfg['solver']!='handoff_panel'
     state_hint={'prefix_dir':leaf('source')} if newest else {'background_dir':leaf('source')}
     sources=(*NOMINATIONS,*MORE) if newest else NOMINATIONS
+    if cfg['solver']=='verified_roster':
+        state_hint={'originals_dir':leaf('source')}
+        sources=(*sources,*LATEST)
     dest=root/'replay'
     dest.mkdir()
     for n,sid in zip(cfg['sessions'],u['splits'],strict=True):
@@ -114,7 +135,7 @@ def predict(cfg,rt,root):
         ids=src.query_ids(cap,u,sid)
         with np.load(leaf('source')/f'pred-{n}.npz',allow_pickle=False) as z:
             require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
-                    np.array_equal(z['ids'],ids) and len(ids)==1728,'Mismatched R109 packet')
+                    np.array_equal(z['ids'],ids) and len(ids)==1728,'Mismatched SCALR packet')
             named={k:z[k] for k in sources}
             require(all(v.shape==ids.shape and np.all((v>=0)&(v<size)) for v in named.values()),
                     'Incorrect enrollment column')
