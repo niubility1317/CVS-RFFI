@@ -42,6 +42,9 @@ def main():
     run = project/'runs'/rid
     expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                 for m in ('metric','rank','tail','virtual')]
+    if Path(sys.argv[1]).name=='pamf_transfer_02.json':
+        expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
+                    for m in ('time','timev','native','nativev')]
     require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==840
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'

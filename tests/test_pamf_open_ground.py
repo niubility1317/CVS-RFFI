@@ -64,3 +64,21 @@ def test_episodes_and_gradient(n):
             mean = risk
         if mode=='tail':
             assert risk > mean
+
+
+@pytest.mark.parametrize("mode",model.ANCHORED)
+def test_preserve_fixed_feature_and_train_residual(mode):
+    torch.manual_seed(99)
+    net=model.Fingerprint(mode)
+    x=torch.randn(2,4,5,sum(model.WIDTHS)+160)
+    z=net(x)
+    a=x[...,:160] if mode.startswith("time") else x[...,-160:]
+    a=torch.nn.functional.normalize(a,dim=-1)
+    h=torch.nn.functional.normalize(net.encoder(x[...,:-160]),dim=-1)
+    expected=.75*(a[0]*a[1]).sum(-1)+.25*(h[0]*h[1]).sum(-1)
+    torch.testing.assert_close(expected,(z[0]*z[1]).sum(-1))
+    loss,*_=model.objective(net,x,mode,(1,3))
+    loss.backward()
+    assert all(v.grad.isfinite().all() and v.grad.norm()>0 for v in net.parameters())
+    fields=worker.unpack(x[0,0,:,:-160],x[0,0,:,-160:],net,True)
+    np.testing.assert_allclose(fields["fp"],z[0,0].detach().numpy(),atol=1e-6)

@@ -6,17 +6,24 @@ from torch.nn import functional as F
 WIDTHS = (160,160,160,160,336)
 NAMES = ('time','spectrum','pa','reference','sig')
 MODES = ('metric','rank','tail','virtual')
+ANCHORED = ('time', 'timev', 'native', 'nativev')
 FOLDS = {'full':(), 'hold01':(0,1), 'hold23':(2,3), 'hold45':(4,5)}
 
 
 class Fingerprint(nn.Module):
-    def __init__(self):
+    def __init__(self,mode="metric"):
+        self.mode = mode
         super().__init__()
         self.encoder = nn.Sequential(nn.Linear(sum(WIDTHS),128,bias=False),
                                      nn.LayerNorm(128),nn.SiLU(),nn.Linear(128,64,bias=False))
 
     def forward(self, x):
-        return F.normalize(self.encoder(x),dim=-1)
+        if self.mode not in ANCHORED:
+            return F.normalize(self.encoder(x),dim=-1)
+        # Normalized concatenation makes cosine exactly 75% fixed + 25% learned.
+        fixed = x[..., :160] if self.mode.startswith('time') else x[..., -160:]
+        learned = F.normalize(self.encoder(x[..., :sum(WIDTHS)]),dim=-1)
+        return torch.cat((.75**.5*F.normalize(fixed,dim=-1), .5*learned),-1)
 
 
 @torch.no_grad()
@@ -39,14 +46,15 @@ def capture(reader, x):
 
 
 def objective(net,views,mode,parents):
-    if mode not in MODES:
+    if mode not in MODES+ANCHORED:
         raise ValueError("Unknown objective")
-    if mode == 'virtual':
+    if mode in ('virtual','timev','nativev'):
         # Same two real parents on both RX/day sides. The spherical midpoint at each layer
         # forms one additional episode identity, with five independent records per side.
         a,b = parents
+        dims = WIDTHS + ((160,) if mode in ANCHORED else ())
         v = torch.cat([F.normalize(x[:,a]+x[:,b],dim=-1)
-                       for x in torch.split(views,WIDTHS,dim=-1)],-1)
+                       for x in torch.split(views,dims,dim=-1)],-1)
         views = torch.cat((views,v[:,None]),1)
     ref,probe = net(views).unbind(0)
     scores = probe @ F.normalize(ref.mean(1),dim=-1).T
