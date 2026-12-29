@@ -44,6 +44,7 @@ REPEATABILITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r179"
 ERROR_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r180"
 TRANSIENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r181"
 OSCILLATOR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r183"
+CARRIER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r184"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3251,6 +3252,99 @@ def oscillator_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def carrier_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.special import softmax,stdtr
+    from scipy.stats import t
+    main="locked_frequency_bounded"
+    extra=tuple("locked_frequency_"+k for k in ("predictive","conflict","credit","relative","occupancy",
+                "intersection","tail","fixed","fixed_discount","old","old_conflict","old_discount"))
+    chosen=("locked_clipped","birth_uniform",main,"locked_frequency_predictive","locked_frequency_conflict")
+    raw=tuple(k for k in arms if k.startswith("frequency_"))
+    pairs=[("frequency_bounded","frequency_"+k) for k in ("predictive","conflict","relative","old","fixed_discount")]
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"locked_clipped"),(main,"locked_frequency_predictive"),
+                    (main,"locked_frequency_conflict"),(main,"locked_frequency_old_discount"),
+                    ("locked_frequency_conflict","locked_clipped"),("review_frequency_bounded","review_direct_out"),
+                    ("transient_frequency_bounded","review_direct_snapshot_selected")))
+    data=paired_evidence(frames,arms,y,day,scene,main,184,extra,chosen,raw,pairs)
+    folder=CARRIER/"osr"
+    with np.load(folder/"observations.npz",allow_pickle=False) as f, np.load(folder/"choices-26.npz",allow_pickle=False) as ref:
+        assert np.array_equal(f["ids"],ref["ids"])
+        x,e=f["x"][:,0],f["error"][:,0,0]
+    rng=np.random.default_rng(184)
+    calibration,events,crowding=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(folder/f"state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z,r=f["values"][:,:,0],f["errors"][:,:,0,0]
+        info=rec["calibration"]
+        noise=info["noise"]
+        assert rec["classes"]==n
+        for k in raw:
+            assert np.array_equal(table[:,:,arms.index(k)],table[:,:,arms.index("dura_"+k)])
+        def col(k):
+            return s[:,arms.index(k)]
+        ix=np.arange(len(x))
+        L=table[:,:,arms.index("frequency_predictive")]
+        prob=softmax(L,axis=1)
+        bounded=np.minimum(0.,L)+prob*np.maximum(0.,L)
+        np.testing.assert_allclose(bounded,table[:,:,arms.index("frequency_bounded")],atol=1.e-10)
+        np.testing.assert_allclose(np.minimum(L,0.),table[:,:,arms.index("frequency_conflict")],atol=1.e-10)
+        # Independent t4 likelihood reconstruction using the original enrollment record summaries.
+        def loglike(a,b):
+            W=1./(a+b*r)
+            V=1./W.sum(1)
+            m=(W*z).sum(1)*V
+            between=max(0.,m.var(ddof=1)-V.mean())
+            gain=between/(between+V)
+            centers=m.mean()+gain*(m-m.mean())
+            scale=np.sqrt((a+b*e[:,None]+gain*V)/2.)
+            prior=np.sqrt((a+b*e+between)/2.)
+            lp=t.logpdf(x[:,None],df=4,loc=centers,scale=scale)
+            back=t.logpdf(x,df=4,loc=m.mean(),scale=prior)
+            tail=2*stdtr(4,-abs((x[:,None]-centers)/scale))
+            return lp,lp-back[:,None],tail
+        a,b=noise["floor"],noise["multiplier"]
+        lp,score,tail=loglike(a,b)
+        fixed,static,alt=loglike(noise["empirical"],0.)
+        np.testing.assert_allclose(score,L,atol=1.e-9)
+        np.testing.assert_allclose(static,table[:,:,arms.index("frequency_fixed")],atol=1.e-9)
+        known=y<n
+        for tag,use in [("all",y>=0)]+[(str(v),a==v) for a in (day,scene) for v in np.unique(a)]:
+            k=use&known
+            d,idx,counts=np.unique(y[k],return_inverse=True,return_counts=True)
+            def average(u):
+                return np.bincount(idx,weights=u[k,y[k]])/counts
+            learned,orig=-average(lp),-average(fixed)
+            weights=rng.multinomial(len(d),np.ones(len(d))/len(d),5000)/len(d)
+            lo,hi=np.quantile(weights@(learned-orig),[.025,.975])
+            calibration.append(dict(n=n,subset=tag,devices=len(d),records=int(k.sum()),
+                nll=float(learned.mean()),fixed_nll=float(orig.mean()),delta=float((learned-orig).mean()),
+                lo=float(lo),hi=float(hi),tail05=float(average(tail<.05).mean()),
+                fixed_tail05=float(average(alt<.05).mean()),floor=a,multiplier=b))
+        for role,mask in (("hit",p==y),("miss",known&(p!=y)),("unknown",~known),("permanent",y>=26)):
+            flag=L[ix,p]>0
+            group=mask&flag
+            comp=(L>0).sum(1)
+            crowding.append(dict(n=n,role=role,count=int(mask.sum()),positive=int(group.sum()),
+                only=int((group&(comp==1)).sum()),several=int((group&(comp>1)).sum()),
+                effective=float((1./(prob[mask]**2).sum(1)).mean()),
+                median_mass=float(np.median(prob[ix,p][group])) if group.any() else None,
+                mean_margin=float(np.tanh(.5*L[ix,p][mask]).mean()),
+                mean_discounted=float(np.tanh(.5*bounded[ix,p][mask]).mean()),
+                tail=int((mask&(tail[ix,p]<.05)).sum())))
+            for pre in ("","dura_"):
+                after=col(pre+main)>=0
+                for k in ("locked_clipped","locked_frequency_predictive","locked_frequency_conflict"):
+                    before=col(pre+k)>=0
+                    events.append(dict(n=n,role=role,arm=pre+main,control=pre+k,
+                        gained=int((mask&after&~before).sum()),lost=int((mask&~after&before).sum()),
+                        unchanged=int((mask&(after==before)).sum())))
+    data.update(carrier_calibration=calibration,carrier_events=events,carrier_crowding=crowding)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3288,6 +3382,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==CARRIER:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return carrier_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==OSCILLATOR:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return oscillator_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3761,7 +3858,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r183"]:
+    if sys.argv[1:]==["r184"]:
+        print(json.dumps(main(CARRIER),allow_nan=False))
+    elif sys.argv[1:]==["r183"]:
         print(json.dumps(main(OSCILLATOR),allow_nan=False))
     elif sys.argv[1:]==["r181"]:
         print(json.dumps(main(TRANSIENT),allow_nan=False))
