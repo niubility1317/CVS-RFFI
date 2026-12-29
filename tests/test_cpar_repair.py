@@ -16,6 +16,8 @@ def test_fail_closed_and_prefer_unchanged():
     runs={a:[bad,dict(ok,step=400),dict(ok,train=.85),dict(ok,val=.8)] for a in ARMS}
     assert choose(runs,c) is None
     runs['temporal'].append(dict(ok,val=.99))
+    runs['centered'].append(dict(ok,val=.99))
+    assert choose(runs,c) is None
     runs['base']+=[ok,dict(ok,step=2100,val=.91),dict(ok,step=4200,val=.91)]
     result=choose(runs,c)
     assert result['arm']=='base' and result['record']['step']==2100
@@ -29,6 +31,10 @@ def test_scratch_control_and_snr():
     torch.manual_seed(1)
     test=Student('base',c['bias']).eval()
     torch.testing.assert_close(ref(x),test(x),atol=0,rtol=0)
+    for a in ('noise','init','both'):
+        model=Student(a,c['bias']).eval()
+        ref.load_state_dict(model.state_dict(),strict=True)
+        torch.testing.assert_close(ref(x),model(x),atol=0,rtol=0)
     for a in ARMS:
         z=Student(a,c['bias'])(x)
         assert z.shape==(8,128) and torch.isfinite(z).all()

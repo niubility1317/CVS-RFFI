@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560">
+<rect width="1040" height="560" fill="#fafbf8"/>
+<g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" fill="#193445">
+<text x="42" y="43" font-size="24" fill="#193445" font-weight="650" text-anchor="start">WiSig    /    CPAR 地面训练与开集识别</text>
+<text x="42" y="74" font-size="17" fill="#193445" font-weight="650" text-anchor="start">01    源域验证准确率（%）</text>
+<text x="620" y="74" font-size="17" fill="#193445" font-weight="650" text-anchor="start">02    Phase2 AUROC（%）</text>
+<text x="63" y="415" font-size="13" fill="#516674" font-weight="400" text-anchor="end">0</text>
+<line x1="73" y1="410" x2="556" y2="410" stroke="#d6dedc" stroke-width="1"/>
+<text x="63" y="355" font-size="13" fill="#516674" font-weight="400" text-anchor="end">20</text>
+<line x1="73" y1="350" x2="556" y2="350" stroke="#d6dedc" stroke-width="1"/>
+<text x="63" y="295" font-size="13" fill="#516674" font-weight="400" text-anchor="end">40</text>
+<line x1="73" y1="290" x2="556" y2="290" stroke="#d6dedc" stroke-width="1"/>
+<text x="63" y="235" font-size="13" fill="#516674" font-weight="400" text-anchor="end">60</text>
+<line x1="73" y1="230" x2="556" y2="230" stroke="#d6dedc" stroke-width="1"/>
+<text x="63" y="175" font-size="13" fill="#516674" font-weight="400" text-anchor="end">80</text>
+<line x1="73" y1="170" x2="556" y2="170" stroke="#d6dedc" stroke-width="1"/>
+<text x="63" y="115" font-size="13" fill="#516674" font-weight="400" text-anchor="end">100</text>
+<line x1="73" y1="110" x2="556" y2="110" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="415" font-size="13" fill="#516674" font-weight="400" text-anchor="end">0</text>
+<line x1="650" y1="410" x2="990" y2="410" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="355" font-size="13" fill="#516674" font-weight="400" text-anchor="end">20</text>
+<line x1="650" y1="350" x2="990" y2="350" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="295" font-size="13" fill="#516674" font-weight="400" text-anchor="end">40</text>
+<line x1="650" y1="290" x2="990" y2="290" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="235" font-size="13" fill="#516674" font-weight="400" text-anchor="end">60</text>
+<line x1="650" y1="230" x2="990" y2="230" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="175" font-size="13" fill="#516674" font-weight="400" text-anchor="end">80</text>
+<line x1="650" y1="170" x2="990" y2="170" stroke="#d6dedc" stroke-width="1"/>
+<text x="640" y="115" font-size="13" fill="#516674" font-weight="400" text-anchor="end">100</text>
+<line x1="650" y1="110" x2="990" y2="110" stroke="#d6dedc" stroke-width="1"/>
+<line x1="45" y1="473" x2="64" y2="473" stroke="#aa413d" stroke-width="3"/>
+<text x="72" y="478" font-size="14" fill="#193445" font-weight="400" text-anchor="start">原配置延长</text>
+<line x1="229" y1="473" x2="248" y2="473" stroke="#006a60" stroke-width="3"/>
+<text x="256" y="478" font-size="14" fill="#193445" font-weight="400" text-anchor="start">仅减轻加噪</text>
+<line x1="413" y1="473" x2="432" y2="473" stroke="#b67a00" stroke-width="3"/>
+<text x="440" y="478" font-size="14" fill="#193445" font-weight="400" text-anchor="start">仅改激活初值</text>
+<line x1="45" y1="500" x2="64" y2="500" stroke="#6973bb" stroke-width="3"/>
+<text x="72" y="505" font-size="14" fill="#193445" font-weight="400" text-anchor="start">加噪及初值均改</text>
+<line x1="229" y1="500" x2="248" y2="500" stroke="#754581" stroke-width="3"/>
+<text x="256" y="505" font-size="14" fill="#193445" font-weight="400" text-anchor="start">再加幅度归一化</text>
+<line x1="413" y1="500" x2="432" y2="500" stroke="#506b7f" stroke-width="3"/>
+<text x="440" y="505" font-size="14" fill="#193445" font-weight="400" text-anchor="start">再分四段池化</text>
+<circle cx="78.75" cy="351.48888885974884" r="3.5" fill="#aa413d"><title>原配置延长 50 步 19.50%</title></circle>
+<line x1="78.75" y1="351.48888885974884" x2="96.0" y2="360.00000298023224" stroke="#aa413d" stroke-width="3"/>
+<circle cx="96.0" cy="360.00000298023224" r="3.5" fill="#aa413d"><title>原配置延长 200 步 16.67%</title></circle>
+<line x1="96.0" y1="360.00000298023224" x2="119.0" y2="352.55555868148804" stroke="#aa413d" stroke-width="3"/>
+<circle cx="119.0" cy="352.55555868148804" r="3.5" fill="#aa413d"><title>原配置延长 400 步 19.15%</title></circle>
+<line x1="119.0" y1="352.55555868148804" x2="165.0" y2="359.97778087854385" stroke="#aa413d" stroke-width="3"/>
+<circle cx="165.0" cy="359.97778087854385" r="3.5" fill="#aa413d"><title>原配置延长 800 步 16.67%</title></circle>
+<line x1="165.0" y1="359.97778087854385" x2="217.9" y2="360.00000298023224" stroke="#aa413d" stroke-width="3"/>
+<circle cx="217.9" cy="360.00000298023224" r="3.5" fill="#aa413d"><title>原配置延长 1260 步 16.67%</title></circle>
+<line x1="217.9" y1="360.00000298023224" x2="314.5" y2="362.9888913035393" stroke="#aa413d" stroke-width="3"/>
+<circle cx="314.5" cy="362.9888913035393" r="3.5" fill="#aa413d"><title>原配置延长 2100 步 15.67%</title></circle>
+<line x1="314.5" y1="362.9888913035393" x2="435.25" y2="357.00000137090683" stroke="#aa413d" stroke-width="3"/>
+<circle cx="435.25" cy="357.00000137090683" r="3.5" fill="#aa413d"><title>原配置延长 3150 步 17.67%</title></circle>
+<line x1="435.25" y1="357.00000137090683" x2="556.0" y2="354.7000026702881" stroke="#aa413d" stroke-width="3"/>
+<circle cx="556.0" cy="354.7000026702881" r="3.5" fill="#aa413d"><title>原配置延长 4200 步 18.43%</title></circle>
+<circle cx="78.75" cy="224.95556235313416" r="3.5" fill="#006a60"><title>仅减轻加噪 50 步 61.68%</title></circle>
+<line x1="78.75" y1="224.95556235313416" x2="96.0" y2="171.6222321987152" stroke="#006a60" stroke-width="3"/>
+<circle cx="96.0" cy="171.6222321987152" r="3.5" fill="#006a60"><title>仅减轻加噪 200 步 79.46%</title></circle>
+<line x1="96.0" y1="171.6222321987152" x2="119.0" y2="177.2888994216919" stroke="#006a60" stroke-width="3"/>
+<circle cx="119.0" cy="177.2888994216919" r="3.5" fill="#006a60"><title>仅减轻加噪 400 步 77.57%</title></circle>
+<line x1="119.0" y1="177.2888994216919" x2="165.0" y2="142.55556225776672" stroke="#006a60" stroke-width="3"/>
+<circle cx="165.0" cy="142.55556225776672" r="3.5" fill="#006a60"><title>仅减轻加噪 800 步 89.15%</title></circle>
+<line x1="165.0" y1="142.55556225776672" x2="217.9" y2="122.3888909816742" stroke="#006a60" stroke-width="3"/>
+<circle cx="217.9" cy="122.3888909816742" r="3.5" fill="#006a60"><title>仅减轻加噪 1260 步 95.87%</title></circle>
+<line x1="217.9" y1="122.3888909816742" x2="314.5" y2="121.41111850738525" stroke="#006a60" stroke-width="3"/>
+<circle cx="314.5" cy="121.41111850738525" r="3.5" fill="#006a60"><title>仅减轻加噪 2100 步 96.20%</title></circle>
+<line x1="314.5" y1="121.41111850738525" x2="435.25" y2="118.73334407806396" stroke="#006a60" stroke-width="3"/>
+<circle cx="435.25" cy="118.73334407806396" r="3.5" fill="#006a60"><title>仅减轻加噪 3150 步 97.09%</title></circle>
+<line x1="435.25" y1="118.73334407806396" x2="556.0" y2="116.60000443458557" stroke="#006a60" stroke-width="3"/>
+<circle cx="556.0" cy="116.60000443458557" r="3.5" fill="#006a60"><title>仅减轻加噪 4200 步 97.80%</title></circle>
+<circle cx="78.75" cy="239.63334321975708" r="3.5" fill="#b67a00"><title>仅改激活初值 50 步 56.79%</title></circle>
+<line x1="78.75" y1="239.63334321975708" x2="96.0" y2="195.62222719192505" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="96.0" cy="195.62222719192505" r="3.5" fill="#b67a00"><title>仅改激活初值 200 步 71.46%</title></circle>
+<line x1="96.0" y1="195.62222719192505" x2="119.0" y2="184.02222752571106" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="119.0" cy="184.02222752571106" r="3.5" fill="#b67a00"><title>仅改激活初值 400 步 75.33%</title></circle>
+<line x1="119.0" y1="184.02222752571106" x2="165.0" y2="186.8222212791443" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="165.0" cy="186.8222212791443" r="3.5" fill="#b67a00"><title>仅改激活初值 800 步 74.39%</title></circle>
+<line x1="165.0" y1="186.8222212791443" x2="217.9" y2="199.4111156463623" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="217.9" cy="199.4111156463623" r="3.5" fill="#b67a00"><title>仅改激活初值 1260 步 70.20%</title></circle>
+<line x1="217.9" y1="199.4111156463623" x2="314.5" y2="144.08889174461365" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="314.5" cy="144.08889174461365" r="3.5" fill="#b67a00"><title>仅改激活初值 2100 步 88.64%</title></circle>
+<line x1="314.5" y1="144.08889174461365" x2="435.25" y2="133.34444522857666" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="435.25" cy="133.34444522857666" r="3.5" fill="#b67a00"><title>仅改激活初值 3150 步 92.22%</title></circle>
+<line x1="435.25" y1="133.34444522857666" x2="556.0" y2="131.26668095588684" stroke="#b67a00" stroke-width="1.6"/>
+<circle cx="556.0" cy="131.26668095588684" r="3.5" fill="#b67a00"><title>仅改激活初值 4200 步 92.91%</title></circle>
+<circle cx="78.75" cy="254.70000863075256" r="3.5" fill="#6973bb"><title>加噪及初值均改 50 步 51.77%</title></circle>
+<line x1="78.75" y1="254.70000863075256" x2="96.0" y2="179.65555548667908" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="96.0" cy="179.65555548667908" r="3.5" fill="#6973bb"><title>加噪及初值均改 200 步 76.78%</title></circle>
+<line x1="96.0" y1="179.65555548667908" x2="119.0" y2="138.1000018119812" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="119.0" cy="138.1000018119812" r="3.5" fill="#6973bb"><title>加噪及初值均改 400 步 90.63%</title></circle>
+<line x1="119.0" y1="138.1000018119812" x2="165.0" y2="136.26667618751526" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="165.0" cy="136.26667618751526" r="3.5" fill="#6973bb"><title>加噪及初值均改 800 步 91.24%</title></circle>
+<line x1="165.0" y1="136.26667618751526" x2="217.9" y2="122.03333735466003" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="217.9" cy="122.03333735466003" r="3.5" fill="#6973bb"><title>加噪及初值均改 1260 步 95.99%</title></circle>
+<line x1="217.9" y1="122.03333735466003" x2="314.5" y2="120.76667308807373" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="314.5" cy="120.76667308807373" r="3.5" fill="#6973bb"><title>加噪及初值均改 2100 步 96.41%</title></circle>
+<line x1="314.5" y1="120.76667308807373" x2="435.25" y2="118.12222957611084" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="435.25" cy="118.12222957611084" r="3.5" fill="#6973bb"><title>加噪及初值均改 3150 步 97.29%</title></circle>
+<line x1="435.25" y1="118.12222957611084" x2="556.0" y2="116.91112279891968" stroke="#6973bb" stroke-width="1.6"/>
+<circle cx="556.0" cy="116.91112279891968" r="3.5" fill="#6973bb"><title>加噪及初值均改 4200 步 97.70%</title></circle>
+<circle cx="78.75" cy="195.96667647361755" r="3.5" fill="#754581"><title>再加幅度归一化 50 步 71.34%</title></circle>
+<line x1="78.75" y1="195.96667647361755" x2="96.0" y2="165.33334612846375" stroke="#754581" stroke-width="1.6"/>
+<circle cx="96.0" cy="165.33334612846375" r="3.5" fill="#754581"><title>再加幅度归一化 200 步 81.56%</title></circle>
+<line x1="96.0" y1="165.33334612846375" x2="119.0" y2="148.61111402511597" stroke="#754581" stroke-width="1.6"/>
+<circle cx="119.0" cy="148.61111402511597" r="3.5" fill="#754581"><title>再加幅度归一化 400 步 87.13%</title></circle>
+<line x1="119.0" y1="148.61111402511597" x2="165.0" y2="127.17777848243713" stroke="#754581" stroke-width="1.6"/>
+<circle cx="165.0" cy="127.17777848243713" r="3.5" fill="#754581"><title>再加幅度归一化 800 步 94.27%</title></circle>
+<line x1="165.0" y1="127.17777848243713" x2="217.9" y2="119.31110978126526" stroke="#754581" stroke-width="1.6"/>
+<circle cx="217.9" cy="119.31110978126526" r="3.5" fill="#754581"><title>再加幅度归一化 1260 步 96.90%</title></circle>
+<line x1="217.9" y1="119.31110978126526" x2="314.5" y2="120.94444990158081" stroke="#754581" stroke-width="1.6"/>
+<circle cx="314.5" cy="120.94444990158081" r="3.5" fill="#754581"><title>再加幅度归一化 2100 步 96.35%</title></circle>
+<line x1="314.5" y1="120.94444990158081" x2="435.25" y2="116.98888897895813" stroke="#754581" stroke-width="1.6"/>
+<circle cx="435.25" cy="116.98888897895813" r="3.5" fill="#754581"><title>再加幅度归一化 3150 步 97.67%</title></circle>
+<line x1="435.25" y1="116.98888897895813" x2="556.0" y2="116.37779235839844" stroke="#754581" stroke-width="1.6"/>
+<circle cx="556.0" cy="116.37779235839844" r="3.5" fill="#754581"><title>再加幅度归一化 4200 步 97.87%</title></circle>
+<circle cx="78.75" cy="258.37778210639954" r="3.5" fill="#506b7f"><title>再分四段池化 50 步 50.54%</title></circle>
+<line x1="78.75" y1="258.37778210639954" x2="96.0" y2="192.46667981147766" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="96.0" cy="192.46667981147766" r="3.5" fill="#506b7f"><title>再分四段池化 200 步 72.51%</title></circle>
+<line x1="96.0" y1="192.46667981147766" x2="119.0" y2="152.78888702392578" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="119.0" cy="152.78888702392578" r="3.5" fill="#506b7f"><title>再分四段池化 400 步 85.74%</title></circle>
+<line x1="119.0" y1="152.78888702392578" x2="165.0" y2="137.91112065315247" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="165.0" cy="137.91112065315247" r="3.5" fill="#506b7f"><title>再分四段池化 800 步 90.70%</title></circle>
+<line x1="165.0" y1="137.91112065315247" x2="217.9" y2="128.5666799545288" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="217.9" cy="128.5666799545288" r="3.5" fill="#506b7f"><title>再分四段池化 1260 步 93.81%</title></circle>
+<line x1="217.9" y1="128.5666799545288" x2="314.5" y2="129.81111764907837" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="314.5" cy="129.81111764907837" r="3.5" fill="#506b7f"><title>再分四段池化 2100 步 93.40%</title></circle>
+<line x1="314.5" y1="129.81111764907837" x2="435.25" y2="119.65555906295776" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="435.25" cy="119.65555906295776" r="3.5" fill="#506b7f"><title>再分四段池化 3150 步 96.78%</title></circle>
+<line x1="435.25" y1="119.65555906295776" x2="556.0" y2="119.91111993789673" stroke="#506b7f" stroke-width="1.6"/>
+<circle cx="556.0" cy="119.91111993789673" r="3.5" fill="#506b7f"><title>再分四段池化 4200 步 96.70%</title></circle>
+<text x="73.0" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">0</text>
+<text x="165.0" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">800</text>
+<text x="314.5" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">2100</text>
+<text x="435.25" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">3150</text>
+<text x="556.0" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">4200</text>
+<text x="692" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">6</text>
+<text x="777" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">11</text>
+<text x="862" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">16</text>
+<text x="947" y="433" font-size="13" fill="#516674" font-weight="400" text-anchor="middle">26</text>
+<rect x="662" y="164.3807870370386" width="13" height="245.6192129629614" fill="#006a60"><title>CPAR clean 6 台 81.87%</title></rect>
+<rect x="747" y="200.62263257575148" width="13" height="209.37736742424852" fill="#006a60"><title>CPAR clean 11 台 69.79%</title></rect>
+<rect x="832" y="188.11197916665824" width="13" height="221.88802083334176" fill="#006a60"><title>CPAR clean 16 台 73.96%</title></rect>
+<rect x="917" y="207.42888621795007" width="13" height="202.57111378204993" fill="#006a60"><title>CPAR clean 26 台 67.52%</title></rect>
+<line x1="620" y1="473" x2="637" y2="473" stroke="#006a60" stroke-width="6"/>
+<text x="645" y="478" font-size="14" fill="#193445" font-weight="400" text-anchor="start">CPAR clean</text>
+<rect x="678" y="241.70934606481583" width="13" height="168.29065393518417" fill="#63b9a8"><title>CPAR practical 6 台 56.10%</title></rect>
+<rect x="763" y="255.1051136363593" width="13" height="154.8948863636407" fill="#63b9a8"><title>CPAR practical 11 台 51.63%</title></rect>
+<rect x="848" y="242.34537760416026" width="13" height="167.65462239583974" fill="#63b9a8"><title>CPAR practical 16 台 55.88%</title></rect>
+<rect x="933" y="236.54146634615498" width="13" height="173.45853365384502" fill="#63b9a8"><title>CPAR practical 26 台 57.82%</title></rect>
+<line x1="798" y1="473" x2="815" y2="473" stroke="#63b9a8" stroke-width="6"/>
+<text x="823" y="478" font-size="14" fill="#193445" font-weight="400" text-anchor="start">CPAR practical</text>
+<rect x="694" y="138.55034722222405" width="13" height="271.44965277777595" fill="#354186"><title>R158 clean 6 台 90.48%</title></rect>
+<rect x="779" y="148.59895833332575" width="13" height="261.40104166667425" fill="#354186"><title>R158 clean 11 台 87.13%</title></rect>
+<rect x="864" y="156.51733398436636" width="13" height="253.48266601563364" fill="#354186"><title>R158 clean 16 台 84.49%</title></rect>
+<rect x="949" y="159.60586939102723" width="13" height="250.39413060897277" fill="#354186"><title>R158 clean 26 台 83.46%</title></rect>
+<line x1="620" y1="500" x2="637" y2="500" stroke="#354186" stroke-width="6"/>
+<text x="645" y="505" font-size="14" fill="#193445" font-weight="400" text-anchor="start">R158 clean</text>
+<rect x="710" y="167.39583333333488" width="13" height="242.60416666666512" fill="#939ed4"><title>R158 practical 6 台 80.87%</title></rect>
+<rect x="795" y="176.32244318181156" width="13" height="233.67755681818844" fill="#939ed4"><title>R158 practical 11 台 77.89%</title></rect>
+<rect x="880" y="185.4467773437419" width="13" height="224.5532226562581" fill="#939ed4"><title>R158 practical 16 台 74.85%</title></rect>
+<rect x="965" y="191.4157652243604" width="13" height="218.5842347756396" fill="#939ed4"><title>R158 practical 26 台 72.86%</title></rect>
+<line x1="798" y1="500" x2="815" y2="500" stroke="#939ed4" stroke-width="6"/>
+<text x="823" y="505" font-size="14" fill="#193445" font-weight="400" text-anchor="start">R158 practical</text>
+<text x="42" y="542" font-size="13" fill="#516674" font-weight="400" text-anchor="start">左图横轴为训练步数，右图横轴为累计注册设备数。两种信道共用相同的物理样本。</text>
+</g></svg>

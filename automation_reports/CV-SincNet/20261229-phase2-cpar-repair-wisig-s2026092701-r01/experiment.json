@@ -1,0 +1,404 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase2-cpar-repair-wisig-s2026092701-r01",
+  "group_id": "cpar-repair-wisig",
+  "display_name": "WiSig CPAR 特征坍塌诊断和地面恢复后配对测试",
+  "description": "固定 800 步观测并延长至 4200 步。仅从地面训练和源验证合格的模型中预选一项，恢复核验后进入七景和 Phase2 配对测试。",
+  "kind": "comparison",
+  "stage": "Phase1-Phase2-development",
+  "aliases": [],
+  "tags": [
+    "CPAR",
+    "OSR",
+    "WiSig",
+    "PL095"
+  ],
+  "comparison_group_id": "phase2-osr-continual-wisig",
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r150",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r153",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r156",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
+    "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+    "20261229-phase2-rffi-cmp-wisig-s2026092701-r01",
+    "20261229-phase2-rffi-cmp-wisig-s2026092701-r03",
+    "20261229-phase1-pamf-original-e50-wisig-m8-r28",
+    "20261023-phase1-practical-residual-full2x2-m600-r01",
+    "20261229-phase2-ground-rffi-wisig-s2026092701-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求排查坍塌，调整步数，地面正常后才进行 clean、practical 对比，保留星地增强和 0.95 伪标签。",
+  "code": {
+    "checkout": "codex/rffi-osr-compare-20261229",
+    "environment": "N607 CVS-RFFI Python 3.10, torch 2.1.0+cu121, numpy 2.2.5, FP32, TF32 off",
+    "cwd": "$CVS_PROJECT/releases/20261229-phase2-cpar-repair-wisig-s2026092701-r01-release",
+    "commit": "87064c00a9f426483ee3bd0572ea3c28eb095c44"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "WiSig full eq1, original ground tests plus aligned R97 practical and matched pre-overlay clean diagnostic",
+    "representation": "float32 2 x 256 WiSig. practical and separate clean, no re-overlay.",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md §§4–6. Main F0 L_s/U_s/V. R97 plus paired clean separately.",
+    "physical_ids_ref": "$CVS_PROJECT/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/source/F0/source_contract.json and R97/clean support IDs",
+    "label_map_ref": "F0 six TX order and R97 cumulative gallery names",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000,
+      "phase1_cross_rx": 126000,
+      "phase1_cross_both": 42000,
+      "support": 130,
+      "query": 1728
+    },
+    "train_ratio": "Ground 7/63/30 percent. Ground training uses L plus its satellite pairs, U truth hidden. K=5 independent in Phase2.",
+    "capsule_id": [
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+      "osr-dev-rx1-20-clean-20261227-v1"
+    ],
+    "split_id": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26",
+      "osr-dev-20261227-clean-k5-c6",
+      "osr-dev-20261227-clean-k5-c11",
+      "osr-dev-20261227-clean-k5-c16",
+      "osr-dev-20261227-clean-k5-c26"
+    ],
+    "validation_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "support_query_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Source-only scratch training and source V selection. Target support only for enrollment and calibration. Query scoring isolated.",
+    "external_method_exception": "DIAGNOSTIC_NEW_CLASS_NO_LEO_NON_FORMAL: matched clean on all target inputs, reporting only.",
+    "query_use": "test_only",
+    "claim_scope": "Single-seed, exposed single-receiver Phase2. Full Phase1 test measured separately."
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r158"
+    ],
+    "contract_check_ref": "F0/R28 source smoke only. Same source IDs, label set and R97 handles. No previous CPAR model inherited.",
+    "provenance_verdict": "PAMF frozen source-only checkpoint smoke. R88 and R158 predictions for comparison only. All six CPAR variants trained from scratch.",
+    "selection_rule": "After step 400, L>=.90, V>=.85, min TX V>=.60. First eligible arm base,noise,init,both,centered,temporal, then highest eligible V with earliest tie. No eligible model means no test."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "cpar-repair-20261229",
+    "gpu_policy": "Up to six distinct GPUs with shared reservation, margin 3072 MiB, one job per device. Single CPU scorer.",
+    "remote_run_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01",
+    "remote_log_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase2-cpar-repair-wisig-s2026092701-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+    "stop_rule": "Wrong data, nonfinite predictions, output conflict, failed training or scoring stops downstream work. No ground eligibility means no target access."
+  },
+  "expected_artifacts": [
+    "{base,noise,init,both,centered,temporal}/source.json",
+    "choice.json when eligible",
+    "cpar/{freeze.json,ground.json,open.json,complete.json} when eligible",
+    "status.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc",
+      "correct_at_far10",
+      "macro_f1",
+      "auc_delta",
+      "paired_device_CI95",
+      "train_accuracy",
+      "S",
+      "closed",
+      "macro_f1",
+      "PL_acceptance",
+      "knn15"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/<row>/*-<n>.npz",
+    "scorer_ref": "experiments.osr.rffi_full_score"
+  },
+  "rows": [
+    {
+      "row_id": "src_base",
+      "method": "CPAR base",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/base/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/base",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "src_noise",
+      "method": "CPAR noise",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/noise/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/noise",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "src_init",
+      "method": "CPAR init",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/init/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/init",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "src_both",
+      "method": "CPAR both",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/both/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/both",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "src_centered",
+      "method": "CPAR centered",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/centered/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/centered",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "src_temporal",
+      "method": "CPAR temporal",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/temporal/source.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Ground L_s and hidden U_s only, validate on V",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "4200 steps including 800 observation",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/temporal",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "step-800.pt",
+        "source.json"
+      ]
+    },
+    {
+      "row_id": "selected",
+      "method": "CPAR, R88+CPAR and named claim",
+      "purpose": "primary",
+      "config_ref": "configs/cpar_repair.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/cpar/freeze.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122917,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "Matched model and sample permutations. R97 physical IDs fixed.",
+      "k": 5,
+      "scenario": "Full seven Phase1 views for ground rows. Phase2 practical plus separate clean, 6/11/16/26",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Inference only on one eligible source checkpoint",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/cpar",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-cpar-repair-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -X faulthandler -u -m experiments.osr.cpar_dispatch configs/cpar_repair.json",
+      "expected_artifacts": [
+        "freeze.json",
+        "ground.json",
+        "open.json",
+        "complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "After step 400, L>=.90, V>=.85, min TX V>=.60. First eligible arm base,noise,init,both,centered,temporal, then highest eligible V with earliest tie. No eligible model means no test.",
+    "6300 L and matched satellite 0.68 CE, 56700 hidden U, PL threshold .95 from 401, 20 epochs at 210 steps. Base and init use paper SNR, other variants use high SNR.",
+    "$CVS_PROJECT is the N607 CV-SincNet project root and $HOME the regular user home. Local registry retains absolute paths."
+  ],
+  "registered_at": "2026-12-29T09:48:57+00:00"
+}

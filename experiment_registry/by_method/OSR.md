@@ -176,3 +176,4 @@
 |CPAR 固定五条训练样本的 WiSig 配对诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-ground-cpar-fixed5-wisig-s2026092701-r01/report.md)|
 |WiSig 开集射频指纹复现与配对测试|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-ground-rffi-wisig-s2026092701-r01/report.md)|
 |OSR R158 同权重 clean 与 practical 配对诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/report.md)|
+|WiSig CPAR 特征坍塌诊断与地面恢复后配对测试|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-cpar-repair-wisig-s2026092701-r01/report.md)|

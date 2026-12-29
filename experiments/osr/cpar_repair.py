@@ -13,6 +13,7 @@ from .rffi_models import CPAR,ModReLU,ComplexConv,augment,prototypes,distance
 from .rffi_ground import context,tensor,sat_data,draw_batches,cpar_step,pseudo_loss,ground_eval
 
 ARMS=('base','noise','init','both','centered','temporal')
+PAPER_ARCHITECTURE=('base','noise','init','both')
 
 
 def profile(arm):
@@ -46,7 +47,7 @@ def eligible(record,c):
 
 def choose(records,c):
     # Prefer the least modified passing implementation, never the best target score.
-    for arm in ARMS:
+    for arm in PAPER_ARCHITECTURE:
         valid=[r for r in records[arm] if eligible(r,c)]
         if valid:
             return dict(arm=arm,record=max(valid,key=lambda x:(x['val'],-x['step'])))
@@ -189,7 +190,8 @@ def deploy():
     cfg['cpar']=config
     dst=root/'cpar'
     dst.mkdir()
-    net=Student(arm,config['bias']).cuda().eval()
+    # Strict loading into Table 1 excludes both source-only architecture probes.
+    net=CPAR().cuda().eval()
     source=root/arm/f"step-{rec['step']}.pt"
     net.load_state_dict(torch.load(source,map_location='cpu',weights_only=True))
     raw,idx,_,_=data
