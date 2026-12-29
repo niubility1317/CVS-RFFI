@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:54:20+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:54:38+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:55:34+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1628793。十个进程依次为 1628875、1628969、1629056、1629143、1629234、1629400、1629489、1629633、1629732、1629846。物理 GPU 依次为 2、3、6、7、1、2、0、3、1、2，前端运行时每个进程 432 MiB。已逐项核对工作目录、命令、显存、日志和 40 组注册状态。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:58:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:58:53+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 1960 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:59:55+00:00", "status": "ANALYZED", "note": "VERIFIED。R112 双路的末轮 H 为 80.69%，较同结构直通提高 0.61 个百分点，10 个单元全部提高。累计新增为 76.64%，原六类为 85.24%，原六类平均损失为 3.71 个百分点。9 个单元在 5 点以内，7 个通过全部 P0。", "evidence": ["report.md"], "row_id": null}
