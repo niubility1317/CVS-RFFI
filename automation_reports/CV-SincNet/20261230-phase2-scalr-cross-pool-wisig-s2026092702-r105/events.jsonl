@@ -1,0 +1,7 @@
+{"at": "2026-12-29T20:00:22+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:00:38+00:00", "status": "LOCAL_VERIFIED", "note": "3 项定向检查、四阶段合成回放及单次独立 P0/P1 审查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:00:41+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:01:40+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1556552。P02 按矩阵顺序的进程为 1556660、1556832、1557003、1557113、1557713，对应 GPU 0、1、0、1、0。P03 的进程为 1557821、1557988、1558098、1558213、1558457，对应 GPU 1、0、0、0、0。优先卡的峰值余量不足，弹性使用 0、1。已逐行确认真实目录、命令、初始 392 MiB、冻结模型无查询检查和各接收机日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:15:49+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:15:49+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 960 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:16:13+00:00", "status": "ANALYZED", "note": "VERIFIED。R104 双路在 10 个单元的 H 都超过同法直通。末轮 H 为 79.98%，比同法直通高 0.61 个百分点，比 R88 直通高 1.60 个百分点。通过 P0 的单元为 8/10。", "evidence": ["report.md"], "row_id": null}
