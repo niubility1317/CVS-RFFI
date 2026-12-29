@@ -26,6 +26,10 @@ def check_config(c):
         c['verifier']=='device_predictive' and c.get('predictive_model')=='named_plane'
         and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
         and c.get('named_verification') and c.get('classifier')=='R88')
+    if c['verifier']=='rffi_compare':
+        usable = (c['classifier_ref']=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
+                  and c['baseline_ref']=='20261229-phase2-osr-aligned-wisig-s2026092701-r158'
+                  and c['baseline_arm']=='locked_joint')
     if not (c['aligned_run']==R97 and c['reference_run']=='20261226-phase2-osr-continual-wisig-s2026092701-r02'
             and usable and not c.get('paired_clean')
             and c['paths']==['practical'] and c['input_path']=='S0Q0' and c['seed']==2026092701

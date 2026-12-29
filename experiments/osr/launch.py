@@ -106,7 +106,7 @@ def worker(path,preferred):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
         if ALIGNED:
             module = 'aligned_predict' if path=='osr' else 'clean_r88'
-        if TRANSFER:
+        if TRANSFER or CFG.get('verifier')=='rffi_compare':
             module = CFG['verifier']
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
@@ -164,7 +164,7 @@ def main():
             from .aligned_predict import check_config
             check_config(CFG)
             ready = ['osr','practical']
-        if TRANSFER:
+        if TRANSFER or CFG.get('verifier')=='rffi_compare':
             ready = ['osr']
         if paired:
             ready = ['osr','clean','practical']
@@ -177,6 +177,8 @@ def main():
     scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
     if ALIGNED or TRANSFER:
         scorer = ['experiments.osr.aligned_score']
+    if CFG.get('verifier')=='rffi_compare':
+        scorer = ['experiments.osr.rffi_score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
