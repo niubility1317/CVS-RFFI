@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:08:36+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:08:46+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:09:10+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1799726，实际 worker 1799870、1800017 分别使用 GPU 2、3，初查各占用 430 MiB。已核实 PID、命令、工作目录、日志增长、两次 PGT2-E 无查询检查及十份支持登记状态。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:16:28+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 份单样本支持状态和同包预测均已冻结，无查询拟合和提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:16:28+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 17 个单样本方案共 170 项及按类、场景、保持、配对和成本汇总。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:16:44+00:00", "status": "ANALYZED", "note": "VERIFIED。R129 的登记响应校准改善了原六类内部识别，未带来新增类和整体 H 的改善，未通过预设扩验条件。K1 主方法保持 R120。结果按原定 17 项全部保留。", "evidence": ["report.md"], "row_id": null}
