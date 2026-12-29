@@ -116,7 +116,7 @@ def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
     return states
 
 
-def parent_scores(old,a,b):
+def parent_scores(old,a,b,*,with_views=False):
     stack = old.previous
     trust = stack.previous
     continuity = trust.previous
@@ -133,6 +133,8 @@ def parent_scores(old,a,b):
     paired = apply(result,stack.weight,early['raw'],early['pagr'])
     direct = apply(arms['native'],stack.direct,early['raw'])
     memory,_ = old.evaluate(a,b,paired,direct,arms['continuity'],arms['native'])
+    if with_views:
+        return dict(paired=memory['memory'],direct=memory['mem_direct'],raw=early['raw'],pagr=early['pagr'])
     return memory['memory'],memory['mem_direct']
 
 

@@ -60,7 +60,8 @@ def proxy(bank,query,y,r,p,cut):
 
 def held_views(views,y,ids,rule,stages):
     n = stages[-1]
-    if (tuple(stages) not in ((6,), (6,11), (6,11,16), (6,11,16,26)) or
+    if (tuple(stages) not in ((6,), (6,11), (6,11,16), (6,11,16,26),
+                                 (6,8), (6,8,11), (6,8,11,16), (6,8,11,16,26)) or
             len(y) not in (4*n,5*n) or not np.array_equal(y,np.repeat(np.arange(n),len(y)//n))):
         raise ValueError('Expected balanced chronological K4/K5 supports')
     cut = stages[-2] if len(stages)>1 else 0
