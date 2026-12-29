@@ -31,17 +31,24 @@ def rerank(scores, local, joint, *, scale=.25, cut=None, require_agreement=True)
     return out
 
 
-def witnesses(bank, y, a,b):
-    """Peak of a per-record product. Never combine maxima from different supports."""
-    x,r,p = views(a,b)
-    if len(y)!=len(bank[0]) or not np.array_equal(y,np.repeat(np.arange(y.max()+1),5)):
-        raise ValueError('Expected complete five-shot groups')
+def products(bank,observed):
+    """Only entries from the same physical support can corroborate one another."""
+    x,r,p = observed
     sub = gram(x,bank[0])[0]
     direct = similarity(r,bank[1])
     paired = .5*(direct+similarity(p,bank[2]))
-    def peak(v):
-        return v.reshape(len(x),-1,5).max(2)
-    return peak(sub),peak(sub*(.5+.5*paired)),peak(sub*(.5+.5*direct))
+    return sub,sub*(.5+.5*paired),sub*(.5+.5*direct)
+
+
+def maxima(records,k=5):
+    return tuple(v.reshape(len(v),-1,k).max(2) for v in records)
+
+
+def witnesses(bank, y, a,b):
+    """Peak of a per-record product. Never combine maxima from different supports."""
+    if len(y)!=len(bank[0]) or not np.array_equal(y,np.repeat(np.arange(y.max()+1),5)):
+        raise ValueError('Expected complete five-shot groups')
+    return maxima(products(bank,views(a,b)))
 
 
 @dataclass(frozen=True)
@@ -59,9 +66,12 @@ class Corroboration:
 
     def evaluate(self,a,b,full,native):
         h = self.previous.pair.raw.methods[-1]
-        m,j,t = witnesses(self.support,h.y,a,b)
-        if len(h.names)!=full.shape[1]:
+        if len(h.names)!=full.shape[1] or not np.array_equal(h.y,np.repeat(np.arange(len(h.names)),5)):
             raise ValueError('Unmatched label table')
+        return self.from_products(full,native,products(self.support,views(a,b)))
+
+    def from_products(self,full,native,records):
+        m,j,t = maxima(records)
         scores = dict(corroborate=rerank(full,m,j),cor_direct=rerank(native,m,t),
                       cor_strong=rerank(full,m,j,scale=.75),
                       cor_local=rerank(full,m,m),cor_blind=rerank(full,m,j,require_agreement=False),
@@ -116,8 +126,8 @@ def guarded(scores, local, joint, cut, *, scale=.5):
 class Guarded(Corroboration):
     primary, direct_key, policy = 'guarded','guard_direct','guarded107'
 
-    def evaluate(self,a,b,full,native):
-        scores,details = super().evaluate(a,b,full,native)
+    def from_products(self,full,native,records):
+        scores,details = super().from_products(full,native,records)
         local,joint,raw = [details[k] for k in ('subband_peak','paired_match','direct_match')]
         cut = self.previous.cut
         free = rerank(full,local,joint,scale=.5)

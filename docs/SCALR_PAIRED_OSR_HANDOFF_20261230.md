@@ -19,10 +19,11 @@ N607 的运行目录以 `runs/<run_id>/<scope>/aligned/<rx>` 为准。开发闭�
 | R104 | `memory_dir` | 临近批次竞争时复核前一注册前缀 |
 | R106 | `witness_dir` | 从 R104 直接加载，按原始子带和同一条支持的 PAMF 证据重排全部新类 |
 | R107 | `guarded_dir` | 从 R104 直接加载，保护历史新增类免受重排引起的本批挤出 |
+| R109 | `background_dir` | 从 R104 直接加载，通过其他在册设备的支持估计每条支持的匹配背景，再重建 R107 主方法及背景校正 |
 
 ## 预测与更新
 
-在原发布的环境中构造模型。以下是 R107 的例子，`runs` 为 N607 项目的运行目录，`config` 是 R101 的已解析配置。其余版本可按上表增减状态目录。
+在原发布的环境中构造模型。以下是 R109 的例子，`runs` 为 N607 项目的运行目录，`config` 是 R109 的已解析配置。其余版本可按上表增减状态目录。
 
 ```python
 from experiments.pamf_phase2_practical import scalr_paired_handoff as api
@@ -37,12 +38,12 @@ def leaf(key):
 state = api.load(leaf("reference"), leaf("cached"), n=n, split_id=sid,
                  steering_dir=leaf("prior"), continuity_dir=leaf("source_pair"),
                  trust_dir=leaf("prior_weight"), stack_dir=leaf("calibration"),
-                 memory_dir=leaf("memory_source"), guarded_dir=leaf("run_id"))
+                 memory_dir=leaf("memory_source"), background_dir=leaf("run_id"))
 item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
                                source_classes=source_classes)
 ```
 
-复现 R106 时使用该轮配置，把最后的 `guarded_dir` 改成 `witness_dir`。这两项互斥。R104 和更早版本按相应前缀结束，例如 R101 将 `continuity_dir` 指向自身的运行目录。
+复现 R106 或 R107 时使用该轮配置，最后一项分别改成 `witness_dir` 或 `guarded_dir`。三种匹配策略每次选择一种。R104 和更早版本按相应前缀结束，例如 R101 将 `continuity_dir` 指向自身的运行目录。
 
 `iq` 是 (2,256) 的 float32 数组。`reader`、`bridge`、`net` 和源类表必须与对应发布的无查询检查一致。若已有同包映射，直接调用 `api.candidates(state, raw, restored)`。两路都保留同一份 `observed_iq`。支持和查询不得交换，查询统计不参与拟合。接口只接收单包。相同分数按设备名升序打破平局。
 
@@ -57,7 +58,10 @@ item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
 | `margin`、`group_gap`、`arrival_gap` | 前两名差，原六类最高分减全部新增最高分，以及此前注册组最高分减本批最高分 |
 | `entropy`、`agree` | 当前分数经 softmax 后的熵，以及两路早期首选是否相同。熵仅用于相对诊断 |
 | `paired_weight`、`early_weights` | R102 及后续版本的双路权重，R103 的两个共享校准系数 |
-| `subband_peak`、`paired_match`、`direct_match` | R106 和 R107 的原始子带相似度、同条支持的联合乘积分数及直通对照 |
+| `subband_peak`、`paired_match`、`direct_match` | R106 起的原始子带相似度、同条支持的联合乘积分数及直通对照 |
+| `subband_z`、`paired_z`、`direct_z` | R109 原始子带、同条支持联合匹配、直通匹配的逐类标准化峰值。每条支持先用其他设备的各自最佳匹配估计均值和标准差，再对本包的分数标准化，最后在类内取最大值 |
+
+R109 的标准化分数描述当前记录相对于在册其他身份的匹配强度。单包接口返回三组逐类分数，便于独立检查物理和神经证据是否一致。每次追加注册均按当前支持重新计算背景，历史状态保持。R182 对照只读取指定名称的冻结核验值，分类与背景估计均不读拒识结果。
 
 ## 固定拒识器
 

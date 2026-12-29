@@ -10,9 +10,10 @@ from .milkr.scalr_trust import Trust
 from .milkr.scalr_stacking import Stacking
 from .milkr.scalr_memory import Memory
 from .milkr.scalr_corroboration import Corroboration, Guarded
+from .milkr.scalr_background import Background
 
 
-def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None, guarded_dir=None):
+def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None, guarded_dir=None, background_dir=None):
     """Directories are the receiver leaves, e.g. run/open/aligned/1-20. No query I/O."""
     if n not in (0, 5, 10, 20) or (continuity_dir is not None and steering_dir is None):
         raise ValueError("Incomplete registration prefix")
@@ -22,9 +23,10 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         raise ValueError('Missing trust prefix')
     if memory_dir is not None and stack_dir is None:
         raise ValueError('Missing stack prefix')
-    if witness_dir is not None and guarded_dir is not None:
+    matching = sum(k is not None for k in (witness_dir,guarded_dir,background_dir))
+    if matching>1:
         raise ValueError('Select one matching policy')
-    if (witness_dir is not None or guarded_dir is not None) and memory_dir is None:
+    if matching and memory_dir is None:
         raise ValueError('Missing historical prefix')
     pair = Dual.load(Path(dual_dir), n)
     names, _, _ = labels(pair)
@@ -47,6 +49,8 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         model = Corroboration.load(Path(witness_dir)/f'corroborate-{n}.npz', model)
     if guarded_dir is not None:
         model = Guarded.load(Path(guarded_dir)/f'guarded-{n}.npz', model)
+    if background_dir is not None:
+        model = Background.load(Path(background_dir)/f'background-{n}.npz',model)
     return model
 
 

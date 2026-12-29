@@ -7,6 +7,7 @@ import numpy as np
 from . import scalr_memory_run as source, scalr_continuity_run as flow, scalr_transfer_run as src
 from .io import read, write, require
 from .milkr.scalr_corroboration import Corroboration, Guarded
+from .milkr.scalr_background import Background
 from .scalr_dual import folder,inputs
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
@@ -22,11 +23,24 @@ ALL = (*BASE,'cor_strong','cor_local','cor_blind','cor_cohort','cor_direct','cor
 GUARDED = (*ALL,'guard_low','guard_high','guard_free','guard_direct','guarded')
 
 
+BACKGROUND = (*GUARDED,'bg_direct','bg_initial','bg_release','bg_no_return','bg_local','bg_joint',
+              'background','before0','after0','before1','after1')
+
+
 def variant(cfg):
+    if cfg['solver']=='scalr_background':
+        return Background
     return Guarded if cfg['solver']=='scalr_guarded' else Corroboration
 
 
 def check(cfg):
+    if variant(cfg) is Background:
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_guarded_20261230.json')
+        check(prev)
+        require(cfg['paths']==['BACKGROUND'] and cfg['arms']==list(BACKGROUND) and cfg['primary']=='background' and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','arms','primary','paths')),
+                'Mismatched background prefix')
+        return
     if variant(cfg) is Guarded:
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_corroborate_20261230.json')
         check(prev)
@@ -119,18 +133,27 @@ def forward(cfg,rt,root,u):
             arr[key],arr['old_'+key] = _decisions(v,names)
             if n:
                 arr['new_'+key] = _decisions(v[:,6:],names[6:])[0]+6
-            baseline = 'mem_direct' if key in ('cor_direct','guard_direct') else 'memory'
-            require(np.array_equal(arr['old_'+key],arr['old_'+baseline]) and
-                    np.array_equal(arr[key]<6,arr[baseline]<6),'Witness changed group decision')
+            baseline = 'mem_direct' if key in ('cor_direct','guard_direct','bg_direct') else 'memory'
+            if key in GUARDED or key=='bg_no_return':
+                require(np.array_equal(arr['old_'+key],arr['old_'+baseline]) and
+                        np.array_equal(arr[key]<6,arr[baseline]<6),'Witness changed group decision')
+            else:
+                old = arr[baseline]<6
+                require(np.array_equal(arr[key][old],arr[baseline][old]),'Overrode protected original')
             if key in (model.primary,model.direct_key):
                 arr['s_'+key] = v
         arr.update({k:np.concatenate([t[k] for t in evidence_rows]) for k in evidence_rows[0]})
         row['decision_s'] = perf_counter()-start
-        if model.primary=='guarded' and model.previous.cut>6:
+        if model.primary in ('guarded','background') and model.previous.cut>6:
             cut = model.previous.cut
             for base,alternate in [('memory','guarded'),('mem_direct','guard_direct')]:
                 protected = (arr[base]>=6)&(arr[base]<cut)
                 require((arr[alternate][protected]<cut).all(),'Newest cohort overrides incumbent')
+        if model.primary=='background':
+            reclaim = (arr['guarded']>=6)&(arr['background']<6)
+            require(np.array_equal(arr['background'][~reclaim],arr['bg_no_return'][~reclaim]),
+                    'Recovery ablation mismatch')
+            row['returned'] = int(reclaim.sum())
         changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
         row['switches'] = len(changed)
         # A fixed replay check on the first changed row when there is one. No label is opened.
