@@ -84,6 +84,7 @@ CONDITIONAL_ALIGNMENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r221
 ORBIT_RADIUS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r222"
 SET_LOGISTIC = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r223"
 PROJECTED_ROSTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r224"
+IMPOSTOR_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r225"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5647,6 +5648,51 @@ def projected_roster_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def impostor_precision_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("ipr_"+k for k in ["paired","guarded","diagonal","offset","offset_diag","binary","base","named","current","veto","admit"])
+    data,x,e=physical_evaluation(IMPOSTOR_PRECISION,frames,arms,y,day,scene,records,"locked_ipr_conditional",225,
+                "ipr_",rivals,tuple(map(tuple,[["ipr_raw","ipr_raw_diagonal"],["ipr_raw","ipr_raw_offset"],["ipr_raw","ipr_raw_binary"]])))
+    cols=["ipr_raw","ipr_raw_diagonal","ipr_raw_offset","ipr_raw_binary","locked_ipr_conditional","locked_ipr_paired","locked_ipr_guarded","locked_clipped","dura_locked_ipr_conditional","dura_locked_ipr_paired","dura_locked_ipr_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2251)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2252)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_ipr_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_ipr_","dura_locked_ipr_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["ipr_"+k for k in ["raw","raw_diagonal","raw_offset","raw_binary"]],"locked_ipr_paired")
+    prior,keys,ids=frozen_frames(SET_LOGISTIC)
+    with np.load(IMPOSTOR_PRECISION/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_ipr_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_setlog_"+z)]).max()
+                  for pre in ("","dura_") for k,z in (("paired","paired"),("guarded","guarded"),("base","set")))
+        def col(k):
+            return t[:,:,arms.index("ipr_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        h=rec["calibration"]["impostor"]
+        assert h[:len(history)]==history
+        history=h
+        row=h[-1]
+        for i,k in enumerate(("conditional","diagonal","offset","offset_diag","binary","base")):
+            fit=row["pooled" if i<4 else "binary"]
+            forecast=row["previous"]
+            stats.append(dict(n=n,method=k,delta=fit["shift"][i%4] if i<5 else None,
+                 rms=fit["rms"] if i<5 else None,bias_range=fit["range"] if i<5 else None,
+                 batch=forecast["n"] if forecast else None,mean=forecast["mean"][i] if forecast else None,
+                 positive=forecast["positive"][i] if forecast else None))
+    data.update(ipr_checks=checks,ipr_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5684,6 +5730,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==IMPOSTOR_PRECISION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return impostor_precision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PROJECTED_ROSTER:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return projected_roster_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6277,7 +6326,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r224"]:
+    if sys.argv[1:]==["r225"]:
+        print(json.dumps(main(IMPOSTOR_PRECISION),allow_nan=False))
+    elif sys.argv[1:]==["r224"]:
         print(json.dumps(main(PROJECTED_ROSTER),allow_nan=False))
     elif sys.argv[1:]==["r223"]:
         print(json.dumps(main(SET_LOGISTIC),allow_nan=False))
