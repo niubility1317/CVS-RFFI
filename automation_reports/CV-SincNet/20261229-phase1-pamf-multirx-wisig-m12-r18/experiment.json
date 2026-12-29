@@ -1,0 +1,599 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-multirx-wisig-m12-r18",
+  "group_id": "phase1-pamf-strict-identity",
+  "display_name": "PAMF 从零留两台发射机及 RX8 的严格地面验证 r18",
+  "description": "四类从零训练，两侧各自混合接收机训练与同参考预算诊断，冻结后核对两种独立收缩特征与同一原生对照。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "fe9b9a0f504403cb05963677144543c85f6b54e2",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-multirx-wisig-m12-r18-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "Outer F0 unchanged. Train only L_s 4 TX x 4 RX x 3 days x 70 = 3360. No U. RX8 and held transmitters only in frozen V evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Strict source-development holdout from initialization; no deployed model, target labels or target records."
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [],
+    "contract_check_ref": "report.md; strict.fold_ids and scratch.build_model",
+    "provenance_verdict": "No inherited weights. Only compatible Phase1 code and original source ID contract.",
+    "selection_rule": "Final E20/720 only, each map final 840 steps; tau from four training devices and four receivers."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0-7 by available memory and shared GPU reservations, worker peak estimate 6144 MiB + margin 3072 MiB; at most two of this matrix on one card.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-multirx-wisig-m12-r18",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "status.json",
+    "<row>/source.pt",
+    "<row>/contract.pt",
+    "<row>/contractv.pt",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json",
+    "matched_kinrand_<fold>.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "top1_all",
+      "seen_S",
+      "seen_auc",
+      "virtual_accuracy",
+      "virtual_loss",
+      "S_any",
+      "S_majority",
+      "S_all",
+      "S_hist",
+      "known_fail"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/<row>/<scene>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.strict_score"
+  },
+  "rows": [
+    {
+      "row_id": "realrx_hold01",
+      "method": "realrx x native,contract,contractv,mixed",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "realrx_hold01/source.pt",
+        "realrx_hold01/contract.pt",
+        "realrx_hold01/contractv.pt",
+        "realrx_hold01/freeze.json",
+        "realrx_hold01/predicted.json",
+        "realrx_hold01/<scene>.npz",
+        "realrx_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "proxyrx_hold01",
+      "method": "proxyrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "proxyrx_hold01/source.pt",
+        "proxyrx_hold01/contract.pt",
+        "proxyrx_hold01/contractv.pt",
+        "proxyrx_hold01/freeze.json",
+        "proxyrx_hold01/predicted.json",
+        "proxyrx_hold01/<scene>.npz",
+        "proxyrx_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "jointrx_hold01",
+      "method": "jointrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "jointrx_hold01/source.pt",
+        "jointrx_hold01/contract.pt",
+        "jointrx_hold01/contractv.pt",
+        "jointrx_hold01/freeze.json",
+        "jointrx_hold01/predicted.json",
+        "jointrx_hold01/<scene>.npz",
+        "jointrx_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "laterx_hold01",
+      "method": "laterx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "laterx_hold01/source.pt",
+        "laterx_hold01/contract.pt",
+        "laterx_hold01/contractv.pt",
+        "laterx_hold01/freeze.json",
+        "laterx_hold01/predicted.json",
+        "laterx_hold01/<scene>.npz",
+        "laterx_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "realrx_hold23",
+      "method": "realrx x native,contract,contractv,mixed",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "realrx_hold23/source.pt",
+        "realrx_hold23/contract.pt",
+        "realrx_hold23/contractv.pt",
+        "realrx_hold23/freeze.json",
+        "realrx_hold23/predicted.json",
+        "realrx_hold23/<scene>.npz",
+        "realrx_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "proxyrx_hold23",
+      "method": "proxyrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "proxyrx_hold23/source.pt",
+        "proxyrx_hold23/contract.pt",
+        "proxyrx_hold23/contractv.pt",
+        "proxyrx_hold23/freeze.json",
+        "proxyrx_hold23/predicted.json",
+        "proxyrx_hold23/<scene>.npz",
+        "proxyrx_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "jointrx_hold23",
+      "method": "jointrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "jointrx_hold23/source.pt",
+        "jointrx_hold23/contract.pt",
+        "jointrx_hold23/contractv.pt",
+        "jointrx_hold23/freeze.json",
+        "jointrx_hold23/predicted.json",
+        "jointrx_hold23/<scene>.npz",
+        "jointrx_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "laterx_hold23",
+      "method": "laterx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "laterx_hold23/source.pt",
+        "laterx_hold23/contract.pt",
+        "laterx_hold23/contractv.pt",
+        "laterx_hold23/freeze.json",
+        "laterx_hold23/predicted.json",
+        "laterx_hold23/<scene>.npz",
+        "laterx_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "realrx_hold45",
+      "method": "realrx x native,contract,contractv,mixed",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/realrx_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "realrx_hold45/source.pt",
+        "realrx_hold45/contract.pt",
+        "realrx_hold45/contractv.pt",
+        "realrx_hold45/freeze.json",
+        "realrx_hold45/predicted.json",
+        "realrx_hold45/<scene>.npz",
+        "realrx_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "proxyrx_hold45",
+      "method": "proxyrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/proxyrx_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "proxyrx_hold45/source.pt",
+        "proxyrx_hold45/contract.pt",
+        "proxyrx_hold45/contractv.pt",
+        "proxyrx_hold45/freeze.json",
+        "proxyrx_hold45/predicted.json",
+        "proxyrx_hold45/<scene>.npz",
+        "proxyrx_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "jointrx_hold45",
+      "method": "jointrx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/jointrx_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "jointrx_hold45/source.pt",
+        "jointrx_hold45/contract.pt",
+        "jointrx_hold45/contractv.pt",
+        "jointrx_hold45/freeze.json",
+        "jointrx_hold45/predicted.json",
+        "jointrx_hold45/<scene>.npz",
+        "jointrx_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "laterx_hold45",
+      "method": "laterx x native,contract,contractv,mixed",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_18.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/laterx_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-multirx-wisig-m12-r18/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_18.json",
+      "expected_artifacts": [
+        "laterx_hold45/source.pt",
+        "laterx_hold45/contract.pt",
+        "laterx_hold45/contractv.pt",
+        "laterx_hold45/freeze.json",
+        "laterx_hold45/predicted.json",
+        "laterx_hold45/<scene>.npz",
+        "laterx_hold45/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only in-fold labeled source constructs proxy training IQ. Use the R12 kinrand recipe from scratch. No R12 model weights. Disjoint RXs and different dates. Mix within-side RXs in real records, proxy records, both, or both in E11-20. Evaluate each native model with single-domain and mixed five-packet references at the same training threshold. Read R12 frozen V predictions only for matched reference-stability metrics."
+  ],
+  "registered_at": "2026-12-29T06:10:45+00:00"
+}

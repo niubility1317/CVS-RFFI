@@ -20,3 +20,9 @@
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r12|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-kin-wisig-m9-r12/report.md)|
 |严格未见发射机的分支、分类子空间和错误归因|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-subspaces-wisig-m9-r11/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r07|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-virtual-wisig-m9-r07/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r13|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-competition-wisig-m12-r13/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r18|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-multirx-wisig-m12-r18/report.md)|
+|原始与相位校正 PAMF 的跨域双路指纹验证|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-pairedphase-wisig-m9-r15/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r14|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-phasefix-wisig-m9-r14/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r16|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-phasepairs-wisig-m12-r16/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r17|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-siblings-wisig-m12-r17/report.md)|

@@ -16,7 +16,13 @@ RUNS = [
     "20261229-phase1-pamf-evalgeom-wisig-m12-r09",
     "20261229-phase1-pamf-dualgeom-wisig-m12-r10",
     "20261229-phase1-pamf-subspaces-wisig-m9-r11",
-    "20261229-phase1-pamf-kin-wisig-m9-r12"
+    "20261229-phase1-pamf-kin-wisig-m9-r12",
+    "20261229-phase1-pamf-competition-wisig-m12-r13",
+    "20261229-phase1-pamf-phasefix-wisig-m9-r14",
+    "20261229-phase1-pamf-pairedphase-wisig-m9-r15",
+    "20261229-phase1-pamf-phasepairs-wisig-m12-r16",
+    "20261229-phase1-pamf-siblings-wisig-m12-r17",
+    "20261229-phase1-pamf-multirx-wisig-m12-r18"
 ]
 FIELDS = 'S own95 reject5 top1_all pair_id auc oscr ccr10 C R A loss'.split()
 
@@ -30,10 +36,24 @@ def records():
         for entry in csv.DictReader(f):
             if entry['feature']=='native':
                 diagnostics[entry['row'],entry['scene']]=entry
+    stability={}
+    for rid in RUNS[16:18]:
+        with (ROOT/'automation_reports/CV-SincNet'/rid/'results/stability.csv').open(encoding='utf-8-sig') as f:
+            for a in csv.DictReader(f):
+                key=(a['mode'],a['fold'],a['scene'],a['feature'])
+                counts=[int(a['hits'+str(i)]) for i in range(9)]
+                assert key not in stability or stability[key]==counts
+                stability[key]=counts
     for index,rid in enumerate(RUNS,1):
         file = ROOT/'automation_reports/CV-SincNet'/rid/'results/metrics.csv'
         with file.open(encoding='utf-8-sig') as f:
-            for r in csv.DictReader(f):
+            entries=list(csv.DictReader(f))
+            if index==18:
+                with file.with_name('reference.csv').open(encoding='utf-8-sig') as ref:
+                    entries.extend(r for r in csv.DictReader(ref) if r['feature']=='mixed')
+            for r in entries:
+                if index==15 and r['feature'] in ('native','corrected'):
+                    continue  # Scores already listed with the underlying single models.
                 mode,fold = r['row'].split('_')
                 if index == 4:
                     continue  # R05 provides the paired R04 results for both domain groups.
@@ -48,6 +68,11 @@ def records():
                     label = mode+' / '+r['feature']
                     task = 'strict'
                 for scope,prefix in ([(task,''),('seen','seen_')] if task=='strict' else [(task,'')]):
+                    if r['feature']=='mixed' and scope!='strict':
+                        continue
+                    hist=stability.get((mode,fold,r['scene'],r['feature'])) if scope=='strict' else None
+                    if hist:
+                        assert abs(sum(i*h for i,h in enumerate(hist))/(8*sum(hist))-float(r['S']))<1.e-8
                     values = [round(float(r[prefix+k])*100,7) if r.get(prefix+k) else None for k in FIELDS]
                     head = r.get('default_acc') or r['known_head_seen' if scope=='seen' else 'known_head_rx8']
                     detail = r
@@ -57,7 +82,7 @@ def records():
                     if all(v is not None for v in error):
                         assert abs(sum(error)+values[0]-100)<1.e-5
                     result.append([scope,r['scene'],fold,label,
-                                   4 if r.get('origin')=='R04' else index, *values,100*float(head),*error])
+                                   4 if r.get('origin')=='R04' else index, *values,100*float(head),*error,hist])
     return result
 
 
@@ -92,17 +117,21 @@ td:nth-child(2){text-align:left;font-weight:bold}td:nth-child(3){font-weight:bol
 <select aria-label="验证范围" id="scope"><option value="strict">从零留出两台 TX 与 RX8</option><option value="seen">从零留两台 TX · 已见 RX</option><option value="branch">只在新增分支留两台 TX</option><option value="full">六台全部训练 · 代理未知</option></select>
 <select aria-label="场景" id="scene"><option value="clean">地面 clean</option><option value="practical_high">高仰角郊区</option><option value="practical_mid">中仰角郊区</option><option value="practical_low_suburban">低仰角郊区</option><option value="practical_high_urban">高仰角城区</option><option value="practical_mid_urban">中仰角城区</option><option value="practical_low_urban">低仰角城区</option></select>
 <select aria-label="留出对" id="fold"><option value="all">三折等权</option><option value="hold01">01 · 14-10 与 14-7</option><option value="hold23">23 · 20-15 与 20-19</option><option value="hold45">45 · 6-15 与 8-20</option></select>
-<select aria-label="展示版本" id="filter"><option value="core">仅主干原生表征</option><option value="sub">分支与分类子空间</option><option value="kin">亲缘与物理方向</option><option value="all">全部版本</option></select>
+<select aria-label="展示版本" id="filter"><option value="core">仅主干原生表征</option><option value="sub">分支与分类子空间</option><option value="kin">亲缘与物理方向</option><option value="competition">已知设备抢占</option><option value="phase">相位校正与配对</option><option value="family">代理家族组批</option><option value="refs">接收机与参考分配</option><option value="all">全部版本</option></select>
 <select aria-label="排序方式" id="sort"><option value="0">按 S 排序</option><option value="3">按六选一排序</option><option value="4">按双机辨识排序</option><option value="5">按 AUROC 排序</option><option value="6">按 OSCR 排序</option></select></div>
 <p class="note" id="scopeNote"></p></section>
 <section><h2 id="title"></h2><div id="bar"></div><div id="legend"></div>
 <p class="note" style="margin-top:12px">选择下方任一行，查看该版本的四种互斥结果。只有绿色部分计入 S。</p>
 <div id="failure"><h2>按相似度排序拆解失败原因</h2><div id="failBar"></div><div id="failLegend"></div>
-<p class="note">各项按全部留出探针计。先比较两台新设备，再看是否被已知设备追平或超过。本机独占第一时，才按阈值拆分。R11 与 R12 的原始表征提供此项诊断。</p></div></section>
+<p class="note">各项按全部留出探针计。先比较两台新设备，再看是否被已知设备追平或超过。本机独占第一时，才按阈值拆分。从 R11 起提供此项诊断，部分早期主干使用 R11 的同折复算值。</p></div></section>
+<section id="stability" hidden><h2>换一组参考，能成功几次？</h2>
+<p id="probeCounts"></p><div class="scroll"><div id="histogram" style="min-width:430px;display:grid;grid-template-columns:repeat(9,1fr);gap:8px;text-align:center;color:#23425d;font-size:14px"></div></div>
+<p class="note" style="margin-top:10px">横轴为唯一匹配成功次数，柱上为探针条数。每条物理探针只统计一次。<span id="referenceType"></span></p></section>
 <section><div class="scroll"><table><thead><tr><th>批次</th><th style="text-align:left">版本</th><th>S</th><th>本机通过</th><th>五台全排除</th><th>六选一</th><th>双机辨识</th><th>AUROC</th><th>OSCR</th><th>CCR@10%</th><th>已知接收</th><th>未知排除</th><th>正确接收</th><th>损失</th><th>原头闭集</th></tr></thead><tbody id="body"></tbody></table></div>
 <p class="note">损失用百分点，其余为百分比。横线表示该批未记录该项。跨批排序仅作源域开发比较。不同条件的百分数分开解读。</p>
 <details><summary>怎样阅读版本名与统计口径</summary>
 <p>ce 为四类交叉熵，pair 加跨域配对。noise 加噪，phase 随机相位，both 同时使用两者。斜杠后面是同一主干的特征处理。native 为原向量，contract 为秩 16 收缩，center 为减训练均值，rx 为压低训练域变化方向，learned 为中心化后再学习收缩，末尾 v 表示训练时加入球面中点。physics 使用物理差分方向，random 用同强度随机方向。crossce、detce 和 bridge 分别用训练态、推理态和跨状态的真实与虚拟联合匹配。kinphys、kinrand 在物理或随机代理上加训练设备共有特征，anonrand 为对应无亲缘对照。R09 报告中主比较文字已勘误，按探索性结果阅读。R01 至 R03 的同名独立版本见各批报告。</p>
+<p>R13 约束已知竞争，R14 校正相位，R15 的 dual 系列要同时运行两个主干，原头闭集沿用原始分支。R16 仅在训练时增加校正视图。R17 调整代理家族组合和频点强度。R18 中 realrx、proxyrx、jointrx、laterx 分别指真实、代理、两者和后半程同时混合接收机。mixed 使用同一原生向量，改变 5 条参考的域分配，仅在 RX8 诊断。kinrand / mixed 是 R18 对 R12 冻结预测的补评分。R12、R17 和 R18 在 RX8 上另有逐探针直方图。</p>
 <p>S、六选一和双机辨识针对临时留出的设备。AUROC、OSCR、CCR 和工作点针对另外四台与留出两台的区分，CCR 的未知误收上限为 10%。原头闭集只统计原分类头的已知类。每个范围按接收机、日期有序对等权。不同随机变量与域条件下的数值不可相互代用。</p></details></section>
 <footer>仅使用 Phase1 源域数据，单种子。以下报告包含同一行的配置、实施记录、负结果和逐设备数据。
 <div class="links" id="links"></div></footer></main>
@@ -123,7 +152,12 @@ function paint(){
   if(!compact && filter==='core' && !name.endsWith(' / native'))continue;
   if(!compact && filter==='sub' && !(run===11||['ce / native','detce / native','bridge / native'].includes(name)))continue;
   if(!compact && filter==='kin' && !['detce / native','kinphys / native','kinrand / native','anonrand / native'].includes(name))continue;
-  if(!groups.has(name))groups.set(name,{name,run,vs:[]});
+  const study={competition:[13],phase:[14,15,16],family:[17],refs:[18]};
+  if(!compact && study[filter] && name!=='kinrand / native' &&
+     !(study[filter].includes(run) && (name.endsWith(' / native')||run===15||name.endsWith(' / mixed'))))continue;
+  if(!groups.has(name))groups.set(name,{name,run,vs:[],freq:[]});
+  const freq=nums.pop();
+  if(freq)groups.get(name).freq.push(freq);
   groups.get(name).vs.push(nums);
  }
  let data=Array.from(groups.values()).map(r=>({...r,vals:r.vs[0].map((v,j)=>v==null?null:r.vs.reduce((sum,a)=>sum+a[j],0)/r.vs.length)}));
@@ -131,7 +165,15 @@ function paint(){
  if(!groups.has(chosen))chosen=data[0].name;
  $('body').innerHTML=data.map((r,i)=>'<tr class="'+(chosen===r.name?'active':'')+'"><td>R'+String(r.run).padStart(2,'0')+'</td><td><button class="btn">'+r.name+'</button></td>'+r.vals.slice(0,13).map(v=>'<td>'+(v==null?'—':v.toFixed(2))+'</td>').join('')+'</tr>').join('');
  Array.from($('body').children).forEach((e,i)=>e.onclick=()=>{chosen=data[i].name;paint()});
- const picked=data.find(t=>t.name===chosen).vals;
+ const current=data.find(t=>t.name===chosen), picked=current.vals;
+ $('stability').hidden=current.freq.length===0;
+ if(current.freq.length){
+  const h=current.freq[0].map((_,i)=>current.freq.reduce((n,row)=>n+row[i],0));
+  const n=h.reduce((x,y)=>x+y,0), pct=x=>(100*x/n).toFixed(2)+'%';
+  $('probeCounts').textContent=n+' 条物理探针　·　至少 1 次 '+pct(n-h[0])+'　·　至少 5 次 '+pct(h.slice(5).reduce((x,y)=>x+y,0))+'　·　全部 8 次 '+pct(h[8]);
+  $('histogram').innerHTML=h.map((v,i)=>'<div><b>'+v+'</b><div style="height:88px;display:flex;align-items:end;"><i style="width:100%;height:'+100*v/Math.max(...h)+'%;background:'+(i>4?'#087d67':i?'#7191ad':'#c04d57')+'"></i></div>'+i+' 次</div>').join('');
+  $('referenceType').textContent=chosen.endsWith(' / mixed')?'每次从 5 个单元各取 1 条，覆盖 4 台接收机和 2 天。8 组共享参考单元，记录各不相同。':'每次从 1 个参考单元取 5 条，8 个不同单元分别计算。';
+ }
  const [a,g,r]=picked;
  const distribution=[a,...picked.slice(13)];
  $('failure').hidden=distribution.some(v=>v==null);
