@@ -36,7 +36,7 @@ def summary(side, data, dest):
         resources.append(dict(arm=arm,parameters=cost["params"],bytes=obj["state_bytes"],steps=cost["step"],
             start_step=start,segment_steps=cost["step"]-start,fit_run=obj.get("fit_run"),trainable=obj.get("trainable"),
             train_s=cost["seconds"],train_peak_mib=cost["peak_mib"],
-            observations_s=(cost["step"]-start)*120/cost["seconds"],validation_s=obj["validation"]["seconds"],
+            observations_s=(cost["step"]-start)*120/cost["seconds"] if cost["step"] else None,validation_s=obj["validation"]["seconds"],
             predict_s=pr["seconds"],predict_peak_mib=pr["peak_mib"],packets_s=pr["packets"]/pr["seconds"],
             b1_median_ms=pr["b1_median_ms"],b1_p95_ms=pr["b1_p95_ms"],
             **dict(zip(("decode_s","wait_s","h2d_s","gpu_train_s"),cost["decode_wait_h2d_train_s"]))))
@@ -45,7 +45,7 @@ def summary(side, data, dest):
             vals={k:v for k,v in r.items() if not isinstance(v,list)}
             stages = ("raw","observation","TC1","parent","real_gain","final") if "parent_fix" in r else ("raw","initial","filter","local","full","final")
             if "available" in r:
-                stages=("raw","unit","TC1","parent","CONST" if r.get("carrier") else "IQ" if r.get("modal") else "ALL","final")
+                stages=("raw","unit","TC1","parent","FPR" if r.get("consensus") else "CONST" if r.get("carrier") else "IQ" if r.get("modal") else "ALL","final")
             for name,array in (("accuracy",r["step_accuracy"]),("error",r["phase_aligned_error"])):
                 vals.update({f"{name}_{k}":v for k,v in zip(stages,array)})
             if "swap_self_correct_wrong_zero" in src:
@@ -132,7 +132,7 @@ let ord=el('order').value;if(ord!=='matrix')data.sort((a,b)=>ord==='acc'?b.acc-a
 let b=data[0];el('base').textContent='直接识别 '+f(b.raw)+'%　__REF__ '+f(b.reference)+'%';
 table('scores',['版本','准确率 %','读出标准差','宏 F1 %','较直接','较 __REF__','纠回','误伤','再丢失','最弱 RX / %','最弱 TX / %'],data.map(r=>[
 r.arm+' · '+names[r.arm],'<span class="bar"><b style="width:'+r.acc+'%"></b></span>'+f(r.acc),f(r.reader_sd),f(r.macro_f1),sign(r.delta_raw),sign(r.delta_ref),r.fix,r.harm,r.lost_reference_fixes,r.weak_rx+' / '+f(r.weak_rx_acc),r.weak_tx+' / '+f(r.weak_tx_acc)]));
-table('more',['版本','源六景 %','源 clean 变化','起始步','本段训练 min','训练峰值 MiB','受扰包/秒','预测 min','单包中位数 ms','P95 ms'],data.map(r=>{let c=cost.find(x=>x.arm===r.arm);return [r.arm,f(src[r.arm][0]),sign(src[r.arm][1]),c.start_step,f(c.train_s/60),c.train_peak_mib,f(c.observations_s),f(c.predict_s/60),f(c.b1_median_ms),f(c.b1_p95_ms)]}))}
+table('more',['版本','源六景 %','源 clean 变化','起始步','本段训练 min','训练峰值 MiB','受扰包/秒','预测 min','单包中位数 ms','P95 ms'],data.map(r=>{let c=cost.find(x=>x.arm===r.arm);return [r.arm,f(src[r.arm][0]),sign(src[r.arm][1]),c.start_step,f(c.train_s/60),c.train_peak_mib,c.observations_s===null?'—':f(c.observations_s),f(c.predict_s/60),f(c.b1_median_ms),f(c.b1_p95_ms)]}))}
 document.querySelectorAll('select').forEach(x=>x.onchange=show);show()
 </script></html>"""
     for key,val in dict(TITLE=title,N="126,000" if side=="wisig" else "30,000",SPLIT=split,OPTIONS=options,

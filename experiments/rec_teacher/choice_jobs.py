@@ -1,25 +1,30 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
     root=BASE/SIDE
     smoke=["smoke-"+SIDE+"-ALL"]
     yield "smoke",SIDE,"ALL",[],root/"smoke.json"
-    yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
-    for visit in range(6):
-        yield "cache",SIDE,str(visit),smoke,root/f"v{visit}"/"complete.json"
-    deps=[f"cache-{SIDE}-{j}" for j in range(6)]
-    if MODAL:
-        arms=MODAL_ARMS
-        for a in arms:
-            yield "fit",SIDE,a,deps,root/a/"frozen.json"
-        yield "validate",SIDE,"GATES",[f"fit-{SIDE}-{a}" for a in arms],root/"selected.json"
+    if CONSENSUS:
+        arms=CONSENSUS_ARMS
+        yield "validate",SIDE,"GATES",smoke,root/"selected.json"
         freeze="validate"
     else:
-        arms=("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
-        yield "fit",SIDE,"GATES",deps,root/"selected.json"
-        freeze="fit"
+        yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
+        for visit in range(6):
+            yield "cache",SIDE,str(visit),smoke,root/f"v{visit}"/"complete.json"
+        deps=[f"cache-{SIDE}-{j}" for j in range(6)]
+        if MODAL:
+            arms=MODAL_ARMS
+            for a in arms:
+                yield "fit",SIDE,a,deps,root/a/"frozen.json"
+            yield "validate",SIDE,"GATES",[f"fit-{SIDE}-{a}" for a in arms],root/"selected.json"
+            freeze="validate"
+        else:
+            arms=("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
+            yield "fit",SIDE,"GATES",deps,root/"selected.json"
+            freeze="fit"
     for v in VIEWS:
         yield "predict",SIDE,v,[freeze+"-"+SIDE+"-GATES"],root/(v+".json")
     yield "merge",SIDE,"ALL",["predict-"+SIDE+"-"+v for v in VIEWS],root/"merged.json"
@@ -28,7 +33,10 @@ def matrix():
 
 
 def execute(stage,arm):
-    if MODAL and stage in ("smoke","fit","validate"):
+    if CONSENSUS and stage in ("smoke","validate"):
+        from consensus import smoke,validate_all
+        (smoke if stage=="smoke" else validate_all)()
+    elif MODAL and stage in ("smoke","fit","validate"):
         from modal_fit import smoke,fit,validate_all
         if stage=="smoke":
             smoke()
