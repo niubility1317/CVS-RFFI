@@ -328,6 +328,38 @@ def fluctuations(n,days,table,arms,modes,rule):
                        gap=float(own.mean()-unknown.mean()))
 
 
+def cofluctuation(n,days,table,arms,modes,rule):
+    """Compare the same six enrolled names and ten permanent devices as the library grows."""
+    cut,scale=rule
+    def raw(key):
+        j=modes.index(key)
+        x=table[:,:,arms.index(key)]*scale[j]+cut[j]
+        return np.stack([x[d] for d in days])
+    value=raw("centered")
+    predicted=value-raw("innovation")
+    assert np.allclose(value+predicted,raw("opposite"),atol=1.e-8)
+    allnames=np.arange(n)
+    for group,i,j in (("genuine",allnames,allnames),("original",allnames[:6],allnames[:6]),
+                      ("original_vs_permanent",np.repeat(np.arange(26,36),6),np.tile(np.arange(6),10)),
+                      ("permanent",np.repeat(np.arange(26,36),n),np.tile(allnames,10))):
+        def within(x):
+            v=x.transpose(0,1,3,2)[:,i,j,:]
+            return v-v.mean(-1,keepdims=True)
+        a,b=within(value),within(predicted)
+        for label,ix in (("both",slice(None)),("first",slice(0,1)),("second",slice(1,2))):
+            x,z=a[ix],b[ix]
+            def moment(left,right):
+                return (left*right).sum(-1)/(x.shape[-1]-1)
+            var=float(moment(x,x).mean())
+            estimate=float(moment(z,z).mean())
+            cov=moment(x,z)
+            after=float(moment(x-z,x-z).mean())
+            assert abs(after-var-estimate+2*cov.mean())<1.e-8
+            yield dict(n=n,group=group,days=label,cells=int(cov.size),positive=int((cov>0).sum()),
+                       before=var,after=after,estimate=estimate,covariance=float(cov.mean()),
+                       correlation=float(cov.mean()/np.sqrt(var*estimate)) if var*estimate>0 else None)
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -396,7 +428,8 @@ def main(run=RUN):
                ("locked_vmf_band","locked_vmf_moved"),("locked_vmf_band","locked_vmf_global"),
                ("locked_vmf_band","locked_vmf_linear"))
     if run==COHORT:
-        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],dominance=[],fluctuations=[])
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],dominance=[],
+                       fluctuations=[],cofluctuation=[])
         pairs=(("innovation","conditional"),("innovation","centered"),("innovation","rotated"),
                ("innovation","opposite"),("innovation","mean"),("innovation","between"),
                ("strongest","conditional"),("profile","other_profile"),
@@ -450,6 +483,7 @@ def main(run=RUN):
                 assert f["names"].tolist()==names
                 modes=status["costs"]["osr"]["modes"]
                 outcome["fluctuations"].extend(fluctuations(n,days,table,arms,modes,f["rules"][-1]))
+                outcome["cofluctuation"].extend(cofluctuation(n,days,table,arms,modes,f["rules"][-1]))
         if run in (DIRECTIONAL,COHORT):
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
