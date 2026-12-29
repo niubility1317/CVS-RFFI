@@ -56,3 +56,43 @@ def load(path,device):
             tensors[name]=to_tensor(a,'cpu',np.float32)
     net.load_state_dict(tensors,strict=True)
     return net.to(device).eval().requires_grad_(False)
+
+
+BATCH=64
+
+
+@torch.no_grad()
+def traces(reader,x,delayed,device,*,compare=False):
+    # Hooks observe existing layers. The exact default-head output is checked again after freezing.
+    from experiments.pamf_phase2_practical.io import require
+    a,b=[],[]
+    net=reader.core.id_backbone
+    ha=net.t1.register_forward_hook(lambda m,i,o:a.append(o))
+    hb=net.pa_b2.register_forward_hook(lambda m,i,o:b.append(o))
+    grids=[]
+    logits=[]
+    try:
+        from experiments.pamf_phase2_practical.phase_orbit import rotate_eighth
+        for start in range(0,len(x),BATCH):
+            iq=x[start:start+BATCH]
+            for j in range(8):
+                feat=reader.features(to_tensor(rotate_eighth(iq,j),device,np.float32))
+                if compare and j==0:
+                    logits.append(reader.classify_features(feat))
+            require(len(a)==len(b)==8,'Wrong PAMF activation count')
+            grid=torch.cat((torch.stack(a).mean(0),torch.stack(b).mean(0)),dim=1)
+            grids.append(crop(grid,delayed).contiguous())
+            a.clear()
+            b.clear()
+    finally:
+        ha.remove()
+        hb.remove()
+    if compare:
+        original=[]
+        for start in range(0,len(x),BATCH):
+            z=reader.features(to_tensor(x[start:start+BATCH],device,np.float32))
+            original.append(reader.classify_features(z))
+        require(torch.equal(torch.cat(original),torch.cat(logits)),'Default head output changed')
+    result=torch.cat(grids)
+    require(bool(torch.isfinite(result).all()),'Nonfinite phase-averaged input')
+    return result

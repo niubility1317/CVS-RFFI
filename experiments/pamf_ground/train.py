@@ -11,7 +11,8 @@ from experiments.pamf_phase2_practical.io import activate,read,require,write
 from experiments.pamf_phase2_practical.fast_transfer import to_tensor,to_numpy
 from experiments.pamf_phase2_practical.data import observe
 from experiments.pamf_phase2_practical.trisig_source import load as load_pamf,SOURCE_RUN
-from .features import ARMS,Fingerprint,crop,export,load
+from . import proxy
+from .features import ARMS,Fingerprint,export,load,traces
 
 SEED=2026092701
 RECIPE='3ff8f4b7e85b5608f5b45350aa18081499a7ef1d'
@@ -20,7 +21,6 @@ DAYS=(1,2,3)
 OLD=('14-10','14-7','20-15','20-19','6-15','8-20')
 STEPS=840
 VARIANTS=('pamf_spread','pamf_paired')
-BATCH=64
 
 
 def ground_context(project):
@@ -65,48 +65,14 @@ def source_rows(files,c,role):
     return x,order.reshape(15,6,-1),rx,day
 
 
-def practical(x,indices,rx,day,ids):
+def practical(x,indices,rx,day,ids,*,aligned=False,scenario=None):
     mix=read('configs/pamf_phase2_practical_mixture_20261028.json')
     mix['receiver_seed']=2026122741
     pool=dict(scene_seed=2026122742,channel_seed=2026122743)
+    if scenario is not None:
+        pool["scenario"]=scenario
     return np.stack([observe(x[i],mix['scenarios'],sid=ids[i],session=f'ground:{rx[i]}/{day[i]}',
-                             pool=pool,mixture=mix)[0] for i in indices])
-
-
-@torch.no_grad()
-def traces(reader,x,delayed,device,*,compare=False):
-    # Hooks observe existing layers. The exact default-head output is checked again after freezing.
-    a,b=[],[]
-    net=reader.core.id_backbone
-    ha=net.t1.register_forward_hook(lambda m,i,o:a.append(o))
-    hb=net.pa_b2.register_forward_hook(lambda m,i,o:b.append(o))
-    grids=[]
-    logits=[]
-    try:
-        from experiments.pamf_phase2_practical.phase_orbit import rotate_eighth
-        for start in range(0,len(x),BATCH):
-            iq=x[start:start+BATCH]
-            for j in range(8):
-                feat=reader.features(to_tensor(rotate_eighth(iq,j),device,np.float32))
-                if compare and j==0:
-                    logits.append(reader.classify_features(feat))
-            require(len(a)==len(b)==8,'Wrong PAMF activation count')
-            grid=torch.cat((torch.stack(a).mean(0),torch.stack(b).mean(0)),dim=1)
-            grids.append(crop(grid,delayed).contiguous())
-            a.clear()
-            b.clear()
-    finally:
-        ha.remove()
-        hb.remove()
-    if compare:
-        original=[]
-        for start in range(0,len(x),BATCH):
-            z=reader.features(to_tensor(x[start:start+BATCH],device,np.float32))
-            original.append(reader.classify_features(z))
-        require(torch.equal(torch.cat(original),torch.cat(logits)),'Default head output changed')
-    result=torch.cat(grids)
-    require(bool(torch.isfinite(result).all()),'Nonfinite phase-averaged input')
-    return result
+                             pool=pool,mixture=mix,compensate=aligned)[0] for i in indices])
 
 
 def episodes(steps,seed):
@@ -132,7 +98,8 @@ def objective(support,probe,arm):
     # For each possible excluded device u, only compare its impostor wins to known i != u.
     pairs=~torch.eye(6,device=probe.device,dtype=torch.bool)
     comparison=held[:,None,:,None]-genuine[None,:,None,:]
-    ranking=F.softplus(12.*(comparison[pairs]+.10)).mean()
+    pair_loss=F.softplus(12.*(comparison[pairs]+.10))
+    ranking=proxy.risk(pair_loss,arm) if arm in proxy.ARMS else pair_loss.mean()
     return metric+(.5*ranking if arm!='pamf_metric' else 0.),metric,ranking
 
 
@@ -173,7 +140,8 @@ def audit(net,reader,files,c,device):
 
 
 def run(arm):
-    require(arm in ARMS+VARIANTS,'Unexpected ground branch')
+    aligned=arm in proxy.ARMS
+    require(arm in ARMS+VARIANTS+proxy.ARMS,'Unexpected ground branch')
     root=Path.cwd()
     require(root.name.endswith('-release'),'Expected dedicated release')
     project=root.parents[1]
@@ -196,8 +164,8 @@ def run(arm):
     print('GROUND_NO_QUERY_SMOKE_PASS',arm,flush=True)
     x,order,rx,day=source_rows(files,c,'L_s')
     ix=order.ravel()
-    sat=practical(x,ix,rx,day,c['role_ids']['L_s'])
-    g=torch.stack([traces(reader,a,d,device) for a,d in ((np.array(x[ix],dtype='f'),False),(sat,True))])
+    sat=practical(x,ix,rx,day,c['role_ids']['L_s'],aligned=aligned)
+    g=torch.stack([traces(reader,a,d,device) for a,d in ((np.array(x[ix],dtype='f'),False),(sat,not aligned))])
     g=g.reshape(2,15,6,70,136,45)
     print('GROUND_TRAIN_INPUT',arm,len(ix),tuple(g.shape),flush=True)
     opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001)
@@ -236,7 +204,8 @@ def run(arm):
     with torch.no_grad():
         require(torch.equal(net(smoke),frozen(smoke)),'Weight reload changed output')
     print('GROUND_FROZEN',arm,STEPS,file.stat().st_size,flush=True)
-    checks=audit(frozen,reader,files,c,device)
+    checks=(proxy.audit(frozen,reader,files,c,device,g,(source_rows,traces,practical,read))
+            if aligned else audit(frozen,reader,files,c,device))
     write(out/'complete.json',dict(arm=arm,seed=SEED,base=SOURCE_RUN,base_commit=RECIPE,
         source_role='L_s',rows=len(ix),practical_rows=len(sat),steps=STEPS,
         ground_parameters=sum(p.numel() for p in net.parameters()),export_bytes=file.stat().st_size,

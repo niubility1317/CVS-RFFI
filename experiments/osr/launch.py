@@ -19,10 +19,10 @@ CONFIG = sys.argv[1] if len(sys.argv)>1 else 'configs/osr_r01.json'
 CFG = read(CONFIG)
 RUN = CFG['run_id']
 ROOT = PROJECT/'runs'/RUN
-GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
+GROUND_TASKS = {'pamf_open_v1':('open_mean','open_tail'),'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
 ALIGNED = CFG.get('verifier')=='aligned_fields'
-TRANSFER = CFG.get('verifier') in ('aligned_transfer','aligned_sequence','aligned_uncertainty','aligned_attraction','aligned_projective')
+TRANSFER = CFG.get('verifier') in ('aligned_transfer','aligned_sequence','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_pamf')
 COMPENSATED = 'aligned_run' in CFG
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
