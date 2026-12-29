@@ -51,6 +51,7 @@ ENVELOPE_MEMORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r187"
 INTEGRAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r188"
 POOL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r189"
 BISPECTRUM = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r190"
+HAAR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r191"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3809,6 +3810,54 @@ def bispectrum_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def haar_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.special import logsumexp
+    rivals=tuple("haar_"+k for k in ("independent","mode","pair_mode","unaligned","mean","best"))
+    data,x,e=physical_evaluation(HAAR,frames,arms,y,day,scene,records,"locked_haar_posterior",191,
+            "haar_",rivals,(("haar_joint","haar_mean"),("haar_coherence","haar_pair_mode")))
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,["haar_posterior","haar_mode",
+        "haar_independent","haar_mean","haar_coherence","haar_best","locked_clipped",
+        "locked_haar_posterior","dura_locked_clipped","dura_locked_haar_posterior"])
+    info,checks,role_scores=[],[],[]
+    shifts=np.vstack((np.zeros(8**5,int),np.indices((8,)*5).reshape(5,-1)))
+    np.testing.assert_allclose(np.linalg.norm(x,axis=1),1.,atol=1.e-10)
+    ids=np.arange(0,len(y),108)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(HAAR/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            a=f["values"].reshape(n,5,8,976)
+        t=rec["calibration"]
+        rho,d=t["rho"],t["dimension"]
+        info.append(dict(n=n,**t,effective=float(np.exp(t["entropy"]))))
+        # Independent reference gauge: the first support is fixed and the query rotates.
+        def logm(m,v):
+            R=np.eye(m)*(1.-rho)+rho
+            P=np.linalg.inv(R)-np.eye(m)
+            constant=-d/2.*(np.linalg.slogdet(R)[1]+P.trace())
+            values=constant-d*P[0,1]*v
+            return logsumexp(values,axis=-1)-np.log(values.shape[-1])
+        expected=[]
+        for device in a:
+            z=np.vstack((device,x[ids].reshape(-1,8,976)))
+            cross=np.stack([device.reshape(5,-1)@np.roll(z,-i,axis=1).reshape(len(z),-1).T for i in range(8)],axis=-1)
+            base=sum(cross[i,j,(shifts[j]-shifts[i])%8] for i in range(5) for j in range(i+1,5))
+            added=sum(cross[i,5:][:,(shifts[5]-shifts[i])%8] for i in range(5))
+            expected.append(logm(6,base[None]+added)-logm(5,base[::8]))
+        expected=np.stack(expected,axis=1)
+        actual=table[ids,:,arms.index("haar_posterior")]
+        np.testing.assert_allclose(expected,actual,rtol=1.e-7,atol=1.e-7)
+        checks.append(dict(n=n,queries=len(ids),count=actual.size,max_abs=float(abs(expected-actual).max())))
+        for group,mask in (("hit",p==y),("miss",(p!=y)&(y<n)),("unknown",y>=n)):
+            for key in ("haar_posterior","haar_mode","haar_independent","haar_mean","haar_coherence",
+                        "haar_unaligned","haar_pair_mode"):
+                z=s[mask,arms.index(key)]
+                role_scores.append(dict(n=n,role=group,arm=key,count=len(z),positive=int((z>0).sum()),
+                    avg=float(z.mean()),median=float(np.median(z)),low=float(np.quantile(z,.1)),high=float(np.quantile(z,.9))))
+    data.update(haar_registration=info,haar_verification=checks,haar_roles=role_scores)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3846,6 +3895,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==HAAR:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return haar_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==BISPECTRUM:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return bispectrum_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4340,7 +4392,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r190"]:
+    if sys.argv[1:]==["r191"]:
+        print(json.dumps(main(HAAR),allow_nan=False))
+    elif sys.argv[1:]==["r190"]:
         print(json.dumps(main(BISPECTRUM),allow_nan=False))
     elif sys.argv[1:]==["r189"]:
         print(json.dumps(main(POOL),allow_nan=False))
