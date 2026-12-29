@@ -1630,6 +1630,103 @@ def tail_audit(frames,arms,y,day):
     return dict(tail_calibration=rows,tail_contrasts=pairs)
 
 
+def gate_interval(frames,arms,n,pre,policy):
+    """Envelope of the fixed R88 name across earlier banks, at the deployed zero cut."""
+    p=frames[n][3]
+    lo=np.full(len(p),np.inf)
+    hi=lo.copy()
+    open_lo=lo.copy()
+    open_hi=lo.copy()
+    reconstructed={k:lo.copy() for k in ("mixture","student")}
+    birth=np.zeros(len(p),int)
+    previous=0
+    for size in SIZES:
+        if size>n:
+            break
+        table=frames[size][0]
+        live=np.flatnonzero(p<size)
+        j=p[live]
+        born=j>=previous
+        birth[live[born]]=size
+        def pick(key):
+            return table[live,j,arms.index(pre+key)]
+        claim=pick("tangent_link")
+        member=np.tanh(.5*pick("clipped"))
+        active={"birth":born&(previous>0),"always":np.ones_like(born),"old":~born}[policy]
+        def reduce(values,offset):
+            local=np.maximum(claim+np.where(active,offset,0.),member)
+            values[live]=np.minimum(values[live],local)
+        reduce(lo,-1.)
+        reduce(hi,1.)
+        reduce(open_lo,-np.inf)
+        reduce(open_hi,np.inf)
+        for key,values in reconstructed.items():
+            reduce(values,np.tanh(.5*pick(key)))
+        previous=size
+    actual=frames[n][1]
+    for key,values in reconstructed.items():
+        np.testing.assert_allclose(values,actual[:,arms.index(pre+policy+"_"+key)],atol=1.e-12,rtol=1.e-12)
+    assert (birth>0).all() and (open_lo<=lo).all() and (hi<=open_hi).all()
+    columns=[i for i,key in enumerate(arms) if key.startswith(pre+policy+"_")]
+    assert len(columns)>0
+    assert ((actual[:,columns]>=lo[:,None]-1.e-12)&(actual[:,columns]<=hi[:,None]+1.e-12)).all()
+    return lo,hi,open_lo,open_hi,birth
+
+
+def gate_limits(frames,arms,y,day,scene):
+    """Truth-side impossibility bounds only. No packet scores are exported."""
+    limits,paths=[],[]
+    topics=[("all",y>=0)]+[(str(v),a==v) for a in (day,scene) for v in np.unique(a)]
+    for side,pre in (("current",""),("historical","dura_")):
+        for policy in ("birth","always","old"):
+            previous=0
+            for n in SIZES:
+                _,score,_,p=frames[n]
+                lo,hi,open_lo,open_hi,birth=gate_interval(frames,arms,n,pre,policy)
+                known=y<n
+                hit=p==y
+                meta=dict(frontend=side,policy=policy,n=n)
+                for tag,mask in topics:
+                    def macro(role,event):
+                        ids,ix,count=np.unique(y[role&mask],return_inverse=True,return_counts=True)
+                        return float((np.bincount(ix,weights=event[role&mask])/count).mean())
+                    def bound(a,b):
+                        return (macro(known,b>=0),macro(~known,a<0),macro(known,hit&(b<0)))
+                    c,r,loss=bound(lo,hi)
+                    uc,ur,ul=bound(open_lo,open_hi)
+                    # The favorable ordering counts a pair only if its endpoints can attain it.
+                    area=panel_auc(y[mask],n,np.where(known,hi,lo)[mask])
+                    rec=dict(**meta,subset=tag,C_max=c,R_max=r,loss_min=loss,
+                             auc_max=float(area.mean()),unbounded_C_max=uc,
+                             unbounded_R_max=ur,unbounded_loss_min=ul,
+                             forced_FA=int(((lo>=0)&~known&mask).sum()),
+                             forced_FR=int(((hi<0)&known&mask).sum()),
+                             forced_correct_loss=int(((hi<0)&hit&mask).sum()))
+                    if previous:
+                        batch=(y>=previous)&known&mask
+                        rec.update(batch=int(batch.sum()),joint_max=int((batch&hit&(before<0)&(hi>=0)).sum()))
+                    limits.append(rec)
+                if policy=="birth":
+                    high=score[:,arms.index(pre+"mixture")]>=np.log(9.)
+                    passed=score[:,arms.index(pre+"birth_mixture")]>=0
+                    student=score[:,arms.index(pre+"birth_student")]>=0
+                    fixed=birth==SIZES[0]
+                    for group,select in (("all",~known),("high",~known&high),
+                                         ("correct",hit),("wrong",known&~hit)):
+                        for size in (0,*[s for s in SIZES if s<=n]):
+                            use=select&passed&((birth==size) if size else True)
+                            events=(fixed,~fixed&(open_lo>=0),~fixed&(open_lo<0)&(lo>=0),lo<0)
+                            row=dict(**meta,group=group,first=size,accepted=int(use.sum()),
+                                     still_accepted=int((use&student).sum()))
+                            cols=("initial","member_bypass","strong_claim","movable")
+                            row.update({k:int((use&v).sum()) for k,v in zip(cols,events)})
+                            assert sum(row[k] for k in cols)==row["accepted"]
+                            paths.append(row)
+                previous=n
+                before=lo
+    return dict(gate_bounds=limits,gate_routes=paths)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1668,6 +1765,8 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==PREDICTIVE_TAIL:
+        if flow:
+            return gate_limits(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
         data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),167)
         data.update(admission_strata(frames,arms,y,("birth_student","birth_mixture")))
         data["state_probabilities"]=state_probabilities(frames,arms,y,day,("student","student_right","merged"))
@@ -2084,7 +2183,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r167"]:
+    if sys.argv[1:]==["r167","bounds"]:
+        print(json.dumps(main(PREDICTIVE_TAIL,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r167"]:
         print(json.dumps(main(PREDICTIVE_TAIL),allow_nan=False))
     elif sys.argv[1:]==["r166"]:
         print(json.dumps(main(THREE_STATE),allow_nan=False))
