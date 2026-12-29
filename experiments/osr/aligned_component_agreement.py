@@ -32,22 +32,22 @@ def single(measurement):
                -measurement["neighbor_distances"],-measurement["simplex_distances"]))
 
 
-def fused(table,q,now):
+def fused(table,q,now,algorithm=core):
     result=[]
     for pre in ("","dura_"):
         subset=table[:,:,[original.ARMS.index(pre+k) for k in BASIC]]
-        result.extend((subset,core.fuse(subset[:,:,1],q,now)))
+        result.extend((subset,algorithm.fuse(subset[:,:,1],q,now)))
     return np.concatenate(result,axis=2)
 
 
-def run(path,config):
+def run(path,config,*,algorithm=core,verifier="aligned_component_agreement",arms=ARMS,space=SPACE):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .aligned_predict import check_config
     from .predict import check,take
     c,rt,root=runtime(config)
     check_config(c)
-    require(path=="osr" and c["verifier"]=="aligned_component_agreement" and c["endpoint_ref"]==integration.REFERENCE,
+    require(path=="osr" and c["verifier"]==verifier and c["endpoint_ref"]==integration.REFERENCE,
             "Wrong endpoint run")
     cap=root.parent/c["aligned_run"]/"open_capsule"
     check(read(cap/"manifest.json"),c)
@@ -90,23 +90,24 @@ def run(path,config):
                 system.names[int(api._decisions(score,system.names)[0][0])]==sample["winner"],
                 "R88 public measurement mismatch")
         tic=perf_counter()
-        prior=core.normalizer(episodes)
+        prior=algorithm.normalizer(episodes)
         diagnostics=None
         if stages:
             before=stages[-1][0]
             _,_,_,support=separate(iq)
             _,trial=observe(api,before.proposer,support)
-            obs=core.evidence(trial)[0]
-            diagnostics=dict(count=len(obs),mean=np.exp(obs).mean(0).tolist(),
+            obs=algorithm.evidence(trial)[0]
+            diagnostics=algorithm.describe(obs,prior) if algorithm is not core else dict(
+                count=len(obs),mean=np.exp(obs).mean(0).tolist(),
                              predicted=np.exp(obs-prior).mean(0).tolist())
             episodes.append(obs)
-        bias=core.normalizer(episodes)
+        bias=algorithm.normalizer(episodes)
         file=osr/f"state-{n}.npz"
         with file.open("xb") as target:
-            np.savez(target,space=SPACE,split=sid,names=names,ids=ids,version=core.VERSION,bias=bias)
+            np.savez(target,space=space,split=sid,names=names,ids=ids,version=algorithm.VERSION,bias=bias)
         with np.load(file,allow_pickle=False) as z:
             require(tuple(z["names"])==names and tuple(z["ids"])==ids and str(z["split"])==sid and
-                    str(z["version"])==core.VERSION and str(z["space"])==SPACE and
+                    str(z["version"])==algorithm.VERSION and str(z["space"])==space and
                     np.array_equal(z["bias"],bias),"State reload")
             bias=z["bias"]
         fit=perf_counter()-tic
@@ -114,13 +115,14 @@ def run(path,config):
         result=None
         for i in range(9):
             tic=perf_counter()
-            result=core.verify_one(.1,test[0],bias,name=names[-1],names=names,registered_at=n)
+            result=algorithm.verify_one(.1,test[0],bias,name=names[-1],names=names,registered_at=n)
             if i:latency.append((perf_counter()-tic)*1.e3)
         stages.append((system,bias))
         rows.append(dict(classes=n,split=sid,added=len(tx),load_s=load_s,fit_s=fit,state_bytes=file.stat().st_size,
                          b1_median_ms=float(np.median(latency)),b1_p95_ms=float(np.percentile(latency,95)),
-                         bias=bias.tolist(),prior=prior.tolist(),arrival=diagnostics))
-        print("AGREEMENT_FROZEN",n,fit,bias,flush=True)
+                         bias=bias.tolist() if algorithm is core else len(bias),
+                         prior=prior.tolist() if algorithm is core else len(prior),arrival=diagnostics))
+        print("AGREEMENT_FROZEN",n,fit,bias.shape,flush=True)
     with np.load(cap/"query.npz",allow_pickle=False) as z:
         require(set(z.files)=={"ids","iq"} and z["iq"].shape==(1728,2,256),"Wrong blind observations")
         qid=z["ids"]
@@ -152,22 +154,22 @@ def run(path,config):
         proposals.append(dict(classes=n,split=sid,added=row["added"],query_count=len(qid),
                                decision_s=proposal_s,changed=0))
         tic=perf_counter()
-        history,now=core.step(measurements,bias,history)
+        history,now=algorithm.step(measurements,bias,history)
         blind=f"choices-{n}.npz"
         controls=original.frozen_controls(parent/blind,system.names,qid,sid)
-        out=fused(controls,history,now)
-        require(out.shape==(len(qid),n,len(ARMS)) and np.isfinite(out).all(),"Invalid agreement")
+        out=fused(controls,history,now,algorithm)
+        require(out.shape==(len(qid),n,len(arms)) and np.isfinite(out).all(),"Invalid agreement")
         row.update(query_count=len(qid),decision_s=perf_counter()-tic)
         with (osr/blind).open("xb") as f:
-            np.savez(f,ids=qid,names=system.names,arms=ARMS,split=sid,space=SPACE,scores=out)
+            np.savez(f,ids=qid,names=system.names,arms=arms,split=sid,space=space,scores=out)
         print("AGREEMENT_CHOICES",n,proposal_s,row["decision_s"],flush=True)
     common=dict(model_seed=c["seed"],parent=c["parent"],truth_read=False,query_fit=False,
                 gpu=os.environ["CUDA_VISIBLE_DEVICES"])
     write(proposal/"complete.json",dict(**common,path="practical",module="R88/neighbor",input_path="S0Q0",
           records=proposals,release=integration.PUBLISHED,registration_ref=c["classifier_ref"]))
-    write(osr/"complete.json",dict(**common,module=SPACE,path=path,records=rows,recovery=c["recovery"],
+    write(osr/"complete.json",dict(**common,module=space,path=path,records=rows,recovery=c["recovery"],
           scope=c["scope"],recovery_run=c["recovery_run"],endpoint_ref=c["endpoint_ref"],
-          query_features_s=feature_s,modes=core.RULES,peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+          query_features_s=feature_s,modes=algorithm.RULES,peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
 if __name__=="__main__":
