@@ -27,18 +27,40 @@ def open_bounds(y,n,p,s):
                 max_R=100*(1-min(far[(accept>=.9-1e-12)&(good>=k@hit-.02-1e-12)])))
 
 
-def score(cfg,rt,root):
+def by_change(meta,roles,y,pred,rho):
+    """Predefined diagnostic bands. Never used in fitting, calibration or prediction."""
+    group = np.digitize(rho,[.7,.9,.99])
+    result = []
+    methods = [('raw','pagr'),('direct','transfer'),('native','continuity'),
+               ('native','trust'),('stack_direct','stack'),('mem_direct','memory')]
+    for idx,label in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
+        for tag,mask in [('all',np.ones(len(y),bool)),*roles]:
+            keep = mask & (group==idx)
+            if not keep.any():
+                continue
+            for a,b in methods:
+                result.append(dict(meta,group=tag,coherence=label,baseline=a,arm=b,
+                              base_correct=int((pred[a][keep]==y[keep]).sum()),
+                              paired_correct=int((pred[b][keep]==y[keep]).sum()),
+                              **compare(y,pred[a],pred[b],keep)))
+    return result
+
+
+def score(cfg,rt,root,*,fresh=False):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Truth unavailable before freeze')
     out = root/'results'
     out.mkdir()
     tables = {k:[] for k in ('units','devices','slices','pairs','retained','errors','costs',
                              'donors','osr','roles','osr_devices','osr_slices','osr_changes','replay','links','link_roles')}
+    if fresh:
+        tables['coherence'] = []
     arms = cfg['arms']
     target = cfg.get('primary','transfer')
     for u in cfg['units']:
-        d = folder(root,u)
-        ref = folder(root.parent/cfg['reference'],u)
+        d = folder(root/u['pool'] if fresh else root,u)
+        if not fresh:
+            ref = folder(root.parent/cfg['reference'],u)
         rx = u['rx']
         opened = u['scope']=='open'
         info = read(d/'complete.json')
@@ -54,9 +76,13 @@ def score(cfg,rt,root):
             n = row['n']
             size,cut = 6+n,{0:0,5:6,10:11,20:16}[n]
             meta = dict(scope=u['scope'],rx=rx,classes=size)
+            if fresh:
+                meta.update(pool=u['pool'],episode=u['episode'])
             tables['costs'].append(dict(meta,**row,query_s_shared=info['query_s'],peak_mib=info['peak_mib']))
             with np.load(d/f'pred-{n}.npz',allow_pickle=False) as z:
                 names,ids = z['names'].tolist(),z['ids']
+                if fresh:
+                    rho = z['coherence']
                 pred = {a:z[a] for a in arms}
                 restricted = {a:z['old_'+a] for a in arms}
                 if n:
@@ -64,10 +90,11 @@ def score(cfg,rt,root):
                 if opened:
                     gates = {a:z['gate_'+a] for a in arms}
                     link_data = {v:(z['choice_'+v],z['score_'+v]) for v in cfg.get('links',[])}
-            with np.load(ref/f'pred-{n}.npz',allow_pickle=False) as old:
-                require(np.array_equal(old['ids'],ids) and old['names'].tolist()==names,'Unpaired reference')
-                for a in ('raw','pagr','dual','mean','rank'):
-                    tables['replay'].append(dict(meta,arm=a,count=len(ids),changed=int((pred[a]!=old[a]).sum())))
+            if not fresh:
+                with np.load(ref/f'pred-{n}.npz',allow_pickle=False) as old:
+                    require(np.array_equal(old['ids'],ids) and old['names'].tolist()==names,'Unpaired reference')
+                    for a in ('raw','pagr','dual','mean','rank'):
+                        tables['replay'].append(dict(meta,arm=a,count=len(ids),changed=int((pred[a]!=old[a]).sum())))
             if opened:
                 require(names==truth['roster'][:size] and set(ids)==set(refs),'Open identity mismatch')
                 records = [refs[i] for i in ids]
@@ -80,10 +107,14 @@ def score(cfg,rt,root):
             else:
                 y = labels[ids]
                 strata = [('day',days[ids]),('scene',scenes[ids])]
+            if fresh:
+                require(not opened and ((y>=0)&(y<size)).all(),'Invalid closed role')
             known = y<size
             require(np.array_equal(np.unique(y[known]),np.arange(size)),'Missing classes')
             old,new = y<6,(y>=6)&known
             roles = [('old',old),('new',new),('history',(y>=6)&(y<cut)),('batch',(y>=cut)&known if n else y<0)]
+            if fresh:
+                tables['coherence'].extend(by_change(meta,roles,y,pred,rho))
             loc = {v:i for i,v in enumerate(ids)}
             if n:
                 ix = np.asarray([loc[v] for v in last_ids])

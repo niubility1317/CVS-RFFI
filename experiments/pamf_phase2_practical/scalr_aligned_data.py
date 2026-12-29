@@ -75,6 +75,7 @@ def build(cfg,rt,root,u,*,tail=None):
     meta.update(capsule_id=capsule,split_count=len(cfg['sessions']),alignment=cfg['alignment'],
                 observation_values_and_ids_reused_exactly=False)
     write(dest/'manifest.json',meta)
-    write(root/'builder_reports'/(rx+'.json'),dict(capsule_id=capsule,count=len(take),scenes=counts,
+    report = u['pool']+'-'+rx if cfg.get('solver')=='scalr_cross_pool' else rx
+    write(root/'builder_reports'/(report+'.json'),dict(capsule_id=capsule,count=len(take),scenes=counts,
           alignment=cfg['alignment'],status='VALIDATED_ONCE'))
     print('ALIGNED',rx,len(take),flush=True)
