@@ -1,0 +1,47 @@
+"""Distinguish the one guiding readout from the two readers never used to fit these gates."""
+import sys
+import json
+from pathlib import Path
+from statistics import mean
+from report import table, VIEWS
+from parent_changes import analyze
+
+
+def breakdown(data,side,folder):
+    guide=2026092701 if side=="wisig" else 2026092702
+    transfer=[]
+    actions=[]
+    for arm,r in data.items():
+        assert r["scored"]["side"]==r["validation"]["side"]==side
+        for pop in r["scored"]["metrics"]:
+            for tag,used in (("guide",True),("held",False)):
+                pairs=[v for v in r["paired"] if v["pop"]==pop and (int(v["seed"])==guide)==used]
+                for view in ("six",*VIEWS):
+                    rows=[v for v in pairs if (v["view"]!="clean" if view=="six" else v["view"]==view)]
+                    assert len(rows)==(6 if view=="six" else 1)*(1 if used else 2)
+                    def avg(col):
+                        return mean(float(v[col]) for v in rows)
+                    transfer.append(dict(arm=arm,pop=pop,reader_group=tag,view=view,
+                         seeds=" ".join(sorted(set(str(v["seed"]) for v in rows))),
+                         raw=avg("raw"),parent=avg("matched"),acc=avg("acc"),gain_pp=avg("acc")-avg("matched"),
+                         fixes=sum(int(v["matched_fix"]) for v in rows),harms=sum(int(v["matched_harm"]) for v in rows)))
+        for view,v in r["validation"]["views"].items():
+            for name,counts,n in (("source_V",v["actions"],v["n"]),
+                                  ("test_all",r["predicted"]["actions"][view],168000 if side=="wisig" else 30000)):
+                assert len(counts)==5 and sum(counts)==n
+                actions.append(dict(arm=arm,pop=name,view=view,n=n,
+                    **dict(zip(("PGT2","raw","TC1","unit","ALL"),counts)),
+                    source_available=v["available"] if name=="source_V" else "",
+                    source_fixes=v["parent_fix"] if name=="source_V" else "",
+                    source_harms=v["parent_harm"] if name=="source_V" else ""))
+    table(folder/"reader_transfer.csv",transfer)
+    table(folder/"actions.csv",actions)
+
+
+if __name__=="__main__":
+    root,run,side=sys.argv[1:]
+    base=Path(root)/"automation_reports/CV-SincNet"
+    dest=base/run/side
+    data=json.loads((Path(root)/"local_artifacts"/run/(side+"-summary.json")).read_text(encoding="utf8"))
+    breakdown(data,side,dest)
+    analyze(base,side,dest)
