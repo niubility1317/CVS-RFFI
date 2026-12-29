@@ -70,3 +70,34 @@ def test_intersection_and_authorized_switch_have_no_new_accepts():
         assert np.all(result[arm][1]<=result['guarded'][1])
     for arm in ('raw_guarded','raw_background','strict_choice'):
         assert np.all(result[arm][1]<=result['raw'][1])
+
+
+def test_route_agreement_deployed_packet_and_role_safety():
+    from experiments.pamf_phase2_practical.scalr_verified_choice import route_handoff
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_route_agreement_20261230.json').read_text())
+    panel.check(cfg)
+    for key in ('solver','source','arms','units','primary'):
+        with pytest.raises(ValueError):
+            panel.check(dict(cfg,**{key:'other'}))
+    rng=np.random.default_rng(833)
+    table=rng.normal(size=(17,6))
+    nominees={k:rng.integers(0,6,len(table)) for k in (*panel.NOMINATIONS,*panel.MORE)}
+    nominees['pe_direct'][::2]=nominees['prefix_evidence'][::2]
+    view=panel.policies(nominees,table,table,table)
+    assert tuple(view)==panel.ROUTES
+    titles=('F','E','A','B','C','D')
+    for i,v in enumerate(table):
+        decision=dict(classes=titles,coordinate_version='aligned/S0Q0/episode/something/prefix114')
+        for key,arm in [('scores','prefix_evidence'),('guarded_scores','guarded'),('direct','pe_direct'),('raw','raw')]:
+            decision[key]=np.eye(6)[nominees[arm][i]]
+        for mode in ('route_agreement','route_selective','route_strict','route_held'):
+            r=route_handoff(decision,v,classes=titles,split_id='episode',policy=mode)
+            name,member=view[mode]
+            assert r['candidate']==titles[name[i]] and r['accepted']==(member[i]>=0)
+            assert r['identity_score']>=r['membership_score']
+            assert r['identity']==(titles[name[i]] if member[i]>=0 else None)
+        with pytest.raises(ValueError):
+            route_handoff(decision,v,classes=titles,split_id='other')
+    assert np.all(view['route_strict'][1]<=view['raw'][1])
+    assert np.all(view['route_strict'][1]<=view['route_selective'][1])
+    np.testing.assert_array_equal(view['route_held'][1],view['guarded'][1])

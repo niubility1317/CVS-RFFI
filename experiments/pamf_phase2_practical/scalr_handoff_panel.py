@@ -10,7 +10,7 @@ from .io import read,write,require
 from . import scalr_corroborate_run as upstream, scalr_transfer_run as src, scalr_dual as dual
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
-from .scalr_verified_choice import choose
+from .scalr_verified_choice import choose,route_scores
 
 
 MODULE='experiments.pamf_phase2_practical.scalr_handoff_panel'
@@ -27,12 +27,21 @@ POLICIES=(*NOMINATIONS,'raw_guarded','raw_background','guarded_background',
           'choose_score','choose_both','choose_either','strict_choice')
 
 
+MORE=('sd_direct','spectral_domain','pe_direct','prefix_evidence')
+ROUTES=(*POLICIES,*MORE,'raw_spectral','raw_prefix','match_prefix','route_agreement','route_strict',
+        'route_selective','route_held')
+CURRENT='20261230-phase2-scalr-prefix-evidence-wisig-s2026092701-r114'
+
+
 def check(cfg):
-    prev=read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_background_20261230.json')
+    newest=cfg['solver']=='route_agreement'
+    filename='pamf_phase2_scalr_prefix_evidence_20261230.json' if newest else 'pamf_phase2_scalr_background_20261230.json'
+    prev=read(Path(__file__).parents[2]/'configs'/filename)
     upstream.check(prev)
-    require(cfg['solver']=='handoff_panel' and cfg['source']==SOURCE==prev['run_id']
-            and cfg['units']==[prev['units'][2]] and cfg['arms']==list(POLICIES)
-            and cfg['primary']=='choose_either' and cfg['paths']==['CPU']
+    require(cfg['solver'] in ('handoff_panel','route_agreement') and
+            cfg['source']==(CURRENT if newest else SOURCE)==prev['run_id'] and
+            cfg['units']==[prev['units'][2]] and cfg['arms']==list(ROUTES if newest else POLICIES)
+            and cfg['primary']==('route_agreement' if newest else 'choose_either') and cfg['paths']==['CPU']
             and all(cfg[k]==prev[k] for k in ('parent','parent_commit','seed','source_data','aligned',
                 'open_source','sessions','shots','alignment','reference','cached','prior','source_pair',
                 'prior_weight','calibration','memory_source','recipe')), 'Wrong paired matrix')
@@ -67,6 +76,14 @@ def policies(named,physical,joint,table):
     who,s=results['choose_either']
     results['strict_choice']=who,np.minimum(s,results['raw'][1])
     require(list(results)==list(POLICIES),'Incomplete policies')
+    if 'prefix_evidence' in named:
+        results.update({k:(named[k],table[rows,named[k]]) for k in MORE})
+        for key,a,b in [('raw_spectral','raw','spectral_domain'),('raw_prefix','raw','prefix_evidence'),
+                        ('match_prefix','pe_direct','prefix_evidence')]:
+            results[key]=named[b],np.minimum(results[a][1],results[b][1])
+        results.update(route_scores(named['prefix_evidence'],named['pe_direct'],named['guarded'],named['raw'],table))
+        require(list(results)==list(ROUTES) and
+                all(np.all(table[rows,j]>=s) for j,s in results.values()),'Unverified nominee')
     return results
 
 
@@ -81,12 +98,15 @@ def predict(cfg,rt,root):
     meta=read(leaf('source')/'complete.json')
     require(meta['capsule_id']==u['capsule_id'] and meta['model']==cfg['aligned'] and
             not meta['truth_read'] and not meta['query_fit'],'Unpaired R109 source')
+    newest=cfg['solver']=='route_agreement'
+    state_hint={'prefix_dir':leaf('source')} if newest else {'background_dir':leaf('source')}
+    sources=(*NOMINATIONS,*MORE) if newest else NOMINATIONS
     dest=root/'replay'
     dest.mkdir()
     for n,sid in zip(cfg['sessions'],u['splits'],strict=True):
         state=load(leaf('reference'),leaf('cached'),n=n,split_id=sid,steering_dir=leaf('prior'),
                    continuity_dir=leaf('source_pair'),trust_dir=leaf('prior_weight'),stack_dir=leaf('calibration'),
-                   memory_dir=leaf('memory_source'),background_dir=leaf('source'))
+                   memory_dir=leaf('memory_source'),**state_hint)
         names=state.previous.pair.raw.methods[-1].names
         size=n+6
         require(len(names)==size and np.isfinite(state.stats['full'][1]).all(),'Invalid fitted state')
@@ -95,11 +115,11 @@ def predict(cfg,rt,root):
         with np.load(leaf('source')/f'pred-{n}.npz',allow_pickle=False) as z:
             require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
                     np.array_equal(z['ids'],ids) and len(ids)==1728,'Mismatched R109 packet')
-            named={k:z[k] for k in NOMINATIONS}
+            named={k:z[k] for k in sources}
             require(all(v.shape==ids.shape and np.all((v>=0)&(v<size)) for v in named.values()),
                     'Incorrect enrollment column')
             a,b=z['subband_z'],z['paired_z']
-            legacy={k:z['gate_'+k] for k in NOMINATIONS}
+            legacy={k:z['gate_'+k] for k in sources}
         for tag,row in cfg['verifiers'].items():
             key=row['arm']
             prior=home/row['run_id']/'osr'
@@ -113,21 +133,21 @@ def predict(cfg,rt,root):
                         and np.array_equal(ref['score'][:,list(ref['arms']).index(key)],results['raw'][1]),
                         'Source raw nomination differs')
             if tag=='R182':
-                require(all(np.array_equal(results[k][1],legacy[k]) for k in NOMINATIONS),
+                require(all(np.array_equal(results[k][1],legacy[k]) for k in sources),
                         'Historical operating point changed')
             with (dest/f'{tag}-{size}.npz').open('xb') as out:
-                np.savez_compressed(out,ids=ids,sid=sid,names=names,policies=POLICIES,
+                np.savez_compressed(out,ids=ids,sid=sid,names=names,policies=cfg['arms'],
                     winners=np.stack([v[0] for v in results.values()]),
                     scores=np.stack([v[1] for v in results.values()]))
             print('REPLAY',tag,size,len(ids),len(results),flush=True)
     write(dest/'complete.json',dict(truth_read=False,query_fit=False,capsule_id=u['capsule_id'],
-                                  rows=len(POLICIES)*4*len(VERIFIERS)))
+                                  rows=len(cfg['arms'])*4*len(VERIFIERS)))
 
 
 def verify(cfg,root):
     out=root/'replay'
     meta=read(out/'complete.json')
-    require(meta==dict(rows=len(POLICIES)*4*len(VERIFIERS),capsule_id=cfg['units'][0]['capsule_id'],
+    require(meta==dict(rows=len(cfg['arms'])*4*len(VERIFIERS),capsule_id=cfg['units'][0]['capsule_id'],
                        query_fit=False,truth_read=False),'Incomplete replay')
     ids=None
     for n,sid in zip(cfg['sessions'],cfg['units'][0]['splits'],strict=True):
@@ -137,8 +157,8 @@ def verify(cfg,root):
                 if ids is None:
                     ids=f['ids']
                 p,s=f['winners'],f['scores']
-                require(str(f['sid'])==sid and np.array_equal(ids,f['ids']) and tuple(f['policies'])==POLICIES
-                        and len(f['names'])==size and p.shape==s.shape==(len(POLICIES),1728)
+                require(str(f['sid'])==sid and np.array_equal(ids,f['ids']) and list(f['policies'])==cfg['arms']
+                        and len(f['names'])==size and p.shape==s.shape==(len(cfg['arms']),1728)
                         and ((p>=0)&(p<size)).all() and np.isfinite(s).all(),'Wrong replay record')
     write(root/'predictions_complete.json',dict(status='ALL_PREDICTIONS_FIXED',truth_read=False))
 

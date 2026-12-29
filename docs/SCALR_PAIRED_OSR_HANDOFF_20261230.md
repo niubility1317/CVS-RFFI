@@ -99,3 +99,25 @@ joint = handoff(item, verifier_scores, classes=verifier_classes, split_id=sid)
 `item` 来自上面的单包接口。`guarded_scores` 是同包 R107 得分，`scores` 是 R109 得分。R107 提名的验证分数决定是否接收。只有 R109 提名的验证分数严格更高，且其名称也是原始子带或联合校准的首选，才用 R109 的提名。两者同名或验证同分沿用 R107。返回的 `membership_score` 逐包等于 R107 验证分数，`identity_score` 始终大于或等于它。任何共同门限下，接收集合和未知误收都与 R107 一致。拒绝时 `identity` 是 `None`，`candidate` 仅作分析。
 
 参数 `mode="both"` 要求两种校准证据都同意 R109，`mode="score"` 只比较验证分数，默认 `mode="either"` 要求至少一种校准证据同意。这里的两种证据是子带与联合匹配。前一节 `both_required=True` 则要求两个候选名称都被接收，直接改变成员判断。各项对照分开报告。
+
+## R116 的同包双路一致性
+
+使用 R114 的 `prefix_dir` 载入，获得该物理包的 `item`。R114 的 `direct` 是同算法直通分数，`scores` 是恢复支路参与后的完整分数，`guarded_scores` 是共享上游的 R107 分数。原始 R88 分数使用 `raw`。四种交接都在同一冻结验证器的同名分数上计算。
+
+```python
+from experiments.pamf_phase2_practical.scalr_verified_choice import route_handoff
+
+result = route_handoff(item, verifier_scores, classes=verifier_classes,
+                       split_id=sid, policy="route_agreement")
+```
+
+两份 R114 提名若相同，采用该名称，否则采用 R107 首选。由此得到共识提名。下表列出各工作方式的操作。所有比较均只针对这一条物理包。
+
+| 参数 | 核验办法 |
+|---|---|
+| `route_agreement` | 只核验共识提名 |
+| `route_strict` | 同时核验共识提名和 R88 原提名，取较小分数 |
+| `route_selective` | 两份 R114 不同名才额外要求 R88 通过 |
+| `route_held` | 始终用 R107 的分数作成员判断，仅在共识提名核验分更高时才换名 |
+
+调用方提供的 `verifier_scores` 必须指向同一包和当前登记前缀。`agree` 表示 R114 两路是否同名。拒绝时 `identity` 为空，`candidate` 仍供计算已知闭集准确率。该函数不更新验证器或登记状态。

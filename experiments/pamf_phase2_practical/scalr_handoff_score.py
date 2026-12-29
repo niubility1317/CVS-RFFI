@@ -14,6 +14,9 @@ def score(cfg,root):
     out=root/'results'
     out.mkdir()
     scores,roles,deltas,trace,slices=[],[],[],[],[]
+    controls=['raw','guarded','background','bg_direct']
+    if 'prefix_evidence' in cfg['arms']:
+        controls.extend(['prefix_evidence','pe_direct','spectral_domain'])
     for tag in cfg['verifiers']:
         prior={}
         for n in cfg['sessions']:
@@ -40,7 +43,7 @@ def score(cfg,root):
                     if mask.any():
                         roles.append(dict(meta,group=label,count=int(mask.sum()),received=int(take[mask].sum()),
                             correct=int(hit[mask].sum()),accepted_correct=int(good[mask].sum())))
-                for control in ('raw','guarded','background','bg_direct'):
+                for control in controls:
                     base=s[control]>=0
                     passed=(p[control]==y)&base
                     deltas.append(dict(meta,control=control,
@@ -65,7 +68,7 @@ def score(cfg,root):
                         count_unknown=int((sub&~known).sum())
                         slices.append(dict(meta,axis=axis,value=str(val),known=count_known,unknown=count_unknown,
                             correct_accept=int(good[sub].sum()),false_accept=int((sub&~known&take).sum())))
-                if key.startswith('choose_'):
+                if key.startswith('choose_') or key=='route_held':
                     require(np.array_equal(s[key],s['guarded']),'Changed incumbent acceptance')
     for key,records in [('summary',scores),('roles',roles),('changes',deltas),('trace',trace),('slices',slices)]:
         csv_file(out,key+'.csv',records)
