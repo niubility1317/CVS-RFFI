@@ -1958,4 +1958,10 @@ R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R2
 
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/compare.html) · [新增提名内的表现](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/results/new_names.csv) · [登记校准](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/results/vote_training.csv)
 
-PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%、75.99%、72.02%、74.39%。末轮真名被提对的 308 条记录与同样提到新批的 97 条未知之间，独立证据 AUROC 82.12%，全库没有达到这个水平。两端末轮多接对 31、65 条，也多误收 9、14 条。
+PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%、75.98%、72.02%、74.39%。末轮真名被提对的 308 条记录与同样提到新批的 97 条未知之间，独立证据 AUROC 82.12%，全库没有达到这个水平。两端末轮多接对 31、65 条，也多误收 9、14 条。
+
+## R239　两路一致性的置换标准化与尾秩
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/compare.html) · [到达期预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/results/vote_training.csv)
+
+主版 PAGR 四期 AUROC 为 83.56%、79.06%、74.00%、74.42%，历史 DURA 为 80.27%、75.64%、70.04%、72.59%。第二和第三批旧库预报的标准化尾秩变换均值约 1.59。末轮相较 R238，PAGR 接对总数相同，多误收 17 条，DURA 多误收 27 条。

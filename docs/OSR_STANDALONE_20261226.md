@@ -2558,3 +2558,9 @@ result = model.predict_one(received, method="paired")
 [实现](../experiments/osr/component_agreement_verifier.py) · [联测入口](../experiments/osr/aligned_component_agreement.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/report.md)
 
 component_agreement_verifier.Bank，版本 osr-prefix-agreement-v1。拒识器接收按名字对齐、越大越匹配的六列证据，适配器 single 将 R88 公开的原始分数及五种距离转换成所需方向。verify_one 接收当前 R215 基础余量、该名字登记期的同包证据、该期偏置和名字表。初始附加项为零。四期附加文件合计 46232 字节，未计原登记状态与前缀读出。
+
+## R239　两路一致性的置换标准化与尾秩
+
+[实现](../experiments/osr/component_tail_verifier.py) · [联测入口](../experiments/osr/aligned_component_tail.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/report.md)
+
+component_tail_verifier.Bank，版本 osr-empirical-agreement-tail-v1。主规则 student 按库内两个分布在独立置换下的方差作标准化，计算同一名字首次登记时历史参考的右尾秩。四期附加状态共 53056 字节。
