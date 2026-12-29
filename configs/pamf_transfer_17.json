@@ -1,0 +1,37 @@
+{
+  "run_id": "20261229-phase1-pamf-siblings-wisig-m12-r17",
+  "rows": [
+    "spread_hold01",
+    "siblings_hold01",
+    "spreadhalf_hold01",
+    "sibhalf_hold01",
+    "spread_hold23",
+    "siblings_hold23",
+    "spreadhalf_hold23",
+    "sibhalf_hold23",
+    "spread_hold45",
+    "siblings_hold45",
+    "spreadhalf_hold45",
+    "sibhalf_hold45"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 20,
+  "steps": 720,
+  "peak_mib": 6144,
+  "reserve_mib": 3072,
+  "held_rx": 8,
+  "reuse_source_scores": "20261229-phase1-pamf-kin-wisig-m9-r12",
+  "virtual_seed": 2026122907,
+  "identities": 24,
+  "aux_weight": 0.25,
+  "band_weight": 0.125,
+  "positive": 0.8,
+  "negative": 0.65,
+  "geometry_forward": "eval_with_grad",
+  "parent_fraction": 0.75,
+  "proxy": "kinrand",
+  "response_multipliers": [
+    1.0,
+    0.5
+  ]
+}

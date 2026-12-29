@@ -1,0 +1,3 @@
+{"at": "2026-12-29T05:58:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T05:59:00+00:00", "status": "RUNNING", "note": "VERIFIED。单次校验的发布包 53061 字节，远端编译后启动。控制器 768787，12 个工作进程分配于 GPU 3、1、0、5、2、4、7、6、1、0、5、3。实际 PID、参数、CWD 及显存匹配，14.9 秒日志增至 7092 字节，已记录 21 轮训练。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T06:03:09+00:00", "status": "ANALYZED", "note": "VERIFIED 12/12 行，84 份源域预测及独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

@@ -373,3 +373,30 @@ def test_train_only_joint_geometry_preserves_single_input_scale():
         assert all(g.norm()>0 and g.isfinite().all() for g in (a,b))
     with pytest.raises(ValueError):
         phasefix.relation(raw,corrected[:88],88,'matched')
+
+
+def test_family_tasks_and_matched_sampling():
+    from experiments.pamf_open_ground import virtual
+    draws=[]
+    for kind in virtual.GROUPED:
+        rng=np.random.default_rng(123)
+        for _ in range(10):
+            tasks=virtual.family_cycle(rng,kind)
+            assert tasks.shape==(6,4)
+            assert sorted(tasks.ravel().tolist())==list(range(24))
+            n=2 if kind in ('siblings','sibhalf') else 1
+            for ids in tasks:
+                assert (np.unique(ids%4,return_counts=True)[1]==n).all()
+        draws.append(rng.integers(10**8))
+    assert len(set(draws))==1
+
+
+def test_reference_robustness_counts_once_per_query():
+    z=np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,8,6)).copy()
+    # RX8 day zero has 8 eligible references, 4 of which now reject TX2.
+    for ref in [1,2,4,5]:
+        z[ref,2,:5]=np.eye(6)[0]
+    r=metrics.evaluate(z,.9,[2,3],held_rx=True)
+    assert sum(r['S_hist'])==18 and r['S_hist'][4]==3 and r['S_hist'][8]==9
+    assert r['S_any']==1 and r['S_all']==.5 and r['S_majority']==pytest.approx(15/18)
+    assert np.dot(r['S_hist'],np.arange(9))/(18*8)==pytest.approx(r['S'])

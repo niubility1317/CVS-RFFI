@@ -44,6 +44,7 @@ def evaluate(z,tau,held,*,held_rx=False):
     capture_competitors = bool(held) and held_rx
     if capture_competitors:
         counts = np.zeros((2,6),dtype=np.int64)
+        per_probe = np.zeros((3,2,z.shape[2]-5),dtype=np.uint8)
         probes = 0
     domain = np.zeros((len(z),6,4))
     for d,e,s in paired_scores(z,held_rx=held_rx):
@@ -76,6 +77,7 @@ def evaluate(z,tau,held,*,held_rx=False):
                 for j in range(2):
                     counts[j] += np.bincount(who[j][known_fail[j]],minlength=6)
                 probes += true.shape[1]
+                per_probe[e-12] += unique[u]
             below = first&(true[u]<tau)
             overlap = first&(other[u]>=tau)
             by_pair[i].append([unique[u].mean(), (true[u]>=tau).mean(), (other[u]<tau).mean(),
@@ -87,6 +89,10 @@ def evaluate(z,tau,held,*,held_rx=False):
     result = np.mean(by_pair,axis=1)
     score = dict(zip(keys,result.mean(0).tolist()))
     if capture_competitors:
+        # A physical RX8 probe is compared to 4 other RX x 2 other days.
+        score.update(S_any=float((per_probe>0).mean()),S_majority=float((per_probe>=5).mean()),
+                     S_all=float((per_probe==8).mean()),
+                     S_hist=np.bincount(per_probe.ravel(),minlength=9).tolist())
         score['known_competitors']={str(i):dict(probes=probes,counts=row.tolist())
                                     for i,row in zip(held,counts)}
     idx = list(held) if held else list(range(6))

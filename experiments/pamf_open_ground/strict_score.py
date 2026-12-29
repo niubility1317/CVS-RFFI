@@ -13,8 +13,9 @@ def run(row, comparison=None):
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     dest=out/'complete.json'
     if comparison:
-        require(comparison=='20261229-phase1-pamf-scratch-wisig-m6-r04'
-                and row.split('_')[0] in ('ce','pair'),'Wrong matched comparison')
+        allowed={'20261229-phase1-pamf-scratch-wisig-m6-r04':('ce','pair'),
+                 '20261229-phase1-pamf-kin-wisig-m9-r12':('kinrand',)}
+        require(row.split('_')[0] in allowed.get(comparison,()),'Wrong matched comparison')
         dest=out.parent/('matched_'+row+'.json')
         out=out.parent.parent/comparison/row
         require(read(out.parent/'status.json')['complete'],'Missing original predictions')

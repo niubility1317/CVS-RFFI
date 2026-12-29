@@ -5,7 +5,21 @@ from torch.nn import functional as F
 
 SEED = 2026122907
 MODES = ('mix','random','physics')
-FAMILY = ('anonrand','kinphys','kinrand')
+GROUPED = ('spread','siblings','spreadhalf','sibhalf')
+FAMILY = ('anonrand','kinphys','kinrand')+GROUPED
+
+
+def family_cycle(rng,kind):
+    """Pair related proxies or draw one from each family. One use of each profile."""
+    if kind not in GROUPED:
+        return rng.permutation(24).reshape(6,4)
+    profiles=np.stack([rng.permutation(6)*4+p for p in range(4)])
+    pairs=np.stack([rng.permutation(4) for _ in range(3)])
+    if kind in ('siblings','sibhalf'):
+        # The two rows of each round partition four families into two pairs.
+        return np.stack([profiles[p,2*i:2*i+2].ravel()
+                         for i,order in enumerate(pairs) for p in order.reshape(2,2)])
+    return profiles.T
 
 # Reference coefficients and linear convolution from the project's analytic note
 # docs/analysis/PAMF_VIRTUAL_TX_20261228/verify_geometry.py.
@@ -76,8 +90,10 @@ class Bank:
         self.cells=x.mean(2)
         self.domain=self.cells.mean(1)
         self.residual=(x-self.cells[:,:,None]).reshape(12,280,256)
-        self.related=kind in ('kinphys','kinrand')
-        response = (('random' if kind.endswith('rand') else 'physics') if kind in FAMILY else kind)
+        self.related=kind in ('kinphys','kinrand')+GROUPED
+        self.kind=kind
+        strength=.5 if kind in ('spreadhalf','sibhalf') else 1.
+        response = (('random' if kind.endswith('rand') or kind in GROUPED else 'physics') if kind in FAMILY else kind)
         bins,shape=profiles(response)
         k=torch.tensor(bins.tolist(),device=x.device)
         v=torch.tensor(shape.tolist(),device=x.device,dtype=x.dtype)
@@ -96,7 +112,7 @@ class Bank:
         scale=fluctuation.abs().square().sum(-1).div(256).mean().sqrt()
         if not torch.isfinite(scale) or float(scale)<=1.e-7 or (tones.abs().sum(1)<1.e-6).any():
             raise ValueError('Insufficient observed training response')
-        self.delta=scale*normalize(perturb)
+        self.delta=strength*scale*normalize(perturb)
         # The family component is the same fold's L-domain TX-centroid deviation,
         # never an individual labeled packet with a second conflicting label.
         if self.related:
@@ -105,7 +121,7 @@ class Bank:
             self.delta = self.delta+shared
         self.stats=dict(relative_rms=float(scale),minimum_tone_energy=float(tones.abs().square().sum(1).min()),
                         domains=12,records=3360,profiles=24,seed=SEED,kind=kind,
-                        parent_fraction=.75 if self.related else 0.,
+                        parent_fraction=.75 if self.related else 0.,response_multiplier=strength,
                         final_rms=float(self.delta.abs().square().mean().sqrt()))
         self.draws=np.zeros(24,dtype=int)
         self.cycle=[]
@@ -115,7 +131,7 @@ class Bank:
         if d//3==e//3 or d%3==e%3:
             raise ValueError('Need different training receivers and dates')
         if not self.cycle:
-            self.cycle=list(self.rng.permutation(24).reshape(6,4))
+            self.cycle=list(family_cycle(self.rng,self.kind))
         who=self.cycle.pop()
         self.draws[who]+=1
         identities=torch.tensor(who.tolist(),device=self.delta.device)
