@@ -1,0 +1,137 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-diagnostic-osr-virtual-wisig-s20261229-r01",
+  "group_id": "osr-virtual-tx-observability",
+  "display_name": "虚拟发射机等能量成对干预与 WiSig 前导均衡观测",
+  "description": "在理想激励上施加相同公称扰动能量，检验不同硬件因素能否通过均衡和接收机变化，区分近邻成员与普通成员。",
+  "kind": "diagnostic",
+  "stage": "analytic-simulation",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "virtual-TX",
+    "802.11",
+    "observability"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "GOAL_OSR 物理身份反例研究。仅解析合成，零真实记录、无模型拟合。",
+  "code": {
+    "commit": "b3c92c7ffa21234f13b5ac351b3e0803c4154eda",
+    "checkout": "codex/osr-20261226",
+    "environment": "local Python 3.10.19 numpy 2.2.6 scipy 1.15.3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1",
+    "cwd": "E:/type10-7/code/worktrees/osr_20261226"
+  },
+  "data": {
+    "dataset": "synthetic OFDM training fields only",
+    "version": "virtual-fields-1",
+    "representation": "100→25→20→25 MS/s, eq 256, 12 tones",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md §4.2. Analytic simulation only, no proxy training or target.",
+    "physical_ids_ref": "none",
+    "label_map_ref": null,
+    "source_receivers": [],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "18 paired virtual parents, A0..17 then B0..17. Every prefix is the first n rows.",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": null,
+    "support_query_ref": "per synthetic seed 5 gallery draws, 8 independent probes per device, no measured data",
+    "leo_config_ref": null
+  },
+  "permissions": {
+    "regime": "synthetic_only",
+    "query_use": "no real queries",
+    "external_method_exception": null,
+    "claim_scope": "mechanism only"
+  },
+  "checkpoint": {
+    "initialization": "none",
+    "sources": [],
+    "contract_check_ref": null,
+    "provenance_verdict": null,
+    "selection_rule": "no learned parameters"
+  },
+  "execution": {
+    "host": "local",
+    "launch_owner": "osr",
+    "gpu_policy": "CPU only",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261229-diagnostic-osr-virtual-wisig-s20261229-r01",
+    "launch_command": "E:\\type10-7\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -B docs/analysis/PAMF_VIRTUAL_TX_20261228/virtual_fields.py E:/type10-7/local_artifacts/20261229-diagnostic-osr-virtual-wisig-s20261229-r01/draws.csv",
+    "stop_rule": "stop on check failure, nonzero exit, incomplete or non-finite measurements; no selection"
+  },
+  "expected_artifacts": [
+    "results/draws.csv",
+    "results/summary.csv",
+    "results/differences.csv",
+    "results/run.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "twin_auc",
+      "orientation",
+      "auc",
+      "B",
+      "C",
+      "A",
+      "R",
+      "loss",
+      "H"
+    ],
+    "dimensions": [
+      "seed",
+      "axis",
+      "domain",
+      "n"
+    ],
+    "prediction_ref": "analytic arrays in RAM",
+    "scorer_ref": "docs/analysis/PAMF_VIRTUAL_TX_20261228/virtual_fields.py score"
+  },
+  "rows": [
+    {
+      "row_id": "simulation",
+      "method": "null,linear,mirror,cubic,fifth_residual,memory,blend × same_rx,other_rx,other_rx_drive80 × 6/11/16/26",
+      "purpose": "primary",
+      "config_ref": "docs/analysis/PAMF_VIRTUAL_TX_20261228/virtual_fields.py",
+      "resolved_config_ref": null,
+      "data_overrides": {},
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 20261229,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "No model, split, or independent training seeds. 16 Monte Carlo replicates from data seed + 0..15 drive paired environments and devices in one simulation.",
+      "k": 5,
+      "scenario": "simulated only",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "16 × 7 × 3 × 4 cells",
+      "output_root": "E:/type10-7/local_artifacts/20261229-diagnostic-osr-virtual-wisig-s20261229-r01",
+      "log_path": "E:/type10-7/local_artifacts/20261229-diagnostic-osr-virtual-wisig-s20261229-r01/run.log",
+      "command": "E:\\type10-7\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -B docs/analysis/PAMF_VIRTUAL_TX_20261228/virtual_fields.py E:/type10-7/local_artifacts/20261229-diagnostic-osr-virtual-wisig-s20261229-r01/draws.csv",
+      "expected_artifacts": [
+        "results/draws.csv",
+        "results/summary.csv",
+        "results/differences.csv",
+        "results/run.log"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-29T03:25:01+00:00"
+}

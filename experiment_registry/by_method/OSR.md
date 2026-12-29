@@ -139,3 +139,4 @@
 |R126 补偿窗四路特征与动态边界 · 固定 R88 提名|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r126/report.md)|
 |R127 补偿窗多视图逐身份验证 · 匹配 R88 提名|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r127/report.md)|
 |R128 同一探针的等规模换库校准 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r128/report.md)|
+|虚拟发射机等能量成对干预与 WiSig 前导均衡观测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-diagnostic-osr-virtual-wisig-s20261229-r01/report.md)|
