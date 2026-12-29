@@ -51,7 +51,7 @@ def moments(log_ratio,mean,n,k):
     return np.column_stack((mean,log_ratio-bias))
 
 
-def train(raw):
+def trials(raw):
     n=len(raw)
     x=packed(raw.reshape(-1,16,320))
     K=x@x.swapaxes(1,2)
@@ -67,7 +67,11 @@ def train(raw):
             j=np.arange(n-1)
             pos.append(moments(ratios[keep,j],mu[keep,j],n-1,4))
             neg.append(moments(ratios[absent],mu[absent],n-1,4))
-    a,b=np.concatenate(pos),np.concatenate(neg)
+    return np.concatenate(pos),np.concatenate(neg)
+
+
+def train(raw):
+    a,b=trials(raw)
     # Two log-scales per variance contrast, plus a conditional and a mean-only affine LR.
     estimates=np.stack((a.mean(0)[1:],b.mean(0)[1:]))
     avg=.5*(a[:,:2].mean(0)+b[:,:2].mean(0))
@@ -124,6 +128,12 @@ class Bank(prev.Bank):
     version=SPACE
     shape=(15,3)
     rules=prev.RULES+RULES
+    arms=ARMS
+    kinds=KINDS
+
+    @staticmethod
+    def scores(x,probe,z,cut):
+        return shot_scores(x,probe,cut)
 
     def bind_support(self,ref):
         require(ref.names[:len(self.names)]==self.names and ref.ids[:len(self.ids)]==self.ids
@@ -147,18 +157,18 @@ class Bank(prev.Bank):
         cut=self.cuts[i]
         n=self.sizes[i]
         require(probe.shape==(len(z),16,320) and z.shape==(len(probe),6,n)
-                and (history is None)==(old==0) and (not old or history.shape==(len(z),old,len(ARMS))),
+                and (history is None)==(old==0) and (not old or history.shape==(len(z),old,len(self.arms))),
                 "Wrong raw probe or history")
         values=self.evidence(z,None,old,cut)
         ref=prev.update(None if not old else history[:,:,:len(prev.ARMS)],controls,values,modes=MODES,cut=cut[:9])
         c=controls[:,:,base.REFERENCE.index("tangent_link")]
         r=controls[:,:,base.REFERENCE.index("clipped")]
-        aux,now,gate=local(c,r,values[:,:,2],cut,*shot_scores(self.raw[n],probe,cut))
+        aux,now,gate=local(c,r,values[:,:,2],cut,*self.scores(self.raw[n],probe,z,cut))
         out=[ref,aux]
         for mode in POLICIES:
             x=now.copy()
             if old:
-                cols=[ARMS.index(mode+"_"+l+"_"+k) for l in LINKS for k in KINDS]
+                cols=[self.arms.index(mode+"_"+l+"_"+k) for l in LINKS for k in self.kinds]
                 before=history[:,:old,cols].reshape(now[:,:old].shape)
                 x[:,:old]=scale.revise(mode,before,now[:,:old],gate[:,:old,None,:])
             out.append(x.reshape(*x.shape[:2],-1))
@@ -167,11 +177,11 @@ class Bank(prev.Bank):
     def verify(self,name,frames,*,space,arm=PRIMARY,probe=None):
         if arm in prev.RULES or arm==base.BASELINE:
             return super().verify(name,frames,space=space,arm=arm)
-        require(space and space==self.space and name in self.names and arm in RULES and
+        require(space and space==self.space and name in self.names and arm in self.rules and
                 probe is not None and probe.shape==(16,320),"Wrong space, raw views or rule")
         j=self.names.index(name)
         mode,link,key=arm.split("_",2)
-        l,k=LINKS.index(link),KINDS.index(key)
+        l,k=LINKS.index(link),self.kinds.index(key)
         old=0
         score=None
         for n,cut,frame in zip(self.sizes,self.cuts,frames,strict=True):
@@ -179,7 +189,7 @@ class Bank(prev.Bank):
                 z,c,r=frame
                 require(z.shape==(6,n) and c.shape==r.shape==(n,),"Wrong shot frame")
                 lr=self.evidence(z[None],None,old,cut)[:,:,2]
-                _,now,gate=local(c[None],r[None],lr,cut,*shot_scores(self.raw[n],probe[None],cut))
+                _,now,gate=local(c[None],r[None],lr,cut,*self.scores(self.raw[n],probe[None],z[None],cut))
                 x=now[0,j,l,k]
                 score=x if score is None else scale.revise(mode,score,x,gate[0,j,k])
             old=n

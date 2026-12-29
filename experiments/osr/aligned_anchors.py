@@ -117,6 +117,15 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
         plane=a/f"plane-{n}.npz"
         with np.load(cap/(sid+".npz"),allow_pickle=False) as data:
             ids,tx,_=take(data,c,sid,len(banks[0].names),n,banks[0].ids)
+        replay={}
+        replay_s=0.
+        if hasattr(method,"nominate"):
+            start=perf_counter()
+            prior=banks[0]
+            replay["proposals"]=method.nominate(config,len(prior.names),n,
+                                                prior.names+tuple(tx),prior.ids+tuple(ids))
+            replay_s=perf_counter()-start
+            print("ENROLLMENT_REPLAY",len(prior.names),n,0 if not prior.names else len(ids),replay_s,flush=True)
         info=[]
         for i,(provider,source,base) in enumerate(((current.Bank,a/state,plane),(historical.Bank,b/state,d/state))):
             ref=provider.load(source,base)
@@ -125,7 +134,7 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
             start=perf_counter()
             if with_views:
                 bank.bind_support(ref)
-            stats=bank.register(ref.stages[-1][0].gate.gram,ref.names,ref.ids,space=ref.space)
+            stats=bank.register(ref.stages[-1][0].gate.gram,ref.names,ref.ids,space=ref.space,**replay)
             fit=perf_counter()-start
             file=dst/(("dura-" if i else "")+state)
             bank=load_after_save(bank,file,ref)
@@ -140,7 +149,7 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
                     verify(bank,ref,feature[0],fields[0],bank.names[0],space=INPUT,arm=method.PRIMARY)
                     torch.cuda.synchronize()
                     times.append((perf_counter()-start)*1000.)
-        records.append(dict(classes=n,split=sid,added=len(ids),support_feature_s=0.,
+        records.append(dict(classes=n,split=sid,added=len(ids),support_feature_s=0.,replay_s=replay_s,
                      b1_median_ms=float(np.median(times[1:])),b1_p95_ms=float(np.quantile(times[1:],.95)),
                      historical=info[1],**info[0]))
         print("ANCHORS_FROZEN",n,info[0]["fit_s"],info[1]["fit_s"],flush=True)
