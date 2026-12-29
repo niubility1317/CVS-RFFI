@@ -14,3 +14,9 @@
 |PAMF 地面跨发射机泛化与唯一正确匹配率 r01|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-transfer-wisig-m16-r01/report.md)|
 |PAMF 地面跨发射机泛化与唯一正确匹配率 r02|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-transfer-wisig-m16-r02/report.md)|
 |PAMF 地面跨发射机泛化与唯一正确匹配率 r03|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-transfer-wisig-m16-r03/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r10|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-dualgeom-wisig-m12-r10/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r09|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-evalgeom-wisig-m12-r09/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r08|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-gap-wisig-m12-r08/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r12|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-kin-wisig-m9-r12/report.md)|
+|严格未见发射机的分支、分类子空间和错误归因|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-subspaces-wisig-m9-r11/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r07|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-virtual-wisig-m9-r07/report.md)|
