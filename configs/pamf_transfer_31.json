@@ -1,0 +1,30 @@
+{
+  "run_id": "20261229-phase1-pamf-e50-open-extension-wisig-m6-r31",
+  "rows": [
+    "repl",
+    "clean",
+    "pull",
+    "repel",
+    "joint",
+    "balanced"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 3,
+  "steps": 666,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 11264,
+  "reserve_mib": 3072,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.05,
+  "scale": 24.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ]
+}

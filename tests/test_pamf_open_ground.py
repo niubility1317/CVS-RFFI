@@ -813,7 +813,7 @@ def test_e50_training_source_and_two_target_populations_are_fixed():
     import json
     from pathlib import Path
     from experiments.pamf_open_ground import reinforce as tail
-    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_30.json').read_text())
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_31.json').read_text())
     tail.validate(cfg)
     for k,v in [('source_run','other'),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
         with pytest.raises(ValueError):
@@ -837,3 +837,17 @@ def test_tail_keeps_activated_hooked_trainer_before_inference_fallback(monkeypat
     with pytest.raises(RuntimeError,match='priority verified'):
         source.frozen(dict(phase1_release=str(tmp_path),PAMF_sources={str(source.SEED):str(tmp_path)},
                            PAMF_definition=str(tmp_path)),{},'cpu',training_runtime=True)
+
+
+def test_continuation_uses_native_tensor_reader_without_auxiliary_outputs():
+    from experiments.pamf_open_ground.reinforce import native_features
+    class Reader:
+        def features(self,x):return x[:,0,:160]
+        def classify_features(self,z):return z[:,:6]
+    x=np.random.default_rng(8).standard_normal((131,2,256)).astype('f')
+    z,p=native_features(Reader(),x,'cpu')
+    np.testing.assert_array_equal(z.numpy(),x[:,0,:160])
+    np.testing.assert_array_equal(p.numpy(),x[:,0,:6])
+    x[129]=float('nan')
+    with pytest.raises(ValueError):
+        native_features(Reader(),x,'cpu')

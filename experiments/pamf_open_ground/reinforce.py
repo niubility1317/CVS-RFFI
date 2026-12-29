@@ -11,7 +11,7 @@ from torch.nn import functional as F
 
 from .metrics import threshold
 from .source import SEED, SOURCE_RUN, ORDER, RXS, DAYS, OLD, frozen, ground_context, read, require, simulate, source_rows, write
-from .worker import SCENES, array, extract
+from .worker import SCENES, array
 
 ROWS=['repl','clean','pull','repel','joint','balanced']
 PARENT=f'main_split-repl-shuffled_time-3view-s{SEED}'
@@ -27,6 +27,22 @@ def validate(cfg):
             (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
             and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
             cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Invalid E50 extension')
+
+
+@torch.no_grad()
+def native_features(reader,iq,device='cuda:0'):
+    # Use the original published reader API, independent of internal branch return types.
+    features=[]
+    outputs=[]
+    for start in range(0,len(iq),128):
+        x=torch.utils.dlpack.from_dlpack(np.array(iq[start:start+128],copy=True,order='C')).to(device)
+        z=reader.features(x)
+        logits=reader.classify_features(z)
+        require(z.shape==(len(x),160) and logits.shape==(len(x),6) and
+                bool(torch.isfinite(z).all() and torch.isfinite(logits).all()),'Invalid original reader outputs')
+        features.append(z)
+        outputs.append(logits)
+    return torch.cat(features),torch.cat(outputs)
 
 
 def centers(z):
@@ -202,7 +218,7 @@ def run(row):
     x,order,_,_=source_rows(files,contract,'L_s')
     samples=x[order.ravel()]
     with torch.no_grad():
-        _,z,original_logits=extract(reader,samples,True)
+        z,original_logits=native_features(reader,samples)
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
@@ -215,7 +231,7 @@ def run(row):
     reader.load_state_dict(student,strict=True)
     reader.eval().requires_grad_(False)
     with torch.no_grad():
-        _,z,logits=extract(reader,samples,True)
+        z,logits=native_features(reader,samples)
     tau=threshold(array(z).reshape(15,6,70,160))
     write(out/'freeze.json',dict(row=row,seed=SEED,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
         held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+EPOCHS,
@@ -250,7 +266,7 @@ def predict(row,out,reader,contract,files,project,started):
     for scene in SCENES:
         ids=order[:,:,:300 if scene=='clean' else 20].ravel()
         iq=v[ids] if scene=='clean' else simulate(v,ids,rx,day,contract['role_ids']['V'],scene)
-        _,z,logits=extract(reader,iq,True)
+        z,logits=native_features(reader,iq)
         with (out/(scene+'.npz')).open('xb') as f:
             np.savez(f,ids=np.asarray(contract['role_ids']['V'])[ids],native=array(z),pred=array(logits.argmax(1)))
         views.append([scene,len(ids)])

@@ -1,0 +1,103 @@
+{
+  "failed": [
+    "repel",
+    "repl",
+    "clean",
+    "pull",
+    "joint",
+    "balanced"
+  ],
+  "scored": [],
+  "complete": false,
+  "progress": {
+    "pull": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 141.03464648500085
+    },
+    "repl": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 142.06007016263902
+    },
+    "joint": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 141.50885614473373
+    },
+    "repel": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 125.51719939801842
+    },
+    "clean": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 142.4681157572195
+    },
+    "balanced": {
+      "epoch": 3,
+      "updates": 666,
+      "cumulative_epoch": 53,
+      "cumulative_updates": 11766,
+      "CRIC_calls": 0,
+      "extra_L": 0,
+      "PL_seen": 0,
+      "PL_accepted": 0,
+      "L_actual": 85248,
+      "U_actual": 0,
+      "seconds": 167.3126146160066
+    }
+  },
+  "frozen": [],
+  "prediction_count": 0,
+  "errors": [
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Complete fixed F budget missing",
+    "ValueError: Incomplete matrix, see logs"
+  ]
+}
