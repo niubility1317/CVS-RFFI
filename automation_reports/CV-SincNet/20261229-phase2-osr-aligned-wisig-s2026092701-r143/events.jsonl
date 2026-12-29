@@ -1,0 +1,7 @@
+{"at": "2026-12-29T05:52:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T05:52:04+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T05:56:26+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 763940/763959，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T05:56:26+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。57 臂 2052 行。末轮 AUROC 71.44%，相对 R142 多接对 37 条且多误收 11 条，初始未知拒识下降 15 个百分点。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T05:56:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。57 臂 2052 行。末轮 AUROC 71.44%，相对 R142 多接对 37 条且多误收 11 条，初始未知拒识下降 15 个百分点。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T05:56:26+00:00", "status": "ANALYZED", "note": "VERIFIED。57 臂 2052 行。末轮 AUROC 71.44%，相对 R142 多接对 37 条且多误收 11 条，初始未知拒识下降 15 个百分点。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T05:56:26+00:00", "status": "ANALYZED", "note": "VERIFIED。57 臂 2052 行。末轮 AUROC 71.44%，相对 R142 多接对 37 条且多误收 11 条，初始未知拒识下降 15 个百分点。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
