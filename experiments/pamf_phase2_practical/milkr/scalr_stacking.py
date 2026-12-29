@@ -130,7 +130,7 @@ class Stacking:
         direct = apply(prev['direct'][None],self.direct,r)[0]
         top = np.sort(v)
         prob = softmax(v)
-        return dict(prev,scores=v,direct=direct,seed_scores=prev['scores'],
+        return dict(prev,scores=v,direct=direct,seed_scores=prev['scores'],native_scores=prev['direct'],
                     coordinate_version=prev['coordinate_version']+'/stack103',
                     early_weights=self.weight.copy(),margin=float(top[-1]-top[-2]),
                     group_margin=float(v[:6].max()-v[6:].max()) if len(v)>6 else None,
