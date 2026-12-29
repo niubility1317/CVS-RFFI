@@ -2315,3 +2315,9 @@ birth_witness_verifier.Bank，版本 osr-conditional-birth-raw-c8-v1。R200 的 
 [条件估计](../experiments/osr/conditional_birth_verifier.py) · [联测入口](../experiments/osr/aligned_conditional_birth.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r206/report.md)
 
 conditional_birth_verifier.Bank，版本 osr-birth-schur-c8-v1，输入与 R205 一致。verify(observation, name, margin, space=capsule, method="schur") 以首次登记时旧库的实际提名估计条件似然，原始六台无单名调整，库级保护沿用 R204。四期状态 6094900 字节，不更换默认。
+
+## R207　用登记期的秩封顶
+
+[嵌套留出和判决](../experiments/osr/rank_gate_verifier.py) · [联测入口](../experiments/osr/aligned_rank_gate.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r207/report.md)
+
+rank_gate_verifier.Bank，版本 osr-rank-cap-f0-c8-v1。沿用 R204 的登记和观测接口。verify(observation, name, margin, space=capsule, method="birth") 使用 R204 原判余量和名字首次登记秩上限的较小者。输入 margin 仍是未附加 R204 调整前的 locked_clipped。四期状态 6092532 字节，加载后重建各折，不更换默认。

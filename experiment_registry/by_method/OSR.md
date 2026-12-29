@@ -218,3 +218,4 @@
 |R205　新名字首次登记时的条件贡献 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r205/report.md)|
 |R201　真实整机到达与成员分数的零点 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/report.md)|
 |R206　估计同名与全库的条件似然 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r206/report.md)|
+|R207　用嵌套登记秩限制新名字的接收区域 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r207/report.md)|
