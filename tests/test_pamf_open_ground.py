@@ -1515,3 +1515,46 @@ def test_reference_audit_paired_summary_and_role():
     for r in rows:
         assert r['S']==r['first']==(1. if r['reference']=='same' else 0.)
         assert r['episodes']==925
+
+
+def test_mixed_registration_balance_and_matched_episodes():
+    from experiments.pamf_open_ground import mixed_reference as mix, boundary
+    plan=boundary.plan(5550)
+    scenes=np.asarray([v[0] for v in plan])
+    previous=np.zeros(5550,dtype=bool)
+    for count in range(6):
+        mask=mix.clean_mask(plan,count)
+        assert not np.any(previous&~mask)
+        for s in range(6):
+            assert (mask[scenes==s].reshape(-1,5).sum(1)==count).all()
+        previous=mask
+    for bad in (-1,6,1.5):
+        with pytest.raises(ValueError):
+            mix.clean_mask(plan,bad)
+    with pytest.raises(ValueError):
+        mix.clean_mask(plan[:666],2)
+
+
+def test_open_episodes_route_mixed_real_support_only(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground import reference_open as ro, mixed_reference as mix, boundary
+    plan=boundary.plan(5550)
+    clean=np.arange(5400,dtype=np.float32).reshape(6,15,6,2,5,1)
+    noisy=torch.utils.dlpack.from_dlpack(clean)+10000
+    monkeypatch.setattr(mix,'clean_bank',lambda *args:clean)
+    class Fixture:
+        def __init__(self,*args):
+            self.base=SimpleNamespace(plan=plan,real=noisy,virtual=None)
+            self.virtual=torch.full((42,1),-1.)
+        def batch(self,i):
+            return torch.cat([self.base.batch(i),self.virtual])
+    monkeypatch.setattr(ro.field_teacher,'FieldEpisodes',Fixture)
+    for row in ('p60b','p60c'):
+        ep=ro.OpenEpisodes(row,(),5550,clean_fifths=2)
+        mask=ep.base.base.mask
+        for i in [int(np.flatnonzero(mask)[0]),int(np.flatnonzero(~mask)[0]),5549]:
+            z=ep.base.batch(i)
+            same=boundary.pack(noisy,plan[i])
+            assert torch.equal(z[:30],same[:30]-(10000 if mask[i] else 0))
+            assert torch.equal(z[30:48],same[30:])
+            assert z.shape==(90,1) and (z[48:]==-1).all()

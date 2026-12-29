@@ -72,11 +72,17 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
                    else field_teacher.FieldEpisodes(self.teacher,source,steps))
+        if clean_fifths:
+            from .mixed_reference import MixedReferences, clean_bank
+            require(row in ('p60b','p60c') and steps==5550,'Clean supports require an E75 protected row')
+            real=self.base.base
+            clean=torch.utils.dlpack.from_dlpack(clean_bank(*source[:2])).to(real.real.device)
+            self.base.base=MixedReferences(real,clean,clean_fifths)
 
     def step(self,reader,i,tau):
         if self.teacher=='none':

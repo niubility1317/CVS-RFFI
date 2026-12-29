@@ -10,6 +10,7 @@ from torch.nn import functional as F
 
 from . import boundary, reference_open
 from .metrics import threshold
+from .mixed_reference import clean_bank, clean_reference
 from .new_population import RUNS, inspect, load_tail, output, resolve
 from .reinforce import native_features
 from .source import SEED, SOURCE_RUN, frozen, ground_context, read, require, source_rows, write
@@ -26,19 +27,6 @@ def validate(cfg):
             and cfg['role']=='L_s' and cfg['methods']==MODELS and cfg['episodes']==STEPS
             and cfg['real_seed']==boundary.RADIO_SEED and cfg['stop_epoch_utc']==1798588080
             and cfg['epochs']==cfg['steps']==0,'Expected zero-update paired L_s diagnostic')
-
-
-def clean_bank(x,order):
-    require(order.shape==(15,6,70) and len(x)==6300,'Expected the original L_s only')
-    return np.stack([x[order[:,:,slot].ravel()].reshape(15,6,2,5,2,256)
-                     for slot in boundary.slots()])
-
-
-def clean_reference(bank,clean,item):
-    s,a,b,g,h,p=item
-    support=clean[s,a,:,g].flatten(0,1)
-    query=bank[s,b,:,h][:,p.tolist()].flatten(0,1)
-    return torch.cat((support,query))
 
 
 @torch.no_grad()

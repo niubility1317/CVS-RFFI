@@ -1,0 +1,3 @@
+{"at": "2026-12-29T23:23:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:24:30+00:00", "status": "RUNNING", "note": "VERIFIED 归档一致、编译通过。调度 PID 1817472，三行 PID/GPU 依次为 1817502/6、1817507/7、1817512/4，父进程、命令、CWD、显存与日志增长均核实。日志从 240 到 1797 字节，真实 E50 无查询 smoke 通过，三份原版 L 阈值 0.954115、0.971477、0.971986。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:29:13+00:00", "status": "ANALYZED", "note": "VERIFIED 冻结源训练条件复演 3/3 完成，同阈值 E50_open 至 p60b 的干净库 S 从 47.76% 降至 37.09%。四种配比的采样器核实查询一致，尚未用于新增训练。", "evidence": ["results/metrics.csv"], "row_id": null}

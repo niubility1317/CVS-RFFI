@@ -56,3 +56,4 @@
 |PAMF E50 至 E75 星地真实设备保护与虚拟设备拒识 R46|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-real-protection-wisig-m8-r46/report.md)|
 |PAMF E75 真实设备保护与未知拒识的跨种子复验 R47|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-paired-seeds-wisig-m8-r47/report.md)|
 |PAMF 原版与 E75 在 864 台新模拟设备上的配对复验 R48|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-frozen-new-devices-wisig-m3-r48/report.md)|
+|PAMF 原版与 E75 在源训练集的参考条件与损失核对 R49|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-clean-reference-audit-wisig-m3-r49/report.md)|
