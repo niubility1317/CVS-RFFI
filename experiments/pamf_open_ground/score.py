@@ -39,7 +39,8 @@ def run(row):
             for key in (['native'] if original else sorted(set(f.files)-{'pred','ids'})):
                 result[scene][key] = evaluate(f[key].reshape(15,6,n,-1),model['thresholds'][key],model['held'])
     write(out/'complete.json',dict(row=row,source_only=True,seconds=perf_counter()-tic,metrics=result))
-    print('SCORED',row,result['clean']['native' if original else 'fp']['S'],result['clean']['native' if original else 'fp']['auc'],flush=True)
+    key='native' if original or 'fp' not in result['clean'] else 'fp'
+    print('SCORED',row,result['clean'][key]['S'],result['clean'][key]['auc'],flush=True)
 
 
 if __name__=='__main__':

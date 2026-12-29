@@ -777,3 +777,44 @@ def test_original_baseline_reuses_only_the_sixclass_unchanged_native_predictions
         check_reuse(a,dict(b,default_logit_max_change=1.),.94)
     with pytest.raises(ValueError):
         check_reuse(a,b,.83)
+
+
+def test_e50_reference_folds_do_not_match_same_receiver_or_date():
+    from experiments.pamf_open_ground import reinforce as tail
+    rx=torch.tensor([1,3,4,6,8]).repeat_interleave(3)
+    day=torch.tensor([1,2,3]).repeat(5)
+    ix=tail.reference_indices(rx,day)
+    assert ix.shape==(15,8) and (rx[ix]!=rx[:,None]).all() and (day[ix]!=day[:,None]).all()
+    with pytest.raises(ValueError):
+        tail.reference_indices(torch.tensor([0]),torch.tensor([1]))
+    with pytest.raises(ValueError):
+        tail.centers(torch.randn(3360,160))
+
+
+def test_e50_objective_has_detached_six_class_support_and_separate_gradients():
+    from experiments.pamf_open_ground import reinforce as tail
+    y=torch.arange(6)
+    refs=torch.eye(160)[:6].expand(6,8,6,160)
+    clean=torch.eye(160)[:6].clone().requires_grad_()
+    moved=torch.randn(6,160,requires_grad=True)
+    a=tail.match(clean,y,refs,.95)
+    b=tail.match(moved,y,refs,.95)
+    assert a[2][2]==1. and a[2][1]==0.
+    f=lambda m:tail.objective(m,a,b)
+    torch.testing.assert_close(f('pull')+f('repel'),f('joint'))
+    torch.testing.assert_close(f('balanced'),.5*(f('clean')+f('joint')))
+    grad=torch.autograd.grad(f('joint'),moved)[0]
+    assert grad.isfinite().all() and grad.norm()>0
+    with pytest.raises(ValueError):
+        tail.match(moved,y,refs.requires_grad_(),.95)
+
+
+def test_e50_training_source_and_two_target_populations_are_fixed():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as tail
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_29.json').read_text())
+    tail.validate(cfg)
+    for k,v in [('source_run','other'),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
+        with pytest.raises(ValueError):
+            tail.validate(dict(cfg,**{k:v}))

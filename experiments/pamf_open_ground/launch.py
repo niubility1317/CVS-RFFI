@@ -162,6 +162,12 @@ def main():
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
+    continuation=Path(sys.argv[1]).name=='pamf_transfer_29.json'
+    if continuation:
+        from . import reinforce
+        reinforce.validate(cfg)
+        expected=reinforce.ROWS
+        train_module='experiments.pamf_open_ground.reinforce'
     original_run=Path(sys.argv[1]).name=='pamf_transfer_28.json'
     if original_run:
         from .original import ROWS, REUSE, SOURCE_RUN
@@ -170,7 +176,7 @@ def main():
         expected=ROWS
         train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(0 if subspaces or original_run else 720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
@@ -230,7 +236,8 @@ def main():
             if p.returncode or not (run/row/'predicted.json').exists():
                 failed.append(row)
             else:
-                scores[row]=subprocess.Popen([sys.executable,'-u','-m',score_module,row],
+                args=[train_module,row,'score'] if continuation else [score_module,row]
+                scores[row]=subprocess.Popen([sys.executable,'-u','-m',*args],
                                               env=dict(os.environ,CUDA_VISIBLE_DEVICES=''))
             publish()
         for row,p in list(scores.items()):

@@ -1,0 +1,294 @@
+"""Original six-class E50 continuation. The additional signal is labeled source IQ only."""
+from contextlib import contextmanager
+from pathlib import Path
+import os
+import sys
+from time import perf_counter
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from .metrics import threshold
+from .source import SEED, SOURCE_RUN, ORDER, RXS, DAYS, OLD, frozen, ground_context, read, require, simulate, source_rows, write
+from .worker import SCENES, array, extract
+
+ROWS=['repl','clean','pull','repel','joint','balanced']
+PARENT=f'main_split-repl-shuffled_time-3view-s{SEED}'
+EPOCHS=3
+STEPS=222*EPOCHS
+LR=2.e-5
+WEIGHT=.05
+SCALE=24.
+
+
+def validate(cfg):
+    require(cfg['source_run']==SOURCE_RUN and cfg['rows']==ROWS and cfg['model_seed']==SEED and
+            (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
+            and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
+            cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Invalid E50 extension')
+
+
+def centers(z):
+    require(z.shape==(6300,160) and not z.requires_grad,'Only frozen six-TX L_s embeddings')
+    x=F.normalize(z,dim=-1).reshape(15,6,14,5,160)
+    return F.normalize(x.mean(3),dim=-1).permute(2,0,1,3).contiguous()
+
+
+def reference_indices(rx,day):
+    # Domain index = 3 * position in (1,3,4,6,8) + position in (1,2,3).
+    require(rx.shape==day.shape and rx.ndim==1,'Missing training metadata')
+    r=rx.new_tensor(RXS).repeat_interleave(3)
+    d=day.new_tensor(DAYS).repeat(5)
+    eligible=(rx[:,None]!=r)&(day[:,None]!=d)
+    require(bool((eligible.sum(1)==8).all()),'Wrong source RX or date')
+    return eligible.nonzero(as_tuple=True)[1].reshape(len(rx),8)
+
+
+def match(z,y,refs,tau):
+    require(refs.shape==(len(y),8,6,160) and z.shape==(len(y),160) and not refs.requires_grad,
+            'Wrong training references')
+    scores=(F.normalize(z,dim=-1)[:,None,None,:]*refs).sum(-1)
+    genuine=scores.gather(2,y[:,None,None].expand(-1,8,1)).squeeze(2)
+    wrong=scores.masked_fill((torch.arange(6,device=y.device)==y[:,None])[:,None,:],-torch.inf).amax(2)
+    pull=F.softplus(SCALE*(tau-genuine)).mean()
+    repel=F.softplus(SCALE*(wrong-tau)).mean()
+    unique=((genuine>=tau)&(wrong<tau)).float().mean()
+    return pull,repel,torch.stack([genuine.mean(),wrong.mean(),unique,pull,repel]).detach()
+
+
+def objective(mode,raw,distorted):
+    def both(t):
+        return t[0]+t[1]
+    return WEIGHT*{'clean':both(raw),'pull':distorted[0],'repel':distorted[1],
+                   'joint':both(distorted),'balanced':.5*(both(raw)+both(distorted))}[mode]
+
+
+@contextmanager
+def extension(mode,bank,tau,stats):
+    from experiments.cric_dura_comparison import f_train,t1_model
+    old_args,old_hook=f_train.arguments,t1_model.hook
+
+    def arguments(cfg,device):
+        a=old_args(cfg,device)
+        require(not a.from_scratch and not a.a1_scratch_only and not a.freeze_backbone and
+                a.baseline_ckpt==str(Path(cfg['parent_source'])/'final_ssdg.pth'),
+                'Original E50 and trainable backbone required')
+        a.lr=LR
+        a.phase1_lr_schedule='cosine'
+        a.phase1_lr_min=1.e-6
+        return a
+
+    def hook(self,**kw):
+        # Reuse exactly the supervised As half already simulated by the original T1 hook.
+        calls=[]
+        simulator=self._cd_practical
+        def capture(iq,meta,epoch,step):
+            result=simulator(iq,meta,epoch,step)
+            calls.append((iq.detach(),result.detach()))
+            return result
+        self._cd_practical=capture
+        try:
+            value,metrics=old_hook(self,**kw)
+        finally:
+            self._cd_practical=simulator
+        step=kw['optimizer_step']
+        y=kw['labels']
+        use=(torch.arange(128,device=y.device)+step).remainder(2)!=0
+        raw=kw['labeled_inputs'].detach()[use]
+        require(len(calls)==1 and torch.equal(raw,calls[0][0]) and raw.shape==(64,2,256),
+                'Extra U views or mispaired supervised As records')
+        meta=kw['extra'][1]
+        ix=reference_indices(meta['rx_i'].to(y.device)[use],meta['day_i'].to(y.device)[use])
+        refs=bank[(step-1)%14,ix]
+        reader=self.id_backbone.encoder
+        reader.eval()
+        try:
+            zr,za=reader.features(torch.cat((raw,calls[0][1]))).chunk(2)
+        finally:
+            reader.train()
+        clean=match(zr,y[use],refs,tau)
+        noisy=match(za,y[use],refs,tau)
+        extra=objective(mode,clean,noisy)
+        stats.append(torch.cat([clean[2],noisy[2],extra.detach().reshape(1)]))
+        return value+extra,metrics
+
+    hook._accepts_labeled_inputs=True
+    f_train.arguments=arguments
+    if mode!='repl':
+        t1_model.hook=hook
+    try:
+        yield
+    finally:
+        f_train.arguments,t1_model.hook=old_args,old_hook
+
+
+def fit(out,row,parent,reference,tau):
+    from experiments.cric_dura_comparison import f_train
+    from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
+    previous=read(parent/'complete.json')
+    old=previous['config']
+    require(old['row_id']==PARENT and old['hard_pl_no_uas'] and old['ablation']=='F21' and
+            old['source_rxs']==list(RXS) and old['source_days']==list(DAYS) and
+            old['source_cache']==str(Path(old['source_contract']).parent),'Invalid source trajectory')
+    cfg=dict(old,run_id=out.parent.name,row_id=row,output_root=str(out/'source'),parent_source=str(parent),
+             segment_epochs=EPOCHS,epoch_offset=50,step_offset=11100,open_extension=row,
+             extension_lr=LR,extension_steps=STEPS)
+    cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
+               epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
+               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT)
+    # The original installed() wraps our labeled objective with the unchanged REPL U guard.
+    holder={}
+    stats=[]
+    with extension(row,reference,tau,stats),installed(cfg,holder,True):
+        f_train.train(cfg)
+    state=holder['objective'].state_dict()
+    require(state['calls']==STEPS and state['seen']==56700*EPOCHS and state['student_views']==6*state['seen']
+            and not state['EMA_updates'] and not state['U_truth_read'],'Incomplete REPL update')
+    require(len(stats)==(0 if row=='repl' else STEPS),'Missing ground auxiliary updates')
+    folder=out/'source'
+    write(folder/'repl_state.json',state)
+    if stats:
+        log=torch.stack(stats).reshape(EPOCHS,222,11).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=[p+'_'+k for p in ('raw','as') for k in
+            ('g','b','unique','pull','repel')]+['weighted_loss'],epochs=log))
+    done=read(folder/'complete.json')
+    require(done['status']=='SOURCE_FROZEN' and done['ancestors']==[str(parent)] and
+            done['updates']==STEPS and not done['U_truth_read'] and not done['target_access'] and
+            done['head_fit_updates']==0,'Bad freeze')
+    payload=torch.load(folder/'final_ssdg.pth',map_location='cpu',weights_only=False)
+    require(payload['run_id']==out.parent.name and payload['candidate_id']==row and
+            payload['args']['baseline_ckpt']==str(parent/'final_ssdg.pth') and
+            payload['args']['lr']==LR and payload['epoch']==EPOCHS,'Wrong frozen checkpoint')
+    model=holder['model']
+    model.load_state_dict(payload['model'],strict=True)
+    structure=assert_structure(model,cfg)
+    require(structure['order']==ORDER and structure['parameters']==232993,'Unexpected six-class model')
+    return payload['model'],state
+
+
+def run(row):
+    require(row in ROWS,'Unknown E50 tail')
+    root=Path.cwd()
+    project=root.parents[1]
+    out=project/'runs'/root.name.removesuffix('-release')/row
+    out.mkdir()
+    started=perf_counter()
+    rt,contract,files=ground_context(project)
+    parent=Path(rt['PAMF_sources'][str(SEED)])
+    require(parent==project/'runs'/SOURCE_RUN/'F'/PARENT/'source','Wrong parent directory')
+    reader=frozen(rt,contract,'cuda:0')
+    torch.set_num_threads(1)
+    torch.backends.cuda.matmul.allow_tf32=False
+    torch.backends.cudnn.allow_tf32=False
+    x,order,_,_=source_rows(files,contract,'L_s')
+    samples=x[order.ravel()]
+    with torch.no_grad():
+        _,z,original_logits=extract(reader,samples,True)
+    bank=centers(z)
+    initial=threshold(array(z).reshape(15,6,70,160))
+    print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
+    weights,state=fit(out,row,parent,bank,initial)
+    prefix='id_backbone.encoder.'
+    student={k[len(prefix):]:v for k,v in weights.items() if k.startswith(prefix)}
+    head='core.id_backbone.cls_head.weight'
+    changed=float((student[head]-reader.state_dict()[head].cpu()).norm())
+    require(changed>0.,'Default head did not update')
+    reader.load_state_dict(student,strict=True)
+    reader.eval().requires_grad_(False)
+    with torch.no_grad():
+        _,z,logits=extract(reader,samples,True)
+    tau=threshold(array(z).reshape(15,6,70,160))
+    write(out/'freeze.json',dict(row=row,seed=SEED,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
+        held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+EPOCHS,
+        updates=11100+STEPS,extra_steps=STEPS,head_change=changed,initial_tau=initial,thresholds=dict(native=tau),
+        training_seconds=perf_counter()-started,L_logit_change=float((logits-original_logits).abs().max()),
+        target_reads=0,U_truth_read=False,seen=state['seen'],accepted=state['accepted']))
+    print('FROZEN',row,round(perf_counter()-started,1),flush=True)
+    predict(row,out,reader,contract,files,project,started)
+
+
+def config(project,out,row,action):
+    path=project/'runs'/SOURCE_RUN/'configs'/(action+'__'+PARENT+'.json')
+    c=read(path)
+    require(c['run_id']==SOURCE_RUN and c['row_id']==PARENT and c['model_seed']==SEED and
+            c['view_comparison']['view_count']==3 and c['readouts']==['raw'] and
+            tuple(c['classes'])==OLD and set(c['tests'])=={'cross_rx','cross_both'},
+            'Original target matrix required')
+    c.update(run_id=out.parent.name,row_id=row)
+    if action=='score':
+        c.update(prediction_output=str(out/'predictions'),output_root=str(out/'scores'))
+    else:
+        require(action=='predict','Unknown evaluation action')
+        c.update(source_output=str(out/'source'),output_root=str(out/'predictions'))
+    return c
+
+
+@torch.no_grad()
+def predict(row,out,reader,contract,files,project,started):
+    from experiments.cric_dura_comparison.evaluation import handle,reject_truth
+    v,order,rx,day=source_rows(files,contract,'V')
+    views=[]
+    for scene in SCENES:
+        ids=order[:,:,:300 if scene=='clean' else 20].ravel()
+        iq=v[ids] if scene=='clean' else simulate(v,ids,rx,day,contract['role_ids']['V'],scene)
+        _,z,logits=extract(reader,iq,True)
+        with (out/(scene+'.npz')).open('xb') as f:
+            np.savez(f,ids=np.asarray(contract['role_ids']['V'])[ids],native=array(z),pred=array(logits.argmax(1)))
+        views.append([scene,len(ids)])
+        print('SOURCE_PRED',row,scene,len(ids),flush=True)
+    c=config(project,out,row,'predict')
+    reject_truth(c)
+    require(read(c['source_contract'])==contract,'Mismatch in original prediction contract')
+    dest=out/'predictions'
+    dest.mkdir()
+    counts={}
+    for task,count in (('cross_rx',126000),('cross_both',42000)):
+        root=c['tests'][task]['views_root']
+        m,ids,pos=handle(root,c['classes'])
+        require(len(ids)==count,'Wrong target population')
+        values={}
+        for scene in SCENES:
+            path=m['clean_ref'] if scene=='clean' else Path(m.get('observations_root',root))/(scene+'.npy')
+            iq=np.load(path,mmap_mode='r',allow_pickle=False)
+            require(iq.ndim==3 and iq.shape[1:]==(2,256),'Wrong target observations')
+            pred=[]
+            from .worker import tensor
+            for start in range(0,len(ids),128):
+                ix=pos[start:start+128] if pos is not None else slice(start,start+128)
+                x=tensor(np.ascontiguousarray(iq[ix],dtype=np.float32))
+                logits=reader.classify_features(reader.features(x))
+                require(logits.shape==(len(x),6) and bool(torch.isfinite(logits).all()),'Invalid default logits')
+                pred.append(array(logits.argmax(1)))
+            values['raw__'+scene]=np.concatenate(pred)
+            print('FROZEN_PREDICTION',row,task,scene,count,round(perf_counter()-started,1),flush=True)
+        (dest/task).mkdir()
+        np.savez(dest/task/'predictions.npz',ids=ids,**values)
+        counts[task]=dict(count=count,views=list(SCENES),readouts=['raw'])
+    write(dest/'complete.json',dict(status='ALL_PREDICTIONS_COMPLETE',run_id=c['run_id'],row_id=row,
+          tests=counts,views=list(SCENES),readouts=['raw'],truth_read=False,query_fit=False))
+    write(out/'predicted.json',dict(row=row,views=views,validation_updates=0,default_logit_max_change=0.,
+          seconds=perf_counter()-started,gpu=os.environ['CUDA_VISIBLE_DEVICES'],
+          peak_mib=torch.cuda.max_memory_reserved()/2**20))
+
+
+def score(row):
+    from .score import run as score_source
+    root=Path.cwd()
+    project=root.parents[1]
+    out=project/'runs'/root.name.removesuffix('-release')/row
+    freeze=read(out/'freeze.json')
+    require(row in ROWS and freeze['row']==row and freeze['epoch']==50+EPOCHS and
+            freeze['updates']==11100+STEPS and freeze['base']==SOURCE_RUN and
+            len(read(out/'predicted.json')['views'])==7,'Incomplete frozen outputs')
+    rt,_,_=ground_context(project)
+    import experiments
+    experiments.__path__.append(str(Path(rt['phase1_release'])/'experiments'))
+    from experiments.pamf_repl_view_shuffle.evaluation import score as score_targets
+    score_targets(config(project,out,row,'score'))
+    require(read(out/'scores/complete.json')['status']=='SCORED_COMPLETE','Missing independent target score')
+    score_source(row)
+
+
+if __name__=='__main__':
+    (score if len(sys.argv)>2 and sys.argv[2]=='score' else run)(sys.argv[1])
