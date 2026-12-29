@@ -1,0 +1,8 @@
+{"at": "2026-12-27T15:58:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T15:58:19+00:00", "status": "PLANNED", "note": "地面 L_s 的集中度约束和同包跨信道一致性对照，原 PAMF 与 R88 冻结。独立星上验证。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:58:32+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:59:03+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0、1 两版训练进程就位，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T02:53:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮已冻结，独立评分完成，原任务已退出，未重复提交。", "evidence": ["results/status.json"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T02:55:27+00:00", "status": "ANALYZED", "note": "VERIFIED。地面两版分别训练840步，主版代理 AUROC 50.52%，联测四阶段 AUROC 82.30%、75.09%、75.87%、76.54%。P0 未通过。", "evidence": ["results/metrics.csv", "results/source.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T02:55:27+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。地面两版分别训练840步，主版代理 AUROC 50.52%，联测四阶段 AUROC 82.30%、75.09%、75.87%、76.54%。P0 未通过。", "evidence": ["results/metrics.csv", "results/source.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T02:55:27+00:00", "status": "ANALYZED", "note": "VERIFIED。地面两版分别训练840步，主版代理 AUROC 50.52%，联测四阶段 AUROC 82.30%、75.09%、75.87%、76.54%。P0 未通过。", "evidence": ["results/metrics.csv", "results/source.json", "compare.html"], "row_id": null}

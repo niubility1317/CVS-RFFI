@@ -1,0 +1,269 @@
+{
+  "model": "device_predictive",
+  "new_source_fit": true,
+  "source_iq": false,
+  "source_packet_features": false,
+  "frozen_table": "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+  "table_bytes": 4448,
+  "bridge": "frozen C8",
+  "support_only_metric": true,
+  "classifier": "R88/neighbor",
+  "classifier_ref": "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+  "predictive_model": "named_spread",
+  "source_iq_scope": "Phase2 only",
+  "ground_L_s_iq": true,
+  "ground": {
+    "pamf_spread": {
+      "arm": "pamf_spread",
+      "seed": 2026092701,
+      "base": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "base_commit": "3ff8f4b7e85b5608f5b45350aa18081499a7ef1d",
+      "source_role": "L_s",
+      "rows": 6300,
+      "practical_rows": 6300,
+      "steps": 840,
+      "ground_parameters": 15408,
+      "export_bytes": 63736,
+      "target_reads": 0,
+      "query_reads": 0,
+      "unlabeled_reads": 0,
+      "validation_updates": 0,
+      "base_updates": 0,
+      "default_head_updates": 0,
+      "loss": [
+        {
+          "step": 1,
+          "loss": 3.763559341430664,
+          "metric": 1.7590203285217285,
+          "ranking": 1.4867033958435059,
+          "concentration": 12.611871719360352,
+          "pair_distance": 0.007126169744879007
+        },
+        {
+          "step": 105,
+          "loss": 2.381958484649658,
+          "metric": 1.073798418045044,
+          "ranking": 1.3250489234924316,
+          "concentration": 6.456355571746826,
+          "pair_distance": 0.1826874315738678
+        },
+        {
+          "step": 210,
+          "loss": 2.2665486335754395,
+          "metric": 0.9842542409896851,
+          "ranking": 1.2049638032913208,
+          "concentration": 6.798125267028809,
+          "pair_distance": 0.2254861444234848
+        },
+        {
+          "step": 315,
+          "loss": 1.7137329578399658,
+          "metric": 0.6697631478309631,
+          "ranking": 0.8335551023483276,
+          "concentration": 6.2719221115112305,
+          "pair_distance": 0.15585219860076904
+        },
+        {
+          "step": 420,
+          "loss": 1.436767339706421,
+          "metric": 0.471885085105896,
+          "ranking": 0.6665391325950623,
+          "concentration": 6.316127300262451,
+          "pair_distance": 0.15620054304599762
+        },
+        {
+          "step": 525,
+          "loss": 1.4656109809875488,
+          "metric": 0.6035988926887512,
+          "ranking": 0.6704387068748474,
+          "concentration": 5.2679266929626465,
+          "pair_distance": 0.3333395719528198
+        },
+        {
+          "step": 630,
+          "loss": 1.179755687713623,
+          "metric": 0.3953033983707428,
+          "ranking": 0.45584172010421753,
+          "concentration": 5.565314292907715,
+          "pair_distance": 0.2529115676879883
+        },
+        {
+          "step": 735,
+          "loss": 1.17415452003479,
+          "metric": 0.4526119530200958,
+          "ranking": 0.44508233666419983,
+          "concentration": 4.99001407623291,
+          "pair_distance": 0.3895445168018341
+        },
+        {
+          "step": 840,
+          "loss": 1.027562141418457,
+          "metric": 0.3371775150299072,
+          "ranking": 0.32959461212158203,
+          "concentration": 5.25587272644043,
+          "pair_distance": 0.26974597573280334
+        }
+      ],
+      "validation": {
+        "clean": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.9266666666666666,
+          "proxy_auc": 0.9758222222222223,
+          "proxy_by_device": [
+            0.9829333333333333,
+            0.9525333333333333,
+            0.9738666666666667,
+            0.9738666666666667,
+            0.9872,
+            0.9845333333333334
+          ],
+          "default_logit_max_abs_change": 0.0
+        },
+        "practical": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.6933333333333334,
+          "proxy_auc": 0.8302222222222223,
+          "proxy_by_device": [
+            0.7866666666666666,
+            0.7130666666666666,
+            0.8944,
+            0.8197333333333333,
+            0.8421333333333333,
+            0.9253333333333333
+          ],
+          "default_logit_max_abs_change": 0.0
+        }
+      },
+      "peak_cuda_mib": 1112.0,
+      "seconds": 48.18748741596937
+    },
+    "pamf_paired": {
+      "arm": "pamf_paired",
+      "seed": 2026092701,
+      "base": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "base_commit": "3ff8f4b7e85b5608f5b45350aa18081499a7ef1d",
+      "source_role": "L_s",
+      "rows": 6300,
+      "practical_rows": 6300,
+      "steps": 840,
+      "ground_parameters": 15408,
+      "export_bytes": 63736,
+      "target_reads": 0,
+      "query_reads": 0,
+      "unlabeled_reads": 0,
+      "validation_updates": 0,
+      "base_updates": 0,
+      "default_head_updates": 0,
+      "loss": [
+        {
+          "step": 1,
+          "loss": 3.7706854343414307,
+          "metric": 1.7590203285217285,
+          "ranking": 1.4867033958435059,
+          "concentration": 12.611871719360352,
+          "pair_distance": 0.007126169744879007
+        },
+        {
+          "step": 105,
+          "loss": 2.870126724243164,
+          "metric": 1.7894418239593506,
+          "ranking": 1.467809796333313,
+          "concentration": 3.4400858879089355,
+          "pair_distance": 0.002771122846752405
+        },
+        {
+          "step": 210,
+          "loss": 2.8066186904907227,
+          "metric": 1.7904633283615112,
+          "ranking": 1.4656378030776978,
+          "concentration": 2.818697452545166,
+          "pair_distance": 0.0014669905649498105
+        },
+        {
+          "step": 315,
+          "loss": 2.797905206680298,
+          "metric": 1.791330099105835,
+          "ranking": 1.4657459259033203,
+          "concentration": 2.7216691970825195,
+          "pair_distance": 0.0015351026086136699
+        },
+        {
+          "step": 420,
+          "loss": 2.779775381088257,
+          "metric": 1.7914402484893799,
+          "ranking": 1.4648288488388062,
+          "concentration": 2.5492591857910156,
+          "pair_distance": 0.0009946497157216072
+        },
+        {
+          "step": 525,
+          "loss": 2.779689311981201,
+          "metric": 1.791324257850647,
+          "ranking": 1.4646594524383545,
+          "concentration": 2.546652317047119,
+          "pair_distance": 0.0013700922718271613
+        },
+        {
+          "step": 630,
+          "loss": 2.7687857151031494,
+          "metric": 1.791955828666687,
+          "ranking": 1.4647079706192017,
+          "concentration": 2.4353232383728027,
+          "pair_distance": 0.0009435291867703199
+        },
+        {
+          "step": 735,
+          "loss": 2.767465353012085,
+          "metric": 1.7916290760040283,
+          "ranking": 1.4646804332733154,
+          "concentration": 2.422600746154785,
+          "pair_distance": 0.0012361129047349095
+        },
+        {
+          "step": 840,
+          "loss": 2.7672526836395264,
+          "metric": 1.7914297580718994,
+          "ranking": 1.4644646644592285,
+          "concentration": 2.427341938018799,
+          "pair_distance": 0.0008564773015677929
+        }
+      ],
+      "validation": {
+        "clean": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.2911111111111111,
+          "proxy_auc": 0.5146222222222222,
+          "proxy_by_device": [
+            0.5962666666666666,
+            0.46773333333333333,
+            0.5690666666666667,
+            0.40053333333333335,
+            0.47733333333333333,
+            0.5768
+          ],
+          "default_logit_max_abs_change": 0.0
+        },
+        "practical": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.20666666666666667,
+          "proxy_auc": 0.5052,
+          "proxy_by_device": [
+            0.5301333333333333,
+            0.42186666666666667,
+            0.4592,
+            0.5810666666666666,
+            0.5072,
+            0.5317333333333333
+          ],
+          "default_logit_max_abs_change": 0.0
+        }
+      },
+      "peak_cuda_mib": 1112.0,
+      "seconds": 48.19779885280877
+    }
+  }
+}
