@@ -48,7 +48,13 @@ def main():
     if Path(sys.argv[1]).name=='pamf_transfer_02.json':
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==840
+    strict = Path(sys.argv[1]).name=='pamf_transfer_04.json'
+    if strict:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
+        require(cfg['epochs']==20 and cfg['held_rx']==8,'Incorrect scratch fold')
+    train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
+    score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(720 if strict else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
@@ -69,7 +75,7 @@ def main():
         print('RESERVED',row,gpu,free,pending,flush=True)
         env=dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
         try:
-            p = subprocess.Popen([sys.executable,'-u','-m','experiments.pamf_open_ground.worker',row],env=env)
+            p = subprocess.Popen([sys.executable,'-u','-m',train_module,row],env=env)
         except OSError:
             claims.pop(row)
             publish()
@@ -101,7 +107,7 @@ def main():
             if p.returncode or not (run/row/'predicted.json').exists():
                 failed.append(row)
             else:
-                scores[row]=subprocess.Popen([sys.executable,'-u','-m','experiments.pamf_open_ground.score',row],
+                scores[row]=subprocess.Popen([sys.executable,'-u','-m',score_module,row],
                                               env=dict(os.environ,CUDA_VISIBLE_DEVICES=''))
             publish()
         for row,p in list(scores.items()):

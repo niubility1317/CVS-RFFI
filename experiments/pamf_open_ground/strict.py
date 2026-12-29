@@ -1,0 +1,170 @@
+"""Strict source-only transmitter and receiver holdout, including backbone initialization."""
+import os
+from pathlib import Path
+import sys
+from time import perf_counter
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from .metrics import threshold
+from .model import FOLDS, Fingerprint, objective
+from .scratch import build_model
+from .source import SEED, STEPS, ground_context, require, source_rows, simulate, write
+from .worker import episodes, extract, tensor, array, SCENES
+
+EPOCHS = 20
+
+
+def plan(epoch):
+    """Every L record exactly once; paired domains differ on both receiver and day."""
+    rng = np.random.default_rng(SEED+100+epoch)
+    order = np.stack([[rng.permutation(70) for _ in range(4)] for _ in range(12)])
+    shift = int(rng.integers(1,4))
+    delta = int(rng.integers(1,3))
+    for d in rng.permutation(12):
+        e = ((d//3+shift)%4)*3 + (d%3+delta)%3
+        for i,j in ((0,12),(12,24),(24,35)):
+            yield d,e,order[d,:,i:j],order[e,:,35+i:35+j]
+
+
+def fold_ids(order,held):
+    require(tuple(held) in ((0,1),(2,3),(4,5)) and order.shape==(15,6,70),'Wrong scratch fold')
+    train = [i for i in range(6) if i not in held]
+    ix = order[:12,train,:]
+    require(len(np.unique(ix))==3360,'Overlapping source IDs')
+    return train,ix
+
+
+def fit(reader,x,mode,row):
+    opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
+    tx = torch.arange(4,device=x.device)
+    history = []
+    reader.train()
+    for epoch in range(EPOCHS):
+        seen,correct = 0,0
+        sums = torch.zeros(3,device=x.device)
+        for d,e,i,j in plan(epoch):
+            a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
+            batch = torch.stack((a,b)).reshape(-1,2,256)
+            y = tx.repeat_interleave(i.shape[-1]).repeat(2)
+            opt.zero_grad(set_to_none=True)
+            z = reader.features(batch)
+            logits = reader.classify_features(z)
+            ce = F.cross_entropy(logits,y)
+            ref,probe = F.normalize(z,dim=-1).reshape(2,4,-1,160)
+            def match(s,q):
+                scores = q @ F.normalize(s.mean(1),dim=-1).T
+                return F.cross_entropy(12*scores.flatten(0,1),tx.repeat_interleave(q.shape[1]))
+            pair = .5*(match(ref,probe)+match(probe,ref))
+            loss = ce+.5*pair if mode=='pair' else ce
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
+            opt.step()
+            sched.step()
+            sums += torch.stack([loss,ce,pair]).detach()*len(y)
+            correct += int((logits.detach().argmax(1)==y).sum())
+            seen += len(y)
+        require(seen==3360,'Incomplete epoch')
+        total,ce_mean,pair_mean = (sums/seen).tolist()
+        history.append(dict(epoch=epoch+1,accuracy=correct/seen,loss=total,ce=ce_mean,pair=pair_mean))
+        print('STRICT_EPOCH',row,epoch+1,round(ce_mean,5),round(correct/seen,5),flush=True)
+    return history
+
+
+def fit_map(mode,parts,z,dest):
+    torch.manual_seed(SEED)
+    net = Fingerprint(mode).cuda()
+    data = torch.cat([parts,F.normalize(z,dim=-1)],-1).reshape(12,4,70,-1)
+    opt = torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS)
+    tx = torch.arange(4,device=z.device)[:,None]
+    trace = []
+    for step,(d,e,i,j,parents) in enumerate(episodes(4,12),1):
+        opt.zero_grad(set_to_none=True)
+        views = torch.stack((data[d,tx,tensor(i)],data[e,tx,tensor(j)]))
+        loss,metric,risk = objective(net,views,mode,parents)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(),5.,error_if_nonfinite=True)
+        opt.step()
+        sched.step()
+        if step==1 or step%105==0:
+            trace.append(dict(step=step,loss=float(loss.detach()),metric=float(metric.detach()),
+                              rank=float(risk.detach())))
+    net.eval().requires_grad_(False)
+    file = dest/(mode+'.pt')
+    with file.open('xb') as f:
+        torch.save(net.state_dict(),f)
+    restored = Fingerprint(mode).cuda()
+    restored.load_state_dict(torch.load(file,weights_only=True,map_location='cuda:0'))
+    restored.eval().requires_grad_(False)
+    require(torch.equal(net(data[0]),restored(data[0])),'Map reload changed output')
+    return restored, trace
+
+
+@torch.no_grad()
+def embeddings(maps,parts,z):
+    combined = torch.cat([parts,F.normalize(z,dim=-1)],-1)
+    return dict(native=array(z),**{k:array(v(combined)) for k,v in maps.items()})
+
+
+def run(row):
+    mode,fold = row.split('_')
+    require(mode in ('ce','pair') and fold!='full','Invalid training scope')
+    root = Path.cwd()
+    out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
+    out.mkdir()
+    start = perf_counter()
+    rt,c,files = ground_context(root.parents[1])
+    x,order,_,_ = source_rows(files,c,'L_s')
+    held = FOLDS[fold]
+    seen,ix = fold_ids(order,held)
+    train = tensor(x[ix])
+    torch.manual_seed(SEED)
+    reader = build_model(dict(base_release=rt['phase1_release'],frozen_sources=rt['frozen_sources']),SEED).cuda()
+    torch.set_num_threads(1)
+    sys.path.insert(0,str(root/'code'))
+    reader.eval()
+    with torch.no_grad():
+        require(reader.classify_features(reader.features(train[0,0,:2])).shape==(2,4),'Scratch smoke')
+    print('SCRATCH_SMOKE_PASS',row,os.getpid(),flush=True)
+    history = fit(reader,train,mode,row)
+    reader.eval().requires_grad_(False)
+    file = out/'source.pt'
+    with file.open('xb') as f:
+        torch.save(reader.state_dict(),f)
+    reader.load_state_dict(torch.load(file,weights_only=True,map_location='cuda:0'),strict=True)
+    parts,z,_ = extract(reader,x[ix.ravel()],True)
+    print('CHECKPOINT_SMOKE_PASS',row,round(perf_counter()-start,2),flush=True)
+    maps,loss = {},{}
+    for variant in ('contract','contractv'):
+        maps[variant],loss[variant] = fit_map(variant,parts,z,out)
+    thresholds = {k:threshold(v.reshape(12,4,70,-1)) for k,v in embeddings(maps,parts,z).items()}
+    write(out/'freeze.json',dict(row=row,seed=SEED,trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
+        init='scratch',prior_checkpoint_reads=0,observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
+        map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,
+        params=sum(p.numel() for p in reader.parameters()),weight_bytes=file.stat().st_size,
+        train_s=perf_counter()-start,U_reads=0,target_reads=0))
+    print('FROZEN',row,round(perf_counter()-start,2),flush=True)
+    v,order,rx,day = source_rows(files,c,'V')
+    records = []
+    for scene in SCENES:
+        count = 300 if scene=='clean' else 20
+        ids = order[:,:,:count].ravel()
+        iq = v[ids] if scene=='clean' else simulate(v,ids,rx,day,c['role_ids']['V'],scene)
+        parts,z,logits = extract(reader,iq,True)
+        fields = embeddings(maps,parts,z)
+        with (out/(scene+'.npz')).open('xb') as f:
+            np.savez(f,ids=np.asarray(c['role_ids']['V'])[ids],
+                     pred=np.asarray(seen)[array(logits.argmax(1))],**fields)
+        records.append([scene,len(ids)])
+        print('SOURCE_PRED',row,scene,len(ids),round(perf_counter()-start,2),flush=True)
+    write(out/'predicted.json',dict(row=row,views=records,validation_updates=0,default_logit_max_change=0.,
+        seconds=perf_counter()-start,gpu=os.environ['CUDA_VISIBLE_DEVICES'],
+        peak_mib=torch.cuda.max_memory_reserved()/2**20))
+
+
+if __name__=='__main__':
+    run(sys.argv[1])

@@ -1,0 +1,36 @@
+"""Truth-side V scoring after seven sets of fixed source predictions."""
+import sys
+from pathlib import Path
+from time import perf_counter
+import numpy as np
+from .metrics import evaluate
+from .source import ground_context, source_rows, read, require, write
+
+
+def run(row):
+    start = perf_counter()
+    root = Path.cwd()
+    out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
+    done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    require(done['row']==model['row']==row and len(done['views'])==7 and model['init']=='scratch'
+            and model['prior_checkpoint_reads']==0 and model['rx_held']==8,'Incomplete scratch predictions')
+    _,c,files = ground_context(root.parents[1])
+    _,order,_,_ = source_rows(files,c,'V')
+    result = {}
+    for scene,size in done['views']:
+        n = size//90
+        expected = order[:,:,:n].ravel()
+        with np.load(out/(scene+'.npz'),allow_pickle=False) as f:
+            require(size==len(expected) and np.array_equal(f['ids'],np.asarray(c['role_ids']['V'])[expected]),
+                    'Wrong source validation IDs')
+            ok = (f['pred'].reshape(5,3,6,n)==np.arange(6)[None,None,:,None])[:,:,model['trained']]
+            result[scene] = dict(closed_seen=float(ok[:4].mean()),closed_rx8=float(ok[4].mean()))
+            for key in ('native','contract','contractv'):
+                grid = f[key].reshape(15,6,n,160)
+                result[scene][key] = evaluate(grid,model['thresholds'][key],model['held'],held_rx=True)
+    write(out/'complete.json',dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result))
+    print('SCORED',row,result['clean']['contract']['S'],flush=True)
+
+
+if __name__=='__main__':
+    run(sys.argv[1])

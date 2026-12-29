@@ -138,7 +138,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -173,7 +173,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -208,7 +208,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -243,7 +243,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -278,7 +278,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -313,7 +313,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -348,7 +348,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -383,7 +383,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -418,7 +418,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -453,7 +453,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -488,7 +488,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -523,7 +523,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -558,7 +558,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -593,7 +593,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -628,7 +628,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -663,7 +663,7 @@
       },
       "seeds": {
         "model": 2026092701,
-        "split": null,
+        "split": 392005,
         "data": null,
         "augmentation": 2026122901,
         "support": 2026092702,
@@ -689,7 +689,8 @@
     }
   ],
   "notes": [
-    "No target data, capsule or deployment queries. All real data from the F0 source contract. Seed of physical ID assignment embodied in contract."
+    "No target data, capsule or deployment queries. All real data from the F0 source contract. Seed of physical ID assignment embodied in contract.",
+    "Post-run metadata readback: F0 source_contract.split_seed=392005 and split_rule=per_tx_rx_day_eq_contiguous_signal_index. Pre-existing physical IDs unchanged."
   ],
   "registered_at": "2026-12-29T04:30:39+00:00"
 }

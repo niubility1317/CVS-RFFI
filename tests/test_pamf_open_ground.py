@@ -101,3 +101,33 @@ def test_bounded_geometry(mode):
     loss,*_=model.objective(net,x,mode,(0,3))
     loss.backward()
     assert all(v.grad.isfinite().all() and v.grad.norm()>0 for v in net.parameters())
+
+
+def test_strict_fold_and_balanced_coverage():
+    from experiments.pamf_open_ground.strict import plan, fold_ids
+    grid=np.arange(6300).reshape(15,6,70)
+    for held in ((0,1),(2,3),(4,5)):
+        seen,ix=fold_ids(grid,held)
+        assert not set(seen).intersection(held)
+        assert not set(ix.ravel()).intersection(grid[12:].ravel())
+        assert not set(ix.ravel()).intersection(grid[:,held,:].ravel())
+        for epoch in (0,19):
+            records=[]
+            for d,e,i,j in plan(epoch):
+                assert d//3!=e//3 and d%3!=e%3
+                records.extend(ix[d,np.arange(4)[:,None],i].ravel())
+                records.extend(ix[e,np.arange(4)[:,None],j].ravel())
+            assert len(records)==len(set(records))==3360
+            assert set(records)==set(ix.ravel())
+
+
+def test_strict_rx8_only_and_no_matching_day():
+    z=np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,20,6)).copy()
+    cases=list(metrics.paired_scores(z,held_rx=True))
+    assert len(cases)==24
+    assert all(d<12<=e and d%3!=e%3 for d,e,_ in cases)
+    tau=metrics.threshold(z[:12,:4])
+    z[12:,:,5:]=z[12:,::-1,5:].copy()
+    row=metrics.evaluate(z,tau,(4,5),held_rx=True)
+    assert row['S']==0 and row['domains']==24 and row['S_by_rx']==[0.]
+    assert metrics.threshold(z[:12,:4])==tau

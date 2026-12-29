@@ -1,0 +1,695 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-transfer-wisig-m16-r03",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 地面跨发射机泛化与唯一正确匹配率 r03",
+  "description": "保护六类原始 PAMF，用 L_s 训练独立指纹表征，对比完整覆盖与仅分支留设备时的跨接收机、跨日表现。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "422a6c66273f612b6e04e38d54fe4f089978f307",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-transfer-wisig-m16-r03-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "F0 7/63/30 percent. New branch L_s only, full=6300; held pairs excluded=4200. V no update.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Only Phase1 source V. The six-class backbone has seen all devices; held out only in the new readout."
+  },
+  "checkpoint": {
+    "initialization": "frozen six-class backbone plus scratch feature branch",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 original training, matched physical role IDs and labels, own 20+10+20, fixed source-only E50. No new TX or adaptation.",
+    "selection_rule": "Fixed step 840; calibration from L_s genuine fifth percentile. Source evidence only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity subject to shared lock, peak 4096 MiB plus 3072 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-transfer-wisig-m16-r03",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/fingerprint.pt",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/<row>/<scene>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.score"
+  },
+  "rows": [
+    {
+      "row_id": "tangent_full",
+      "method": "tangent",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_full/freeze.json",
+      "data_overrides": {
+        "branch_fold": "full"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_full",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangent_full/fingerprint.pt",
+        "tangent_full/freeze.json",
+        "tangent_full/predicted.json",
+        "tangent_full/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangentv_full",
+      "method": "tangentv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_full/freeze.json",
+      "data_overrides": {
+        "branch_fold": "full"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_full",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangentv_full/fingerprint.pt",
+        "tangentv_full/freeze.json",
+        "tangentv_full/predicted.json",
+        "tangentv_full/complete.json"
+      ]
+    },
+    {
+      "row_id": "contract_full",
+      "method": "contract",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_full/freeze.json",
+      "data_overrides": {
+        "branch_fold": "full"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_full",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contract_full/fingerprint.pt",
+        "contract_full/freeze.json",
+        "contract_full/predicted.json",
+        "contract_full/complete.json"
+      ]
+    },
+    {
+      "row_id": "contractv_full",
+      "method": "contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_full/freeze.json",
+      "data_overrides": {
+        "branch_fold": "full"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_full",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contractv_full/fingerprint.pt",
+        "contractv_full/freeze.json",
+        "contractv_full/predicted.json",
+        "contractv_full/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangent_hold01",
+      "method": "tangent",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangent_hold01/fingerprint.pt",
+        "tangent_hold01/freeze.json",
+        "tangent_hold01/predicted.json",
+        "tangent_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangentv_hold01",
+      "method": "tangentv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangentv_hold01/fingerprint.pt",
+        "tangentv_hold01/freeze.json",
+        "tangentv_hold01/predicted.json",
+        "tangentv_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "contract_hold01",
+      "method": "contract",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contract_hold01/fingerprint.pt",
+        "contract_hold01/freeze.json",
+        "contract_hold01/predicted.json",
+        "contract_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "contractv_hold01",
+      "method": "contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contractv_hold01/fingerprint.pt",
+        "contractv_hold01/freeze.json",
+        "contractv_hold01/predicted.json",
+        "contractv_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangent_hold23",
+      "method": "tangent",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangent_hold23/fingerprint.pt",
+        "tangent_hold23/freeze.json",
+        "tangent_hold23/predicted.json",
+        "tangent_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangentv_hold23",
+      "method": "tangentv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangentv_hold23/fingerprint.pt",
+        "tangentv_hold23/freeze.json",
+        "tangentv_hold23/predicted.json",
+        "tangentv_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "contract_hold23",
+      "method": "contract",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contract_hold23/fingerprint.pt",
+        "contract_hold23/freeze.json",
+        "contract_hold23/predicted.json",
+        "contract_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "contractv_hold23",
+      "method": "contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contractv_hold23/fingerprint.pt",
+        "contractv_hold23/freeze.json",
+        "contractv_hold23/predicted.json",
+        "contractv_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangent_hold45",
+      "method": "tangent",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangent_hold45/fingerprint.pt",
+        "tangent_hold45/freeze.json",
+        "tangent_hold45/predicted.json",
+        "tangent_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "tangentv_hold45",
+      "method": "tangentv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/tangentv_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "tangentv_hold45/fingerprint.pt",
+        "tangentv_hold45/freeze.json",
+        "tangentv_hold45/predicted.json",
+        "tangentv_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "contract_hold45",
+      "method": "contract",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contract_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contract_hold45/fingerprint.pt",
+        "contract_hold45/freeze.json",
+        "contract_hold45/predicted.json",
+        "contract_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "contractv_hold45",
+      "method": "contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_03.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; paired training episodes seed 2026092702; source validation supports first five, receiver 20261016423, simulation 2026122901.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .001 cosine",
+      "lr": 0.002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 steps, 5 records per device on each of two different RX and day domains",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/contractv_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-transfer-wisig-m16-r03/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_03.json",
+      "expected_artifacts": [
+        "contractv_hold45/fingerprint.pt",
+        "contractv_hold45/freeze.json",
+        "contractv_hold45/predicted.json",
+        "contractv_hold45/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No target data, capsule or deployment queries. All real data from the F0 source contract. Seed of physical ID assignment embodied in contract."
+  ],
+  "registered_at": "2026-12-29T04:41:44+00:00"
+}

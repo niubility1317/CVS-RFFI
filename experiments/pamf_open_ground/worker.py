@@ -23,14 +23,14 @@ def tensor(x):
     return torch.utils.dlpack.from_dlpack(np.array(x,copy=True,order='C')).to('cuda:0')
 
 
-def episodes(n):
+def episodes(n,domains=15):
     rng = np.random.default_rng(SEED+1)
-    order = np.stack([[rng.permutation(70) for _ in range(n)] for _ in range(15)])
+    order = np.stack([[rng.permutation(70) for _ in range(n)] for _ in range(domains)])
     for step in range(STEPS):
-        d = step%15
+        d = step%domains
         r,t = divmod(d,3)
-        e = ((r+int(rng.integers(1,5)))%5)*3+(t+int(rng.integers(1,3)))%3
-        j = 5*((step//15)%14)
+        e = ((r+int(rng.integers(1,domains//3)))%(domains//3))*3+(t+int(rng.integers(1,3)))%3
+        j = 5*((step//domains)%14)
         yield d,e,order[d,:,j:j+5],np.stack([rng.choice(70,5,replace=False) for _ in range(n)]),tuple(
             int(v) for v in rng.choice(n,2,replace=False))
 
