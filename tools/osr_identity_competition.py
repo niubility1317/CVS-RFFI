@@ -95,6 +95,7 @@ TWO_SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r233"
 PACKET_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r234"
 PRIOR_ARRIVAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r235"
 BALANCED_GALLERY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r236"
+COMPONENT_AGREEMENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r238"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -6113,6 +6114,51 @@ def balanced_gallery_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def component_agreement_diagnostics(frames,arms,y,day,scene,records):
+    raw=["component_cal","component_uncal","component_joint","component_native"]
+    controls=["locked_clipped","locked_history_paired","locked_history_guarded"]
+    methods=[k for k in arms if k.startswith("locked_")]
+    both=methods+["dura_"+k for k in methods]
+    data=dict(new_names=new_name_evidence(frames,arms,y,day,raw+both,2382),
+              opposing=conditional_errors(frames,arms,y,day,raw,"locked_history_paired"),
+              chronology=chronological_errors(frames,arms,y,day,both),
+              boundary_changes=boundary_changes(frames,arms,y,methods))
+    baseline=ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r220"
+    prior,keys,ids=frozen_frames(baseline)
+    checks,stats,pairs=[],[],[]
+    rng=np.random.default_rng(2383)
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        with np.load(COMPONENT_AGREEMENT/"osr"/f"choices-{n}.npz",allow_pickle=False) as f:
+            assert np.array_equal(ids,f["ids"])
+        err=max(np.max(abs(t[:,:,arms.index(pre+k)]-prior[n][0][:,:,keys.index(pre+k)]))
+                for pre in ("","dura_") for k in controls)
+        a=t[:,:,arms.index("component_cal")]
+        assert not np.any(a[:,:6])
+        drift=np.max(abs(a[:,:previous.shape[1]]-previous)) if previous is not None else 0.
+        previous=a
+        reconstructed=max(np.max(abs(t[:,:,arms.index(pre+"locked_vote_coupled")]-
+                         (t[:,:,arms.index(pre+"locked_history_paired")]+np.tanh(.5*a)))) for pre in ("","dura_"))
+        checks.append(dict(n=n,count=a.size,controls=float(err),drift=float(drift),coupled=float(reconstructed)))
+        arrival=rec["arrival"]
+        if arrival:
+            for i,key in enumerate(("coupled","local","joint","native_joint","prototype","simplex","average")):
+                stats.append(dict(n=n,key=key,count=arrival["count"],prior=rec["prior"][i],
+                          raw=arrival["mean"][i],normalized=arrival["predicted"][i],bias=rec["bias"][i]))
+        for pre in ("","dura_"):
+            primary=pre+"locked_vote_coupled"
+            u=panel_auc(y,n,s[:,arms.index(primary)])
+            for k in methods:
+                if pre+k==primary:
+                    continue
+                v=panel_auc(y,n,s[:,arms.index(pre+k)])
+                pairs.append(dict(n=n,arm=primary,control=pre+k,auc=float(u.mean()),reference=float(v.mean()),
+                                  **bootstrap(u-v,rng)))
+    return dict(data,vote_checks=checks,vote_training=stats,vote_contrasts=pairs)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -6150,6 +6196,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==COMPONENT_AGREEMENT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return component_agreement_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==BALANCED_GALLERY:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return balanced_gallery_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6776,7 +6825,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r236"]:
+    if sys.argv[1:]==["r238"]:
+        print(json.dumps(main(COMPONENT_AGREEMENT),allow_nan=False))
+    elif sys.argv[1:]==["r236"]:
         print(json.dumps(main(BALANCED_GALLERY),allow_nan=False))
     elif sys.argv[1:]==["r235"]:
         print(json.dumps(main(PRIOR_ARRIVAL),allow_nan=False))
