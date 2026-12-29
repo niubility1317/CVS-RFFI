@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:49:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:49:20+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:49:38+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1696738、预测进程 1696815 的代码目录、命令和 CUDA_VISIBLE_DEVICES 空值相符。收到 REAL_STATE_PASS，已核实 1,728 条 × 44 个交接方案的逐列回放和增长日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:50:13+00:00", "status": "PREDICTIONS_COMPLETE", "note": "56 份冻结回放通过，预测端无真值、无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:50:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "2464 项同条件验证结果、错名与误收改判及阶段变化已回收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:51:01+00:00", "status": "ANALYZED", "note": "VERIFIED。R122 按 R88 原接收决定，在建议名称也通过时采用 R116 共识提名。末轮 13 个不同验证器中有 12 个比 R88 多接对已知，1 个持平。所有物理包的成员判断不变，未知误收、拒识率和 AUROC 均保持。OSCR 提高 0.79 至 1.10 个百分点。", "evidence": ["report.md"], "row_id": null}
