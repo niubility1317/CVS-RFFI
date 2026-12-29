@@ -2351,3 +2351,9 @@ cross_view_verifier.Bank，版本 osr-initial-view-transfer-f0-c8-v1。沿用 R2
 [等规模子库](../experiments/osr/deletion_likelihood_verifier.py) · [联测入口](../experiments/osr/aligned_deletion_likelihood.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/report.md)
 
 deletion_likelihood_verifier.Bank，版本 osr-device-omission-t4-f0-c8-v1。使用 R200 的 encode。verify(observation, name, margin, space=capsule, method="mixture") 按首次登记的每个缺一设备子库分别测量绝对和相对优势，计算名字混合量并叠加 R204 保护。四期状态共 6092692 字节，不更换默认。
+
+## R213　记录登记前的实际误收
+
+[双端登记重放](../experiments/osr/enrollment_errors.py) · [条件证据](../experiments/osr/arrival_errors_verifier.py) · [联测入口](../experiments/osr/aligned_arrival_errors.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/report.md)
+
+arrival_errors_verifier.Bank，版本 osr-previous-errors-c8-v1。沿用 R200 的 encode，新增时除 proposals 外传入 prior，即上期基础 locked_clipped 对这批支持实际 R88 提名的余量。由旧库测量重建 R204 增量并标记登记前是否误收。space 为 capsule 与对应前端基础状态标识的拼接，两侧隔离。verify(observation, name, margin, space=space, method="robust") 对两个条件头共同的方向取保守值。PAGR 和 DURA 四期附加状态分别 6098156、6101436 字节。未替换默认。

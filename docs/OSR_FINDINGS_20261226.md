@@ -1767,3 +1767,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 [原理与四期核算](osr_flow/opposing.md) · [264 组统计](osr_flow/opposing.csv)
 
 以 R204 为基础，PAGR 末轮必须救回 149/173 条已误拒的正确提名，并拦下 124/172 条已误收的未知。32 项附加分逐一配合原分数，若采用全库共用的二维单调接收规则，纠正未知误收的最大上界仅 52 条。DURA 至少需纠正 45/93 条，上界为 25 条。允许按名字分别计算时，这条检查仍可排除 11 和 4 项。R204 两边末轮 AUROC 为 73.46%、73.30%。R212 混合证据全体独立 AUROC 61.23%，在原误拒正确对原误收未知的条件 AUROC 只有 35.41%。校准需要直接处理与原判决重复的错误。
+
+## R213　登记前实际误收分组与条件判别
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/compare.html) · [真实到达试次](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/results/arrival_statistics.csv) · [原本判错的两组](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/results/opposing.csv)
+
+在获准登记的 100 条新设备支持上重放此前 R88 和 R204。PAGR 各批误收 15、3、18 条，DURA 为 13、2、13 条。分别学习误收组、有效拒绝组与旧真名的差别。主项在 R204 误拒正确与误收未知之间的 AUROC 只有 26.15%、34.17%。PAGR 还给 172 条误收未知中的 94 条加分。下一步检验真名取正和按实际提名取负的选择差异。
+
+主版 PAGR 四期 AUROC 为 83.56%、77.48%、74.61%、70.46%，DURA 为 80.27%、73.17%、71.38%、69.46%。P0、P1 未过。
