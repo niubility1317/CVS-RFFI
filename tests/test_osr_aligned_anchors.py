@@ -86,7 +86,7 @@ def test_batched_rules_and_nominated_pair_agree(tmp_path):
         else:
             np.testing.assert_allclose(table[:,:,m.ARMS.index(m.PRIMARY)],table[:,:,m.ARMS.index("locked_clipped")])
         for j in (0,n-1):
-            for arm in (m.PRIMARY,"birth_direct","always_incumbent","old_shifted"):
+            for arm in (m.BASELINE,m.PRIMARY,"birth_direct","always_incumbent","old_shifted"):
                 v=runner.verify(anchors,ref,rows[-2],fields[-2],ref.names[j],space=frontend.INPUT,arm=arm)
                 assert v["margin"]==pytest.approx(table[1,j,m.ARMS.index(arm)],abs=1.e-7)
         last,old=table,n
@@ -115,3 +115,17 @@ def test_another_feature_provider_without_recovery_code(tmp_path):
         bank.verify("b",[frame],space="test-v2")
     with pytest.raises(ValueError):
         bank.register(K,names,ids,space="test-v2")
+
+
+def test_base_rule_skips_unregistered_prefix_and_enforces_history():
+    def call(name,frames,space="radio-v1"):
+        return m.baseline(("a","b","c"),(2,3),name,frames,registered_space="radio-v1",space=space)
+    early=None,np.array([-.2,-.3]),np.array([-.6,.8])
+    current=None,np.array([.9,.6,-.7]),np.array([-.1,-.2,.4])
+    assert not call("a",[early,current])["accepted"]
+    assert call("b",[early,current])["margin"]==pytest.approx(np.tanh(.4))
+    assert call("c",[None,current])["output"]=="c"
+    with pytest.raises(ValueError):
+        call("a",[early,current],"radio-v2")
+    with pytest.raises(ValueError):
+        call("a",[current])

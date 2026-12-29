@@ -12,6 +12,7 @@ POLICIES=("birth","always","old")
 RULES=tuple(action+"_"+key for action in POLICIES for key in MODES)
 ARMS=REFERENCE+MODES+RULES
 PRIMARY="birth_incumbent"
+BASELINE="locked_clipped"
 
 
 def precision(models):
@@ -121,6 +122,23 @@ def update(history,controls,extra):
     return np.concatenate((controls,extra,gate),axis=2)
 
 
+def baseline(names,sizes,name,frames,*,registered_space,space):
+    """Original two-evidence rule. No anchor calibration or specific recovery module required."""
+    require(space and space==registered_space and len(sizes)>0 and sizes[-1]==len(names)
+            and len(set(names))==len(names) and sizes[0]>0 and np.all(np.diff(sizes)>0),
+            "Incompatible registration history")
+    j=names.index(name)
+    margins=[]
+    for n,frame in zip(sizes,frames,strict=True):
+        if j<n:
+            _,claim,rescue=frame
+            require(claim.shape==rescue.shape==(n,) and np.isfinite([claim[j],rescue[j]]).all(),
+                    "Invalid nomination scores")
+            margins.append(float(max(claim[j],np.tanh(.5*rescue[j]))))
+    value=min(margins)
+    return dict(candidate=name,margin=value,accepted=value>=0,output=name if value>=0 else None)
+
+
 class Bank:
     """Per-frontend calibration. Every prefix receives the same map and no query data."""
     def __init__(self):
@@ -171,6 +189,8 @@ class Bank:
 
     def verify(self,name,frames,*,space,arm=PRIMARY):
         """One (six-field response, candidate evidence, membership evidence) per prefix."""
+        if arm==BASELINE:
+            return baseline(self.names,self.sizes,name,frames,registered_space=self.space,space=space)
         require(space==self.space and arm in RULES,"Wrong frontend or anchor policy")
         j=self.names.index(name)
         old=0
