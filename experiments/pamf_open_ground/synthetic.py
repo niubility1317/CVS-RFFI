@@ -215,12 +215,12 @@ def episodic(z,*,ratio=False):
     return aux,stats.detach()
 
 
-def score_features(z,tau):
+def score_features(z,tau,seed=HELD):
     from .metrics import ranking,unit
     require(z.shape==(6,N,11,160) and np.isfinite(z).all(),'Invalid unseen radio features')
     z=unit(z.astype(float))
     results=[]
-    for a,b,s,k,u in schedule(HELD,30):
+    for a,b,s,k,u in schedule(seed,30):
         c=unit(z[a,k,:5].mean(1))
         known=z[b,k,5+s]@c.T
         unknown=z[b,u,5+s]@c.T
@@ -274,3 +274,34 @@ def difference_loss(z):
     stats=torch.stack([delta_a.norm(dim=1).mean(),delta_b.norm(dim=1).mean(),
                        signed.mean(),(signed>0).float().mean(),loss])
     return loss,stats.detach()
+
+
+ENERGY_WEIGHTS={'eratio':.005,'eflip':.005,'elow':.001,'ehigh':.02,
+                'esignal':.005,'enoise':.005,'efree':.005,'ejoint':.005}
+ENERGY_ROWS=list(ENERGY_WEIGHTS)
+FRESH=[2026122937,2026122938,2026122939]
+
+
+def energy_ratio(drift,separation,mode):
+    require(mode in ENERGY_WEIGHTS,'Unknown energy objective')
+    if mode=='esignal':
+        drift=drift.detach()
+    if mode=='enoise':
+        separation=separation.detach()
+    return torch.log1p(drift/(separation+1.e-5)).mean()
+
+
+def energy_loss(z,mode):
+    require(z.shape==(72,160),'Expected 12 x 5 supports and 12 probes')
+    z=F.normalize(z,dim=-1)
+    support=F.normalize(z[:60].reshape(12,5,160).mean(1),dim=-1)
+    query=z[60:]
+    a=support[:6]-support[6:]
+    b=query[:6]-query[6:]
+    drift=(support-query).square().sum(-1).reshape(2,6).mean(0)
+    separation=.5*(a.square().sum(-1)+b.square().sum(-1))
+    loss=energy_ratio(drift,separation,mode)
+    cosine=F.cosine_similarity(a,b,dim=-1,eps=1.e-4).mean()
+    if mode=='ejoint':
+        loss=loss+(1.-cosine)
+    return loss,torch.stack([drift.mean(),separation.mean(),cosine,loss]).detach()

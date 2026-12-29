@@ -1,0 +1,64 @@
+{
+  "run_id": "20261229-phase1-pamf-e50-virtual-contrast-wisig-m8-r37",
+  "rows": [
+    "eratio",
+    "eflip",
+    "elow",
+    "ehigh",
+    "esignal",
+    "enoise",
+    "efree",
+    "ejoint"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 3,
+  "steps": 666,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 8192,
+  "reserve_mib": 3072,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 24.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.005,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "eratio": 2026092701,
+    "eflip": 2026092701,
+    "elow": 2026092701,
+    "ehigh": 2026092701,
+    "esignal": 2026092701,
+    "enoise": 2026092701,
+    "efree": 2026092701,
+    "ejoint": 2026092701
+  },
+  "direction_epsilon": 0.0001,
+  "energy_weights": {
+    "eratio": 0.005,
+    "eflip": 0.005,
+    "elow": 0.001,
+    "ehigh": 0.02,
+    "esignal": 0.005,
+    "enoise": 0.005,
+    "efree": 0.005,
+    "ejoint": 0.005
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05
+}

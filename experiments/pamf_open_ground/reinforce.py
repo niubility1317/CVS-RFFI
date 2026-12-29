@@ -16,6 +16,7 @@ from .worker import SCENES, array
 from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_features
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
+from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -24,11 +25,12 @@ REAL=['weakpull',*VIRTUAL]
 DELTA_WEIGHT=.005
 SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
 ROW_SEEDS.update(SEEDS36)
+ROW_SEEDS.update(dict.fromkeys(ENERGY_ROWS,SEED))
 
 
 def method(row):
     require(row in ROW_SEEDS,'Unregistered E50 continuation')
-    return row if row in VIRTUAL or row in DELTA_ROWS else row[:-2]
+    return row if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else row[:-2]
 
 
 def parent_name(row):
@@ -44,8 +46,12 @@ SCALE=24.
 
 
 def validate(cfg):
-    delta=cfg['rows']==DELTA_ROWS
-    expected=DELTA_ROWS if delta else ROWS
+    energy=cfg['rows']==ENERGY_ROWS
+    if energy:
+        require(cfg['fresh']==FRESH and cfg['energy_weights']==ENERGY_WEIGHTS and
+                cfg['energy_floor']==1.e-5,'Wrong contrast weights or fresh devices')
+    delta=cfg['rows']==DELTA_ROWS or energy
+    expected=ENERGY_ROWS if energy else DELTA_ROWS if delta else ROWS
     require(cfg['source_run']==SOURCE_RUN and cfg['rows']==expected and cfg['model_seed']==SEED and
             cfg['row_seeds']=={r:ROW_SEEDS[r] for r in expected} and
             (cfg['direction_epsilon']==1.e-4 if delta else cfg['distance_floor']==1.e-5) and
@@ -123,15 +129,16 @@ def extension(mode,bank,tau,stats,episodes):
         return a
 
     def hook(self,**kw):
-        if mode in DELTA_ROWS:
+        if mode in DELTA_ROWS or mode in ENERGY_ROWS:
             value,metrics=old_hook(self,**kw)
             reader=self.id_backbone.encoder
             reader.eval()
             try:
-                delta,summary=difference_loss(reader.features(episodes.batch(len(stats))))
+                z=reader.features(episodes.batch(len(stats)))
+                delta,summary=energy_loss(z,mode) if mode in ENERGY_ROWS else difference_loss(z)
             finally:
                 reader.train()
-            extra=DELTA_WEIGHT*delta
+            extra=ENERGY_WEIGHTS.get(mode,DELTA_WEIGHT)*delta
             stats.append(torch.cat([summary,extra.detach().reshape(1)]))
             return value+extra,metrics
         # Reuse exactly the supervised As half already simulated by the original T1 hook.
@@ -198,9 +205,11 @@ def fit(out,row,parent,reference,tau):
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
                epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
-               virtual_weight=DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0,virtual_seed=TRAIN,
-               virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS else 0)
-    if row in DELTA_ROWS:
+               virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
+               virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
+    if row in ENERGY_ROWS:
+        episodes=DifferenceEpisodes({'efree':'dfree','eflip':'dcrossflip'}.get(row,'dcross'))
+    elif row in DELTA_ROWS:
         episodes=DifferenceEpisodes(row)
     else:
         episodes=Episodes('vshuffle' if row.endswith('shuffle') else 'vblend') if row in VIRTUAL else None
@@ -233,7 +242,11 @@ def fit(out,row,parent,reference,tau):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in DELTA_ROWS:
+    if row in ENERGY_ROWS:
+        log=torch.stack(stats).reshape(EPOCHS,222,5).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=['drift_sq','separation_sq','cosine','energy_objective',
+              'weighted_loss'],real=False,virtual=True,epochs=log))
+    elif row in DELTA_ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,6).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['support_norm','query_norm','cosine','positive',
               'direction_loss','weighted_loss'],real=False,virtual=True,epochs=log))
@@ -286,6 +299,13 @@ def run(row):
         parent_z,_=native_features(reader,held)
         with (out/'virtual_parent.npy').open('xb') as f:
             np.save(f,array(parent_z).reshape(6,N,11,160))
+    fresh={}
+    if row in ENERGY_ROWS:
+        for sd in FRESH:
+            iq=synthesize(sd,'blend',True).reshape(-1,2,256)
+            fresh[sd]=iq
+            if row=='eratio':
+                save_fresh(out,reader,iq,sd,'parent')
     prefix='id_backbone.encoder.'
     student={k[len(prefix):]:v for k,v in weights.items() if k.startswith(prefix)}
     head='core.id_backbone.cls_head.weight'
@@ -305,7 +325,15 @@ def run(row):
     virtual_z,_=native_features(reader,held)
     with (out/'virtual_unseen.npy').open('xb') as f:
         np.save(f,array(virtual_z).reshape(6,N,11,160))
+    for sd,iq in fresh.items():
+        save_fresh(out,reader,iq,sd,'student')
     predict(row,out,reader,contract,files,project,started)
+
+
+def save_fresh(out,reader,iq,seed,model):
+    z,_=native_features(reader,iq)
+    with (out/f'virtual_{model}_{seed}.npy').open('xb') as f:
+        np.save(f,array(z).reshape(6,N,11,160))
 
 
 def config(project,out,row,action):
@@ -392,6 +420,15 @@ def score(row):
     if method(row)=='repl':
         parent=np.load(out/'virtual_parent.npy',allow_pickle=False)
         diagnostic['parent']=score_features(parent,freeze['initial_tau'])
+    if row in ENERGY_ROWS:
+        diagnostic['fresh']={}
+        for sd in FRESH:
+            group={}
+            for model in (['student','parent'] if row=='eratio' else ['student']):
+                z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
+                tau=freeze['thresholds']['native'] if model=='student' else freeze['initial_tau']
+                group[model]=score_features(z,tau,sd)
+            diagnostic['fresh'][str(sd)]=group
     write(out/'virtual_scores.json',diagnostic)
     score_source(row)
 

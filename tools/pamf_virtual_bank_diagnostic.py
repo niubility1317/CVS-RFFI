@@ -60,6 +60,31 @@ def evaluate(x):
         yield dict(condition=name,episodes=len(values),**dict(zip(keys,row)))
 
 
+def distances(x):
+    """All 30 ordered RX pairs, both directions for all 18 pairs of radios."""
+    z=unit(x.astype(float))
+    centers=unit(z[:,:,:5].mean(2))
+    pool={}
+    for a in range(6):
+        for b in range(6):
+            if a==b:
+                continue
+            r=centers[a]
+            for idx in range(11):
+                y=z[b,:,idx]
+                n=np.roll(y,18,axis=0)
+                same=np.sum((r-y)**2,axis=-1)
+                negative=np.sum((r-n)**2,axis=-1)
+                direction=np.sum(unit(r-np.roll(r,18,axis=0))*unit(y-n),axis=-1)
+                score=(negative>same)+.5*(negative==same)
+                key='clean' if idx<5 else 'practical'
+                pool.setdefault(key,[]).append(np.stack([same,negative,direction,score]))
+    for name,data in pool.items():
+        a,b,c,d=np.concatenate(data,axis=1).mean(1)
+        yield dict(view=name,comparisons=len(data)*36,same_rms=np.sqrt(a),sibling_rms=np.sqrt(b),
+                   excess_squared_pct=100*(b-a)/a,cosine=c,paired_win=100*d)
+
+
 def field_check():
     """Known nominal start, short-field residual from the project analytical model."""
     from experiments.pamf_open_ground import synthetic as synth
@@ -80,7 +105,15 @@ def main():
     parser.add_argument('features',type=Path,help='Directory of per-arm held simulation tensors')
     parser.add_argument('output',type=Path)
     parser.add_argument('--field',action='store_true')
+    parser.add_argument('--distances',type=Path)
     args=parser.parse_args()
+    if args.distances:
+        d=[dict(version=p.stem,**q) for p in sorted(args.features.glob('*.npy'))
+           for q in distances(np.load(p,allow_pickle=False))]
+        with args.distances.open('w',encoding='utf-8-sig',newline='') as stream:
+            w=csv.DictWriter(stream,fieldnames=list(d[0]))
+            w.writeheader()
+            w.writerows(d)
     table=[dict(version=p.stem,**q) for p in sorted(args.features.glob('*.npy'))
            for q in evaluate(np.load(p,allow_pickle=False))]
     if args.field:

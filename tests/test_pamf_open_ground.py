@@ -1013,3 +1013,43 @@ def test_delta_arms_are_seed_one_and_swap_queries_only():
     torch.testing.assert_close(ref[:60],swapped[:60])
     assert (ref[:,0,0]!=swapped[:,0,0]).sum()==6
     torch.testing.assert_close(ref[60],swapped[66])
+
+
+def test_energy_gradient_ablation_tracks_numerator_and_denominator():
+    from experiments.pamf_open_ground.synthetic import energy_ratio,energy_loss
+    d=torch.tensor([.12,.6],requires_grad=True)
+    s=torch.tensor([.006,.01],requires_grad=True)
+    logs=[]
+    for mode in ['eratio','esignal','enoise']:
+        loss=energy_ratio(d,s,mode)
+        logs.append(loss.item())
+        a,b=torch.autograd.grad(loss,(d,s),allow_unused=True)
+        if mode=='esignal':
+            assert a is None
+        else:
+            assert (a>0).all()
+        if mode=='enoise':
+            assert b is None
+        else:
+            assert (b<0).all()
+    assert len(set(logs))==1
+    profiles=torch.eye(160)[:12]
+    clean=torch.cat((profiles.repeat_interleave(5,0),profiles))
+    assert energy_loss(clean,'eratio')[0].item()==0.
+    z=torch.randn(72,160,requires_grad=True)
+    grad,=torch.autograd.grad(energy_loss(z,'ejoint')[0],z)
+    assert grad.isfinite().all() and (grad.norm(dim=1)>0).all()
+
+
+def test_energy_new_radio_seeds_never_reuse_development_or_training():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r,synthetic as s
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_37.json').read_text())
+    r.validate(cfg)
+    assert len(set([s.TRAIN,s.HELD,*cfg['fresh']]))==5
+    assert all(r.method(m)==m for m in cfg['rows'])
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,fresh=[s.HELD]+s.FRESH[1:]))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,energy_weights=dict(s.ENERGY_WEIGHTS,ehigh=.005)))
