@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
 ASSIGNMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r162"
 ANCHORS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r161"
@@ -1322,6 +1323,8 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
             main=prefix+("birth_conditional" if conditional else "birth_incumbent")
             if "birth_uniform" in arms:
                 main=prefix+"birth_uniform"
+            if "birth_guard" in arms:
+                main=prefix+"birth_guard"
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1367,15 +1370,28 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                        ("matched","winner"),("uniform","direct"),("diag_uniform","uniform"),
                        ("diag_winner","winner"),("diag_matched","matched"),("uniform","matched"),
                        ("change_mean","change_cov"),("uniform_contrast","winner_contrast"))]
+            if "birth_guard" in arms:
+                comparisons=[(main,prefix+k) for k in ("birth_uniform","locked_clipped","birth_same_guard",
+                             "birth_runner_guard","birth_reverse_guard","birth_residual_guard",
+                             "birth_constant","birth_opposite","birth_positive")]
+                stand=[(prefix+"split",prefix+k) for k in ("same","runner","reverse","residual","common","peak")]
+                stand+=comparisons[1:2]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
             enrolled_hit=(p==y)&(y>=old)
             challenger=(y>=26)&(p>=old)
             for tag,mask in topics:
-                for role,group,tests in (
+                groups=[
                     ("all",mask,comparisons if tag=="all" else comparisons[:1]),
                     ("new_hit",mask&(enrolled_hit|challenger),stand+comparisons[:1]),
-                    ("new_denied",mask&(enrolled_hit|challenger)&~baseline,stand+comparisons[:1])):
+                    ("new_denied",mask&(enrolled_hit|challenger)&~baseline,stand+comparisons[:1])]
+                if "birth_guard" in arms:
+                    wrong=mask&(p!=y)
+                    new=wrong&(p>=old)
+                    penalized=new&(table[:,arms.index(prefix+"uniform")]<0)
+                    groups.extend((key,g,stand+comparisons[:1]) for key,g in
+                                  (("miss",wrong),("miss_batch",new),("miss_negative",penalized)))
+                for role,group,tests in groups:
                     if role!="all" and (not old or tag.startswith("practical")):
                         continue
                     meta=dict(n=n,frontend=side,subset=tag,role=role,pos=int((group&(y<n)).sum()),
@@ -1396,7 +1412,7 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
     return out
 
 
-def admission_strata(frames,arms,y):
+def admission_strata(frames,arms,y,keys=("birth_uniform","locked_clipped")):
     """Exact all-record AUROC contributions. Equal records per physical device."""
     out=[]
     for n in SIZES[1:]:
@@ -1407,7 +1423,7 @@ def admission_strata(frames,arms,y):
         def cohorts(v):
             return np.where(v<6,"initial",np.where(v<old,"history","batch"))
         for side,prefix in (("current",""),("historical","dura_")):
-            new,base=(scores[:,arms.index(prefix+k)] for k in ("birth_uniform","locked_clipped"))
+            new,base=(scores[:,arms.index(prefix+k)] for k in keys)
             def counts(key):
                 delta=key[known,None]-key[None,~known]
                 return (delta>0)+.5*(delta==0)
@@ -1464,6 +1480,10 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ALTERNATIVE:
+        data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),164)
+        data.update(admission_strata(frames,arms,y,("birth_guard","birth_uniform")))
+        return data
     if run==NOMINATION:
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),163)
     if run==PAGR:
@@ -1859,7 +1879,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r163","strata"]:
+    if sys.argv[1:]==["r164"]:
+        print(json.dumps(main(ALTERNATIVE),allow_nan=False))
+    elif sys.argv[1:]==["r163","strata"]:
         print(json.dumps(main(NOMINATION,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r163"]:
         print(json.dumps(main(NOMINATION),allow_nan=False))
