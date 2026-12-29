@@ -1,0 +1,3 @@
+{"at": "2026-12-29T05:13:18+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T05:13:33+00:00", "status": "RUNNING", "note": "VERIFIED。45943 字节发布包单次 SHA256 一致，编译完成。N607 控制器 723038，12 个工作进程实测位于 GPU 1、0、3、5、7、6、2、4、1、0、6、7，均已核实命令、CWD、PID 和真实显存。日志 782→7196 字节，12 个首步前向均已成功。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T05:16:09+00:00", "status": "ANALYZED", "note": "VERIFIED 12/12 行，84 份源域预测及独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

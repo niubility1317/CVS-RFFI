@@ -53,7 +53,21 @@ def augment(x, mode, generator):
     return x
 
 
+DETERMINISTIC = dict(detband='realband',detpair='pair',detcross='crossband',detce='crossce')
+
+
+def evaluation_features(reader,batch):
+    # Use the current reader and current step's training observations. Keep autograd on.
+    reader.eval()
+    try:
+        return reader.features(batch)
+    finally:
+        reader.train()
+
+
 def fit(reader,x,mode,row):
+    inference_geometry = mode in DETERMINISTIC
+    mode = DETERMINISTIC.get(mode,mode)
     kind = 'physics' if mode in gap.MODES and mode!='realband' else mode
     bank = virtual.Bank(x,kind) if kind in virtual.MODES else None
     generator = torch.Generator(device=x.device).manual_seed(SEED+200)
@@ -66,6 +80,7 @@ def fit(reader,x,mode,row):
         seen,correct = 0,0
         aux = torch.zeros(2,device=x.device)
         alignment = torch.zeros(4,device=x.device)
+        paired_stats = torch.zeros(6,device=x.device)
         sums = torch.zeros(3,device=x.device)
         for d,e,i,j in plan(epoch):
             a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
@@ -73,14 +88,26 @@ def fit(reader,x,mode,row):
             y = tx.repeat_interleave(i.shape[-1]).repeat(2)
             opt.zero_grad(set_to_none=True)
             if bank is not None:
-                combined = reader.features(torch.cat([batch,bank.batch(d,e)]))
+                inputs = torch.cat([batch,bank.batch(d,e)])
+                combined = reader.features(inputs)
                 z = combined[:len(batch)]
                 aux_loss,aux_acc = virtual.identity_loss(combined[len(batch):])
                 aux += torch.stack([aux_loss.detach(),aux_acc.detach()])
             else:
-                z = reader.features(augment(batch,mode,generator))
+                inputs = augment(batch,mode,generator)
+                z = reader.features(inputs)
             logits = reader.classify_features(z)
             ce = F.cross_entropy(logits,y)
+            if inference_geometry:
+                actual = evaluation_features(reader,inputs)
+                with torch.no_grad():
+                    arm = 'crossband' if bank is not None else 'realband'
+                    _,first = gap.penalty(z,combined[len(batch):] if bank is not None else None,arm)
+                    _,second = gap.penalty(actual[:len(batch)],actual[len(batch):] if bank is not None else None,arm)
+                    paired_stats += torch.cat((first[1:],second[1:]))
+                z = actual[:len(batch)]
+                if bank is not None:
+                    combined = actual
             ref,probe = F.normalize(z,dim=-1).reshape(2,4,-1,160)
             def match(s,q):
                 scores = q @ F.normalize(s.mean(1),dim=-1).T
@@ -103,6 +130,11 @@ def fit(reader,x,mode,row):
         require(seen==3360,'Incomplete epoch')
         total,ce_mean,pair_mean = (sums/seen).tolist()
         history.append(dict(epoch=epoch+1,accuracy=correct/seen,loss=total,ce=ce_mean,pair=pair_mean))
+        if inference_geometry:
+            history[-1].update(dict(zip(('train_g','train_b','train_in_band','eval_g','eval_b','eval_in_band'),
+                                         (paired_stats/36).tolist())))
+            history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
+                               virtual_records=0,virtual_accuracy=None,virtual_loss=None)
         if mode in gap.MODES:
             history[-1].update(dict(zip(('extra','genuine','impostor','unique'),(alignment/36).tolist())))
             history[-1].update(virtual_records=0,virtual_accuracy=None,virtual_loss=None)
@@ -154,7 +186,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC) and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

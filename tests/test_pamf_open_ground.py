@@ -213,3 +213,19 @@ def test_joint_physical_competitors_and_common_cut():
         loss,_=gap.penalty(a,b,mode)
         loss.backward()
         assert all(x.grad.isfinite().all() and x.grad.norm()>0 for x in (a,b) if x is not None)
+
+
+def test_inference_geometry_uses_running_stats_with_gradients_and_restores_training():
+    from experiments.pamf_open_ground.strict import evaluation_features
+    from torch import nn
+    reader=nn.Module()
+    reader.features=nn.Sequential(nn.Linear(5,16),nn.BatchNorm1d(16),nn.Dropout(.5),nn.Linear(16,8))
+    x=torch.randn(32,5)
+    classification=reader.features(x)
+    old=reader.features[1].running_mean.clone()
+    z=evaluation_features(reader,x)
+    torch.testing.assert_close(z[:1],evaluation_features(reader,x[:1]),atol=1.e-6,rtol=1.e-6)
+    assert all(m.training for m in reader.modules()) and reader.features[1].num_batches_tracked==1
+    assert torch.equal(reader.features[1].running_mean,old)
+    (z.square().mean()+classification.square().mean()).backward()
+    assert all(p.grad.isfinite().all() and p.grad.norm()>0 for p in reader.parameters())
