@@ -159,6 +159,14 @@ class Bank:
     fit=staticmethod(calibrate)
 
     @staticmethod
+    def geometry(models):
+        return precision(models)
+
+    @staticmethod
+    def geometry_shape(n):
+        return 6,n,n
+
+    @staticmethod
     def evidence(z,p,old,cut):
         return (scores(z,p,old)-cut[0])/cut[1]
 
@@ -176,7 +184,7 @@ class Bank:
                 and len(set(ids))==len(ids)==5*n and K.shape==(6,5*n,5*n)
                 and np.isfinite(K).all(),"Unmatched kernel enrollment")
         cut,info=self.fit(K,old)
-        pi=precision(band_span.fit(K,5)) if self.use_precision else None
+        pi=self.geometry(band_span.fit(K,5)) if self.use_precision else None
         self.pi.append(pi)
         self.sizes.append(n)
         self.cuts.append(cut)
@@ -205,7 +213,7 @@ class Bank:
                     out.pi.append(None)
                     continue
                 p=f[f"pi_{n}"]
-                require(p.shape==(6,n,n) and np.isfinite(p).all(),"Wrong precision matrix")
+                require(p.shape==cls.geometry_shape(n) and np.isfinite(p).all(),"Wrong precision matrix")
                 out.pi.append(p)
         out.names,out.ids=tuple(names),tuple(ids)
         out.cuts,out.sizes,out.space=list(cuts),list(sizes),space

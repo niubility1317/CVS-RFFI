@@ -50,10 +50,10 @@ def moments(x,w):
     return mean,w@((x-mean)**2)
 
 
-def misnamed_trials(folds,beta):
+def misnamed_trials(folds,beta,*,measure=None):
     pos,neg=[],[]
-    for z,_,_,keep,absent in folds:
-        val=alternative(z,beta)
+    for z,plan,_,keep,absent in folds:
+        val=alternative(z,beta) if measure is None else measure(z,plan)
         mean=z.mean(1)
         top=mean==mean.max(1,keepdims=True)
         vote=top/top.sum(1,keepdims=True)
