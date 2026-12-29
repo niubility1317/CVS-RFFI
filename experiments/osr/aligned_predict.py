@@ -10,9 +10,11 @@ R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
 
 
 def check_config(c):
-    if c['verifier']=='aligned_pagr':
+    if c['verifier'] in ('aligned_pagr','aligned_anchors'):
         from .aligned_pagr import check_pagr
         check_pagr(c)
+        if c['verifier']=='aligned_anchors' and c.get('pagr_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r160':
+            raise ValueError('Expected frozen aligned PGT2-E enrollment')
     if c['verifier'] in ('aligned_ramp','aligned_forward','aligned_factorized') and c.get('ramp_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r156':
         raise ValueError('Expected aligned R156 support')
     if c['verifier'] in ('aligned_influence','aligned_ramp','aligned_forward','aligned_factorized') and c.get('member_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r153':
@@ -21,7 +23,7 @@ def check_config(c):
         raise ValueError('Expected aligned R150 input')
     if c['verifier']=='aligned_components' and c.get('component_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r147':
         raise ValueError('Expected aligned R147 input')
-    usable = c['verifier']=='aligned_pagr' or (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
+    usable = c['verifier'] in ('aligned_pagr','aligned_anchors') or (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
         (c['verifier'] in ('aligned_transfer','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout','aligned_alternate','aligned_aggregate','aligned_difficulty','aligned_reliability','aligned_precision','aligned_tangent','aligned_axis_update','aligned_components','aligned_random_effects','aligned_angular','aligned_offsets','aligned_rank','aligned_membership','aligned_hard_pairs','aligned_monotone','aligned_influence','aligned_ramp','aligned_forward','aligned_factorized') or (c['verifier']=='aligned_sequence'
          and c.get('paired_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r128'))
         and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
