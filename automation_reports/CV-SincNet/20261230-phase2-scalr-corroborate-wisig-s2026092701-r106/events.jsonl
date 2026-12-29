@@ -1,0 +1,7 @@
+{"at": "2026-12-29T20:09:59+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:10:00+00:00", "status": "LOCAL_VERIFIED", "note": "6 项定向测试和一次独立 P0/P1 审查通过。仅使用原 R104 支持和同包证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:15:37+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:16:30+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1573715 位于独立发布目录，闭集进程 1573799、1574054 与开集进程 1576027 依次在物理 GPU 3 运行。已核对命令、工作目录、各自的 PGT2_SMOKE_PASS 和注册日志增长，进程显存 388 MiB。前两条预测已固定，开集名单按 R182 复核。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:16:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:16:54+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 372 行闭集身份与 124 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:17:08+00:00", "status": "ANALYZED", "note": "VERIFIED。R106 末轮的旧类召回为 86.68%，累计新增召回为 78.55%，H 为 82.34%。相对 R104，新增提高 0.75 个百分点，净多认对 120 条。原六类预测及新旧组归属全部保持。两台闭集接收机中一台未通过 P0，本轮没有触发两池扩展。", "evidence": ["report.md"], "row_id": null}
