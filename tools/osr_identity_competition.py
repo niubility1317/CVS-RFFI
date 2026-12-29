@@ -54,6 +54,7 @@ BISPECTRUM = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r190"
 HAAR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r191"
 ORBITCOV = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r192"
 MATCHED = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r193"
+TEMPORAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r194"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3949,6 +3950,50 @@ def matched_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def temporal_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.stats import invwishart
+    rivals=tuple("spd_"+k for k in ("separate","diagonal","mean","fluctuation","time","pa","flat"))
+    data,x,e=physical_evaluation(TEMPORAL,frames,arms,y,day,scene,records,"locked_spd_joint",194,
+             "spd_",rivals,(("spd_mean","spd_fluctuation"),("spd_start","spd_tail")))
+    columns=["spd_joint","spd_separate","spd_diagonal","spd_start","spd_repeat","spd_tail","spd_mean",
+             "spd_fluctuation","spd_between","locked_clipped","locked_spd_joint","dura_locked_clipped","dura_locked_spd_joint"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,columns)
+    check,stats,roles=[],[],[]
+    Q=x.reshape(len(y),4,34,34)[:,:2].mean(1)
+    ix=np.arange(0,len(y),216)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(TEMPORAL/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z=f["values"].reshape(n,5,4,34,34)[:,:,:2].mean(2)
+        info=rec["calibration"]
+        r=info["df"]
+        np.testing.assert_allclose(table[:,:,arms.index("spd_joint")],sum(table[:,:,arms.index("spd_"+k)]
+                      for k in ("start","repeat","tail","between")),atol=1.e-9)
+        # Normalized density at one arbitrary SPD covariance cancels the sample likelihood.
+        scale=(n*z.mean((0,1))+np.eye(34))*35./(n+1.)
+        point=np.eye(34)
+        def evidence(prior,nu):
+            value=invwishart.logpdf(point,df=nu,scale=prior)
+            return np.array([value-invwishart.logpdf(point,df=nu+r,scale=prior+r*q) for q in Q[ix]])
+        base=evidence(scale,70)
+        expected=np.stack([(evidence(scale+r*a.sum(0),70+5*r)-base)/r for a in z],axis=1)
+        actual=table[ix,:,arms.index("spd_joint")]
+        np.testing.assert_allclose(expected,actual,atol=1.e-8)
+        check.append(dict(n=n,count=actual.size,max_abs=float(abs(expected-actual).max())))
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            qr=34**2/(Q[mask]**2).sum((1,2))
+            stats.append(dict(n=n,subset=tag,df=r,enrollment=info["median_rank"],query=float(np.median(qr)),
+                p10=float(np.quantile(qr,.1)),p90=float(np.quantile(qr,.9)),fraction=info["flat_fraction"]))
+        for k in ("joint","separate","diagonal","between","time","pa","mean","fluctuation","flat"):
+            for role,mask in (("hit",p==y),("miss",(p!=y)&(y<n)),("unknown",y>=n)):
+                a=s[mask,arms.index("spd_"+k)]
+                roles.append(dict(n=n,role=role,arm=k,count=len(a),positive=int((a>0).sum()),
+                  median=float(np.median(a)),low=float(np.quantile(a,.1)),high=float(np.quantile(a,.9))))
+    data.update(spd_check=check,spd_rank=stats,spd_roles=roles)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3986,6 +4031,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==TEMPORAL:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return temporal_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==MATCHED:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return matched_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4489,7 +4537,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r193"]:
+    if sys.argv[1:]==["r194"]:
+        print(json.dumps(main(TEMPORAL),allow_nan=False))
+    elif sys.argv[1:]==["r193"]:
         print(json.dumps(main(MATCHED),allow_nan=False))
     elif sys.argv[1:]==["r192"]:
         print(json.dumps(main(ORBITCOV),allow_nan=False))
