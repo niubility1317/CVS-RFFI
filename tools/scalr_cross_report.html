@@ -58,8 +58,8 @@ const fmt=x=>x==null?'—':Number(x).toFixed(2),rate=x=>x==null?'—':fmt(x)+'%'
 const delta=(x,y)=>x==null||y==null?'—':'<b class="'+col(x-y)+'">'+signed(x-y)+'</b>';
 const options=keys=>keys.map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('');
 for(const id of ['arm','base'])el(id).innerHTML=options(arms);
-el('arm').value='memory';el('base').value='mem_direct';
-el('changes').innerHTML=options(['memory','stack','trust','continuity','transfer','pagr']);el('changes').value='memory';
+el('arm').value=data.primary;el('base').value=data.baseline;
+el('changes').innerHTML=options([...new Set(data.coherence.map(r=>r.arm))]);el('changes').value=data.primary;
 function matrix(id,heads,rows){
 el(id).innerHTML='<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([cls,...row])=>'<tr class="'+cls+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }

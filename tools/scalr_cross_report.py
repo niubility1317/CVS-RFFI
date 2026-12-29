@@ -68,15 +68,28 @@ def fmt(x):
     return '—' if x is None else f'{x:.2f}'
 
 
+
+def layout(primary):
+    if primary == 'memory':
+        return LABELS, BASES, 960
+    if primary == 'guarded':
+        names = dict(LABELS,guard_direct='R107 直通',guard_free='无历史保护',guarded='R107 双路')
+        comparisons = BASES + [('guarded',control) for control in
+            ('guard_direct','memory','guard_free','raw','R42','R13')]
+        return names, comparisons, 1080
+    raise ValueError('Unknown confirmation panel')
+
+
 def summarize(folder):
     root = folder/'results'
     status = json.loads((root/'verdict.json').read_text(encoding='utf8'))
-    if (status['status'],status['rows'],status['open_rows'],status['gate'])!=('SCORED',960,0,'disabled'):
+    names,comparisons,expected = layout(status['candidate'])
+    if (status['status'],status['rows'],status['open_rows'],status['gate'])!=('SCORED',expected,0,'disabled'):
         raise ValueError('Incomplete or mismatched closed panel')
     units,ret,coh,donors,costs = [read(root/(f+'.csv')) for f in
                                  ('units','retained','coherence','donors','costs')]
     table_index = index(units,('pool','rx','arm','classes'))
-    if len(table_index)!=960 or len(costs)!=40 or any(r['scope']!='closed' for r in units):
+    if len(table_index)!=expected or len(costs)!=40 or any(r['scope']!='closed' for r in units):
         raise ValueError('Wrong unit count')
     def unit(pool,rx,arm,n=26):
         return table_index[pool,rx,arm,str(n)]
@@ -89,7 +102,7 @@ def summarize(folder):
     public = []
     for (pool,rx),n in itertools.product(pairs,ROSTER):
         count = int(unit(pool,rx,'raw',n)['count'])
-        for arm in LABELS:
+        for arm in names:
             r = unit(pool,rx,arm,n)
             if int(r['count'])!=count or (n==26 and
                   abs(float(r['internal'])+float(r['displacement'])-float(r['loss']))>1.e-7):
@@ -98,7 +111,7 @@ def summarize(folder):
                                **{k:number(r[k]) for k in FIELDS}))
     p0 = []
     for pool,rx in pairs:
-        for a in LABELS:
+        for a in names:
             r = unit(pool,rx,a)
             d42,d13 = [float(r['H'])-float(unit(pool,rx,c)['H']) for c in ('R42','R13')]
             batch = min(float(unit(pool,rx,a,n)['batch'])-float(unit(pool,rx,'R13',n)['batch'])
@@ -118,12 +131,12 @@ def summarize(folder):
     impacts = []
     for pool in ('both','P02','P03'):
         selected = selection(pool)
-        for arm,n in itertools.product(LABELS,ROSTER):
+        for arm,n in itertools.product(names,ROSTER):
             sub = [unit(p,rx,arm,n) for p,rx in selected]
             metrics = {k:mean(number(v[k]) for v in sub) for k in FIELDS}
-            totals.append(dict(pool=pool,classes=n,arm=arm,name=LABELS[arm],**metrics,
+            totals.append(dict(pool=pool,classes=n,arm=arm,name=names[arm],**metrics,
                                correct=sum(int(v['correct']) for v in sub),count=sum(int(v['count']) for v in sub)))
-        for arm,control in BASES:
+        for arm,control in comparisons:
             for metric in ('old','new','H','f1','loss','history','batch','floor'):
                 deltas = {(p,rx):float(unit(p,rx,arm)[metric])-float(unit(p,rx,control)[metric])
                           for p,rx in selected}
@@ -133,7 +146,10 @@ def summarize(folder):
                     low=low,high=high,rx_positive=sum(v>0 for v in cluster),unit_positive=sum(v>0 for v in deltas.values()),
                     net=sum(int(unit(p,rx,arm)['correct'])-int(unit(p,rx,control)['correct']) for p,rx in selected)))
     by_band = []
-    for (a,b),n in itertools.product([v for v in BASES[:7] if v[0]!='steer'],ROSTER):
+    paired = [v for v in comparisons[:7] if v[0]!='steer']
+    if status['candidate']=='guarded':
+        paired.append(('guarded','guard_direct'))
+    for (a,b),n in itertools.product(paired,ROSTER):
         rows = [r for r in coh if r['arm']==a and r['baseline']==b and r['classes']==str(n)]
         if not rows:
             raise ValueError('Missing coherence comparison')
@@ -161,29 +177,32 @@ def summarize(folder):
     return dict(units=public,p0=p0,totals=totals,impacts=impacts,coherence=by_band,donors=transfer)
 
 def describe(folder,data):
+    primary = json.loads((folder/'results/verdict.json').read_text(encoding='utf8'))['candidate']
+    names,comparisons,_ = layout(primary)
+    version = names[primary].split()[0]
     totals = {(r['pool'],r['arm'],r['classes']):r for r in data['totals']}
     impacts = {(r['arm'],r['control'],r['metric']):r for r in data['impacts'] if r['pool']=='both'}
-    p0 = [r for r in data['p0'] if r['arm']=='memory']
+    p0 = [r for r in data['p0'] if r['arm']==primary]
     text = ['## 独立闭集确认','',
         '[交互对照](comparison.html) · [汇总](totals.csv) · [逐单元验收](p0.csv) · [配对区间](impacts.csv) · [同包恢复分层](coherence.csv) · [留出设备](donors.csv)','',
         '每个物理池内按设备计算宏召回。先计算每台接收机自己的新旧类调和均值 H，再平均十个单元。准确条数按物理记录直接相加。各列均为百分数，损失、变化和差值用百分点。','',
         table(['注册数','池','原六类','累计新增','H','宏 F1','原六类损失','历史新增','本批','正确 / 总数'],
             [[n,('两池' if pool=='both' else pool),*[fmt(v[k]) for k in ('old','new','H','f1','loss','history','batch')],
               f"{v['correct']} / {v['count']}"] for n in ROSTER for pool in ('both','P02','P03')
-             for v in [totals[pool,'memory',n]]]),'',
+             for v in [totals[pool,primary,n]]]),'',
         '### 末轮对照','',
         table(['方法','原六类','累计新增','H','宏 F1','最低类均值','损失','原六类内部','跨组挤出','P0 通过单元','正确数'],
-            [[LABELS[arm],*[fmt(r[k]) for k in ('old','new','H','f1','floor','loss','internal','displacement')],
+            [[names[arm],*[fmt(r[k]) for k in ('old','new','H','f1','floor','loss','internal','displacement')],
               f"{sum(v['P0'] for v in data['p0'] if v['arm']==arm)}/10",r['correct']]
-             for arm in LABELS for r in [totals['both',arm,26]]]),'',
+             for arm in names for r in [totals['both',arm,26]]]),'',
         '### PAGR 与同法直通的效果','',
         '每行都是前者减后者。同一模型种子和恢复器贯穿确认组。配对区间以接收机为重采样单位，每次带入该机两个池。五台接收机有放回抽取五次，枚举 3125 种次序的 2.5% 和 97.5% 分位数。区间描述这五台接收机的敏感性，跨新设备、其他种子及 LoRa 的表现另需确认。','',
         table(['方法减对照','原六类','新增','H','H 配对区间','本批','历史新增','H 上升接收机','正确净增'],
-              [[LABELS[a]+' − '+LABELS[b],*[fmt(impacts[a,b,k]['delta']) for k in ('old','new','H')],
+              [[names[a]+' − '+names[b],*[fmt(impacts[a,b,k]['delta']) for k in ('old','new','H')],
                 f"{v['low']:+.2f} 至 {v['high']:+.2f}",fmt(impacts[a,b,'batch']['delta']),
                 fmt(impacts[a,b,'history']['delta']),f"{v['rx_positive']}/5",v['net']]
-                for a,b in BASES for v in [impacts[a,b,'H']]]),'',
-        '### R104 的逐单元验收','',
+                for a,b in comparisons for v in [impacts[a,b,'H']]]),'',
+        f'### {version} 的逐单元验收','',
         'H42 和 H13 分别为末轮相对 R42、R13 的 H 差。本批下限为三次扩库时相对 R13 的最小差。两项保持均取该组有上一轮正确记录时的最小值。','',
         table(['物理池','接收机','H42','H13','本批下限','旧类损失','旧类保持','历史保持','判定或未达项'],
             [[r['pool'],r['rx'],*[fmt(r[k]) for k in ('h42','h13','batch_min','loss','initial_min','history_min')],
@@ -195,28 +214,37 @@ def describe(folder,data):
             [[n,fmt(mean(r['old'] for r in rows)),fmt(mean(r['batch'] for r in rows)),
               f"{sum(r['old']>0 for r in rows)}/10"] for n in ROSTER[1:]
                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),'',
-        'ρ 为原始与恢复波形的归一化复相关幅值。ρ 越低，两波形变化越大。分层只用于诊断。表中以相同物理记录上的 R104 双路和 R104 直通作比较，正确净增率的分母为相应分层的物理记录总数。','',
+        f'ρ 为原始与恢复波形的归一化复相关幅值。ρ 越低，两波形变化越大。分层只用于诊断。表中以相同物理记录上的 {version} 双路和 {version} 直通作比较，正确净增率的分母为相应分层的物理记录总数。','',
         table(['类别组','ρ 区间','记录数','直通正确','双路正确','纠正','误伤','净增','净增率'],
             [[dict(all='全部',old='原六类',new='累计新增')[r['role']],r['band'],
               *[r[k] for k in ('count','base_correct','paired_correct','wins','losses','net')],
               fmt(100*r['net']/r['count'] if r['count'] else None)] for r in data['coherence']
-             if r['classes']==26 and r['arm']=='memory' and r['role'] in ('all','old','new')]),'',
+             if r['classes']==26 and r['arm']==primary and r['role'] in ('all','old','new')]),'',
         '### 证据与开销','',
         '[设备](results/devices.csv) · [日期和场景](results/slices.csv) · [逐组净改判](results/pairs.csv) · [相邻保持](results/retained.csv) · [实测成本](results/costs.csv) · [完整单元](results/units.csv) · [分层明细](results/coherence.csv) · [评分结果](results/verdict.json)','']
     costs = [r for r in read(folder/'results/costs.csv') if r['classes']=='26']
-    v = {k:mean(float(r[k]) for r in costs) for k in
-         ('feature_s','parent_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
-    text.append(f"末轮十个单元的均值，支持提取 {v['feature_s']:.3f} 秒，双路 R88 注册 {v['parent_s']:.3f} 秒，后续度量、校准及分类器拟合 {v['fit_s']:.3f} 秒。累计状态 {v['state_bytes']/2**20:.2f} MiB，已提取特征后的首包预测参考 {1000*v['one_s']:.1f} 毫秒，排除前端、文件加载和 OSR。历史复核只在近分条件成立时额外计算。查询共享前端 {v['query_s_shared']:.1f} 秒，26 类全部对照判别和一致性核对 {v['decision_s']:.1f} 秒。每行 GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB，不含其他作业和进程级上下文。")
+    if primary=='guarded':
+        v = {k:mean(float(r[k]) for r in costs) for k in
+             ('load_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
+        used,switched,total = [sum(int(r[k]) for r in costs) for k in ('rescored','switches','count')]
+        text.append(f"末轮共 {total:,} 条，{used:,} 条需要重算原始分数，{switched:,} 条改变全类首选。重排保留新旧组别，重算包含匹配直通与两路的并集。")
+        text.append(f"末轮十个单元的均值，读取同前缀原状态 {v['load_s']:.3f} 秒，附加注册 {v['fit_s']:.4f} 秒，新增状态 {v['state_bytes']:.0f} 字节。单包完整判别抽查 {1000*v['one_s']:.1f} 毫秒，不含特征前端与载入，优先检查发生换名的第一包。共享前端 {v['query_s_shared']:.1f} 秒，26 类条件重算和一致性检查 {v['decision_s']:.1f} 秒。GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB。原注册和前端的总成本另见 R105。")
+    else:
+        v = {k:mean(float(r[k]) for r in costs) for k in
+             ('feature_s','parent_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
+        text.append(f"末轮十个单元的均值，支持提取 {v['feature_s']:.3f} 秒，双路 R88 注册 {v['parent_s']:.3f} 秒，后续度量、校准及分类器拟合 {v['fit_s']:.3f} 秒。累计状态 {v['state_bytes']/2**20:.2f} MiB，已提取特征后的首包预测参考 {1000*v['one_s']:.1f} 毫秒，排除前端、文件加载和 OSR。历史复核只在近分条件成立时额外计算。查询共享前端 {v['query_s_shared']:.1f} 秒，26 类全部对照判别和一致性核对 {v['decision_s']:.1f} 秒。每行 GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB，不含其他作业和进程级上下文。")
     text.append('第二个种子只用于独立的冻结 PAMF。两池均换过物理记录、接收机、注册情境和识别器种子，开发与确认之间的差别不可单独归因于其中一个因素。')
     return '\n'.join(text)
 
 
 def main(folder):
     data = summarize(folder)
+    primary = json.loads((folder/'results/verdict.json').read_text(encoding='utf8'))['candidate']
+    names,comparisons,_ = layout(primary)
     for key,rows in data.items():
         save(folder/(key+'.csv'),rows)
     template = Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    payload = json.dumps(dict(names=LABELS,**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    payload = json.dumps(dict(names=names,primary=primary,baseline=dict((a,b) for a,b in comparisons if b in ('mem_direct','guard_direct'))[primary],**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
     with (folder/'comparison.html').open('x',encoding='utf8') as f:
         f.write(template.replace('__DATA__',payload))
     print(describe(folder,data))
