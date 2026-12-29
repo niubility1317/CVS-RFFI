@@ -7,6 +7,18 @@ from experiments.osr.aligned_sequence import Sequence, SPACE
 from experiments.pamf_phase2_practical.io import require
 
 
+def prefixes(current):
+    """Earlier registered planes share the current bank's immutable support storage."""
+    gate = current.gate
+    for i, n in enumerate(gate.counts, 1):
+        counts = gate.counts[:i]
+        allowed = {str(t) for t in counts}
+        params = {k:v for k,v in gate.params.items()
+                  if k == "table" or k.rsplit("_",1)[-1] in allowed}
+        part = parent.Planes(gate.x[:n], counts, gate.cuts[:i], gate.audit[:i], params)
+        yield parent.Membership(current.names[:n], current.ids[:5*n], part)
+
+
 def load_snapshot(rules_path, current_bank_path):
     """Restore all earlier enrollment decisions as views of this prefix's support.
 
@@ -20,12 +32,7 @@ def load_snapshot(rules_path, current_bank_path):
                 and tuple(f["ids"]) == current.ids and np.array_equal(f["sizes"], gate.counts)
                 and len(gate.counts) > 0 and gate.counts[-1] == len(current.names),
                 "Calibration and enrollment snapshots must refer to the same prefix")
-        for i, (n, rule) in enumerate(zip(gate.counts, f["rules"], strict=True), 1):
-            counts = gate.counts[:i]
-            params = {k:v for k,v in gate.params.items()
-                      if k == "table" or k.rsplit("_",1)[-1] in {str(t) for t in counts}}
-            part = parent.Planes(gate.x[:n], counts, gate.cuts[:i], gate.audit[:i], params)
-            model = parent.Membership(current.names[:n], current.ids[:5*n], part)
+        for model, rule in zip(prefixes(current), f["rules"], strict=True):
             seq._append(model, rule)
     return seq
 
