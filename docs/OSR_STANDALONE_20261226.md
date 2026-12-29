@@ -2079,3 +2079,9 @@ projected_verifier.Bank 使用 osr-projected-gallery-v1，研究规则 either_ra
 [通用核心](../experiments/osr/scale_prior_verifier.py) · [联测入口](../experiments/osr/aligned_scale_prior.py) · [完整报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r171/report.md)
 
 scale_prior_verifier.Bank 版本 osr-scale-prior-v1，研究规则 review_add_conjugate。沿用 R161 注册与单包接口，同一包对全库分数用于估计位置和尺度。当前侧 R171 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。前端变化需重建状态。附加文件末轮 19892 字节。两侧 64 次重载单包验证通过。当前通用默认仍为 locked_clipped。
+
+## R172　六维响应的条件校验
+
+[核心](../experiments/osr/view_conditional_verifier.py) · [实验入口](../experiments/osr/aligned_view_conditional.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r172/report.md)
+
+view_conditional_verifier.Bank 版本 osr-view-conditional-v1，研究规则 review_direct_conditional。沿用 R161 注册与单包接口，批量与单条均使用六路响应和支持拟合的条件二次型。当前侧 R172 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。新空间须重建。末轮附加文件 34024 字节。通过 64 次单包重载回放。仍保留原通用工作点。
