@@ -839,7 +839,10 @@ def member_audit(n,y,p,proxy,actual,arms,record,day):
         current=actual[:,arms.index("current_"+name)]>=0
         locked=actual[:,arms.index("locked_"+name)]>=0
         assert np.array_equal(current,base|(s>=0))
-        assert not (base&~locked).any() and not (locked&~current).any()
+        local=actual[:,arms.index("tangent_link")]>=0
+        # A previous member rescue and a current local hit may jointly satisfy
+        # every stage even when the latest member evidence is negative.
+        assert not (base&~locked).any() and not (locked&~(local|(s>=0))).any()
         for label in ["all",*sorted(set(day))]:
             keep=np.ones(len(y),bool) if label=="all" else day==label
             unknown=s[keep&~known&~base]
@@ -855,7 +858,8 @@ def member_audit(n,y,p,proxy,actual,arms,record,day):
                     auc=float(((diff>0)+.5*(diff==0)).mean())
                 rows.append(dict(n=n,arm=name,role=role,subset=str(label),count=int(m.sum()),
                     base_rejected=int(z.sum()),added=int((z&current).sum()),locked_added=int((z&locked).sum()),
-                    only_current=int((m&~locked&current).sum()),rejected_auc=auc,
+                    only_current=int((m&~locked&current).sum()),only_locked=int((m&locked&~current).sum()),
+                    rejected_auc=auc,
                     support_first=record["true_top"],rank_mass_first=record["rank_mass"][0],
                     true_first=float(true[m].mean()) if role not in ("unknown","permanent") else None,
                     nominee_first=float(((above[m]==0)/tied[m]).mean())))
