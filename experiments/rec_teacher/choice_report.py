@@ -11,6 +11,7 @@ def breakdown(data,side,folder):
     guide=2026092701 if side=="wisig" else 2026092702
     transfer=[]
     actions=[]
+    diagnostics=[]
     for arm,r in data.items():
         assert r["scored"]["side"]==r["validation"]["side"]==side
         for pop in r["scored"]["metrics"]:
@@ -26,6 +27,13 @@ def breakdown(data,side,folder):
                          raw=avg("raw"),parent=avg("matched"),acc=avg("acc"),gain_pp=avg("acc")-avg("matched"),
                          fixes=sum(int(v["matched_fix"]) for v in rows),harms=sum(int(v["matched_harm"]) for v in rows)))
         for view,v in r["validation"]["views"].items():
+            if v.get("modal"):
+                own,swap,wrong,zero=v["swap"]
+                diagnostics.append(dict(arm=arm,view=view,n=v["n"],available=v["available"],
+                    parent_fix=v["parent_fix"],parent_harm=v["parent_harm"],
+                    tx_probe=v["tx_probe"],rx_probe=v["rx_probe"],code_variance=v["condition_var"],
+                    v5_self=own,v5_swap=swap,v5_wrong=wrong,v5_zero=zero))
+                continue
             for name,counts,n in (("source_V",v["actions"],v["n"]),
                                   ("test_all",r["predicted"]["actions"][view],168000 if side=="wisig" else 30000)):
                 assert len(counts)==5 and sum(counts)==n
@@ -35,7 +43,10 @@ def breakdown(data,side,folder):
                     source_fixes=v["parent_fix"] if name=="source_V" else "",
                     source_harms=v["parent_harm"] if name=="source_V" else ""))
     table(folder/"reader_transfer.csv",transfer)
-    table(folder/"actions.csv",actions)
+    if actions:
+        table(folder/"actions.csv",actions)
+    if diagnostics:
+        table(folder/"modal_diagnostics.csv",diagnostics)
 
 
 if __name__=="__main__":
