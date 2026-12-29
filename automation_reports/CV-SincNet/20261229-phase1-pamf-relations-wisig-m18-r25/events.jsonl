@@ -1,0 +1,3 @@
+{"at": "2026-12-29T06:58:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T06:59:35+00:00", "status": "RUNNING", "note": "VERIFIED。发布包 62560 字节，单次 SHA 核验一致，远端编译通过。控制器 829059。GPU 5、3、0 分别运行 PID 829079、829084、829089，命令、CWD 及显存匹配。日志 12.5 秒增至 1780 字节，三折均已训练两轮。后 15 行在同折 E10 前缀完成后按实际显存排队。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T07:03:54+00:00", "status": "ANALYZED", "note": "VERIFIED 18/18 行，126 份新预测均已独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

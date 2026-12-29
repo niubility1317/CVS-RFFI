@@ -8,12 +8,13 @@ from .worker import array
 
 
 FIELDS=('sig_mix','pa_mix','duo_mix','unit_mix')
+WEIGHTED=('within_mix','stable_mix')
 
 
 def capture(reader,x,forward):
     pa,sig=[],[]
-    hooks=[reader.core.id_backbone.register_forward_hook(lambda m,i,o:pa.append(o['pa_local'].detach())),
-           reader.sequence_pool.output_projection.register_forward_pre_hook(lambda m,i:sig.append(i[0].detach()))]
+    hooks=[reader.core.id_backbone.register_forward_hook(lambda m,i,o:pa.append(o['pa_local'])),
+           reader.sequence_pool.output_projection.register_forward_pre_hook(lambda m,i:sig.append(i[0]))]
     try:
         z=forward(reader,x)
     finally:
@@ -22,6 +23,35 @@ def capture(reader,x,forward):
     require(len(pa)==len(sig)==1 and pa[0].shape==(len(z),160) and sig[0].shape==(len(z),336),
             'Wrong pre-fusion shapes')
     return z,sig[0],pa[0]
+
+
+def relative_drift(x,n):
+    # Remove each TX mean across two domains before measuring movement.
+    cell=F.normalize(x[:n],dim=-1).reshape(2,4,-1,x.shape[-1]).mean(2)
+    centers=cell.mean(0)
+    between=(centers-centers.mean(0)).square().sum(-1).mean()
+    within=(cell-centers).square().sum(-1).mean()
+    return torch.log1p(within/(between+1.e-6))
+
+
+def dispersion(z,sig,pa,n,mode):
+    require(n in (88,96) and len(z)==len(sig)==len(pa)==n+24,'Bad drift batch')
+    d,s,p=(relative_drift(v,n) for v in (z,sig,pa))
+    loss={'varbase':None,'varid':d,'varsig':s,'varpa':p,
+          'varside':(s+p)/2,'varall':(d+s+p)/3}[mode]
+    if loss is not None:
+        require(loss.requires_grad,'Detached dispersion branch')
+    return loss,torch.stack((d,s,p)).detach()
+
+
+def variation(x):
+    grid=x.double().reshape(12,4,70,-1)
+    mean=grid.mean((0,2))
+    between=float((mean-mean.mean(0)).square().sum(-1).mean())
+    drift=float((grid.mean(2)-mean).square().sum(-1).mean())
+    noise=float((grid-grid.mean(2,keepdim=True)).square().sum(-1).mean())
+    require(drift+noise>1.e-10 and between>1.e-10,'Missing training variation')
+    return between,drift,noise
 
 
 def kernels(x,n):
@@ -54,7 +84,7 @@ def blocks(parts,z):
 
 
 @torch.no_grad()
-def fit(parts,z):
+def fit(parts,z,weighted=False):
     require(z.shape==(3360,160) and len(parts)==3360,'Wrong relation L fold')
     # For independent draws, 1 - E[cosine] equals trace covariance of pooled unit vectors.
     scatter=[float(v.double().var(0,unbiased=False).sum()) for v in blocks(parts,z)]
@@ -63,7 +93,17 @@ def fit(parts,z):
     for k,ratio in zip(FIELDS,((.75,.25,0.),(.75,0.,.25),(.75,.125,.125),(.75,.125,.125))):
         vals=[a/s if k!='unit_mix' else a for a,s in zip(ratio,scatter)]
         weights[k]=[w/sum(vals) for w in vals]
-    return dict(scatter=scatter,weights=weights)
+    state=dict(scatter=scatter,weights=weights)
+    if weighted:
+        measures=[variation(x) for x in blocks(parts,z)]
+        state['variance']=measures
+        for key in WEIGHTED:
+            values=[]
+            for r,(b,d,v) in zip((.75,.125,.125),measures):
+                scale=1./(d+v) if key=='within_mix' else b/((d+v)*(b+d+v))
+                values.append(r*scale)
+            weights[key]=[a/sum(values) for a in values]
+    return state
 
 
 @torch.no_grad()

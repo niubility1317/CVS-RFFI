@@ -700,3 +700,32 @@ def test_relation_readout_preserves_per_record_cost_and_scatter_weights():
         np.testing.assert_allclose(relations.encode(parts[:1],z[:1],state)[k],vec[:1],atol=1e-6)
     with pytest.raises(ValueError):
         relations.fit(parts[:20],z[:20])
+
+
+def test_domain_dispersion_uses_only_real_identities_and_paired_cells():
+    from experiments.pamf_open_ground.relations import dispersion,relative_drift
+    x=torch.eye(160)[:4][None,:,None,:].expand(2,4,12,160).clone()
+    assert relative_drift(x.reshape(-1,160),96).item()==0.
+    x[1,:,:,6]=.8
+    z=torch.cat([x.reshape(-1,160),torch.randn(24,160)]).requires_grad_()
+    s=torch.randn(120,336,requires_grad=True)
+    p=torch.randn(120,160,requires_grad=True)
+    loss,stats=dispersion(z,s,p,96,'varall')
+    torch.testing.assert_close(loss,stats.mean())
+    for g in torch.autograd.grad(loss,(z,s,p)):
+        assert g[:96].norm()>0. and g[96:].norm()==0.
+    assert relative_drift(z,96)>0.
+    with pytest.raises(ValueError):
+        dispersion(z,s,p.detach(),96,'varpa')
+
+
+def test_variance_splits_total_only_using_allowed_labeled_grid():
+    from experiments.pamf_open_ground import relations
+    torch.manual_seed(33)
+    parts=torch.randn(3360,sum(model.WIDTHS))
+    z=torch.randn(3360,160)
+    state=relations.fit(parts,z,weighted=True)
+    np.testing.assert_allclose(np.array(state['variance']).sum(1),state['scatter'],atol=1.e-9)
+    for k in relations.WEIGHTED:
+        assert sum(state['weights'][k])==pytest.approx(1.)
+        assert relations.encode(parts[:1],z[:1],state)[k].shape==(1,656)

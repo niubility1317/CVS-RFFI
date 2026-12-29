@@ -115,7 +115,7 @@ def fit(reader,x,mode,row,out):
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
         anchor=history[9]['episode_tau'] if floor in calibration.FIXED+prefix.MODES and epoch>=10 else None
-        head_stats = torch.zeros(6 if floor in prefix.DRIFT else 4,device=x.device)
+        head_stats = torch.zeros(3 if floor in prefix.VARIANTS else 6 if floor in prefix.DRIFT else 4,device=x.device)
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -187,7 +187,12 @@ def fit(reader,x,mode,row,out):
                 penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch,anchor)
                 loss=loss+.125*penalty
                 floor_stats += logs
-            if floor in prefix.LAYERS:
+            if floor in prefix.VARIANTS:
+                extra,logs=relations.dispersion(actual,sig,pa,len(y),floor)
+                if extra is not None and epoch>=10:
+                    loss=loss+.125*extra
+                head_stats+=logs
+            elif floor in prefix.LAYERS:
                 extra,logs=relations.penalty(actual,sig,pa,len(y),floor)
                 if extra is not None and epoch>=10:
                     loss=loss+.25*extra
@@ -230,6 +235,8 @@ def fit(reader,x,mode,row,out):
                 names=('keep_cost','uniform_gap','known_correct_p95','moved_p95','moved_correct','drift_cost')
             if floor in prefix.LAYERS:
                 names=('sig_distance','pa_distance','proxy_distance','cross_distance')
+            if floor in prefix.VARIANTS:
+                names=('drift_native','drift_sig','drift_pa')
             history[-1].update(dict(zip(names,(head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
@@ -330,7 +337,7 @@ def run(row):
         thresholds.update(extra)
     relation_state=None
     if mode in prefix.LAYERS:
-        relation_state=relations.fit(parts,z)
+        relation_state=relations.fit(parts,z,weighted=mode in prefix.VARIANTS)
         thresholds.update({k:threshold(v.reshape(12,4,70,-1))
                            for k,v in relations.encode(parts,z,relation_state).items()})
     head_state=head.fit(array(training_logits).reshape(12,4,70,4)) if mode in prefix.HEADS else None

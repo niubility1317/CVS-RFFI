@@ -8,14 +8,16 @@ SEPARATED=('samebase','samereal','oldneg','newneg','splitneg')
 ODDS=('oddsbase','oddsreal','oddsflat','oddspair','oddscap','oddsboth')
 LOGITS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
 DRIFT=('driftbase','driftflat','driftmean','driftmeanflat','drifttx','drifttxflat')
-LAYERS=('laybase','laysig','laypa','layboth','layproxy','laycross')
+PAIRS=('laybase','laysig','laypa','layboth','layproxy','laycross')
+VARIANTS=('varbase','varid','varsig','varpa','varside','varall')
+LAYERS=PAIRS+VARIANTS
 HEADS=LOGITS+ODDS+DRIFT+LAYERS
 MODES=SEPARATED+HEADS
 
 
 def parent(row):
     m,f=row.split('_')
-    return ('laybase_' if m in LAYERS else 'driftbase_' if m in DRIFT else 'oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
+    return ('varbase_' if m in VARIANTS else 'laybase_' if m in PAIRS else 'driftbase_' if m in DRIFT else 'oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
 
 
 def ready(run,row):
