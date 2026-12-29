@@ -66,6 +66,7 @@ ASSOCIATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r202"
 WITHIN_CLOCK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r203"
 PROTECTED_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r204"
 BIRTH_WITNESS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r205"
+CONDITIONAL_BIRTH = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r206"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4718,6 +4719,51 @@ def birth_witness_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def conditional_birth_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("newlr_"+k for k in ("guarded","permutation","marginal","joint","shared","impact",
+                  "residual","share","random","veto","admit"))
+    data,_,_=physical_evaluation(CONDITIONAL_BIRTH,frames,arms,y,day,scene,records,"locked_newlr_schur",206,
+                "newlr_",rivals,(("newlr_evidence","newlr_marginal_only"),("newlr_evidence","newlr_joint_only")))
+    cols=["newlr_evidence","newlr_marginal_only","newlr_joint_only","newlr_shared_only",
+          "locked_newlr_schur","locked_newlr_guarded","locked_newlr_permutation","locked_newlr_marginal",
+          "dura_locked_newlr_schur","dura_locked_newlr_guarded","dura_locked_newlr_marginal"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2061)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2062)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_newlr_")]+["locked_clipped"])
+    comparison,keys,ids=frozen_frames(BIRTH_WITNESS)
+    with np.load(CONDITIONAL_BIRTH/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    training,checks=[],[]
+    logs=[]
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==comparison[n][2] and np.array_equal(p,comparison[n][3])
+        info=rec["calibration"]
+        assert info["history"][:len(logs)]==logs
+        logs=info["history"]
+        if logs:
+            t=logs[-1]
+            assert t["n"]==n and t["negative"]==5*(n-6)
+            for z in t["records"]:
+                training.append(dict(n=n,field=z["field"],positive=t["positive"],negative=t["negative"],
+                   shrinkage=z["shrinkage"],regression=z["regression"],error=z["error"],
+                   conditional=z["separation"][0],marginal=z["separation"][1],
+                   joint=z["separation"][2],shared=z["separation"][3],condition=z["condition"]))
+        def get(k):
+            return table[:,:,arms.index("newlr_"+k)]
+        r=get("evidence")
+        error=r-get("joint_only")+get("shared_only")
+        fixed=abs(r[:,:previous.shape[1]]-previous).max() if previous is not None else abs(r).max()
+        checks.append(dict(n=n,count=r.size,conditional=float(abs(error).max()),fixed=float(fixed),
+             original=float(abs(get("permutation")-comparison[n][0][:,:,keys.index("birthx_conditional")]).max()),
+             guarded=float(abs(get("guarded")-comparison[n][0][:,:,keys.index("birthx_guarded")]).max())))
+        previous=r
+    data.update(conditional_training=training,conditional_checks=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4755,6 +4801,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==CONDITIONAL_BIRTH:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return conditional_birth_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==BIRTH_WITNESS:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return birth_witness_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5294,7 +5343,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r205"]:
+    if sys.argv[1:]==["r206"]:
+        print(json.dumps(main(CONDITIONAL_BIRTH),allow_nan=False))
+    elif sys.argv[1:]==["r205"]:
         print(json.dumps(main(BIRTH_WITNESS),allow_nan=False))
     elif sys.argv[1:]==["r204"]:
         print(json.dumps(main(PROTECTED_COHORT),allow_nan=False))
