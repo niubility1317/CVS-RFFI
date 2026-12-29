@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:04:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:04:38+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:05:30+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1642259。十个工作进程依次为 1642359、1642446、1642597、1642682、1642773、1642879、1642970、1643075、1643237、1643470，对应物理 GPU 2、3、6、7、1、2、3、1、2、3。已实查工作目录、命令、显存与四期状态增长，条件复算阶段单工作进程约 462 至 464 MiB。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:06:33+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:06:33+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 2240 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:07:09+00:00", "status": "ANALYZED", "note": "VERIFIED。R114 的历史复核把严格 P0 通过数由 R112 的 7/10 提到 9/10。平均原六类损失由 3.71 降到 2.78 个百分点，累计新增召回由 76.64% 降到 75.97%。末轮 H 为 80.73%，较 R88 直通高 2.35 个百分点。", "evidence": ["report.md"], "row_id": null}
