@@ -152,3 +152,4 @@
 |R138 整机留出的双变量身份验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r138/report.md)|
 |R139 选择候选后的三类证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r139/report.md)|
 |R140 原始接收路径的局部提名与身份验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r140/report.md)|
+|R141 备选身份的同包配对验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r141/report.md)|
