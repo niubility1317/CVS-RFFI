@@ -30,6 +30,21 @@ def render(folder, dest):
                             '拒识单包计时含接收与 DURA 双路及 PAMF，以合成观测实测。R88 的提名和状态单独复用。')
         original = next(t for t in page.splitlines() if "table('cost'" in t)
         page = page.replace(original, """ table('cost',['类别数','新增支持','提取 ms','注册 ms','状态 KiB','中位 ms','P95 ms'],data.status.costs.osr.records.map(x=>[x.classes,x.added,...[x.support_feature_s*1000,x.fit_s*1000,x.state_bytes/1024,x.b1_median_ms,x.b1_p95_ms].map(v=>v.toFixed(2))]),n)""")
+        osr = costs['osr']
+        if osr.get('recovery') == 'PAGR-Net/PGT2-E':
+            page = page.replace('无提名对照独立判定', '当前为 PAGR-Net PGT2-E，带 dura_ 前缀的项目为历史 DURA 对照'
+                                if 'dura_ref' in osr else '当前为 PAGR-Net PGT2-E')
+            page = page.replace('独立拒识模块的开销','PAGR-Net PGT2-E 路径的开销')
+            note = '单包计时包括原始接收路径、PAGR 恢复、PAMF 和拒识，使用合成探针。R88 查询提名单独复用。'
+            if 'dura_ref' in osr:
+                note += '历史 DURA 只用冻结的登记与盲表，不计入下表。'
+            if osr.get('query_features_s'):
+                note += f"本次查询特征提取共 {osr['query_features_s']:.3f} 秒。"
+            if 'replay_s' in osr['records'][0]:
+                note += '登记前回放按批次单独计时，两套前端共用一次。'
+                page = page.replace("'提取 ms','注册 ms'","'支持提取 ms','回放 ms','注册 ms'")
+                page = page.replace('x.support_feature_s*1000,x.fit_s','x.support_feature_s*1000,x.replay_s*1000,x.fit_s')
+            page = page.replace('拒识单包计时含接收与 DURA 双路及 PAMF，以合成观测实测。R88 的提名和状态单独复用。',note)
         if any('correct_at_far10' in x for x in data['metrics']):
             page = page.replace('下表为留接收机开发结果。','下表为公共时延补偿 24 点后的 WiSig 开发结果。')
             page = page.replace("'OSCR','R 上限'", "'OSCR','R 上限','A@FAR≤10%'")
@@ -110,21 +125,45 @@ const options=(id,v)=>$(id).innerHTML=[...new Set(v)].map(x=>'<option value="'+x
 options('arm',M.map(r=>r.arm));options('slice',M.map(r=>r.subset));options('count',M.map(r=>r.n))
 $('arm').value=data.status.primary;$('count').value=26
 $('context').textContent='WiSig　/　RX '+data.status.builder.receiver+'　/　5-shot　/　'+data.status.queries+' 条独立查询　/　开发评测'
+function indexRows(rows,key) {
+ const groups=new Map()
+ for(const row of rows){
+  const k=key(row)
+  if(!groups.has(k)) groups.set(k,[])
+  groups.get(k).push(row)
+ }
+ return groups
+}
+const key=(...fields)=>JSON.stringify(fields)
+const panels=indexRows(M,r=>key(r.path,r.subset))
+const devices=indexRows(data.devices,r=>key(r.path,r.n,r.arm))
+const comparisons=new Map()
+function markup(labels,rows,chosen) {
+ return '<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a[0]===chosen?'sel':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
 function table(id,labels,rows,chosen) {
- $(id).innerHTML='<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a[0]===chosen?'sel':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ $(id).innerHTML=markup(labels,rows,chosen)
+}
+function comparison(id,panel,arm,build) {
+ if(!comparisons.has(panel)) comparisons.set(panel,markup(...build()))
+ const row='<td>'+arm+'</td>'
+ $(id).innerHTML=comparisons.get(panel).replace('<tr class="">'+row,()=>'<tr class="sel">'+row)
 }
 function update(){
  let path=$('route').value,n=+$('count').value,arm=$('arm').value,subset=$('slice').value
- const active=M.filter(r=>r.path===path&&r.subset===subset),group=active.filter(r=>r.arm===arm),r=group.find(r=>r.n===n)
+ const active=panels.get(key(path,subset)),group=active.filter(r=>r.arm===arm),r=group.find(r=>r.n===n)
  const stats=x=>[x.B,x.C,x.A,x.W,x.FR,x.R,x.loss,x.H,x.auc].map(pct)
  const ok=r.C>=.9&&r.R>=.9&&r.loss<=.02
  $('note').innerHTML='<strong>'+n+' 类 · '+(ok?'本切片三项达标':'本切片未通过三项联合检查')+'</strong>　已知 '+r.known+' 条，未知 '+r.unknown+' 条。AUROC '+(r.auc==null?'—':pct(r.auc)+'%')+'，已知接收 '+pct(r.C)+'%，未知拒识 '+pct(r.R)+'%，正确损失 '+pct(r.loss)+' 个百分点。'
  table('stages',['类别数','闭集正确','已知接收','正确接收','接收错认','误拒','未知拒识','正确损失','开集 H','AUROC'],group.map(x=>[x.n,...stats(x)]),n)
- const stages=[...new Set(active.map(x=>x.n))].sort((a,b)=>a-b)
- table('aucs',['方法',...stages.map(t=>t+' 台')], [...new Set(active.map(x=>x.arm))].map(a=>[a,...stages.map(t=>pct(active.find(x=>x.arm===a&&x.n===t)?.auc))]),arm)
- table('methods',['方法','接收','正确接收','拒识','正确损失','AUROC','OSCR','R 上限'],active.filter(x=>x.n===n).map(x=>[x.arm,...[x.C,x.A,x.R,x.loss,x.auc,x.oscr,x.upper_R].map(pct)]),arm)
+ comparison('aucs',key(path,subset),arm,()=>{
+  const stages=[...new Set(active.map(x=>x.n))].sort((a,b)=>a-b)
+  return [['方法',...stages.map(t=>t+' 台')],Array.from(indexRows(active,x=>x.arm),
+          ([a,items])=>[a,...stages.map(t=>pct(items.find(x=>x.n===t)?.auc))])]
+ })
+ comparison('methods',key(path,subset,n),arm,()=>[['方法','接收','正确接收','拒识','正确损失','AUROC','OSCR','R 上限'],active.filter(x=>x.n===n).map(x=>[x.arm,...[x.C,x.A,x.R,x.loss,x.auc,x.oscr,x.upper_R].map(pct)])])
  table('trans',['类别数','注册前拒识','本批正确接收','联合成功','近邻拒识','近邻误入本批','固定未知拒识','误收变化','新增','纠回'],group.map(x=>[x.n,...[x.before,x.batch.correct,x.joint,x.near.reject,x.near_to_batch,x.permanent.reject,x.fixed_delta].map(pct),num(x.fixed_added),num(x.fixed_removed)]),n)
- let records=data.devices.filter(x=>x.path===path&&x.n===n&&x.arm===arm)
+ let records=devices.get(key(path,n,arm)).slice()
  let value=x=>x.A??x.R
  records.sort((a,b)=>Object.keys(roles).indexOf(a.role)-Object.keys(roles).indexOf(b.role)||value(a)-value(b))
  table('dev',['设备','身份','条数','闭集正确','已知接收','正确接收','未知拒识','比例'],records.map(x=>[x.tx,roles[x.role],x.count,pct(x.B),pct(x.A==null?null:x.C),pct(x.A),pct(x.R),'<i style="width:'+Math.round(160*value(x))+'px"></i>']))
