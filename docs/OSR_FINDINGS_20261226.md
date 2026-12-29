@@ -1652,6 +1652,14 @@ PAGR 四期 AUROC 为 83.19%、79.26%、73.89%、72.95%，DURA 为 81.18%、78.1
 
 主版 PAGR 四期 AUROC 为 83.24%、80.49%、76.86%、72.42%，DURA 为 81.10%、79.11%、76.30%、73.45%。末轮 PAGR 联合判决少接对 71 条、少误收未知 54 条，P0、P1 未过。下一步使用同一旧库和真实登记前整机记录估算成员分布。
 
+## R201　登记前预测与全库成员的零点
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/compare.html) · [旧库与到达分数](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/results/episode_training.csv) · [按提名分组](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/results/episode_roles.csv)
+
+在同一四条支持的旧库上，轮流留出旧设备的同序号记录，同时验证将要登记的整机。末轮旧库留出标准化后，新批次的平均分为 −0.708，删真名代理为 −1.232。实际正确提名 −0.532、已知错名 −0.703、未知 −1.145。重新标定对两组已知的正分比例均有提升，但实际判决仍损失过多正确接收。
+
+主版 PAGR 四期 AUROC 为 83.20%、80.40%、76.06%、73.55%，DURA 为 81.02%、77.89%、73.83%、74.87%。末轮两端较 R200 的前拒后认分别由 120、103 降至 107、99。P0、P1 未过。此项按原发布计划排队，完成晚于 R205。
+
 ## R202　载波与原生特征共用登记包时有额外分离度
 
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/compare.html) · [组间分布](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/results/association_roles.csv) · [登记标定](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/results/association_training.csv)

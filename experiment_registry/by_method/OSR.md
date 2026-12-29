@@ -216,3 +216,4 @@
 |R203　同机内频偏读数与测量精度的贡献 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r203/report.md)|
 |R204　扩库时保护旧名字的多视图边界 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r204/report.md)|
 |R205　新名字首次登记时的条件贡献 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r205/report.md)|
+|R201　真实整机到达与成员分数的零点 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r201/report.md)|
