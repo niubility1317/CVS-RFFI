@@ -51,10 +51,15 @@ def alternate(x):
                      t.max(-1),joint-total(t)),axis=-1)
 
 
-def episode(K,y,grams,n,h,f):
+def conditional_episode(K,y,n,h,f):
     tr,te=episode_indices(n,h,f)
     fit=prev.Regressors(K[np.ix_(tr,tr)],y[tr],4)
-    old,_=fit.score(K[np.ix_(te,tr)],y[te])
+    old,costs=fit.score(K[np.ix_(te,tr)],y[te])
+    return tr,te,old,costs
+
+
+def episode(K,y,grams,n,h,f):
+    tr,te,old,_=conditional_episode(K,y,n,h,f)
     values=[old[:,:,prev.MODES.index("conditional")]]
     for g in grams:
         m=local.Readout(g[:,tr][:,:,tr],4)
@@ -91,7 +96,7 @@ def paired_trials(scores,proposals):
     p=(n*proposals+1./(n-1))/(n+1)
     w=(p[u]*p[m]).reshape(n,(n-1)*(n-2),5)
     w/=w.sum(1,keepdims=True)
-    return scores[u].reshape(-1,len(MODES)),scores[m].reshape(-1,len(MODES)),w.ravel()/(n*5)
+    return scores[u].reshape(-1,scores.shape[-1]),scores[m].reshape(-1,scores.shape[-1]),w.ravel()/(n*5)
 
 
 def quantile(x,w):
