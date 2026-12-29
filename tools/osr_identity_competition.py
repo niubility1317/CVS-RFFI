@@ -23,6 +23,7 @@ READOUT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r140"
 ALTERNATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r141"
 AGGREGATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r142"
 DIFFICULTY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r143"
+RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -628,6 +629,77 @@ def difficulty_audit(n,y,days,frames,arms,rule,record,pairs,out):
             row["hits"]=row.pop("misses")
 
 
+def quality_matches(n,y,p,day,scene,q,scores,names):
+    """Pair only frozen predictions. Balance unknown TX within each known observation."""
+    positive=np.flatnonzero(y<n)
+    negative=np.flatnonzero(y>=n)
+    labels=np.unique(y[negative])
+    close_limit=1.
+    groups=("day_scene","nearest","close","same_overlap")
+    sums=np.zeros((len(groups),len(positive),len(names)+1))
+    counts=np.zeros((len(groups),len(positive)),int)
+    for tx in labels:
+        other=negative[y[negative]==tx]
+        same=(day[positive,None]==day[other])&(scene[positive,None]==scene[other])
+        dist=np.sqrt(np.mean((q[positive,None]-q[other])**2,axis=2))
+        best=np.where(same,dist,np.inf).min(1)
+        valid=np.isfinite(best)
+        close=best<=close_limit
+        i,j=np.nonzero(same)
+        if not len(i):
+            continue
+        delta=scores[positive[i]]-scores[other[j]]
+        result=np.column_stack(((delta>0)+.5*(delta==0),dist[i,j]))
+        cell=np.zeros_like(sums[0])
+        np.add.at(cell,i,result)
+        cell/=np.maximum(1,same.sum(1,keepdims=True))
+        nearest=np.zeros_like(cell)
+        match=dist[i,j]==best[i]
+        np.add.at(nearest,i[match],result[match])
+        nearest/=np.maximum(1,np.bincount(i[match],minlength=len(positive)))[:,None]
+        for k,(value,mask) in enumerate(((cell,valid),(nearest,valid),(nearest,close),(cell,close))):
+            sums[k,mask]+=value[mask]
+            counts[k,mask]+=1
+    for kind,choose in (("known",np.ones(len(positive),bool)),("hit",p[positive]==y[positive]),
+                        ("miss",p[positive]!=y[positive])):
+        for k,group in enumerate(groups):
+            use=choose&(counts[k]>0)
+            if not use.any():
+                continue
+            mean=(sums[k,use]/counts[k,use,None]).mean(0)
+            for name,score in zip(names,mean[:-1]):
+                yield dict(n=n,role=kind,group=group,arm=name,matched_auc=float(score),
+                           eligible=int(choose.sum()),matched=int(use.sum()),unknown_devices=len(labels),
+                           probe_device_pairs=int(counts[k,use].sum()),mean_distance=float(mean[-1]))
+
+
+def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
+    table,actual,_,p=frames[n]
+    cols=("raw_drift","raw_leak","raw_ratio","restored_drift","restored_leak","restored_ratio")
+    q=table[:,:,[arms.index(k) for k in cols]]
+    assert (np.ptp(q,axis=1)==0).all()
+    scale=np.asarray(record["quality_scale"])
+    assert np.all(scale>0)
+    names=("conditional","mean_other","quality","raw_quality","restored_quality","residual","constant",
+           "coupled","rotated","claim_only","others_only","miss_only","hit_only","locked_conditional",
+           "locked_mean_other","locked_correct_both","locked_constant","locked_coupled","locked_coupled_union")
+    a=actual[:,[arms.index(k) for k in names]]
+    out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
+    composition(n,y,days,arms,actual,p,names,out)
+    rng=np.random.default_rng(144+n)
+    for key,ix in (("all",np.concatenate(days,axis=1)),("first",days[0]),("second",days[1])):
+        enrolled=ix[:n]
+        miss=p[enrolled]!=y[enrolled]
+        for topic,sel in (("miss_pairs",miss),("hit_pairs",~miss)):
+            if sel.any():
+                rows=[]
+                condition_pairs(n,y,enrolled,sel,ix,actual,arms,pairs,rows,rng,key)
+                for row in rows:
+                    row["count"]=row.pop("misses")
+                out[topic].extend(rows)
+
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -755,6 +827,15 @@ def main(run=RUN):
                ("locked_correct_both","locked_conditional"),("locked_correct_both","locked_residual"),
                ("locked_correct_both","locked_adjusted_mean"),("locked_residual","locked_mean_other"),
                ("locked_restored_residual","locked_mean_other"),("locked_quality","locked_mean_other"))
+    if run==RELIABILITY:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[])
+        pairs=(("coupled","constant"),("coupled","rotated"),("coupled","balanced"),
+               ("coupled","hit_only"),("coupled","claim_only"),("claim_only","conditional"),
+               ("locked_coupled","locked_conditional"),("locked_coupled","locked_mean_other"),
+               ("locked_coupled","locked_constant"),("locked_coupled","locked_rotated"),
+               ("locked_coupled","locked_hit_only"),("locked_coupled","locked_claim_only"),
+               ("locked_coupled_union","locked_mean_other"),("locked_claim_only","locked_conditional"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -842,7 +923,13 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY):
+        if run==RELIABILITY:
+            record=status["costs"]["osr"]["records"][SIZES.index(n)]
+            scene=np.array([keys[i]["scene"] for i in ids])
+            reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -852,5 +939,5 @@ if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
-           ("r142",):AGGREGATE,("r143",):DIFFICULTY}
+           ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
