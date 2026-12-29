@@ -58,7 +58,8 @@ def main():
     pairs = Path(sys.argv[1]).name=='pamf_transfer_16.json'
     grouped = Path(sys.argv[1]).name=='pamf_transfer_17.json'
     multirx = Path(sys.argv[1]).name=='pamf_transfer_18.json'
-    kin = multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
+    calibrate = Path(sys.argv[1]).name=='pamf_transfer_19.json'
+    kin = calibrate or multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
@@ -94,6 +95,15 @@ def main():
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('phasefix','slopefix','bothfix')]
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
+        if calibrate:
+            parents={'kinrand':'20261229-phase1-pamf-kin-wisig-m9-r12',
+                     'proxyrx':'20261229-phase1-pamf-multirx-wisig-m12-r18'}
+            modes=('floorreal','floorproxy','floorall','floorlate')
+            expected=[m+'_'+f for ms in (tuple(parents),modes)
+                      for f in ('hold01','hold23','hold45') for m in ms]
+            require(cfg['parents']==parents and cfg['proxy']=='kinrand' and cfg['ref_budget']==5 and
+                    (cfg['quantile'],cfg['cutoff_weight'],cfg['split_epoch'])==(.05,.125,10),
+                    'Wrong source calibration plan')
         if multirx:
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('realrx','proxyrx','jointrx','laterx')]
@@ -139,7 +149,9 @@ def main():
         print('RESERVED',row,gpu,free,pending,flush=True)
         env=dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
         try:
-            p = subprocess.Popen([sys.executable,'-u','-m',train_module,row],env=env)
+            module = ('experiments.pamf_open_ground.calibration'
+                      if calibrate and row.split('_')[0] in parents else train_module)
+            p = subprocess.Popen([sys.executable,'-u','-m',module,row],env=env)
         except OSError:
             claims.pop(row)
             publish()

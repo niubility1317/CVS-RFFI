@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition, phasefix
+from . import virtual, gap, competition, phasefix, calibration
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -87,7 +87,8 @@ def fit(reader,x,mode,row):
     compete = mode if mode in competition.MODES else None
     paired = mode if mode in phasefix.TRAIN_ONLY else None
     multi = mode if mode in MULTIRX else None
-    family = 'kinrand' if compete or paired or multi else mode if mode in virtual.FAMILY else None
+    floor = mode if mode in calibration.MODES else None
+    family = 'kinrand' if compete or paired or multi or floor else mode if mode in virtual.FAMILY else None
     if family:
         mode = 'detce'
     dual = mode if mode in gap.DUAL else None
@@ -111,6 +112,7 @@ def fit(reader,x,mode,row):
         alignment = torch.zeros(4,device=x.device)
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
+        floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
         mix_real=multi in ('realrx','jointrx') or (multi=='laterx' and epoch>=10)
@@ -175,6 +177,10 @@ def fit(reader,x,mode,row):
                 penalty,logs=competition.objective(actual,sig,len(batch),compete)
                 loss = loss+.125*penalty
                 competition_stats += logs
+            if floor:
+                penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch)
+                loss=loss+.125*penalty
+                floor_stats += logs
             loss.backward()
             torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
             opt.step()
@@ -190,6 +196,9 @@ def fit(reader,x,mode,row):
                                          (paired_stats/36).tolist())))
             history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
                                virtual_records=0,virtual_accuracy=None,virtual_loss=None)
+        if floor:
+            history[-1].update(dict(zip(('episode_tau','real_penalty','proxy_penalty','unique_real',
+                                         'unique_proxy','floor_penalty'),(floor_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
         if paired:
@@ -249,7 +258,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES+phasefix.TRAIN_ONLY+MULTIRX and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES+phasefix.TRAIN_ONLY+MULTIRX+calibration.MODES and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()
@@ -281,6 +290,8 @@ def run(row):
     for variant in ('contract','contractv'):
         maps[variant],loss[variant] = fit_map(variant,parts,z,out)
     thresholds = {k:threshold(v.reshape(12,4,70,-1)) for k,v in embeddings(maps,parts,z).items()}
+    if mode in calibration.MODES:
+        thresholds['three']=calibration.three_threshold(array(z).reshape(12,4,70,160))
     write(out/'freeze.json',dict(row=row,seed=SEED,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
         init='scratch',prior_checkpoint_reads=0,observations=3360,epochs=EPOCHS,updates=EPOCHS*36,

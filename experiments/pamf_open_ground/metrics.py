@@ -17,6 +17,14 @@ def mixed_references(e):
     return [(ring+ring)[i:i+5] for i in range(8)]
 
 
+def three_references(e):
+    # All contiguous windows of five cells span 3 RXs and both non-probe dates.
+    if not 0<=e<15:
+        raise ValueError('Invalid source probe domain')
+    eligible=[d for d in range(12) if d//3!=e//3 and d%3!=e%3]
+    return [(eligible+eligible)[i:i+5] for i in range(len(eligible))]
+
+
 def paired_scores(z, *, held_rx=False, mixed=False):
     if z.ndim != 4 or z.shape[0] not in (12,15) or z.shape[2] <= 5 or not np.isfinite(z).all():
         raise ValueError("Invalid source grid")
@@ -25,7 +33,7 @@ def paired_scores(z, *, held_rx=False, mixed=False):
         if not held_rx or len(z)!=15:
             raise ValueError('Mixed references require the held receiver')
         for e in range(12,15):
-            for i,domains in enumerate(mixed_references(e)):
+            for i,domains in enumerate(three_references(e) if mixed==3 else mixed_references(e)):
                 ref=unit(z[domains,:,np.arange(5),:].mean(0))
                 yield i,e,z[e,:,5:] @ ref.T
         return

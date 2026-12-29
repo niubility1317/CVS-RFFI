@@ -20,6 +20,13 @@ def run(row, comparison=None):
         out=out.parent.parent/comparison/row
         require(read(out.parent/'status.json')['complete'],'Missing original predictions')
     done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    replay=model.get('init')=='calibration_only'
+    if replay:
+        from .calibration import PARENTS
+        src=PARENTS[row.split('_')[0]]
+        require(model['source_run']==done['source_run']==src and model['prior_checkpoint_reads']==1 and
+                model['updates']==0 and 'three' in model['thresholds'],'Wrong calibration source')
+        out=out.parent.parent/src/row
     pairedphase = model.get('init')=='pairedphase'
     if pairedphase:
         from .pairedphase import PARENTS as SOURCES, FIELDS as COLUMNS, transitions
@@ -33,7 +40,7 @@ def run(row, comparison=None):
     if centered:
         require(model['source_run']=='20261229-phase1-pamf-scratch-wisig-m6-r04' and model['prior_checkpoint_reads']==1,
                 'Missing paired source')
-    require(done['row']==model['row']==row and len(done['views'])==7 and (pairedphase or subspaces or centered or (model['init']=='scratch'
+    require(done['row']==model['row']==row and len(done['views'])==7 and (replay or pairedphase or subspaces or centered or (model['init']=='scratch'
             and model['prior_checkpoint_reads']==0)) and model['rx_held']==8,'Incomplete scratch predictions')
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
@@ -62,7 +69,13 @@ def run(row, comparison=None):
                     else:
                         measured.update(transitions(base,first_tau,grid,model['thresholds'][key],model['held']))
                 result[scene][key] = measured
-                if key=='native' and (comparison=='20261229-phase1-pamf-kin-wisig-m9-r12' or
+                if key=='native' and 'three' in model['thresholds']:
+                    # Same frozen vectors. Keep support allocation separate from calibration.
+                    for k,layout,tau in (('three_old',3,'native'),('three',3,'three'),
+                                         ('mixed',4,'native'),('mixed_cal',4,'three')):
+                        result[scene][k]=evaluate(grid,model['thresholds'][tau],model['held'],
+                                                  held_rx=True,mixed=layout)
+                elif key=='native' and (comparison=='20261229-phase1-pamf-kin-wisig-m9-r12' or
                                       row.split('_')[0] in ('realrx','proxyrx','jointrx','laterx')):
                     result[scene]['mixed']=evaluate(grid,model['thresholds'][key],model['held'],
                                                      held_rx=True,mixed=True)

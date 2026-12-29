@@ -441,3 +441,55 @@ def test_virtual_mixed_receiver_uses_own_signal_and_donor():
     assert (orig[:,:,1]-mix[:,:,1]).norm()>0
     ref=virtual.Bank(x,'kinrand').batch(7,11).reshape_as(orig)
     torch.testing.assert_close(ref[:,:,1],mix[:,:,1])
+
+
+def test_training_calibration_excludes_the_probe_rx_and_date():
+    from experiments.pamf_open_ground.calibration import three_threshold
+    for e in range(15):
+        refs=metrics.three_references(e)
+        picks=[(d,j) for group in refs for j,d in enumerate(group)]
+        assert len(picks)==len(set(picks))==(30 if e<12 else 40)
+        assert all(len({d//3 for d in group})==3 and len(set(group))==5 and
+                   len({d%3 for d in group})==2 for group in refs)
+        assert all(d//3!=e//3 and d%3!=e%3 for d,j in picks)
+    x=np.random.default_rng(29).normal(size=(12,4,70,160))
+    unit=metrics.unit(x)
+    observations=[]
+    for e in range(12):
+        for group in metrics.three_references(e):
+            proto=metrics.unit(np.mean([unit[d,:,j] for j,d in enumerate(group)],axis=0))
+            observations.extend(np.einsum('ijd,id->ij',unit[e,:,5:],proto).ravel())
+    assert len(observations)==18720
+    assert three_threshold(x)==pytest.approx(sorted(observations)[936])
+    with pytest.raises(ValueError):
+        three_threshold(np.zeros((12,6,70,160)))
+
+
+def test_floor_uses_real_scores_only_and_symmetric_directions():
+    from experiments.pamf_open_ground.calibration import floor_loss, MODES
+    torch.manual_seed(42)
+    for n in (88,96):
+        x=torch.randn(n+24,160,requires_grad=True)
+        real=x[:n].reshape(2,4,-1,160)
+        proxy=x[n:].reshape(2,4,3,160)
+        swapped=torch.cat([r.flip(0).reshape(-1,160) for r in (real,proxy)])
+        for mode in MODES:
+            a,logs=floor_loss(x,n,mode,10)
+            b,_=floor_loss(swapped,n,mode,10)
+            torch.testing.assert_close(a,b)
+            grad=torch.autograd.grad(a,x)[0]
+            assert grad.isfinite().all() and grad.norm()>0
+        assert floor_loss(x,n,'floorlate',9)[0].item()==0.
+        assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
+        with pytest.raises(ValueError):
+            floor_loss(x,n,'floorall',20)
+
+
+def test_mixed_calibration_preserves_cosine_ranking():
+    rng=np.random.default_rng(128)
+    z=rng.normal(size=(15,6,15,20))
+    for layout in (3,4):
+        lo,hi=[metrics.evaluate(z,t,[2,3],held_rx=True,mixed=layout) for t in (-.15,.3)]
+        assert lo['own95']>hi['own95'] and lo['reject5']<hi['reject5']
+        for field in ('pair_id','top1_all','known_fail','auc','oscr'):
+            assert lo[field]==hi[field]
