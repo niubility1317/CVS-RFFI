@@ -98,6 +98,7 @@ BALANCED_GALLERY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r236"
 COMPONENT_AGREEMENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r238"
 COMPONENT_TAIL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r239"
 COMPONENT_PEAK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r240"
+GROUP_RISK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r241"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -6255,6 +6256,60 @@ def component_peak_diagnostics(frames,arms,y,day,scene,records):
     return dict(data,vote_checks=checks,vote_training=stats,vote_contrasts=pairs)
 
 
+def group_risk_diagnostics(frames,arms,y,day,scene,records):
+    raw=["group_cal","group_base","group_raw","group_selected"]
+    controls=["locked_clipped","locked_history_paired","locked_history_guarded"]
+    methods=[k for k in arms if k.startswith("locked_")]
+    both=methods+["dura_"+k for k in methods]
+    data=dict(new_names=new_name_evidence(frames,arms,y,day,raw+both,2382),
+              opposing=conditional_errors(frames,arms,y,day,raw,"locked_history_paired"),
+              chronology=chronological_errors(frames,arms,y,day,both),
+              boundary_changes=boundary_changes(frames,arms,y,methods))
+    baseline=ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r238"
+    prior,keys,ids=frozen_frames(baseline)
+    checks,stats,pairs=[],[],[]
+    rng=np.random.default_rng(2383)
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        with np.load(GROUP_RISK/"osr"/f"choices-{n}.npz",allow_pickle=False) as f:
+            assert np.array_equal(ids,f["ids"])
+        err=max(np.max(abs(t[:,:,arms.index(pre+k)]-prior[n][0][:,:,keys.index(pre+k)]))
+                for pre in ("","dura_") for k in controls)
+        err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_grisk_agreement")]-
+                       prior[n][0][:,:,keys.index(pre+"locked_vote_coupled")])) for pre in ("","dura_")))
+        src=np.load(ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r240"/"osr"/f"choices-{n}.npz",allow_pickle=False)
+        assert np.array_equal(src["ids"],ids) and tuple(src["names"])==tuple(names)
+        prev_cols=src["arms"].tolist()
+        f=src["scores"]
+        err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_grisk_plain")]-
+                        f[:,:,prev_cols.index(pre+"locked_cpeak_raw")])) for pre in ("","dura_")))
+        src.close()
+        a=t[:,:,arms.index("group_cal")]
+        assert not np.any(a[:,:6])
+        drift=np.max(abs(a[:,:previous.shape[1]]-previous)) if previous is not None else 0.
+        previous=a
+        reconstructed=max(np.max(abs(t[:,:,arms.index(pre+"locked_grisk_group")]-
+                         (t[:,:,arms.index(pre+"locked_history_paired")]+np.tanh(.5*a)))) for pre in ("","dura_"))
+        checks.append(dict(n=n,count=a.size,controls=float(err),drift=float(drift),coupled=float(reconstructed)))
+        arrival=rec["arrival"]
+        if arrival:
+            for i,key in enumerate(("group","selected","other","plain","agreement")):
+                stats.append(dict(n=n,key=key,count=arrival["count"],reference=arrival["reference"],
+                       uncorrected=arrival["mean"][i],fraction=arrival["fraction"][i],exp_mean=arrival["exp_mean"][i]))
+        for pre in ("","dura_"):
+            primary=pre+"locked_grisk_group"
+            u=panel_auc(y,n,s[:,arms.index(primary)])
+            for k in methods:
+                if pre+k==primary:
+                    continue
+                v=panel_auc(y,n,s[:,arms.index(pre+k)])
+                pairs.append(dict(n=n,arm=primary,control=pre+k,auc=float(u.mean()),reference=float(v.mean()),
+                                  **bootstrap(u-v,rng)))
+    return dict(data,vote_checks=checks,vote_training=stats,vote_contrasts=pairs)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -6292,6 +6347,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==GROUP_RISK:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return group_risk_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==COMPONENT_PEAK:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return component_peak_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6927,7 +6985,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r240"]:
+    if sys.argv[1:]==["r241"]:
+        print(json.dumps(main(GROUP_RISK),allow_nan=False))
+    elif sys.argv[1:]==["r240"]:
         print(json.dumps(main(COMPONENT_PEAK),allow_nan=False))
     elif sys.argv[1:]==["r239"]:
         print(json.dumps(main(COMPONENT_TAIL),allow_nan=False))
