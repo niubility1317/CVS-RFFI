@@ -41,7 +41,10 @@ def render(folder, dest):
             if osr.get('query_features_s'):
                 note += f"本次查询特征提取共 {osr['query_features_s']:.3f} 秒。"
             if 'score_ref' in osr:
-                note += '本轮复用已冻结的登记状态和全名盲表，未重新提取查询特征。提取和注册按新增耗时计零，另列状态加载与读回耗时。'
+                if osr.get('query_features_s'):
+                    note += '本轮复用登记状态，并重新编码当前前端查询核对加速路径。original_ 表示原计算。下表为默认规则，状态 KiB 只含所依赖的两个前置文件，内存预计算另见报告。'
+                else:
+                    note += '本轮复用已冻结的登记状态和全名盲表，未重新提取查询特征。提取和注册按新增耗时计零，另列状态加载与读回耗时。'
                 page = page.replace("'提取 ms','注册 ms'","'提取 ms','注册 ms','状态加载 ms'")
                 page = page.replace('x.fit_s*1000,x.state_bytes','x.fit_s*1000,x.load_s*1000,x.state_bytes')
             elif 'replay_s' in osr['records'][0]:
