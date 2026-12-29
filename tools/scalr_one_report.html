@@ -15,7 +15,7 @@
 </main><script>
 const d=__DATA__, $=id=>document.getElementById(id), keys=Object.keys(d.labels).filter(k=>!['blocks','block_direct'].includes(k)),stages=[6,8,11,16,26];
 function selector(k,all,initial,get){$(k).innerHTML=all.map(v=>'<option value="'+v+'">'+get(v)+'</option>').join('');$(k).value=initial;$(k).addEventListener('change',render)}
-selector('arm',keys,'view_metric',k=>d.labels[k]);selector('ref',keys,'pooled',k=>d.labels[k]);selector('stage',stages,26,k=>k+' 类');
+selector('arm',keys,d.method,k=>d.labels[k]);selector('ref',keys,'pooled',k=>d.labels[k]);selector('stage',stages,26,k=>k+' 类');
 selector('rx',['all',...d.panels.map(x=>x.join('/'))],'all',k=>k==='all'?'全部单元等权':k);
 const num=x=>x===null?'—':x.toFixed(2),delta=(x,y,digits=2)=>x===null||y===null?'—':(x>y?'+':'')+(x-y).toFixed(digits);
 const group=r=>r.pool+'/'+r.rx;
