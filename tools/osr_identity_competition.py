@@ -35,6 +35,7 @@ PROJECTED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r170"
 SCALE_PRIOR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r171"
 VIEW_CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r172"
 SHOT_SPREAD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r173"
+ENROLLMENT_SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r174"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2368,6 +2369,93 @@ def shot_contrasts(frames,arms,y,day,scene):
     return data
 
 
+def enrollment_contrasts(frames,arms,y,day,scene,records):
+    """Score a prospective estimator against actual selected and all-claim log variances."""
+    extra=("review_direct_paired","review_direct_proxy","review_direct_lagged","review_direct_actual",
+           "review_direct_latest","review_direct_none","review_direct_mixed","review_direct_view",
+           "review_difference_none","review_difference_calibrated","review_difference_mixed",
+           "floor_direct_calibrated","live_direct_calibrated")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="review_direct_calibrated",seed=174,extra=extra)
+    offsets,paths,pairs=[],[],[]
+    rng=np.random.default_rng(174)
+    names=("calibrated","proxy","actual","latest","lagged","paired")
+    for index,n in enumerate(SIZES):
+        rec=records[index]
+        assert rec["classes"]==n and rec["selection"]==rec["historical"]["selection"]
+        observed=rec["selection"]
+        assert observed["devices"]==n-6
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        for k in names+("log_ratio","location","mean","mean_calibrated"):
+            assert np.array_equal(full[:,:,arms.index("shot_"+k)],full[:,:,arms.index("dura_shot_"+k)])
+        chosen=col("shot_log_ratio")
+        uniform=full[:,:,arms.index("shot_log_ratio")].mean(1)
+        lift=chosen-uniform
+        known=y<n
+        right=p==y
+        other=~known
+        nxt=SIZES[index+1] if n<26 else None
+        groups=[("all",other),("permanent",y>=26)]
+        if nxt:
+            groups.append(("incoming",other&(y<nxt)))
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,group in groups:
+                mask=group&region
+                ids,inv,counts=np.unique(y[mask],return_inverse=True,return_counts=True)
+                average=np.bincount(inv,weights=lift[mask])/counts
+                draw=rng.multinomial(len(ids),np.ones(len(ids))/len(ids),5000)@average/len(ids)
+                err=np.abs(draw-observed["offsets"][0])
+                lo,hi=np.quantile(draw,[.025,.975])
+                for k,estimate in zip(names,observed["offsets"],strict=True):
+                    ll,hh=np.quantile(err-np.abs(draw-estimate),[.025,.975])
+                    row=dict(n=n,role=role,subset=tag,arm=k,devices=len(ids),packets=int(mask.sum()),
+                             predicted=float(estimate),observed=float(average.mean()),
+                             uniform=float(uniform[mask].mean()),selected=float(chosen[mask].mean()),
+                             absolute_error=abs(float(average.mean())-estimate),observed_lo=float(lo),
+                             observed_hi=float(hi),delta_error_lo=float(ll),delta_error_hi=float(hh))
+                    if role=="incoming":
+                        row["arrival_replay"]=records[index+1]["selection"]["observed"]
+                    offsets.append(row)
+        # These are independent odds diagnostics, not thresholds for a deployed gate.
+        for k,estimate in zip(names,observed["offsets"],strict=True):
+            z=col("shot_"+k)
+            original=col("shot_paired")
+            truth=rec["shots"]["log_scales"]
+            sign=np.sign(truth[0][0]-truth[1][0]-estimate)
+            assert (np.diff(z[np.argsort(chosen)])*sign>=-1.e-10).all()
+            record=dict(n=n,arm=k,orientation=int(sign))
+            for role,region in (("hit",right),("wrong",known&~right),("foreign",other)):
+                count=lambda e:int((region&e).sum())
+                record[role]=int(region.sum())
+                record[role+"_yes"]=count(z>=0)
+                record[role+"_added"]=count((z>=0)&(original<0))
+                record[role+"_removed"]=count((z<0)&(original>=0))
+            for name,region in (("nominee",right),("all",known)):
+                def losses(idx,positive):
+                    raw=z[idx] if positive else -z[idx]
+                    return np.array([np.exp(-2*np.logaddexp(0.,raw)).mean(),np.logaddexp(0.,-raw).mean()])
+                brier,nll=.5*(losses(region,True)+losses(other,False))
+                record[name+"_brier"]=float(brier)
+                record[name+"_nll"]=float(nll)
+            paths.append(record)
+        for side,pre in (("current",""),("historical","dura_")):
+            for role,mask in (("all",y>=0),("hit",right|other),("miss",~right)):
+                def measure(k):
+                    return panel_auc(y[mask],n,col(pre+k)[mask])
+                checks=[("review_direct_mixed",k) for k in ("locked_clipped","review_direct_view",
+                        "review_direct_calibrated","review_direct_raw_mix","review_direct_proxy_mix")]
+                checks.extend([("review_difference_mixed","review_difference_none"),
+                               ("review_difference_mixed","locked_clipped"),
+                               ("review_difference_calibrated","review_difference_none")])
+                for k,control in checks:
+                    a,b=measure(k),measure(control)
+                    pairs.append(dict(frontend=side,n=n,role=role,arm=k,control=control,
+                                      auc=float(a.mean()),reference=float(b.mean()),**bootstrap(a-b,rng)))
+    data.update(selection_offsets=offsets,selection_paths=paths,selection_joint=pairs)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2405,6 +2493,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ENROLLMENT_SELECTION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return enrollment_contrasts(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==SHOT_SPREAD:
         if flow:
             return shot_bounds(frames,arms,y,ids)
@@ -2844,7 +2935,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r173","bounds"]:
+    if sys.argv[1:]==["r174"]:
+        print(json.dumps(main(ENROLLMENT_SELECTION),allow_nan=False))
+    elif sys.argv[1:]==["r173","bounds"]:
         print(json.dumps(main(SHOT_SPREAD,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r173"]:
         print(json.dumps(main(SHOT_SPREAD),allow_nan=False))
