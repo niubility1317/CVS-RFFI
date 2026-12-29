@@ -69,6 +69,7 @@ BIRTH_WITNESS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r205"
 CONDITIONAL_BIRTH = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r206"
 RANK_GATE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r207"
 INITIAL_HEAD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r208"
+OLD_SPACE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r209"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4901,6 +4902,51 @@ def initial_head_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def old_space_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("oldspace_"+k for k in ["guarded","consensus","span","residual","uncentered","virtual","nearest","nearest_full","coherence","support_ratio","hard"])
+    data,x,e=physical_evaluation(OLD_SPACE,frames,arms,y,day,scene,records,"locked_oldspace_ratio",209,
+                "oldspace_",rivals,tuple(map(tuple,[["oldspace_span","oldspace_residual"]])))
+    cols=["oldspace_ratio","oldspace_residual","oldspace_span","oldspace_consensus","locked_oldspace_ratio","locked_oldspace_guarded","locked_oldspace_consensus","locked_clipped","dura_locked_oldspace_ratio","dura_locked_oldspace_guarded","dura_locked_oldspace_consensus","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2091)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2092)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_oldspace_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_oldspace_","dura_locked_oldspace_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    prior,keys,ids=frozen_frames(INITIAL_HEAD)
+    with np.load(OLD_SPACE/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    h=x[:,-160:]
+    r=x[:,:160]-h
+    checks,groups=[],[]
+    for tag,keep in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+        for role,group in (("original",y<6),("later",(y>=6)&(y<26)),("permanent",y>=26)):
+            use=group&keep
+            z=frames[6][1][use,arms.index("oldspace_ratio")]
+            groups.append(dict(subset=tag,role=role,count=int(use.sum()),rank=float(np.exp(z).mean()*.1),
+                  low=int((z<0).sum()),projection=float(np.linalg.norm(h[use],axis=1).mean()),
+                  residual=float(np.linalg.norm(r[use],axis=1).mean()),coherence=float(np.linalg.norm(x[use,:160],axis=1).mean()),
+                  orthogonality=float(np.abs((h[use]*r[use]).sum(1)).max()),
+                  reconstruction=float(e[use,-1].max())))
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        for pre in ("","dura_"):
+            def difference(key,old):
+                return float(abs(t[:,:,arms.index(pre+"locked_oldspace_"+key)]-
+                   prior[n][0][:,:,keys.index(pre+"locked_firsthead_"+old)]).max())
+            a=t[:,:,arms.index(pre+"locked_oldspace_ratio")]
+            g=t[:,:,arms.index(pre+"locked_oldspace_guarded")]
+            u=t[:,:,arms.index("oldspace_ratio")]
+            checks.append(dict(n=n,front=pre or "pagr",size=a.size,
+                unchanged=float(abs(a[:,6:]-g[:,6:]).max(initial=0.)),upper=float((a-g).max()),
+                baseline=difference("guarded","guarded"),soft=difference("consensus","soft"),
+                hard=difference("head_hard","consensus"),rank=float(abs(u[:,:6]-frames[6][0][:,:,arms.index("oldspace_ratio")]).max()),
+                support=rec["calibration"]["reconstruction"]))
+    data.update(space_checks=checks,space_groups=groups)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4938,6 +4984,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==OLD_SPACE:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return old_space_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==INITIAL_HEAD:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return initial_head_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5486,7 +5535,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r208"]:
+    if sys.argv[1:]==["r209"]:
+        print(json.dumps(main(OLD_SPACE),allow_nan=False))
+    elif sys.argv[1:]==["r208"]:
         print(json.dumps(main(INITIAL_HEAD),allow_nan=False))
     elif sys.argv[1:]==["r207"]:
         print(json.dumps(main(RANK_GATE),allow_nan=False))
