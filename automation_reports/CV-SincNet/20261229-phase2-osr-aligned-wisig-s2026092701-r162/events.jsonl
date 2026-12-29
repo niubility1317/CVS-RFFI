@@ -1,0 +1,7 @@
+{"at": "2026-12-29T09:07:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T09:07:41+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T09:21:46+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 967738/983158，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:21:47+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。跨前端条件证据未稳定改善。末轮 AUROC 为 71.99%、72.29%。P0 未通过，配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:21:47+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。跨前端条件证据未稳定改善。末轮 AUROC 为 71.99%、72.29%。P0 未通过，配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T09:21:47+00:00", "status": "ANALYZED", "note": "VERIFIED。跨前端条件证据未稳定改善。末轮 AUROC 为 71.99%、72.29%。P0 未通过，配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:21:47+00:00", "status": "ANALYZED", "note": "VERIFIED。跨前端条件证据未稳定改善。末轮 AUROC 为 71.99%、72.29%。P0 未通过，配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}

@@ -173,3 +173,4 @@
 |R159 复数证据分解与共享增益 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/report.md)|
 |R160 PAGR-Net PGT2-E 替换 DURA · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md)|
 |R161 新注册设备与原库的相似关系 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)|
+|R162 条件置换与身份增量信息 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r162/report.md)|

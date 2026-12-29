@@ -2015,3 +2015,11 @@ names 为按登记顺序追加的名字，sizes 为各期累计数量。frames �
 R161 的锚点规则仅为研究对照。使用 osr.Bank()，每个前缀调用 register(K,names,ids,space=version)。K 为该期合法支持的六个核矩阵，形状 (6,5n,5n)，连续五条对应一台发射机。save(file) 和 osr.Bank.load(file,names,ids,sizes,space=version) 保存与恢复状态。调用 verify 时三元组首项改为 (6,n) 的偏相关响应，可显式给 arm=osr.BASELINE 或 arm=osr.PRIMARY。前者为保留的基线，后者为这次研究分支。批量盲表和实时单包共用相同数学判据。新前端只需按这个约定形成证据，不需要提供 PAGR 的中间变量或专属网络结构。
 
 N607 数据目录 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r161/osr，当前前端 state-{n}.npz，历史侧 dura-state-{n}.npz。分别配 R160 的 state 与 plane 文件、R159 的 state 与 R127 的 state 文件。末轮新增文件 72822 字节。支持与观测版本不符直接报错。两套实际前端的历史基线复算总计 203904 项，原分数和判决逐项一致。此核对仅验证计算一致性。尚缺第三个实际前端以及独立未曝光面板的泛化证据。
+
+## R162　跨前端的条件置换研究接口
+
+[判据](../experiments/osr/assignment_verifier.py) · [前端接入](../experiments/osr/aligned_assignment.py) · [配对实验](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r162/report.md)
+
+沿用 R161 的登记核与 frames 格式，使用 assignment_verifier.Bank 注册和保存。规则版本 osr-assignment-v1，与旧标定状态分开加载。默认实验分支 birth_conditional 仅在新增名字注册时增加条件证据。实际基线仍用 anchor_verifier.baseline。R162 文件位于 N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r162/osr，当前和历史路径分别为 state-{n}.npz 及 dura-state-{n}.npz。当前侧另需 R160 对应状态，历史侧配 R159 和 R127。两种真实前端首尾两名、四期、四规则共 64 次加载判定通过。
+
+条件分计算只依赖合法支持的核矩阵和当前包的六路响应。两侧各自的支持估计不同，算法和常量完全相同。条件分输入有序，未来更换前端时，支持核与当前响应的六个视图、设备顺序及特征空间版本须一致。
