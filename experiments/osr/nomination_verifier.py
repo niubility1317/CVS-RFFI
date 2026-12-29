@@ -13,8 +13,12 @@ PRIMARY="birth_uniform"
 
 
 def observations(K,old):
+    return collect(base.support_folds(K,old))
+
+
+def collect(folds):
     true,weight,winning,uniform=[],[],[],[]
-    for z,_,_,keep,absent in base.support_folds(K,old):
+    for z,_,_,keep,absent in folds:
         r=z.transpose(0,2,1)
         mean=r.mean(2)
         top=mean==mean.max(1,keepdims=True)
