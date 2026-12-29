@@ -2553,6 +2553,72 @@ def choice_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def frontend_stability(frames,arms,y,day,scene,policies,raw_checks=()):
+    """Paired decision switches, admission transitions and rank overlap, after scoring."""
+    scores,decisions,changes=[],[],[]
+    rng=np.random.default_rng(175)
+    panels=[("all",y>=0)]+[(str(k),a==k) for a in (day,scene) for k in np.unique(a)]
+
+    def counts(group,left,right):
+        a,b=left[group],right[group]
+        return dict(total=len(a),both=int((a&b).sum()),pagr_only=int((a&~b).sum()),
+                    dura_only=int((~a&b).sum()),neither=int((~a&~b).sum()))
+
+    def credit(s,ip,im):
+        return 1.+np.sign(s[ip,None]-s[None,im]).astype(np.float64)
+
+    for i,n in enumerate(SIZES):
+        old=SIZES[i-1] if i else 0
+        _,bound,_,p=frames[n]
+        for arm in policies+raw_checks:
+            k,j=arms.index(arm),arms.index("dura_"+arm)
+            a,b=bound[:,k],bound[:,j]
+            if arm in raw_checks:
+                assert np.array_equal(a,b)
+            for key,use in panels:
+                base=dict(n=n,arm=arm,subset=key)
+                ip,im=use&(y<n),use&(y>=n)
+                # A scene can contain unequal numbers of records per device.
+                def weight(mask):
+                    devices,inv,count=np.unique(y[mask],return_inverse=True,return_counts=True)
+                    return 1./(len(devices)*count[inv])
+                wp,wm=weight(ip),weight(im)
+                def macro(values):
+                    return float(wp@(values@wm))
+                left,right=credit(a,ip,im),credit(b,ip,im)
+                common=np.minimum(left,right)
+                paired=panel_auc(y[use],n,a[use])-panel_auc(y[use],n,b[use])
+                scores.append(dict(**base,pairs=left.size,pagr=.5*macro(left),
+                                   dura=.5*macro(right),shared_credit=.5*macro(common),
+                                   pagr_extra=.5*macro(left-common),
+                                   dura_extra=.5*macro(right-common),
+                                   strict_switch=macro(np.abs(left-right)==2),
+                                   tied_either=macro((left==1)|(right==1)),
+                                   **bootstrap(paired,rng)))
+                if arm in raw_checks:
+                    continue
+                la,lb=a>=0,b>=0
+                fixed=y>=SIZES[-1]
+                for role,mask in (("hit",p==y),("wrong",(p!=y)&(y<n)),
+                                  ("unknown",y>=n),("permanent",fixed)):
+                    decisions.append(dict(**base,role=role,**counts(mask&use,la,lb)))
+                if not old:
+                    continue
+                prior=frames[old][1]
+                pa,pb=prior[:,k]>=0,prior[:,j]>=0
+                addition=fixed&use
+                arrived=(y>=old)&(y<n)&use
+                for event,mask,l,r in (
+                        ("gain",addition,~pa&la,~pb&lb),
+                        ("removed",addition,pa&~la,pb&~lb),
+                        ("gain_new",addition&(p>=old),~pa&la,~pb&lb),
+                        ("gain_old",addition&(p<old),~pa&la,~pb&lb),
+                        ("prior_rejected",arrived,~pa,~pb),
+                        ("joint",arrived,~pa&la&(p==y),~pb&lb&(p==y))):
+                    changes.append(dict(**base,event=event,**counts(mask,l,r)))
+    return dict(frontend_rank=scores,frontend_decisions=decisions,frontend_transitions=changes)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2591,6 +2657,11 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==CONDITIONAL_CHOICE:
+        if flow:
+            return frontend_stability(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),
+                                      ("locked_clipped","birth_uniform","review_direct_calibrated",
+                                       "review_direct_soft","review_direct_full","review_difference_mixed"),
+                                      ("shot_soft","shot_full","shot_calibrated"))
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return choice_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ENROLLMENT_SELECTION:
@@ -3035,7 +3106,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r175"]:
+    if sys.argv[1:]==["r175","stability"]:
+        print(json.dumps(main(CONDITIONAL_CHOICE,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r175"]:
         print(json.dumps(main(CONDITIONAL_CHOICE),allow_nan=False))
     elif sys.argv[1:]==["r174"]:
         print(json.dumps(main(ENROLLMENT_SELECTION),allow_nan=False))
