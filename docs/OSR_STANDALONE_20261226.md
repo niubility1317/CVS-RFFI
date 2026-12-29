@@ -2219,3 +2219,9 @@ conditional_pool_verifier.Bank，版本 osr-frozen-selection-physics-v1。沿用
 [附加读出](../experiments/osr/bispectrum_verifier.py) · [联测入口](../experiments/osr/aligned_bispectrum.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r190/report.md)
 
 bispectrum_verifier.Bank，版本 osr-c8-bispectrum-pamf-f0-2701-crop24-v1。用 encode(reader, iq, device, batch) 只读同一包冻结 PAMF 两个内部层，得到每条 9×136×4×2 的统计量。用该张量代替 R183 接口里的原始 IQ。按设备名、支持顺序和 capsule 加载。单条 verify(observation, name, margin, space=capsule, method="coupled") 保持原始 R88 候选。四期附加状态共 23176876 字节，含研究对照读数。冻结识别器或读出变化时重建。默认仍为 R182。
+
+## R191　完整相位轨道积分
+
+[模型与枚举](../experiments/osr/phase_integral_verifier.py) · [联测](../experiments/osr/aligned_phase_integral.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r191/report.md)
+
+phase_integral_verifier.Bank，版本 osr-c8-orbit-marginal-f0-2701-v1。由 encode(reader, iq, device, batch) 从同一条受扰包提取 8×976 的冻结读数。register 按五条一组更新轨道模板和相关系数。四期附加状态 20778988 字节，按设备、支持顺序和 capsule 加载。verify(observation, name, margin, space=capsule, method="posterior") 使用 CPU 完整积分，批量核对使用 GPU 分块。候选 locked_haar_posterior 明显增大误收，仅供模型失配研究。

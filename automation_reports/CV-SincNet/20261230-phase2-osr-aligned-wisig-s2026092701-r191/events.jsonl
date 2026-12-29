@@ -1,0 +1,6 @@
+{"at": "2026-12-29T17:51:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T17:54:53+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1402244/1402254，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:54:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。8640 行独立评分，944 个改变参考相位的 CPU 积分复核通过。末轮 PAGR / DURA AUROC 62.77% / 62.90%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:54:53+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8640 行独立评分，944 个改变参考相位的 CPU 积分复核通过。末轮 PAGR / DURA AUROC 62.77% / 62.90%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T17:54:53+00:00", "status": "ANALYZED", "note": "VERIFIED。8640 行独立评分，944 个改变参考相位的 CPU 积分复核通过。末轮 PAGR / DURA AUROC 62.77% / 62.90%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:54:53+00:00", "status": "ANALYZED", "note": "VERIFIED。8640 行独立评分，944 个改变参考相位的 CPU 积分复核通过。末轮 PAGR / DURA AUROC 62.77% / 62.90%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
