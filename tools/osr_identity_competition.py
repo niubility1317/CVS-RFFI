@@ -14,6 +14,7 @@ ATTRACTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r131"
 PROJECTIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r132"
 BANDS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r133"
 CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r134"
+ENVELOPE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r135"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -172,9 +173,9 @@ def matched_counts(matrices,n,label,prior,rng):
     return row,diff
 
 
-def repeated_errors(n,y,days,p,scores,arms):
+def repeated_errors(n,y,days,p,scores,arms,reference="locked_contrast"):
     """Freeze baseline cross-day false-accept pairs. Condition on the same R88 names."""
-    ref=scores[:,arms.index("locked_contrast")]>=0
+    ref=scores[:,arms.index(reference)]>=0
     unknown=y>=n
     both=[]
     for ix in days:
@@ -208,6 +209,90 @@ def repeated_errors(n,y,days,p,scores,arms):
                 ranking.append(float(((delta>0)+.5*(delta==0)).mean()))
         yield dict(**row,ranked_pairs=len(ranking),
                    matched_auc=float(np.mean(ranking)) if ranking else None)
+
+
+def necessary_errors(edges,hit):
+    """Only a certificate, not an optimizer. No policy or individual rows are returned."""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import maximum_bipartite_matching
+    k,u=edges.shape
+    all_cap,hit_cap=k//10,k//50
+    forced=(edges.sum(0)>all_cap)|(edges[hit].sum(0)>hit_cap)
+    rem=edges[:,~forced]
+    def match(matrix):
+        if not matrix.any():
+            return 0
+        return int((maximum_bipartite_matching(csr_matrix(matrix),perm_type="column")>=0).sum())
+    a,b=match(rem),match(rem[hit])
+    fa=int(forced.sum()+max(0,a-all_cap,b-hit_cap))
+    assert 0<=fa<=u
+    return dict(known=k,unknown=u,known_budget=all_cap,correct_budget=hit_cap,
+                edges=int(edges.sum()),forced=int(forced.sum()),all_matching=a,hit_matching=b,
+                min_fa=fa,max_reject=1.-fa/u,target_fa=u//10)
+
+
+def dominance(n,y,p,frames,arms):
+    """Any monotone rule accepting a dominated known record must accept its dominator."""
+    known=y<n
+    same=p[known,None]==p[~known][None,:]
+    hit=p[known]==y[known]
+    for cols in [("conditional","absolute"),("conditional","absolute","plane_margin")]:
+        all_edges=np.ones_like(same)
+        history=same.copy()
+        for k in SIZES:
+            if k>n:
+                break
+            s=frames[k][1]
+            # Use the current name on every earlier prefix where this name existed.
+            valid=p<k
+            idx=np.flatnonzero(valid)
+            for key in cols:
+                t=np.zeros(len(y))
+                t[idx]=frames[k][0][idx,p[idx],arms.index(key)]
+                le=t[known,None]<=t[~known][None,:]
+                history &= le
+                if k==n:
+                    assert np.array_equal(t,s[:,arms.index(key)])
+                    all_edges &= le
+        for scope,graph in (("pooled",all_edges),("same_name",same&all_edges),("same_name_history",history)):
+            yield dict(n=n,features="+".join(cols),scope=scope,**necessary_errors(graph,hit))
+
+
+def activation(n,y,p,frames,arms,rules):
+    """Group exposure under the frozen R134 control. Bounds are recovered from supports only."""
+    ii=arms.index
+    upper_any=np.zeros(len(y),bool)
+    lower_any=upper_any.copy()
+    for k in SIZES:
+        if k>n:
+            break
+        rows=np.flatnonzero(p<k)
+        a=frames[k][0][rows,p[rows]]
+        ref=a[:,ii("conditional")]
+        debit=ref-a[:,ii("upper")]
+        credit=a[:,ii("lower")]-ref
+        assert np.all(debit>=0) and np.all(credit>=0)
+        assert np.allclose(a[:,ii("dual")],ref-debit+credit)
+        upper_any[rows] |= debit>0
+        lower_any[rows] |= credit>0
+    cut,scale=rules[4:].reshape(2,-1)
+    w=np.exp(-a[:,ii("absolute")]*scale[ii("absolute")]-cut[ii("absolute")])
+    g=np.exp(ref*scale[ii("conditional")]+cut[ii("conditional")])*w
+    assert np.array_equal(w>rules[0],debit>0) and np.array_equal(g<rules[1],credit>0)
+    accepted=lambda key:a[:,ii("locked_"+key)]>=0
+    old=accepted("conditional")
+    assert not (accepted("upper")&~old).any() and not (old&~accepted("lower")).any()
+    for label,group in (("correct",y==p),("wrong",(y<n)&(p!=y)),("unknown",y>=n)):
+        for was in (False,True):
+            mask=group&(old==was)
+            count=lambda flag:int((mask&flag).sum())
+            yield dict(n=n,group=label,was_accepted=was,count=int(mask.sum()),
+                       upper_current=count(debit>0),lower_current=count(credit>0),
+                       upper_any=count(upper_any),lower_any=count(lower_any),
+                       median_w=float(np.median(w[mask])) if mask.any() else None,
+                       median_g=float(np.median(g[mask])) if mask.any() else None,
+                       **{key:count(accepted(key)) for key in
+                          ("upper","lower","dual","relative","recentered","relative_recentered")})
 
 
 def main(run=RUN):
@@ -263,6 +348,13 @@ def main(run=RUN):
                ("conditional","motion"),("conditional","background"),("conditional","opposite"),
                ("locked_conditional","locked_contrast"),("locked_conditional","locked_plane"),
                ("locked_conditional","locked_plain"),("locked_conditional","locked_mismatched"))
+    if run==ENVELOPE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],activation=[],dominance=[])
+        pairs=(("dual","conditional"),("absolute","conditional"),
+               ("locked_dual","locked_conditional"),("locked_dual","locked_contrast"),
+               ("locked_upper","locked_conditional"),("locked_lower","locked_conditional"),
+               ("locked_relative","locked_conditional"),("locked_recentered","locked_conditional"),
+               ("locked_relative_recentered","locked_conditional"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -296,12 +388,21 @@ def main(run=RUN):
                             **bootstrap(matrices[a]-matrices[b],rng)))
         if run==CONDITIONAL:
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL):
+        if run==ENVELOPE:
+            with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
+                assert f["names"].tolist()==names
+                rule=f["rules"][-1]
+            outcome["activation"].extend(activation(n,y,nominated,frames,arms,rule))
+            outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
 
 
 if __name__=="__main__":
-    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,("r134",):CONDITIONAL}
+    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
+           ("r134",):CONDITIONAL,("r135",):ENVELOPE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
