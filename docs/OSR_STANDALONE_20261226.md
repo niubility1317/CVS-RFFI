@@ -2104,4 +2104,12 @@ enrollment_selection_verifier.Bank 版本 osr-offline-enrollment-selection-v1。
 
 choice_verifier.Bank 版本 osr-selection-choice-v1，研究主版 review_direct_soft。登记接口沿用 R174。初始六台 proposals=None，后续扩库先让上一期冻结分类器为本批已获准登记的支持提名。按期执行 bind_support(ref) 后调用 register(K, names, ids, space=..., proposals=...)，仅传入顺序吻合的旧名索引。先计算更新前的预测误差，再更新参数和曲率。不得用只读查询更新，或用本期扩库后的新名替代登记前提名。
 
-按版本和注册期绑定相应的支持视图并调用 aligned_choice.load(file, ref)，再用 aligned_choice.verify(bank, ref, feature, fields, name, space=...) 核验冻结分类器提名，保持身份不变。当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。附加文件共 22888 字节。前端替换后按获准支持重建，禁止跨版本拼接。默认仍为 locked_clipped。
+按版本和注册期绑定相应的支持视图并调用 aligned_choice.load(file, ref)，再用 aligned_choice.verify(bank, ref, feature, fields, name, space=...) 核验冻结分类器提名，保持身份不变。当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。PAGR 末轮附加文件为 22888 字节，两侧四期八个附加文件合计 115080 字节。前端替换后按获准支持重建，禁止跨版本拼接。默认仍为 locked_clipped。
+
+## R176　留出待验身份的参考分布
+
+[核心](../experiments/osr/excluded_verifier.py) · [登记前提名](../experiments/osr/r88_enrollment.py) · [联测入口](../experiments/osr/aligned_excluded.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r176/report.md)
+
+excluded_verifier.Bank 版本 osr-excluded-claim-v1，研究主版 review_direct_out。接口沿用 R175。扩库前取上一期冻结 R88 对本批登记支持的旧名索引，初始六台 proposals=None。按期 bind_support(ref)，再 register(K, names, ids, space=..., proposals=...)。使用已获准的登记支持离线估计双变量与单变量的参考均值。每个待验身份都从本包的参考集合移除，固定选择模型与全库标定量仍来自合法登记支持。
+
+单包入口为 aligned_excluded.load(file, ref) 和 aligned_excluded.verify(bank, ref, feature, fields, name, space=...)。PAGR 用 R160 同期状态与 state-{n}.npz，DURA 用 R159/R127 同期状态与 dura-state-{n}.npz，禁止跨版本复用。末轮 PAGR 附加文件 22976 字节，两侧四期附加文件合计 115496 字节。已验证八套加载和 64 个单包结果。前端更新后按同一规则从合法支持重建，部署默认保持 locked_clipped。
