@@ -1382,3 +1382,24 @@ def add_fields(model, names, ids, features, raw, restored, new_parent, new_rules
 ```
 
 单条 raw 和 restored 均为 (1,2,256)，feature 为同一记录的 R127 描述符 (161,320)。登记时新增 m 台设备、每台 5 条，features 为 (m,5,161,320)，两路信号均按同一设备顺序排成 (5m,2,256)，ids 按相同顺序给出。只保存对应前缀的登记支持、双路频谱和规则。末轮两文件共 27190810 字节。
+
+## R133　独立 OSR 的三段时间差分
+
+[运行与结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r133/report.md) · [新版本](../experiments/osr/aligned_bands.py)。保持冻结的 R127 观测描述符、DURA 和 R88 提名。R133 与 R132 的规则文件各自独立，按版本和登记前缀加载。R133 仍为研发版本。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_bands import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rule_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r133" / "osr"
+
+def load_contrast(n):
+    return Bank.load(rule_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_contrast(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+使用与 R132 相同的 add_fields 入口追加每台 5 条合法支持。单包部署只执行当前候选从登记时起各次已冻结的正交差分验证，20 组等数邻频仅为并行实验对照。末轮拒识状态共 27192202 字节。上游模型发生改变时，按新特征空间重新登记和独立验证。

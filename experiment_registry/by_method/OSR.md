@@ -144,3 +144,4 @@
 |R130 在 PAMF 双路特征上按单条恢复差估计不确定性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r130/report.md)|
 |R131 模板普遍偏差与设备对有向混淆 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r131/report.md)|
 |R132 单条观测三段频谱复投影 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r132/report.md)|
+|R133 拒识器等数邻频对照与正交时间差分 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r133/report.md)|
