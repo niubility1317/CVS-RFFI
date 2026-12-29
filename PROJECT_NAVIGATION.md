@@ -60,3 +60,5 @@
 2026 年 12 月 29 日 N607 近期实验的训练缓存、断点和探索权重清理见[处理范围与逐文件记录](docs/project_governance/20261229_n607/REPORT.md)。
 
 2026 年 12 月 29 日 N607 年度排查、指定对比版本及 819 个保留候选见[处理明细](docs/project_governance/20261229_year/REPORT.md)。
+
+2026 年 12 月 29 日全年清理确认清单及发布目录补扫见[年度清单](docs/project_governance/20261229_annual_review/REPORT.md)。
