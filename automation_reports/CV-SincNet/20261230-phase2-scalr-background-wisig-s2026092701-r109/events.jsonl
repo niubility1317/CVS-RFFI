@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:32:22+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:32:33+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:32:58+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1596249，进程 1596367、1596447、1596605 分别使用物理 GPU 2、3、4，注册时各约 388 MiB。三行启动命令、工作目录与 GPU 均已核对，真实权重 PGT2_SMOKE_PASS 后注册日志继续增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:33:35+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:33:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 564 行闭集身份与 188 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:34:08+00:00", "status": "ANALYZED", "note": "VERIFIED。R109 双路通过两个 P0 单元。末轮累计新增 79.21%，原六类 86.72%，H 为 82.75%，旧类损失 2.82 个百分点。与 R88 直通相比，新增提高 2.53 个百分点，H 提高 1.89 个百分点，净多认对 1,015 条。满足独立扩展条件。", "evidence": ["report.md"], "row_id": null}
