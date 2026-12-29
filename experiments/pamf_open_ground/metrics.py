@@ -41,6 +41,10 @@ def evaluate(z,tau,held,*,held_rx=False):
         raise ValueError("Incorrect pair")
     tx = np.arange(6)
     by_pair = []
+    capture_competitors = bool(held) and held_rx
+    if capture_competitors:
+        counts = np.zeros((2,6),dtype=np.int64)
+        probes = 0
     domain = np.zeros((len(z),6,4))
     for d,e,s in paired_scores(z,held_rx=held_rx):
         true = s[tx,:,tx]
@@ -65,6 +69,13 @@ def evaluate(z,tau,held,*,held_rx=False):
             first = gap[u]>0
             rival_fail = du<=0
             known_fail = (du>0)&(~first)
+            if capture_competitors:
+                # Identity of the strongest known competitor, conditioned on having
+                # beaten the other unseen TX. An exact tie selects the smaller index.
+                who = a[m[u].argmax(-1)]
+                for j in range(2):
+                    counts[j] += np.bincount(who[j][known_fail[j]],minlength=6)
+                probes += true.shape[1]
             below = first&(true[u]<tau)
             overlap = first&(other[u]>=tau)
             by_pair[i].append([unique[u].mean(), (true[u]>=tau).mean(), (other[u]<tau).mean(),
@@ -75,6 +86,9 @@ def evaluate(z,tau,held,*,held_rx=False):
     keys = 'S own95 reject5 pair_id gap10 auc oscr ccr10 closed4 C R A loss rival_fail known_fail below overlap'.split()
     result = np.mean(by_pair,axis=1)
     score = dict(zip(keys,result.mean(0).tolist()))
+    if capture_competitors:
+        score['known_competitors']={str(i):dict(probes=probes,counts=row.tolist())
+                                    for i,row in zip(held,counts)}
     idx = list(held) if held else list(range(6))
     if held_rx:
         domain = domain[12:]

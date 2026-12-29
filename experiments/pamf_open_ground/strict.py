@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap
+from . import virtual, gap, competition
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -66,7 +66,8 @@ def evaluation_features(reader,batch):
 
 
 def fit(reader,x,mode,row):
-    family = mode if mode in virtual.FAMILY else None
+    compete = mode if mode in competition.MODES else None
+    family = 'kinrand' if compete else mode if mode in virtual.FAMILY else None
     if family:
         mode = 'detce'
     dual = mode if mode in gap.DUAL else None
@@ -87,6 +88,7 @@ def fit(reader,x,mode,row):
         aux = torch.zeros(2,device=x.device)
         alignment = torch.zeros(4,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
+        competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
         for d,e,i,j in plan(epoch):
             a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
@@ -107,7 +109,10 @@ def fit(reader,x,mode,row):
             if inference_geometry:
                 if dual:
                     training_batch = combined
-                actual = evaluation_features(reader,inputs)
+                if compete:
+                    actual,sig = competition.capture(reader,inputs,evaluation_features)
+                else:
+                    actual = evaluation_features(reader,inputs)
                 with torch.no_grad():
                     arm = 'crossband' if bank is not None else 'realband'
                     _,first = gap.penalty(z,combined[len(batch):] if bank is not None else None,arm)
@@ -132,6 +137,10 @@ def fit(reader,x,mode,row):
                 alignment += summary
             elif bank is not None and mode!='mix':
                 loss = loss+.25*aux_loss
+            if compete:
+                penalty,logs=competition.objective(actual,sig,len(batch),compete)
+                loss = loss+.125*penalty
+                competition_stats += logs
             loss.backward()
             torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
             opt.step()
@@ -147,6 +156,9 @@ def fit(reader,x,mode,row):
                                          (paired_stats/36).tolist())))
             history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
                                virtual_records=0,virtual_accuracy=None,virtual_loss=None)
+        if compete:
+            history[-1].update(dict(zip(('ratio_native','ratio_sig','wins_native','wins_sig'),
+                                        (competition_stats/36).tolist())))
         if mode in gap.MODES:
             history[-1].update(dict(zip(('extra','genuine','impostor','unique'),(alignment/36).tolist())))
             history[-1].update(virtual_records=0,virtual_accuracy=None,virtual_loss=None)
@@ -198,7 +210,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

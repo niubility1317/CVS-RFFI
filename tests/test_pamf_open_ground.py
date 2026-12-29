@@ -287,3 +287,32 @@ def test_hardware_family_shared_deviation_is_paired_per_proxy():
     torch.testing.assert_close(rand.delta,Bank(x,'random').delta)
     torch.testing.assert_close(kp.delta-kr.delta,phys.delta-rand.delta)
     assert torch.equal(kr.residual,phys.residual)
+
+
+def test_cross_domain_competition_stopped_only_at_real_centers():
+    from experiments.pamf_open_ground.competition import compare,objective
+    torch.manual_seed(2834)
+    a=torch.randn(112,160,requires_grad=True)
+    b=torch.randn(112,336,requires_grad=True)
+    loss,_=compare(a,88)
+    stopped,_=compare(a,88,True)
+    torch.testing.assert_close(loss,stopped)
+    g=torch.autograd.grad(loss,a)[0]
+    h=torch.autograd.grad(stopped,a)[0]
+    assert g[:88].norm()>0 and h[:88].norm()==0
+    torch.testing.assert_close(g[88:],h[88:])
+    joint,_=objective(a,b,88,'jointgap')
+    va,vb=torch.autograd.grad(joint,(a,b))
+    assert va.norm()>0 and vb.norm()>0 and torch.isfinite(vb).all()
+    with pytest.raises(ValueError):
+        compare(a,87)
+
+
+def test_counts_known_interference_only_after_beating_other_unseen():
+    z=np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,10,6)).copy()
+    z[12:,2,5:]=np.eye(6)[5]+.2*np.eye(6)[2]
+    z[12:,3,5:]=np.eye(6)[2]
+    r=metrics.evaluate(z,.8,(2,3),held_rx=True)
+    c=r['known_competitors']
+    assert c['2']['counts']==[0,0,0,0,0,120] and sum(c['3']['counts'])==0
+    assert c['2']['probes']==120 and r['known_fail']==.5 and r['rival_fail']==.5

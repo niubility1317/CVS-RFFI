@@ -52,7 +52,8 @@ def main():
     subspaces = Path(sys.argv[1]).name=='pamf_transfer_11.json'
     centered = subspaces or Path(sys.argv[1]).name=='pamf_transfer_06.json'
     dual = Path(sys.argv[1]).name=='pamf_transfer_10.json'
-    kin = Path(sys.argv[1]).name=='pamf_transfer_12.json'
+    compete = Path(sys.argv[1]).name=='pamf_transfer_13.json'
+    kin = compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
@@ -78,6 +79,10 @@ def main():
         if kin:
             expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('anonrand','kinphys','kinrand')]
             require(cfg['parent_fraction']==.75,'Wrong relative family offset')
+        if compete:
+            expected = [m+'_'+f for f in ('hold01','hold23','hold45')
+                        for m in ('outrank','stopped','sigonly','jointgap')]
+            require((cfg['competition_weight'],cfg['proxy'])==(.125,'kinrand'),'Wrong proxy penalty')
         if dual:
             expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('blend','late','early','bridge')]
         require(cfg['geometry_forward']==('paired_train_eval' if dual else 'eval_with_grad'),'Wrong geometry route')
