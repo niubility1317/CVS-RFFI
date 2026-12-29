@@ -1807,3 +1807,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 PAGR 的 R215 末轮 157 条正确提名被拒，其中 57 条有更早的同名拒绝。即使保住余下全部正确提名，57 也超过允许的 24 条。另一个约束是 1248 条已知中只有 842 条 R88 正确提名，C 达到 90% 至少还得放行 282 条错名。后续把同名再次接收区分为救回正确、放行错名和误收未知，分开检验。四期 AUROC 和分解见交互页。只读已评分数据，无新增预测或选模。
 
 复算时在 N607 项目根将程序通过标准输入交给评分环境执行 `python -B - extract`，保存汇总 JSON。在本机运行 `python tools/osr_temporal_ceiling.py solve summary.json`。单景按场景内出现的设备等权，另算总体与六景联合的整数可行域。
+
+## R217　用相同支持的删减判断分数上升是否稳定
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/compare.html) · [同名重开分解](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/results/revision_decisions.csv)
+
+主版只释放超过五次成组删除敏感度的上升部分。PAGR 末轮比 R215 多接对 5 条，误收未知增加 2 条，DURA 分别为 3、4 条。按实际分母两端的 A 改善均小于 R 下降。早期被同名拒绝的正确提名分别救回 4/57、3/142。固定未知同名新增误收比每期立即更新从 42、51 次降为 4、4 次，但相对 R215 三期前拒后认合计各少 14 次。
+
+PAGR 四期 AUROC 为 83.56%、79.61%、75.98%、75.02%，DURA 为 80.27%、76.36%、73.32%、75.84%。P0、P1 未过。

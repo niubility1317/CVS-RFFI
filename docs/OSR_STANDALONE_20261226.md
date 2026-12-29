@@ -2375,3 +2375,9 @@ joint_history_verifier.Bank，版本 osr-joint-enrollment-history-c8-v1。保存
 [实现](../experiments/osr/entry_cohort_verifier.py) · [联测入口](../experiments/osr/aligned_entry_cohort.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/report.md)
 
 entry_cohort_verifier.Bank，版本 osr-entry-control-c8-v1。保持 R200 encode 和 locked_clipped 输入。verify(observation, name, margin, space=space, method="conditional") 对新名按登记批次计算留出一台其他设备时的平均预测，旧库分数仅作协变量。首次六台该项为零。四期附加状态合计 6092564 字节，未替换默认。
+
+## R217　登记分数的配对敏感度
+
+[实现](../experiments/osr/paired_revision_verifier.py) · [联测入口](../experiments/osr/aligned_paired_revision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/report.md)
+
+paired_revision_verifier.Bank，版本 osr-paired-revision-c8-v1。复用 R215 登记支持与分类系数。verify(observation, name, margin, space=space, method="stable") 以各期删去同序号支持后的分差估计敏感度，允许超过敏感度的证据上升解除部分历史否决。主版允许同名重开，返回的接收名字保持输入提名。四期附加状态共 6092596 字节，未替换默认。
