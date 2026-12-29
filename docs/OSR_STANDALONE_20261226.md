@@ -2511,3 +2511,9 @@ angular_member_verifier.Bank，版本 osr-angular-membership-c8-v1。每个登�
 [实现](../experiments/osr/prequential_mix_verifier.py) · [联测入口](../experiments/osr/aligned_prequential_mix.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md)
 
 prequential_mix_verifier.Bank，版本 osr-prequential-experts-c8-v1。按已批准批次在上一期模型评估新设备，另做匹配的嵌套留槽来更新五个权重。主规则 balanced 固定使用首次登记时的预测。末轮附加文件 2683490 字节。
+
+## R233　同机协方差与类均值协方差分开估计
+
+[实现](../experiments/osr/two_scatter_verifier.py) · [联测入口](../experiments/osr/aligned_two_scatter.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/report.md)
+
+two_scatter_verifier.Bank，版本 osr-two-scatter-predictive-c8-v1。先按八组真实宽度去补零，以 OAS 分开估计类内和均值协方差。主规则 full 比较条件高斯和库外边际。末轮附加文件 2683502 字节。

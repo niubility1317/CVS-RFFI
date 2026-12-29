@@ -244,3 +244,4 @@
 |R230　单包 PAGR、PAMF、R88 与拒识完整联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/report.md)|
 |R231　在球面上直接学习库内判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/report.md)|
 |R232　先预报新设备再更新成员权重 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md)|
+|R233　分离同机噪声与设备均值的协方差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/report.md)|

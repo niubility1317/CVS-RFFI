@@ -1923,3 +1923,9 @@ R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R2
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/compare.html) · [到达前预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/results/premix_training.csv) · [逐包增减](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/results/renewal_changes.csv)
 
 主版 PAGR 四期 AUROC 为 83.24%、80.30%、76.69%、75.55%，历史 DURA 为 80.86%、77.83%、74.34%、76.61%。末轮较 R215 两端正确接收总数持平，未知误收减少 5、7 条。全程合格数从 216、202 提高到 224、207，固定新增误收从 119、69 降至 109、55 次。与等权的 AUROC 差约 0.06 个百分点，区间包含零。初始六台有正确损失，保留为研究对照。
+
+## R233　同机协方差与类均值协方差分开估计
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/compare.html) · [谱与留出](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/results/twosc_training.csv)
+
+主版 PAGR 四期 AUROC 为 83.57%、79.13%、75.76%、74.65%，历史 DURA 为 79.49%、75.58%、72.60%、74.32%。末轮 2144 个有效坐标中，支持张成 129 维。纳入其余 2015 维后，独立项 AUROC 从 59.47% 降到 53.32%。末轮正确接收与拒识总数虽提高，全程合格数下降。
