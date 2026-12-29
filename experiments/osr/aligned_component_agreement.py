@@ -96,7 +96,7 @@ def run(path,config,*,algorithm=core,verifier="aligned_component_agreement",arms
             before=stages[-1][0]
             _,_,_,support=separate(iq)
             old_scores,trial=observe(api,before.proposer,support)
-            if verifier=="aligned_group_risk":
+            if verifier in ("aligned_group_risk","aligned_group_transport"):
                 old_winner=api._decisions(old_scores,before.names)[0]
                 obs=algorithm.arrival(trial,old_winner)
             else:
