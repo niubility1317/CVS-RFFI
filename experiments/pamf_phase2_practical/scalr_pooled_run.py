@@ -14,6 +14,7 @@ from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .milkr.scalr_view_contrast import EXTRA,OneShot
 from .milkr.scalr_head_response import RESPONSE,HeadResponse
+from .milkr.scalr_phase_precision import PRECISION,PhasePrecision
 from .scalr_shared_run import context
 from .scalr_transfer_run import fit_r42
 from . import scalr_dual as dual
@@ -31,6 +32,7 @@ PANELS = {
 SINGLE={
     'view_contrast':(OneShot,EXTRA,'view_metric','view_direct'),
     'head_response':(HeadResponse,RESPONSE,'response','response_direct'),
+    'phase_precision':(PhasePrecision,PRECISION,'precision','precision_direct'),
 }
 
 
@@ -263,7 +265,9 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify,native_queue=cfg['solver'] in SINGLE)
+        live=cfg['solver']=='phase_precision'
+        launch(args.config,module=MODULE,verify_rows=verify,live_queue=live,
+               native_queue=cfg['solver'] in SINGLE and not live)
     elif args.op=='predict':
         require(0<=args.index<len(cfg['units']) and args.path=='BUDGET','Unknown row')
         predict(cfg,rt,root,cfg['units'][args.index])
