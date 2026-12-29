@@ -136,7 +136,7 @@ def choices(seq,features,fields):
         yield n,history,z,perf_counter()-tic
 
 
-def frontend(c,rt,*,include_views=False,raw_adapter=None):
+def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False):
     from experiments.pamf_phase2_practical.scalr_pilot import _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import head_columns
     reader,bridge,_=_freeze(c,rt)
@@ -148,12 +148,27 @@ def frontend(c,rt,*,include_views=False,raw_adapter=None):
     def extract(iq):
         rec=restore(net,iq,c["batch"])
         return parent.extract(iq,rec,encode),paired(iq,rec)
+    def joint(iq):
+        # Preserve the native C8 output before the comparison tensor casts to float32.
+        from .gallery import views
+        native=[]
+        def capture(x,restored):
+            mapped,f,extra=encode(x,restored)
+            if not restored:
+                native.append(views(f,f)[:,:8].reshape(len(x),-1))
+            return mapped,f,extra
+        rec=restore(net,iq,c["batch"])
+        features=parent.extract(iq,rec,capture)
+        require(len(native)==1,"Expected exactly one raw feature pass")
+        return features,paired(iq,rec),np.column_stack((native[0],iq.reshape(len(iq),512)))
     probe=np.random.default_rng(90).normal(size=(2,2,256)).astype("f")
     rec=restore(net,probe,2)
     require(np.allclose(rec[:1],restore(net,probe[:1],1),atol=.001,rtol=.001),"Cross-packet coupling")
     feature,fields=extract(probe)
     require(np.isfinite(feature).all() and np.isfinite(fields).all(),"Invalid PAGR pair")
     print("PAGR_E_SMOKE_PASS",E_RUN,559019,flush=True)
+    if share_raw and raw_adapter is None:
+        return joint,probe[:1]
     if raw_adapter is not None:
         def observations(iq):
             return raw_adapter(reader,iq,"cuda:0",c["batch"])
@@ -162,6 +177,8 @@ def frontend(c,rt,*,include_views=False,raw_adapter=None):
         ratio=np.linalg.norm(single-batch[:1])/max(float(np.linalg.norm(single)),1.e-9)
         require(np.isfinite(batch).all() and ratio<.002,"Unstable single-packet readout")
         print("FROZEN_READER_SMOKE_PASS",float(ratio),flush=True)
+        if share_raw:
+            return extract,probe[:1],observations,joint
         return extract,probe[:1],observations
     if include_views:
         from .gallery import views

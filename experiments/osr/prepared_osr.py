@@ -111,6 +111,21 @@ class Prepared:
             rescue=paired.prev.scores(signal,z,model.extra)[:,:,paired.prev.DELETIONS.index("clipped")]
             yield i,z,claim+np.tanh(.5*t),np.tanh(.5*rescue)
 
+    def locked_scores(self,features,fields,*,space):
+        """All candidates of the locked rule with the same prefix minimum as verify()."""
+        require(space==self.space and self.arm==LOCKED and tuple(self.ref.names)==self.names
+                and tuple(self.ref.ids)==self.ids and features.shape==(len(fields),paired.parent.DEPTH,320)
+                and np.isfinite(features).all(),"Wrong locked state or feature coordinates")
+        last=None
+        for _,_,claim,rescue in self._frames(features,fields,0):
+            margins=np.maximum(claim,rescue)
+            if last is not None:
+                old=last.shape[1]
+                margins[:,:old]=np.minimum(last,margins[:,:old])
+            last=margins
+        require(last is not None and np.isfinite(last).all(),"Missing or nonfinite locked scores")
+        return last
+
     def all_scores(self,features,fields,*,space):
         """Blind scores for all names on a fixed prefix. No cross-probe statistics."""
         require(space==self.space and self.arm==TRANSIENT and tuple(self.ref.names)==self.names
