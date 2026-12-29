@@ -30,3 +30,7 @@
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r19|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-calibration-wisig-m18-r19/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r22|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-logits-wisig-m18-r22/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r21|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-prefix-wisig-m15-r21/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r26|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-dispersion-wisig-m18-r26/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r24|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-extrapolate-wisig-m18-r24/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r23|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-odds-wisig-m18-r23/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r25|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-relations-wisig-m18-r25/report.md)|

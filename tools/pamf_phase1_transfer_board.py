@@ -26,7 +26,11 @@ RUNS = [
     "20261229-phase1-pamf-calibration-wisig-m18-r19",
     "20261229-phase1-pamf-anchor-wisig-m15-r20",
     "20261229-phase1-pamf-prefix-wisig-m15-r21",
-    "20261229-phase1-pamf-logits-wisig-m18-r22"
+    "20261229-phase1-pamf-logits-wisig-m18-r22",
+    "20261229-phase1-pamf-odds-wisig-m18-r23",
+    "20261229-phase1-pamf-extrapolate-wisig-m18-r24",
+    "20261229-phase1-pamf-relations-wisig-m18-r25",
+    "20261229-phase1-pamf-dispersion-wisig-m18-r26"
 ]
 FIELDS = 'S own95 reject5 top1_all pair_id auc oscr ccr10 C R A loss'.split()
 
@@ -103,7 +107,7 @@ def heads():
                 mode,fold=r['row'].split('_')
                 scope='strict' if r['rx']=='rx8' else 'seen'
                 keys='auc oscr ccr10 A R loss unknown_p95 known_correct_p95'.split()
-                vals=[round(float(r[k])*100,7) for k in keys]
+                vals=[round(float(r[k])*100,7) for k in keys]+[round(float(r['reject95'])*100,7) if r.get('reject95') else None]
                 table.append([scope,r['scene'],fold,mode,r['score'],*vals])
     return table
 
@@ -139,18 +143,20 @@ td:nth-child(2){text-align:left;font-weight:bold}td:nth-child(3){font-weight:bol
 <select aria-label="验证范围" id="scope"><option value="strict">从零留出两台 TX 与 RX8</option><option value="seen">从零留两台 TX · 已见 RX</option><option value="branch">只在新增分支留两台 TX</option><option value="full">六台全部训练 · 代理未知</option></select>
 <select aria-label="场景" id="scene"><option value="clean">地面 clean</option><option value="practical_high">高仰角郊区</option><option value="practical_mid">中仰角郊区</option><option value="practical_low_suburban">低仰角郊区</option><option value="practical_high_urban">高仰角城区</option><option value="practical_mid_urban">中仰角城区</option><option value="practical_low_urban">低仰角城区</option></select>
 <select aria-label="留出对" id="fold"><option value="all">三折等权</option><option value="hold01">01 · 14-10 与 14-7</option><option value="hold23">23 · 20-15 与 20-19</option><option value="hold45">45 · 6-15 与 8-20</option></select>
-<select aria-label="展示版本" id="filter"><option value="core">仅主干原生表征</option><option value="sub">分支与分类子空间</option><option value="kin">亲缘与物理方向</option><option value="competition">已知设备抢占</option><option value="phase">相位校正与配对</option><option value="family">代理家族组批</option><option value="refs">接收机与参考分配</option><option value="bound">训练边界</option><option value="cal">五条参考与标定</option><option value="prefix">共享前十轮</option><option value="head">原头无参考置信度</option><option value="all">全部版本</option></select>
+<select aria-label="展示版本" id="filter"><option value="core">仅主干原生表征</option><option value="sub">分支与分类子空间</option><option value="kin">亲缘与物理方向</option><option value="competition">已知设备抢占</option><option value="phase">相位校正与配对</option><option value="family">代理家族组批</option><option value="refs">接收机与参考分配</option><option value="bound">训练边界</option><option value="cal">五条参考与标定</option><option value="prefix">共享前十轮</option><option value="head">原头无参考置信度</option><option value="odds">置信保护</option><option value="shifts">训练域外推</option><option value="layers">SIG 与 PA 关系</option><option value="variance">方差分解与融合</option><option value="all">全部版本</option></select>
 <select aria-label="排序方式" id="sort"><option value="0">按 S 排序</option><option value="3">按六选一排序</option><option value="4">按双机辨识排序</option><option value="5">按 AUROC 排序</option><option value="6">按 OSCR 排序</option></select></div>
 <p class="note" id="scopeNote"></p></section>
 <section><h2 id="title"></h2><div id="bar"></div><div id="legend"></div>
 <p class="note" style="margin-top:12px">选择下方任一行，查看该版本的四种互斥结果。只有绿色部分计入 S。</p>
 <div id="failure"><h2>按相似度排序拆解失败原因</h2><div id="failBar"></div><div id="failLegend"></div>
 <p class="note">各项按全部留出探针计。先比较两台新设备，再看是否被已知设备追平或超过。本机独占第一时，才按阈值拆分。从 R11 起提供此项诊断，部分早期主干使用 R11 的同折复算值。</p></div></section>
+<section id="pairedReadout" hidden><div class="eyebrow">同一模型 · 相同物理探针</div><h2 id="pairedTitle"></h2><div class="scroll"><table><thead><tr><th>表征</th><th>每条字节</th><th>S</th><th>六选一</th><th>双机辨识</th><th>OSCR</th><th>正确损失</th><th>已知抢占</th></tr></thead><tbody id="pairedRows"></tbody></table></div>
+<p class="note">向量按 FP32 存储。末行是相对原生向量的变化，除存储外均为百分点。已知抢占和正确损失降低为好。</p></section>
 <section id="nativePanel" hidden>
 <div class="eyebrow">原分类头 · 无需任何参考记录</div>
 <h2 id="noTitle"></h2><p id="noRates"></p>
-<div class="scroll"><table><thead><tr><th>分数</th><th>AUROC</th><th>OSCR</th><th>CCR@10%</th><th>正确接收</th><th>未知排除</th><th>正确损失</th></tr></thead><tbody id="noRows"></tbody></table></div>
-<p class="note" style="margin-top:10px">每个单元使用全部记录，训练折中正确分类样本的第 5 百分位固定阈值。高置信指最大类别概率达到 0.95。正确损失为百分点，其余为百分比。原分类头输出对同一主干的各参考方案共享。</p></section>
+<div class="scroll"><table><thead><tr><th>分数</th><th>AUROC</th><th>OSCR</th><th>CCR@10%</th><th>正确接收</th><th>未知排除</th><th>正确损失</th><th>R@95corr</th></tr></thead><tbody id="noRows"></tbody></table></div>
+<p class="note" style="margin-top:10px">每个单元使用全部记录，训练折中正确分类样本的第 5 百分位固定阈值。高置信指最大类别概率达到 0.95。正确损失为百分点，其余为百分比。原分类头输出对同一主干的各参考方案共享。R@95corr 是保留至少 95% 原本正确的已知记录时的陌生排除率，从 R23 起记录，只用于诊断。</p></section>
 <section id="stability" hidden><h2>换一组参考，能成功几次？</h2>
 <p id="probeCounts"></p><div class="scroll"><div id="histogram" style="min-width:430px;display:grid;grid-template-columns:repeat(9,1fr);gap:8px;text-align:center;color:#23425d;font-size:14px"></div></div>
 <p class="note" style="margin-top:10px">横轴为唯一匹配成功次数，柱上为探针条数。每条物理探针只统计一次。<span id="referenceType"></span></p></section>
@@ -158,7 +164,9 @@ td:nth-child(2){text-align:left;font-weight:bold}td:nth-child(3){font-weight:bol
 <p class="note">损失用百分点，其余为百分比。横线表示该批未记录该项。跨批排序仅作源域开发比较。不同条件的百分数分开解读。</p>
 <details><summary>怎样阅读版本名与统计口径</summary>
 <p>ce 为四类交叉熵，pair 加跨域配对。noise 加噪，phase 随机相位，both 同时使用两者。斜杠后面是同一主干的特征处理。native 为原向量，contract 为秩 16 收缩，center 为减训练均值，rx 为压低训练域变化方向，learned 为中心化后再学习收缩，末尾 v 表示训练时加入球面中点。physics 使用物理差分方向，random 用同强度随机方向。crossce、detce 和 bridge 分别用训练态、推理态和跨状态的真实与虚拟联合匹配。kinphys、kinrand 在物理或随机代理上加训练设备共有特征，anonrand 为对应无亲缘对照。R09 报告中主比较文字已勘误，按探索性结果阅读。R01 至 R03 的同名独立版本见各批报告。</p>
-<p>R13 约束已知竞争，R14 校正相位，R15 的 dual 系列要同时运行两个主干，原头闭集沿用原始分支。R16 仅在训练时增加校正视图。R17 调整代理家族组合和频点强度。R18 中 realrx、proxyrx、jointrx、laterx 分别指真实、代理、两者和后半程同时混合接收机。mixed 使用同一原生向量，改变 5 条参考的域分配，仅在 RX8 诊断。kinrand / mixed 是 R18 对 R12 冻结预测的补评分。R12、R17 起各批的 RX8 记录另有逐探针直方图。</p><p>R19 比较动态分位，R20 固定第十轮边界。three_old、three、three_guard 分别用三接收机参考配单域、三接收机和带训练损失保护的阈值。mixed、mixed_cal、mixed_guard 用四接收机参考配同样三种阈值。R21 和 R22 同折前十轮共享训练状态。R22 的 headbase、headneg 是原训练与附加代理竞争的对照，flat 和 peak 分别加入均匀目标或分数排序，joint 还叠加代理竞争。</p>
+<p>R13 约束已知竞争，R14 校正相位，R15 的 dual 系列要同时运行两个主干，原头闭集沿用原始分支。R16 仅在训练时增加校正视图。R17 调整代理家族组合和频点强度。R18 中 realrx、proxyrx、jointrx、laterx 分别指真实、代理、两者和后半程同时混合接收机。mixed 使用同一原生向量，改变 5 条参考的域分配，仅在 RX8 诊断。kinrand / mixed 是 R18 对 R12 冻结预测的补评分。R12、R17 起各批的 RX8 记录另有逐探针直方图。</p><p>R19 比较动态分位，R20 固定第十轮边界。three_old、three、three_guard 分别用三接收机参考配单域、三接收机和带训练损失保护的阈值。mixed、mixed_cal、mixed_guard 用四接收机参考配同样三种阈值。从 R21 起各批内部同折前十轮共享训练状态。R22 的 headbase、headneg 是原训练与附加代理竞争的对照，flat 和 peak 分别加入均匀目标或分数排序，joint 还叠加代理竞争。</p>
+<p>R23 的 real、cap、flat 分别为已知正确置信保护、代理高置信限幅、代理均匀目标。R24 比较用训练域共有或本机特征偏移构造的较难样本。R25 以 SIG 与 PA 跨域相似度约束最终向量。R26 分别在原生、SIG、PA 分支上压低同一 TX 的相对漂移。</p>
+<p>带 _mix 后缀的行都是在同一模型的原生特征外拼接分支。sig_mix、pa_mix 仅加对应分支，duo_mix 用方差迹校正三个分支的权重，unit_mix 使用固定比例。within_mix 按同机方差的倒数加权，stable_mix 再乘以设备间方差的占比。各版阈值都来自本折有标签训练记录。</p>
 <p>S、六选一和双机辨识针对临时留出的设备。AUROC、OSCR、CCR 和工作点针对另外四台与留出两台的区分，CCR 的未知误收上限为 10%。原头闭集只统计原分类头的已知类。每个范围按接收机、日期有序对等权。不同随机变量与域条件下的数值不可相互代用。</p></details></section>
 <footer>仅使用 Phase1 源域数据，单种子。以下报告包含同一行的配置、实施记录、负结果和逐设备数据。
 <div class="links" id="links"></div></footer></main>
@@ -180,8 +188,10 @@ function paint(){
   if(!compact && filter==='sub' && !(run===11||['ce / native','detce / native','bridge / native'].includes(name)))continue;
   if(!compact && filter==='kin' && !['detce / native','kinphys / native','kinrand / native','anonrand / native'].includes(name))continue;
   const study={competition:[13],phase:[14,15,16],family:[17],refs:[18],bound:[19,20],prefix:[21]};
+  const detail={odds:23,shifts:24,layers:25,variance:26};
+  if(!compact && detail[filter] && !(run===detail[filter] && (name.endsWith(' / native')||name.endsWith('_mix'))))continue;
   if(!compact && filter==='head' && !(run>=22 && name.endsWith(' / native')))continue;
-  if(!compact && filter==='cal' && !(name==='kinrand / native'||name==='kinrand / mixed'||(run>=19&&!name.includes('contract'))))continue;
+  if(!compact && filter==='cal' && !(name==='kinrand / native'||name==='kinrand / mixed'||(run>=19&&!name.includes('contract')&&!name.endsWith('_mix'))))continue;
   if(!compact && study[filter] && name!=='kinrand / native' &&
      !(study[filter].includes(run) && (name.endsWith(' / native')||run===15||(filter==='refs' && name.endsWith(' / mixed')))))continue;
   if(!groups.has(name))groups.set(name,{name,run,vs:[],freq:[]});
@@ -196,17 +206,25 @@ function paint(){
  Array.from($('body').children).forEach((e,i)=>e.onclick=()=>{chosen=data[i].name;paint()});
  const current=data.find(t=>t.name===chosen), picked=current.vals;
  const mode=chosen.split(' / ')[0];
+ const feature=chosen.split(' / ')[1], raw=data.find(q=>q.name===mode+' / native');
+ const widths={sig_mix:496,pa_mix:320,duo_mix:656,unit_mix:656,within_mix:656,stable_mix:656};
+ $('pairedReadout').hidden=!widths[feature]||!raw;
+ if(!$('pairedReadout').hidden){
+  $('pairedTitle').textContent=mode+'　·　拼接分支后有什么变化？';
+  const row=(label,bytes,values)=>'<tr><td>'+label+'</td><td>'+bytes+'</td>'+[0,3,4,6,11,14].map(i=>'<td>'+values[i].toFixed(2)+'</td>').join('')+'</tr>';
+  $('pairedRows').innerHTML=row('原生',640,raw.vals)+row(feature,4*widths[feature],picked)+row('变化',4*widths[feature]-640,picked.map((v,i)=>v-raw.vals[i]));
+ }
  const relevant=noRef.filter(([scope,view,f,m])=>s===scope&&view===scene&&m===mode&&(fold==='all'||fold===f));
  $('nativePanel').hidden=relevant.length===0;
  if(relevant.length){
   const names={logit:'最大分类分数',margin:'前两名分差',msp:'最大概率'};
   const vals=Object.keys(names).map(key=>{
    const subset=relevant.filter(v=>v[4]===key);
-   return subset[0].slice(5).map((_,i)=>subset.reduce((a,r)=>a+r[i+5],0)/subset.length);
+   return subset[0].slice(5).map((_,i)=>subset.some(r=>r[i+5]==null)?null:subset.reduce((a,r)=>a+r[i+5],0)/subset.length);
   });
   $('noTitle').textContent=mode+'　·　无参考时怎样区分已知与陌生设备？';
   $('noRates').textContent='陌生设备高置信率 '+vals[0][6].toFixed(2)+'%　·　已知设备高置信且正确 '+vals[0][7].toFixed(2)+'%';
-  $('noRows').innerHTML=Object.values(names).map((label,i)=>'<tr><td>'+label+'</td>'+vals[i].slice(0,6).map(v=>'<td>'+v.toFixed(2)+'</td>').join('')+'</tr>').join('');
+  $('noRows').innerHTML=Object.values(names).map((label,i)=>'<tr><td>'+label+'</td>'+[...vals[i].slice(0,6),vals[i][8]].map(v=>'<td>'+(v==null?'—':v.toFixed(2))+'</td>').join('')+'</tr>').join('');
  }
  $('stability').hidden=current.freq.length===0;
  if(current.freq.length){

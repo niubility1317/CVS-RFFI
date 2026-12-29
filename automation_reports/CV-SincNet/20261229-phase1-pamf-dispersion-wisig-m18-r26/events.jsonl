@@ -1,0 +1,3 @@
+{"at": "2026-12-29T07:05:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T07:06:40+00:00", "status": "RUNNING", "note": "VERIFIED。63240 字节归档单次 SHA 一致，远端编译通过。控制器 838860，三个起始工作进程 PID 838904、838927、838951，GPU 3、4、7，实际命令、CWD 及显存匹配。16.7 秒内日志增至 2053 字节，共 12 条轮次记录。后续 15 个分支在相应同折 E10 轨迹保存后按剩余显存派发。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T07:11:00+00:00", "status": "ANALYZED", "note": "VERIFIED 18/18 行，126 份新预测均已独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}
