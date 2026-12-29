@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:45:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:45:23+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:45:50+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1847318，工作进程 1847394 和 1847469 使用物理 GPU 2 和 3，初查各 390 MiB。实际 PID、目录、命令、日志增长与真实无查询检查已核实。前两次新增登记均未取旧类支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:48:47+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 8 个阶段的固定预测，旧类目标支持数均为 0，新增为 0、25、50、100，无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:48:48+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 160 行 C0 盲预测评分及逐身份、保持、开销与同预算配对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:49:34+00:00", "status": "ANALYZED", "note": "VERIFIED。R134 在仅新类每类 5 条、原六类无目标支持的条件下把 26 类 H 从 R133 双路的 47.45% 提到 54.76%，高于等组对照 1.70 个百分点，高于同结构直通 4.67 个百分点。旧类比基础直通保护低 1.97 个百分点，超过 0.50 的允许降幅。按原计划停止扩验。", "evidence": ["report.md"], "row_id": null}
