@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%TITLE%% · PAGR 恢复与指纹保真</title>
+<style>
+:root{--ink:#142c3e;--muted:#506675;--paper:#f4f6f6;--line:#dce4e5;--green:#006958;--red:#a64422;--blue:#2c579a;--tint:#e3f3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{color:#f6fcff;background:#102c3d;padding:34px 0 28px;border-top:5px solid #58c6a9}
+main,header>div{width:min(1340px,94vw);margin:auto}main{padding:22px 0 56px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.1vw,39px);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.35}
+h2{font-size:21px;line-height:1.4}h3{font-size:16px}p{color:var(--muted)}header p{color:#c2d4df}
+.cap{font-size:12px;letter-spacing:.12em;font-weight:650;color:#80dec4}.small,small{color:var(--muted);font-size:13px}.up{color:var(--green)}.down{color:var(--red)}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.badge{border:1px solid #4e7285;padding:3px 13px;border-radius:20px;color:#cce6ed;font-size:13px}
+section{border:1px solid var(--line);background:white;border-radius:14px;margin-bottom:18px;padding:23px 25px}
+a{color:var(--blue);text-underline-offset:3px}a:hover{color:var(--green)}.tools{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0}
+label{font-weight:600;font-size:13px;color:var(--muted);flex:1;min-width:150px}label:first-child{flex:1.45}
+button,select{font:inherit;color:inherit;cursor:pointer}select{display:block;background:#fff;border:1px solid #a7bac1;border-radius:7px;padding:10px;font-size:15px;font-weight:500;color:var(--ink);width:100%;margin-top:4px}
+button{background:none;border:0;text-align:left;padding:0;color:var(--blue);font-weight:650}button:hover{text-decoration:underline}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #32a2d7;outline-offset:3px}
+.grid{display:grid;gap:13px;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 18px}
+.metric{padding:14px 17px 15px;border-radius:10px;background:#f2f6f7;min-width:0}.metric:first-child{background:var(--tint)}.metric b{display:block;font-size:clamp(21px,2.1vw,32px);font-weight:650;line-height:1.55}.metric small{display:block}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin:20px 0 0}.cols>*{min-width:0}
+.scroll{overflow:auto;max-width:100%;margin:13px 0 9px;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:separate;border-spacing:0;text-align:right;white-space:nowrap;font-size:13.5px;width:100%}th,td{padding:10px 12px;border-bottom:1px solid #e6edef}th{background:#ecf1f3;color:#3d5868;font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}th:first-child{background:#ecf1f3}
+tr:last-child td{border-bottom:0}tr.active td{background:#e4f4ee}tbody tr:hover td{background:#f3f6fa}
+.tag{color:var(--green);font-size:11px;padding:2px 7px;background:#d2efe5;border-radius:10px;margin-left:6px}
+.note{background:#f1f7f6;border-left:3px solid #5caa96;padding:10px 14px;color:#34564f;font-size:14px;margin-top:15px}
+svg{display:block;width:100%;height:auto;overflow:visible;margin:8px 0 4px}svg text{font:13px "Segoe UI","Microsoft YaHei",sans-serif;fill:#3d5666}
+#sourceplot svg{max-height:335px}#sourceplot circle{cursor:pointer}#sourceplot circle:hover{stroke:#0c2335;stroke-width:2}
+#sceneplot svg{max-height:340px}.legend{font-size:13px;display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}.links{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+#decision{font-size:14px;line-height:1.7}#pairnote{margin-top:10px}.sub{margin-top:7px}.tiny{font-size:12px;color:var(--muted)}
+@media(max-width:950px){.cols{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:17px}.tools label{min-width:35%}#sourceplot svg{max-height:420px}}
+#scenecompact{display:none}
+@media(max-width:540px){#scenecompact{display:block}#scenecompact table{font-size:12px}#scenecompact th,#scenecompact td{padding:7px 4px}#sceneplot,#scenelegend{display:none}#sourceplot svg text{font-size:16px}main,header>div{width:94vw}section{padding:13px 12px}.metric{padding:9px}.tools{gap:7px}.tools label{min-width:100%}.grid{gap:7px}.metric small{font-size:12px}th,td{padding:8px}h2{font-size:18px}.cols{gap:20px}}
+@media print{header{background:white;color:var(--ink);padding:10px 0}header p,.cap,.badge{color:var(--muted)}body{background:white}section{break-inside:avoid}.tools{display:none}.scroll{overflow:visible}table{font-size:10px}td,th{padding:4px}}
+</style></head>
+<body>
+<header><div><div class="flex"><div class="cap">PAGR　/　恢复研究　 2026.12.30</div><span class="badge">13 批 · 90 个版本 · 3 份冻结读出</span></div>
+<h1>%%TITLE%% · 恢复后的身份保真</h1><p id="intro"></p></div></header>
+<main>
+<section>
+<div class="flex"><h2>单版本实测</h2><button type="button" id="reset">回到本轮源选版本 ↗</button></div>
+<div class="tools">
+<label>研究批次<select id="batch"></select></label>
+<label>版本<select id="arm"></select></label>
+<label>评测群体<select id="pop"></select></label>
+<label>当前场景<select id="scene"></select></label>
+</div>
+<div class="flex"><h3 id="choice"></h3><span class="small" id="n"></span></div>
+<div class="grid" id="cards"></div>
+<div id="decision" class="note"></div>
+<div class="cols">
+<div><h3>七景表现</h3><p class="small">各行使用同一组物理包，最右列为相对历史 PGT2 的变化，单位为百分点。</p>
+<div id="sceneplot"></div><div id="scenecompact"></div><div class="legend" id="scenelegend"><span><i class="dot" style="background:#9babb5"></i>直接识别</span><span><i class="dot" style="background:#3762a2"></i>历史 PGT2</span><span><i class="dot" style="background:#008270"></i>当前版本</span></div></div>
+<div><h3>身份与设备分组</h3><p class="small" id="scope"></p><div id="identity"></div><p id="reader" class="small"></p></div>
+</div>
+<div class="links" id="links"></div>
+</section>
+<section>
+<div class="flex"><h2 id="batchtitle"></h2><small id="sceneName"></small></div>
+<p class="small sub">按登记顺序展示。点击版本代码切换上方实测。每个包由三份读出分别计数，纠回和误伤均对照直接识别。</p>
+<div id="compare"></div><p class="small" id="costnote"></p>
+</section>
+<section>
+<h2>父模型的纠回保住了多少</h2>
+<p class="small sub">固定看当前群体的受扰六景。八格编码依次表示原始输入、历史 PGT2、当前版本是否判对，1 为正确。</p>
+<div id="paired"></div><p id="pairnote" class="small"></p>
+</section>
+<section id="gridsection">
+<div class="flex"><h2>源验证中，哪些接收机保住了增益</h2><a id="gridlink" class="small">下载本侧分组 CSV</a></div>
+<p class="small sub" id="gridcaption"></p>
+<div id="foldgrid"></div>
+<p class="small" id="foldsummary"></p>
+<p class="note">部署场使用全部五台源接收机训练的周期场。折外场对每个验证包使用训练时排除了该接收机的周期场。父网、选择器和指导读出仍有可能见过该接收机。这组统计使用源 V 和一份指导读出，和上方三读出测试分开计数。</p>
+</section>
+<section>
+<h2>源端增益能否迁移到新接收机</h2>
+<p class="small sub">仅列最近五批。横轴是源验证集在部署路径上的增益，纵轴是跨接收机主集的实际增益，均相对同求解器父网，单位为百分点。图中每个点对应一个已冻结版本。</p>
+<div class="cols">
+<div><div id="sourceplot"></div><div class="legend" id="legend"></div></div>
+<div><h3>正式预测前的决定</h3><div id="selected"></div><p class="small">若源端规则保留 PGT2，表内以同求解器父网的实测值列示。源端预选还可能使用折外验证或保护条件，图中横轴只展示其中一项。</p></div>
+</div>
+<p class="note" id="transfer"></p></section>
+<section>
+<h2>怎样读这些结果</h2>
+<p class="sub">长期目标按六个受扰场景等权，再对三份冻结 PAMF 读出取平均。clean 单列。每批从相同的对齐输入开始，按各自来源加载恢复器、先验和指导读出。</p>
+<p class="sub">每个实际训练配方只用一个恢复器种子。读出标准差反映三份识别器的差异。组合推理行可能共享同侧模型，90 行对应比较版本数。开发面板已曝光，所有分组结果仅用于报告，未据此更换预选、调参或启动下游联测。</p>
+<div class="links"><a href="PAGR_RECOVERY_PROGRESS_20261230.md">阶段复盘</a><a href="PAGR_RECOVERY_EXPERIENCE_20261228.md">历史经验</a></div>
+</section>
+</main>
+<script>
+"use strict";
+const data=%%PAYLOAD%%;
+const stages=data.stages, el=id=>document.getElementById(id);
+const view={six:"受扰六景均值",clean:"干净输入",practical_high:"高仰角郊区",practical_mid:"中仰角郊区",practical_low_suburban:"低仰角郊区",practical_high_urban:"高仰角城区",practical_mid_urban:"中仰角城区",practical_low_urban:"低仰角城区"};
+const groups={cross_rx:"跨接收机主集",cross_both:"跨接收机且跨日"};
+const f=n=>n==null?"—":n.toFixed(3),pct=n=>f(n)+"%",sig=n=>(n>0?"+":"")+f(n),num=n=>n.toLocaleString("en-US");
+const paint=n=>n==null?"—":'<span class="'+(n>0?'up':n<0?'down':'')+'">'+sig(n)+'</span>';
+const option=(k,t)=>'<option value="'+k+'">'+t+'</option>';
+const card=(name,value,note)=>'<div class="metric"><small>'+name+'</small><b>'+value+'</b><small>'+note+'</small></div>';
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr'+(r.current?' class="active"':'')+'>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const text=(x,y,t,a="start",extra="")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" '+extra+'>'+t+'</text>';
+const line=(x,y,x2,y2,c="#dae4e7",w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const circle=(x,y,r,c,more="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+more+'/>';
+const svg=(body,label,height)=>'<svg viewBox="0 0 570 '+height+'" role="img" aria-label="'+label+'">'+body+'</svg>';
+function scenes(series,current){
+ const start=110, end=422, x=n=>start+(end-start)*n/100;
+ let g='';
+ for(let k=0;k<=100;k+=20)g+=line(x(k),23,x(k),281)+text(x(k),15,k+"%","middle");
+ g+=text(490,15,"准确率","end")+text(562,15,"变化","end");
+ Object.keys(view).slice(1).forEach((key,i)=>{
+  let y=44+36*i,r=series[key],d=r.acc-r.reference;
+  if(key===current)g+='<rect x="0" y="'+(y-16)+'" width="568" height="33" fill="#d4efe3" opacity=".55" rx="5"/>';
+  g+=text(2,y+5,view[key])+line(x(r.raw),y,x(r.acc),y,"#cedee1",4);
+  g+=circle(x(r.raw),y,4.5,"#9babb5")+circle(x(r.reference),y-4.5,4.5,"#3762a2")+circle(x(r.acc),y+4.5,5,"#008270");
+  g+=text(490,y+5,f(r.acc),"end")+text(562,y+5,sig(d),"end",'style="fill:'+(d<0?"#a64422":"#006958")+'"');
+ });
+ return svg(g,"直接识别、历史 PGT2 和当前版本的七景准确率",289);
+}
+function sourceplot(){
+ const colors=["#4773b3","#c76c36","#754889","#34797e","#13804e"],recent=stages.slice(-5);
+ const points=recent.flatMap((b,i)=>b.rows.map(r=>({b,r,i,x:r.source,y:r.cross_rx.six.acc-r.cross_rx.six.matched})));
+ const bounds=key=>[Math.floor(Math.min(0,...points.map(p=>p[key]))*2-.15)/2,Math.ceil(Math.max(0,...points.map(p=>p[key]))*2+.15)/2];
+ const [xl,xr]=bounds('x'),[yb,yt]=bounds('y'),x=n=>66+(n-xl)/(xr-xl)*480,y=n=>295-(n-yb)/(yt-yb)*260;
+ let g=text(9,16,"主集增益")+text(548,340,"源 V 增益","end");
+ for(let k=xl;k<=xr;k+=.5)g+=line(x(k),35,x(k),295,k===0?"#738b99":"#e6ecee")+text(x(k),315,k.toFixed(1),"middle");
+ for(let k=yb;k<=yt;k+=.5)g+=line(66,y(k),546,y(k),k===0?"#738b99":"#e6ecee")+text(56,y(k)+4,k.toFixed(1),"end");
+ for(let p of points){
+  let title=p.b.title+" · "+p.r.arm+"　源 V "+sig(p.x)+"，实测 "+sig(p.y);
+  g+='<g data-go="'+(stages.length-5+p.i)+'" data-arm="'+p.r.arm+'"><title>'+title+'</title>'+circle(x(p.x),y(p.y),5.5,colors[p.i],'opacity=".80" stroke="white" stroke-width="1"');
+  if(p.b.chosen===p.r.arm)g+=circle(x(p.x),y(p.y),8.4,"none",'stroke="#173849" stroke-width="1.7"');
+  g+='</g>';
+ }
+ el("sourceplot").innerHTML=svg(g,"源端验证与主集增益，深色圈标记源选版本",346);
+ el("legend").innerHTML=recent.map((b,i)=>'<span><i class="dot" style="background:'+colors[i]+'"></i>'+b.title+'</span>').join("")+"<span>◎ 源选版本</span>";
+ el("selected").innerHTML=table(["批次","源端决定","主集 %","对父网"],recent.map((b,i)=>{
+   const r=b.rows.find(t=>t.arm===b.chosen),base=(r||b.rows[0]).cross_rx.six.matched;
+   const val=r?r.cross_rx.six.acc:base;
+   return ['<button data-go="'+(stages.length-5+i)+'" data-arm="'+(r?r.arm:b.rows[0].arm)+'">'+b.title+'</button>',r?b.chosen:"保留父网",f(val),paint(val-base)];
+ }));
+ const last=recent[4],sel=last.rows.find(t=>t.arm===last.chosen),z=sel.cross_rx.six;
+ el("transfer").innerHTML="本轮源选 <b>"+last.chosen+"</b> 的部署路径在源 V 增益 "+sig(sel.source)+" 个百分点，主集增益 "+sig(z.acc-z.matched)+" 个百分点。"+(data.side==="wisig"?"周期残差批次的 PEER 在源 V 有收益，跨接收机后出现净损失，另需考察未参与训练的接收机。":"本轮六个组合在每台目标接收机上均有净增益。低仰角城区仍是最难恢复的场景。");
+}
+function folds(r,scene){
+ el("gridsection").hidden=!r.grid;
+ if(!r.grid)return;
+ const title=el("arm").value+" · "+view[scene];
+ const a=r.grid.full[scene],b=r.grid.held[scene],gain=v=>100*(v[1]-v[2])/v[0];
+ el("gridlink").href="PAGR_RECOVERY_"+data.side.toUpperCase()+"_SOURCE_20261230.csv";
+ el("gridcaption").textContent=title+"。对同求解器父网，每台 RX 栏为净增正确次数，每台有 "+num(a[0]/5)+" 次判决。";
+ const style=x=>'<span class="'+(x>0?'up':x<0?'down':'')+'">'+(x>0?'+':'')+x+'</span>';
+ el("foldgrid").innerHTML=table(["周期场",...data.radios.map(x=>"RX "+x),"纠回","误伤","净变化","变化 / 百分点"],[a,b].map((v,i)=>[i?"折外":"部署",...v.slice(3).map(style),v[1],v[2],style(v[1]-v[2]),paint(gain(v))]));
+ const byRx=b.slice(3),drop=byRx.map(n=>100*(b[1]-b[2]-n)/(.8*b[0]));
+ el("foldsummary").textContent="折外场有 "+byRx.filter(k=>k>0).length+" 台净增，"+byRx.filter(k=>k===0).length+" 台持平，"+byRx.filter(k=>k<0).length+" 台净减。每次从统计中去掉一台，其余四台的合计增益范围为 ["+sig(Math.min(...drop))+", "+sig(Math.max(...drop))+"] 个百分点。";
+}
+function show(){
+ const b=stages[+el("batch").value],arm=el("arm").value,pop=el("pop").value,scene=el("scene").value;
+ const r=b.rows.find(t=>t.arm===arm),z=r[pop][scene],n=data.sizes[pop],main=r.cross_rx.six.acc;
+ folds(r,scene);
+ const chosen=b.chosen==="PARENT"?"本批源端决定保留同求解器 PGT2。下列候选均为固定对照。":b.chosen?"本批源端预选 <b>"+b.chosen+"</b>。":"历史阶段按原报告中的机制对照展示。";
+ el("choice").textContent=b.title+"  /  "+r.arm+" · "+r.label;
+ el("n").textContent=num(n)+" 包每景 · "+num(n*(scene==="six"?18:3))+" 次判决";
+ el("cards").innerHTML=card(view[scene]+"准确率",pct(z.acc),"读出标准差 "+f(z.reader_sd)+" 个百分点")+
+  card("相对直接识别",paint(z.acc-z.raw),"直接识别 "+pct(z.raw))+
+  card("相对历史 PGT2",paint(z.acc-z.reference),"历史 PGT2 为 "+pct(z.reference))+
+  card(main<85?"主集六景距 85%":"主集六景超出 85%",f(Math.abs(85-main)),"单位为百分点，主集 "+pct(main));
+ el("decision").innerHTML=chosen+" 当前查看 <b>"+r.arm+"</b> 的"+groups[pop]+"、"+view[scene]+"。变化以百分点为单位。"+(z.matched==null?"":"同求解器父网为 "+pct(z.matched)+"，当前变化 "+paint(z.acc-z.matched)+"。");
+ el("sceneplot").innerHTML=scenes(r[pop],scene);
+ el("scenecompact").innerHTML=table(["场景","直接 %","PGT2 %","当前 %","变化"],Object.keys(view).slice(1).map(k=>{
+  const t=r[pop][k],a=[view[k],t.raw.toFixed(2),t.reference.toFixed(2),t.acc.toFixed(2),paint(t.acc-t.reference)];
+  a.current=k===scene;return a;
+ }));
+ el("scope").textContent=groups[pop]+" · "+view[scene]+"，对照直接识别";
+ const rows=[["宏 F1",pct(z.macro_f1),"三读出平均"],["最弱接收机",pct(z.weak_rx_acc),"RX "+z.weak_rx],["最弱发射机",pct(z.weak_tx_acc),"TX "+z.weak_tx],["错误纠回",num(z.fix),"原错变对"],["正确误伤",num(z.harm),"原对变错"],["正确净变化",num(z.fix-z.harm),"纠回减误伤"]];
+ if(z.guide!=null)rows.push(["指导 / 另两读出",paint(z.guide)+" / "+paint(z.held),"对同求解器"]);
+ el("identity").innerHTML=table(["指标","结果","口径"],rows);
+ el("reader").textContent="三份读出按种子 01、02、03 的顺序为 "+z.reader.map(pct).join("、")+"。";
+ const path="../automation_reports/CV-SincNet/"+b.run+"/",raw=path+data.side+"/";
+ el("links").innerHTML=[[path+"report.md","本批报告"],[raw+"index.html","逐批交互页"],[raw+"metrics.csv","场景汇总"],[raw+"paired.csv","逐读出改判"],[raw+"strata.csv","设备与日期分组"],[raw+"source.csv","源端诊断"],[raw+"cost.csv","实测成本"]].map(v=>'<a href="'+v[0]+'">'+v[1]+'</a>').join("");
+ el("batchtitle").textContent=b.title+" · "+b.rows.length+" 个对照";
+ el("sceneName").textContent=groups[pop]+" / "+view[scene];
+ el("compare").innerHTML=table(["版本","准确率 %","宏 F1 %","对 PGT2","对同求解器","纠回","误伤","最弱 RX %","最弱 TX %","B1 中位 ms"],b.rows.map((t,i)=>{
+  const v=t[pop][scene],a=['<button data-arm="'+t.arm+'" title="'+t.label+'">'+t.arm+'</button>'+(b.chosen===t.arm?'<span class="tag">源选</span>':""),f(v.acc),f(v.macro_f1),paint(v.acc-v.reference),v.matched==null?"—":paint(v.acc-v.matched),num(v.fix),num(v.harm),f(v.weak_rx_acc),f(v.weak_tx_acc),f(t.ms)];
+  a.current=t.arm===arm;return a;
+ }));
+ el("costnote").textContent=r.arm+" 共 "+num(r.params)+" 个部署参数。单包合成输入计时的 P95 为 "+f(r.p95)+" ms。计时含当时共享计算负载，各批次的绝对速度仅供参考。";
+ const p=r[pop].six.paired;
+ el("paired").innerHTML=p?table(["001 新纠回","101 救回","010 丢失","110 误伤","对父网净变化","保留原有纠回","净增益 RX"],[[num(p.rescued_both_wrong),num(p.recovered_raw),num(p.lost_parent_fixes),num(p.damaged_both_correct),num(p.net_vs_parent),pct(p.parent_fix_retention_pct),p.rx_improved+" / "+p.rx_total]]):"";
+ el("pairnote").textContent=p?"相对历史 PGT2，接收机整组重采样 10,000 次的 95% 区间为 ["+sig(p.rx_interval_low_pp)+", "+sig(p.rx_interval_high_pp)+"] 个百分点。区间反映当前接收机面板上的差异。":"本批只发布了原有纠回再次丢失数，共 "+num(r[pop].six.lost_reference_fixes)+" 次。其余八格拆分未列报。";
+}
+function changeBatch(preferred){
+ const b=stages[+el("batch").value];
+ el("arm").innerHTML=b.rows.map(t=>option(t.arm,t.arm+" · "+t.label)).join("");
+ el("arm").value=preferred||(b.chosen&&b.chosen!=="PARENT"?b.chosen:b.rows[0].arm);
+ show();
+}
+function reset(){
+ el("batch").value=String(stages.length-1);el("pop").value="cross_rx";el("scene").value="six";changeBatch();
+}
+el("intro").textContent=(data.side==="wisig"?"主集每景 126,000 包，跨接收机且跨日的 42,000 包单列。输入为补偿后的 256 点复数信号。":"每景 15 台接收机各 2,000 包。输入为已经对齐的 8,192 点复数信号。")+"仅使用本侧数据和模型。";
+el("batch").innerHTML=stages.map((b,i)=>option(i,String(i+1).padStart(2,"0")+" · "+b.title)).join("");
+el("scene").innerHTML=Object.keys(view).map(k=>option(k,view[k])).join("");
+el("pop").innerHTML=Object.keys(data.sizes).map(k=>option(k,groups[k])).join("");
+el("batch").onchange=()=>changeBatch();
+for(const id of ["arm","pop","scene"])el(id).onchange=show;
+el("reset").onclick=reset;
+document.addEventListener("click",e=>{
+ const target=e.target.closest("[data-arm]");if(!target)return;
+ if(target.dataset.go!=null){el("batch").value=target.dataset.go;el("scene").value="six";el("pop").value="cross_rx"}
+ changeBatch(target.dataset.arm);el("batch").scrollIntoView({block:"center"});
+});
+sourceplot();reset();
+</script></body></html>
