@@ -36,6 +36,10 @@ LONG_ROWS=list(LONG_PLAN)
 TIMED_ROWS={n:[m+'_e75' for m in plans] for n,plans in reference_open.TIMED.items()}
 LONG_PLAN.update({m+'_e75':m for m in reference_open.ALL_GUARDS})
 ROW_SEEDS.update(dict.fromkeys(LONG_PLAN,SEED))
+REPEAT={f'{m}_s{sd}_e75':(m,sd) for m in ('p60b','repl','p60a','p60c') for sd in (2026092702,2026092703)}
+REPEAT_ROWS=list(REPEAT)
+LONG_PLAN.update({r:m for r,(m,_) in REPEAT.items()})
+ROW_SEEDS.update({r:sd for r,(_,sd) in REPEAT.items()})
 LONG_EPOCHS=25
 
 
@@ -63,15 +67,16 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows']==LONG_ROWS or cfg['rows'] in TIMED_ROWS.values():
+    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS) or cfg['rows'] in TIMED_ROWS.values():
         selected={r:LONG_PLAN[r] for r in cfg['rows']}
         refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
         guard=cfg['rows']!=LONG_ROWS
         if guard:
-            expected={m:reference_open.ALL_GUARDS[m] for m in selected.values()}
+            expected={m:reference_open.ALL_GUARDS[m] for m in selected.values() if m!='repl'}
             require(cfg['guard']==expected and cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
         require(cfg['methods']==selected and cfg['reference_plans']==refs and
-                cfg['row_seeds']==dict.fromkeys(selected,SEED) and cfg['model_seed']==SEED and
+                cfg['row_seeds']=={r:ROW_SEEDS[r] for r in selected} and
+                cfg['model_seed']==(None if cfg['rows']==REPEAT_ROWS else SEED) and
                 cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
                 cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['shigh' if guard else 'spool']
                 and cfg['real_seed']==boundary.RADIO_SEED and cfg['scale']==boundary.SLOPE
@@ -452,12 +457,12 @@ def run(row):
                 x1,x0=synthesize(sd,'blend',True,return_clean=True)
                 iq=x1.reshape(-1,2,256)
                 clean_iq[sd]=x0.reshape(-1,2,256)
-                if row=='tpair':
+                if row=='tpair' or (row in REPEAT and mode=='repl'):
                     save_fresh(out,reader,clean_iq[sd],sd,'clean_parent')
             else:
                 iq=synthesize(sd,'blend',True).reshape(-1,2,256)
             fresh[sd]=iq
-            if row=='eratio':
+            if row=='eratio' or (row in REPEAT and mode=='repl'):
                 save_fresh(out,reader,iq,sd,'parent')
     prefix='id_backbone.encoder.'
     student={k[len(prefix):]:v for k,v in weights.items() if k.startswith(prefix)}
@@ -595,12 +600,12 @@ def score(row):
         diagnostic['fresh']={}
         for sd in FRESH:
             group={}
-            for model in (['student','parent'] if row=='eratio' else ['student']):
+            for model in (['student','parent'] if row=='eratio' or (row in REPEAT and method(row)=='repl') else ['student']):
                 z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                 tau=freeze['thresholds']['native'] if model=='student' else freeze['initial_tau']
                 group[model]=score_features(z,tau,sd)
             if row in PAIRED_ROWS or row in LONG_PLAN:
-                for model in (['clean_student','clean_parent'] if row=='tpair' else ['clean_student']):
+                for model in (['clean_student','clean_parent'] if row=='tpair' or (row in REPEAT and method(row)=='repl') else ['clean_student']):
                     z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                     tau=freeze['initial_tau'] if model=='clean_parent' else freeze['thresholds']['native']
                     group[model]=score_features(z,tau,sd)

@@ -1438,3 +1438,21 @@ def test_protect_real_weight_and_timed_continuations():
     assert (new-old).item()==pytest.approx(.003*h[3].item(),abs=1.e-6)
     grad,=torch.autograd.grad(new-old,z)
     assert grad[:48].abs().sum()>0 and grad[48:].abs().sum()==0
+
+
+def test_repeated_e75_keeps_seed_matched_to_published_parent():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_47.json').read_text())
+    r.validate(cfg)
+    assert len(cfg['rows'])==8
+    for row in cfg['rows']:
+        seed=cfg['row_seeds'][row]
+        assert seed in (2026092702,2026092703) and r.duration(row)==25
+        assert r.parent_name(row).endswith(f'-s{seed}')
+        assert row==f'{r.method(row)}_s{seed}_e75'
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],2026092701)))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,steps=666))
