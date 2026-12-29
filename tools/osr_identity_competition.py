@@ -86,6 +86,7 @@ ORBIT_RADIUS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r222"
 SET_LOGISTIC = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r223"
 PROJECTED_ROSTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r224"
 IMPOSTOR_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r225"
+ROSTER_SIGNATURE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r226"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5720,6 +5721,46 @@ def impostor_precision_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def roster_signature_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("pattern_"+k for k in ["paired","guarded","sparse","level","sparse_level","diagonal","sparse_diagonal","isotropic","named","veto","current"])
+    data,x,e=physical_evaluation(ROSTER_SIGNATURE,frames,arms,y,day,scene,records,"locked_pattern_pattern",226,
+                "pattern_",rivals,tuple(map(tuple,[["pattern_raw","pattern_raw_sparse"],["pattern_raw","pattern_raw_level"],["pattern_raw","pattern_raw_iso"]])))
+    cols=["pattern_raw","pattern_raw_sparse","pattern_raw_level","pattern_raw_iso","locked_pattern_pattern","locked_pattern_paired","locked_pattern_guarded","locked_clipped","dura_locked_pattern_pattern","dura_locked_pattern_paired","dura_locked_pattern_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2261)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2262)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_pattern_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_pattern_","dura_locked_pattern_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["pattern_"+k for k in ["raw","raw_sparse","raw_level","raw_iso"]],"locked_pattern_paired")
+    prior,keys,ids=frozen_frames(PROJECTED_ROSTER)
+    with np.load(ROSTER_SIGNATURE/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_pattern_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_projectedset_"+z)]).max()
+                  for pre in ("","dura_") for k,z in (("paired","paired"),("guarded","guarded"),("isotropic","direction")))
+        def col(k):
+            return t[:,:,arms.index("pattern_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        h=rec["calibration"]["pattern"]
+        assert h[:len(history)]==history
+        history=h
+        row=h[-1]
+        for field,observed in zip(row["fields"],row["geometry"],strict=True):
+            stats.append(dict(n=n,method=field,iso=row["iso"],**observed))
+    data.update(pattern_checks=checks,pattern_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5757,6 +5798,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ROSTER_SIGNATURE:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return roster_signature_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==IMPOSTOR_PRECISION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return impostor_precision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6356,7 +6400,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r225"]:
+    if sys.argv[1:]==["r226"]:
+        print(json.dumps(main(ROSTER_SIGNATURE),allow_nan=False))
+    elif sys.argv[1:]==["r225"]:
         print(json.dumps(main(IMPOSTOR_PRECISION),allow_nan=False))
     elif sys.argv[1:]==["r224"]:
         print(json.dumps(main(PROJECTED_ROSTER),allow_nan=False))
