@@ -1936,3 +1936,27 @@ def add_forward(model, r127_bank, new_raw, new_restored, added_ids):
 ```
 
 增量时先用每台新增设备的 5 条支持更新 R127，在相同 ID 顺序下调用上面的 add_forward，并分别保存新一轮两个状态文件。R158 的 paired 含新增观测量，须使用本版入口。末轮合计 27447156 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R159　共享残差强度的独立接口
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/report.md) · [实现](../experiments/osr/aligned_factorized.py)。默认 locked_profile 在每一已登记前缀缓存原始与恢复路的支持统计量，仅为当次提名计算共享非负增益项。此缓存由支持重建，四期共 59328 字节。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_factorized import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r159" / "osr"
+
+def load_factorized(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_factorized(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+
+def add_factorized(model, r127_bank, new_raw, new_restored, added_ids):
+    return model.register(r127_bank, paired(new_raw, new_restored), added_ids)
+```
+
+增量时先用每台新增设备的 5 条支持更新 R127，在相同 ID 顺序下调用上面的 add_factorized，并分别保存新一轮两个状态文件。R159 的 paired 含新增观测量，须使用本版入口。末轮合计 27447212 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
