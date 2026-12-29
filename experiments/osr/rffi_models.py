@@ -88,7 +88,7 @@ class CPAR(nn.Module):
         return F.normalize((r*r + i*i + 1e-12).sqrt(), dim=1)
 
 
-def augment(x, views, mixed):
+def augment(x, views, mixed, profile='paper'):
     """Order is sample then view. Strong/weak choice is independent per view."""
     x = x.repeat_interleave(views, dim=0)
     t = torch.rand(5, len(x), 1, device=x.device)
@@ -101,6 +101,10 @@ def augment(x, views, mixed):
     gain = torch.where(strong, .75 + .60*t[3], .92 + .16*t[3])
     y = torch.stack((r*c-i*s, r*s+i*c), 1)*gain[:, None]
     snr = 6*t[4] + 4*(~strong)
+    if profile=='high_snr':
+        snr = 12*t[4]+12+12*(~strong)
+    elif profile!='paper':
+        raise ValueError('Unknown augmentation profile')
     std = (y.square().mean((1,2), keepdim=True) * 10**(-snr[:,None]/10)).sqrt()
     return y + std*torch.randn_like(y)
 

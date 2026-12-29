@@ -11,7 +11,7 @@ from .launch import CFG,CONFIG,ROOT,RUN,PROJECT,QUEUE,SHARED,claim,status,device
 score_lock = Lock()
 
 
-def run_row(row,preferred):
+def run_row(row,preferred,module='experiments.osr.rffi_ground',source_only=False):
     cmd=[sys.executable,'-X','faulthandler','-u','-m']
     if row=='audit':
         p=subprocess.Popen(cmd+['experiments.osr.rffi_audit'],env=dict(os.environ,CUDA_VISIBLE_DEVICES=''))
@@ -20,7 +20,7 @@ def run_row(row,preferred):
     else:
         gpu,uid=claim(row,preferred)
         try:
-            p=subprocess.Popen(cmd+['experiments.osr.rffi_ground',row],
+            p=subprocess.Popen(cmd+[module,row],
                 env=dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID'))
             status(row,'RUNNING',gpu=gpu,pid=p.pid,uuid=uid)
             print('START',row,p.pid,gpu,flush=True)
@@ -38,6 +38,9 @@ def run_row(row,preferred):
             require(p.returncode==0,'Prediction failed '+row+' '+str(p.returncode))
         finally:
             status(row,'IDLE')
+    if source_only:
+        require((ROOT/row/'source.json').exists(),'Missing source completion')
+        return
     require((ROOT/row/'predicted.json').exists(),'Missing prediction completion')
     with score_lock:
         subprocess.run(cmd+['experiments.osr.rffi_full_score',row],

@@ -92,7 +92,8 @@ def features(row,nets,x):
 def cpar_step(net,x,sat,c):
     v,t = c['weak_views'],c['temperature']
     y = torch.arange(6,device=x.device).repeat_interleave(5)
-    z = net(torch.cat([augment(x,v,False),augment(torch.cat((x,sat)),1,True)]))
+    profile = c.get('profile','paper')
+    z = net(torch.cat([augment(x,v,False,profile),augment(torch.cat((x,sat)),1,True,profile)]))
     p = F.normalize(z[:len(x)*v].reshape(6,5,v,-1).mean((1,2)),dim=1)
     logit = z[len(x)*v:]@p.T/t
     ce = paired_loss(logit,y.repeat(2),.68,c['smoothing'])
@@ -337,7 +338,7 @@ def ground_eval(row,cfg,project,contract,files,out,nets,x,v,order,vr,vd,info):
     centers = scale = None
     if row=='cpar':
         torch.manual_seed(cfg['seed']+1)
-        weak = torch.cat([nets[0](augment(t,8,False)) for t in x.split(32)])
+        weak = torch.cat([nets[0](augment(t,8,False,cfg['cpar'].get('profile','paper'))) for t in x.split(32)])
         centers,scale = prototypes(weak.view(6,len(x)//6,8,-1),2)
     z,p = post_fit(row,nets,x,centers,scale)
     if row=='ho':

@@ -47,8 +47,9 @@ def register(row,nets,x,n,cfg):
     if row=='cpar':
         # Common random numbers for clean/practical calibration. LOSO drops all views of a shot.
         torch.manual_seed(cfg['seed']+n)
-        weak = encode(nets[0],augment(x,8,False)).view(n,5,8,-1)
-        mixed = encode(nets[0],augment(x,16,True)).view(n,5,16,-1)
+        profile=cfg['cpar'].get('profile','paper')
+        weak = encode(nets[0],augment(x,8,False,profile)).view(n,5,8,-1)
+        mixed = encode(nets[0],augment(x,16,True,profile)).view(n,5,16,-1)
         p,scale,tau = cpar_calibrate(weak,mixed,cfg['cpar'])
         return dict(p=p,scale=scale,tau=tau)
     head,sia = nets
