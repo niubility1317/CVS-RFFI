@@ -131,18 +131,28 @@ def encode(model, x):
     return torch.cat([model(chunk) for chunk in x.split(128)])
 
 
-def fit_cpar(x, n, cfg):
+def paired_loss(logits, y, weight, smoothing=0.):
+    original, satellite = F.cross_entropy(logits,y,reduction='none',label_smoothing=smoothing).chunk(2)
+    return original.mean() + weight*satellite.mean()
+
+
+def fit_cpar(x, n, cfg, views, weight):
     model = CPAR().to(x.device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg['lr'], weight_decay=cfg['weight_decay'])
     v, t = cfg['weak_views'], cfg['temperature']
     y = torch.arange(n, device=x.device).repeat_interleave(5)
-    labels = torch.cat([y.repeat_interleave(v), y])
+    labels = torch.cat([y.repeat_interleave(v), y, y])
+    index = torch.arange(len(x),device=x.device)
+    exposure = torch.zeros(6,dtype=torch.long,device=x.device)
     diag = torch.eye(len(labels), dtype=torch.bool, device=x.device)
     positives = (labels[:,None] == labels) & ~diag
     for step in range(1, cfg['steps']+1):
-        z = model(torch.cat([augment(x,v,False), augment(x,1,True)]))
-        p = F.normalize(z[:-len(x)].view(n,5,v,-1).mean((1,2)), dim=1)
-        ce = F.cross_entropy(z[-len(x):] @ p.T / t, y, label_smoothing=cfg['smoothing'])
+        scene = torch.randint(6,(len(x),),device=x.device)
+        exposure.scatter_add_(0,scene,torch.ones_like(scene))
+        train = torch.cat([x,views[index,scene]])
+        z = model(torch.cat([augment(x,v,False), augment(train,1,True)]))
+        p = F.normalize(z[:-len(train)].view(n,5,v,-1).mean((1,2)), dim=1)
+        ce = paired_loss(z[-len(train):] @ p.T / t, y.repeat(2), weight, cfg['smoothing'])
         logits = (z @ z.T / t).masked_fill(diag, -torch.inf)
         sup = -(F.log_softmax(logits,1).masked_fill(~positives,0).sum(1)/positives.sum(1)).mean()
         loss = ce + sup
@@ -159,7 +169,7 @@ def fit_cpar(x, n, cfg):
         m = cfg['cal_views']
         mixed = encode(model, augment(x,m,True)).view(n,5,m,-1)
         center, scale, tau = cpar_calibrate(weak, mixed, cfg)
-    return dict(model=model.state_dict(), center=center, scale=scale, tau=tau)
+    return dict(model=model.state_dict(), center=center, scale=scale, tau=tau, sat_exposure=exposure.tolist())
 
 
 def spectrum(x):
@@ -191,21 +201,26 @@ def jr_models(n, device):
     return rffp.to(device), sia.to(device)
 
 
-def fit_jr(x, n, cfg):
+def fit_jr(x, n, cfg, views, weight):
     rffp, sia = jr_models(n, x.device)
     opt = torch.optim.Adam(list(rffp.parameters())+list(sia.parameters()), lr=cfg['lr'])
     data = spectrum(x)
+    extra = spectrum(views.flatten(0,1)).view(len(x),6,*data.shape[1:])
+    exposure = torch.zeros(6,dtype=torch.long,device=x.device)
     db = data.view(n,5,*data.shape[1:]).mean(1)
     for step in range(1, cfg['steps']+1):
         idx = torch.randint(len(x), (cfg['batch'],), device=x.device)
-        y = idx // 5
-        logits = rffp(data[idx])
+        scene = torch.randint(6,(len(idx),),device=x.device)
+        exposure.scatter_add_(0,scene,torch.ones_like(scene))
+        y = (idx // 5).repeat(2)
+        train = torch.cat([data[idx],extra[idx,scene]])
+        logits = rffp(train)
         name = torch.where(torch.rand(len(y),device=x.device)<.5, logits.argmax(1),
                            torch.randint(n, y.shape, device=x.device))
-        a, b = sia(torch.cat([data[idx], db[name]])).chunk(2)
+        a, b = sia(torch.cat([train, db[name]])).chunk(2)
         d2 = (a-b).square().sum(1)
         con = torch.where(name == y, d2, F.relu(cfg['margin']-d2)).mean()
-        ce = F.cross_entropy(logits,y)
+        ce = paired_loss(logits,y,weight)
         opt.zero_grad(set_to_none=True)
         (ce + con).backward()
         opt.step()
@@ -219,4 +234,4 @@ def fit_jr(x, n, cfg):
         # Paper leaves lambda open. Estimate it on known positive LOSO comparisons.
         loo = (5*db.repeat_interleave(5, dim=0) - data)/4
         tau = torch.quantile((encode(sia,data)-encode(sia,loo)).norm(dim=1), cfg['quantile'])
-        return dict(rffp=rffp.state_dict(), sia=sia.state_dict(), db=db, tau=tau)
+        return dict(rffp=rffp.state_dict(), sia=sia.state_dict(), db=db, tau=tau, sat_exposure=exposure.tolist())

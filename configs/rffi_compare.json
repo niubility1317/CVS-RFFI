@@ -32,6 +32,14 @@
   "classifier_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
   "baseline_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
   "baseline_arm": "locked_joint",
+  "satellite": {
+    "support_origin": "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+    "mixture": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "seed": 2026122907,
+    "weight": 0.68,
+    "views": 6,
+    "window": [24, 280]
+  },
   "cpar": {
     "steps": 800,
     "lr": 0.0015,

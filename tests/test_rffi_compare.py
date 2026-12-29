@@ -42,7 +42,8 @@ def test_loso_and_minimum_scale():
 def test_single_query_and_batch_agree(key,fit):
     torch.manual_seed(123)
     torch.set_num_threads(2)
-    state = fit(torch.randn(10,2,256),2,dict(CFG[key],steps=1))
+    state = fit(torch.randn(10,2,256),2,dict(CFG[key],steps=1),torch.randn(10,6,2,256),.68)
+    assert sum(state['sat_exposure'])==(10 if key=='cpar' else 32)
     with torch.inference_mode():
         infer = load_model(state,2,key,'cpu')
         x = torch.randn(4,2,256)

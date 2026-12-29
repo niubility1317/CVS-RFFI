@@ -1,5 +1,6 @@
 """Support-only models. Freeze all prefixes before opening the blind query table."""
 import os
+import subprocess
 import sys
 from time import perf_counter
 import numpy as np
@@ -52,7 +53,8 @@ def run(path, config):
     # Probe the actual frozen parent behind the R88 nominations, no query.
     _freeze(c,rt)
     torch.cuda.empty_cache()
-    names, ids, blocks, records = [], [], [], []
+    subprocess.run([sys.executable,'-u','-m','experiments.osr.rffi_satellite',config],check=True)
+    names, ids, blocks, records, overlays = [], [], [], [], []
     for n, sid in zip(c['stages'],c['splits'],strict=True):
         with np.load(cap/(sid+'.npz'),allow_pickle=False) as batch:
             added, tx, iq = take(batch,c,sid,len(names),n,ids)
@@ -60,12 +62,20 @@ def run(path, config):
         ids.extend(added)
         require(names[:6]==rt['old_classes'] and len(set(names))==n, 'Class order mismatch')
         blocks.append(iq)
+        with np.load(root/'satellite'/f'support-{n}.npz',allow_pickle=False) as sat:
+            require(sat['ids'].tolist()==added and sat['iq'].shape==(len(added),6,2,256)
+                    and np.isfinite(sat['iq']).all(),'Satellite pairing mismatch')
+            overlays.append(sat['iq'])
+        views = torch.tensor(np.concatenate(overlays),device='cuda',dtype=torch.float32)
         x = torch.tensor(np.concatenate(blocks),device='cuda',dtype=torch.float32)
         for method, fit in [('cpar',fit_cpar),('jr',fit_jr)]:
             torch.manual_seed(c['seed'])
             torch.cuda.reset_peak_memory_stats()
             start = perf_counter()
-            state = fit(x,n,c[method])
+            state = fit(x,n,c[method],views,c['satellite']['weight'])
+            exposure = state.pop('sat_exposure')
+            require(sum(exposure)==c[method]['steps']*(n*5 if method=='cpar' else c['jr']['batch'])
+                    and min(exposure)>0,'Satellite training coverage incomplete')
             tau = float(state['tau'])
             require(np.isfinite(tau), 'Invalid threshold')
             elapsed = perf_counter()-start
@@ -74,7 +84,7 @@ def run(path, config):
                 torch.save(state,f)
             del state
             records.append(dict(classes=n,split=sid,method=method,names=names.copy(),
-                                tau=tau,fit_s=elapsed,state_bytes=model_file.stat().st_size,
+                                tau=tau,fit_s=elapsed,state_bytes=model_file.stat().st_size,sat_exposure=exposure,
                                 peak_mib=torch.cuda.max_memory_reserved()/2**20))
             print('FROZEN',method,n,elapsed,tau,records[-1]['peak_mib'],flush=True)
             torch.cuda.empty_cache()
