@@ -2249,3 +2249,9 @@ temporal_spd_verifier.Bank，版本 osr-c8-temporal-covariance-f0-2701-v1。经 
 [频点观测与似然](../experiments/osr/pilot_ratio_verifier.py) · [联测入口](../experiments/osr/aligned_pilot_ratio.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r195/report.md)
 
 pilot_ratio_verifier.Bank，版本 osr-pilot-response-posterior-v1。沿用 R183 单条受扰 IQ 与给定名字接口，登记每台 5 条，更新非负时延功率、测量精度与设备随机效应。verify(iq, name, margin, space=capsule, method="conditional") 固定 [204,252) 长段和 ±4 点响应。四期附加状态 331932 字节。无源域逐条记录。研究版未替换原默认。
+
+## R196　考虑有限窗口边界的短长段验证
+
+[有限响应](../experiments/osr/finite_field_verifier.py) · [联测](../experiments/osr/aligned_finite_field.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r196/report.md)
+
+finite_field_verifier.Bank，版本 osr-finite-field-contrast-v1。沿用 R195 的星上登记与加载接口，用 20 抽头和 56 点后段进行推理。verify(iq, name, margin, space=capsule, method="full") 保持 R88 提名。支持摘要含 12 个短段频率和 56 个长段复观测及噪声，四期文件共 369644 字节。未替换默认。
