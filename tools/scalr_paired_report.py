@@ -70,7 +70,7 @@ def boot(root,arms,primary):
     return out
 
 
-def main(root):
+def main(root,*,extra_names=None):
     status=json.loads((root/'results/verdict.json').read_text(encoding='utf8'))
     assert status['status']=='SCORED' and status['changes']==0
     primary=status['candidate']
@@ -79,7 +79,7 @@ def main(root):
     names={'R42':'R42','R13':'R13','raw':'R88 直通','pagr':'仅恢复 PAMF','mean':'等权均分',
            'rank':'R97 分组排序','dual':'R97 联合','direct':'同法直通','anchor':'旧类估计',
            'transfer':'R98 联合'}
-    names.update(json.loads(sys.argv[2]) if len(sys.argv)>2 else {})
+    names.update(extra_names if extra_names is not None else (json.loads(sys.argv[2]) if len(sys.argv)>2 else {}))
     arms=[k for k in names if any(r['arm']==k for r in t)]
     assert primary in arms
     order=[6,11,16,26]

@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCALR · WiSig 配对结果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#122c3e;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1190px;padding:32px 24px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(23px,3vw,34px)}h2{font-size:20px}
+small,.hint{font-size:13px;color:#4b6477}header{margin:16px 0 22px}.label{color:#067066;letter-spacing:.16em;font-size:12px;font-weight:700}
+section,.item{background:white;border:1px solid #dce6eb;border-radius:13px;padding:19px;margin:0 0 18px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.big{font-size:29px;font-weight:680}.good{color:#006e5d}.bad{color:#af4432}
+.controls{display:flex;gap:14px;flex-wrap:wrap;padding-bottom:18px;align-items:center}
+select,button{background:white;color:#1c415b;font:inherit;border:1px solid #b1c6cf;padding:6px 13px;border-radius:8px;cursor:pointer}
+button{margin:2px}button.active{background:#15496a;color:white}button:hover{border-color:#067066}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e1e7eb}
+th{color:#4c6677;font-size:13px}th:first-child,td:first-child{text-align:left}tr.me{background:#e4f5ee;font-weight:700}tr.ref{background:#f4f1e9}
+.hscroll{overflow-x:auto;padding-bottom:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+a{color:#006b67}#insight{padding:13px 15px;background:#e9f1f8;border-left:4px solid #2d7294;margin:3px 0 10px}
+.plot{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center}.bars span{display:block;height:10px;border-radius:0 3px 3px 0}
+.bars{background:#f0f4f7}.bars span:first-child{background:#859bb1}.bars span+span{background:#007e6b;margin-top:3px}
+@media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr;gap:0}main{padding:14px 10px}section,.item{padding:12px}.big{font-size:23px}td,th{padding:6px}.controls{gap:9px}}
+</style>
+<main><header><div class="label">WISIG　/　SCALR　/　PAGR-NET　/　OSR</div>
+<h1 id="title"></h1><p>补偿 24 点 · 5 条物理支持 / 类 · 同一注册顺序 · 冻结 PAMF 与 PGT2-E</p></header>
+<div class="controls"><div id="stages"></div><label>闭集范围 <select id="rx"><option value="all">两机等权</option><option>1-1</option><option>14-7</option></select></label><label>参照 <select id="control"></select></label><a href="report.md">完整记录</a></div>
+<div class="cards" id="cards"></div>
+<section><h2>这次修改了什么</h2><p>R125 在 R117 的新类分数上，加上完整 PAMF 证据和已有恢复侧分数的标准化差值的四分之一。原六类得分和新增类最高分保持不变。默认参照为 R117 双路。</p><div class="hscroll" id="replacement"></div><small>原六类估计这一项只限制新增度量的供体。每类的分类支持数量相同。</small></section>
+<section><h2>逐步注册与识别</h2><div class="hscroll" id="closed"></div>
+<small>旧损 = 本方法初始六类召回 − 当前旧类召回。H 先对每台接收机求调和均值。原始及恢复均使用原始物理指纹。单位为 %，损失和差值为百分点。</small></section>
+<div class="grid"><section><h2>分场景识别</h2><p class="hint">蓝灰为参照，绿色为本轮主方法。6 类显示旧召回，其他阶段显示 H。横轴从 0 到 100%。</p><div class="plot" id="scenes"></div></section>
+<section><h2>旧类与新增类竞争</h2><p id="insight"></p><div class="hscroll" id="groups"></div><small>限定排序只比较真实组内的候选。净改判为所有对应物理样本中增加的正确数，正值表示多认对。</small></section></div>
+<section><h2>RX1-20　固定身份验证器</h2><p class="hint">同一 R182 PAGR 验证表。分类器先提名，再绑定该名字的原分数。阈值为 0，独立接收机和查询集。</p>
+<div class="hscroll" id="open"></div><p id="impact"></p><small>A@10 仅用于冻结分数排序诊断，表示未知误收率不高于 10% 时的最大正确接收率。正式接收、拒识与损失共用预先固定的工作点。</small></section>
+<footer>查看 <a href="native_pairs.csv">逐机配对变化</a> · <a href="metrics.csv">汇总数据</a> · <a href="results/paired_intervals.csv">设备配对区间</a> · <a href="results/retained.csv">相邻轮保持</a> · <a href="results/osr_changes.csv">拒识改判</a> · <a href="results/roles.csv">分组表现</a></footer></main>
+<script>
+const data=__PANEL__, el=x=>document.getElementById(x), method=data.method, names=data.names, arms=Object.keys(names);
+let n=26;
+const fmt=x=>x===null||x===undefined||x===''?'—':(+x).toFixed(2),diff=(a,b)=>!a||!b?'—':((a-b)>0?'+':'')+fmt(a-b);
+const at=(v,a)=>v.find(x=>+x.classes===n&&x.arm===a);
+const view=rows=>rows.filter(x=>+x.classes===n&&(el('rx').value==='all'||x.rx===el('rx').value));
+const avg=(rows,k)=>rows.reduce((v,x)=>v+ +x[k],0)/rows.length;
+function table(titles,rows){return '<table><thead><tr>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,...v])=>'<tr class="'+(method===k?'me':k===el('control').value?'ref':'')+'">'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function change(j){n=j;render()}
+function render(){const base=el('control').value;
+el('stages').innerHTML=[6,11,16,26].map(m=>'<button class="'+(n===m?'active':'')+'" onclick="change('+m+')">'+m+' 类</button>').join('');
+const v=el('rx').value==='all'?data.summary:view(data.units),t=at(v,method),r=at(v,base),s=at(data.osr,method),b=at(data.osr,base);
+el('cards').innerHTML=[['旧类召回',t.old,r.old],['新增召回',t.new,r.new],['闭集 H',t.H,r.H],['开集正确接收',s.A,b.A]].map(([k,x,y])=>'<div class="item"><span>'+k+'</span><div class="big">'+fmt(x)+(x?'%':'')+'</div><span class="'+(x-y>=0?'good':'bad')+'">'+diff(x,y)+(x?' 个百分点':'')+'</span></div>').join('');
+el('closed').innerHTML=table(['方法','旧类','新增','本批','历史新增','H','宏 F1','旧损','最弱类','认对条数'],arms.map(a=>{let z=at(v,a);return [a,names[a],...['old','new','batch','history','H','f1','loss','floor'].map(k=>fmt(z[k])),z.correct]}));
+el('replacement').innerHTML=table(['步骤','累计新增 %','本批 %','历史新增 %','相对 R117 多认对','H %'],['originals','native_add','native_minus','native_six','native_raw','native_refresh','native_direct'].map(a=>{let z=at(v,a);return [a,names[a],fmt(z.new),fmt(z.batch),fmt(z.history),z.correct-at(v,'originals').correct,fmt(z.H)]}));
+const scenes=view(data.slices),tags=['高仰角郊区','中仰角郊区','低仰角郊区','高仰角城区','中仰角城区','低仰角城区'];
+el('scenes').innerHTML=tags.map((tag,i)=>{let val=a=>avg(scenes.filter(x=>x.arm===a&&+x.value===i),n===6?'old':'H'),y=val(base),z=val(method);return '<div>'+tag+'</div><div class="bars"><span style="width:'+y+'%"></span><span style="width:'+z+'%"></span></div><span>'+fmt(z)+' ('+diff(z,y)+')</span>'}).join('');
+el('insight').textContent='相对 '+names[base]+'，正确识别数变化 '+(t.correct-r.correct)+' 条。原六类被新增挤出 '+fmt(t.displacement)+' 个百分点。';
+let rows=view(data.pairs).filter(x=>x.arm===base);
+el('groups').innerHTML=table(['真实组','限定排序','全类召回','纠回','误伤','净改判'],[['旧类','old'],['累计新增','new']].filter(q=>n>6||q[1]==='old').map(([label,k])=>{let p=rows.filter(x=>x.group===k);return ['',label,fmt(t[k+'_only']),fmt(t[k]),...['wins','losses','net'].map(a=>p.reduce((s,x)=>s+ +x[a],0))]}));
+el('open').innerHTML=table(['方法','闭集 B','已知接收','正确接收 A','未知拒识 R','开集 H','AUROC','OSCR','A@10','正确损失'],arms.map(a=>{let z=at(data.osr,a);return [a,names[a],...['B','C','A','R','H','AUROC','OSCR','A_at10','loss'].map(k=>fmt(z[k]))]}));
+el('impact').textContent='与 '+names[base]+' 比较，已知正确接收变化 '+(s.true_accept-b.true_accept)+' 条，未知误收变化 '+(s.false_accept-b.false_accept)+' 条。';
+}
+el('title').textContent=data.title;
+el('control').innerHTML=arms.filter(a=>a!==method).map(a=>'<option value="'+a+'">'+names[a]+'</option>').join('');
+el('control').value='originals';el('control').onchange=render;el('rx').onchange=render;render()
+</script></html>
