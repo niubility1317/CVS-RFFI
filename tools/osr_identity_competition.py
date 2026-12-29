@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+MONOTONE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r155"
 HARD_PAIRS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r154"
 MEMBERSHIP = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r153"
 RANK = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r152"
@@ -1103,6 +1104,10 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
         names=("pool","flat","tail","uniform","independent","easy","average","shape","guard",
                "locked_tangent","locked_tangent_union","locked_flat","locked_tail","current_tail",
                "locked_guard","locked_independent","locked_uniform")
+    if "locked_monotone" in arms:
+        names=("pool","flat","monotone","same_probe","ordinary","signed","equal","nonleading","top",
+               "locked_monotone","locked_tangent","locked_tangent_union","locked_flat","current_monotone",
+               "locked_nonleading","locked_equal","locked_same_probe")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -1340,6 +1345,16 @@ def main(run=RUN):
         pairs=tuple(("tail",k) for k in ("uniform","independent","easy","pool","flat","average","shape",
                     "hit_tail","miss_tail"))+tuple(("locked_tail",k) for k in ("locked_tangent",
                     "locked_tangent_union","locked_flat","locked_uniform","locked_guard","current_tail"))
+    if run==MONOTONE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],comparison_path=[],member_rescue=[],
+                       rejected_pairs=[],proxy_rejections=[])
+        pairs=tuple(("monotone",k) for k in ("signed","same_probe","ordinary","easy","equal","flat","nonleading",
+                    "top","signed_probe"))+(("nonleading","flat"),("nonleading","top"),
+                    ("locked_nonleading","locked_flat"),("locked_nonleading","locked_tangent_union"),
+                    ("locked_nonleading","locked_tangent"))+tuple(("locked_monotone",k) for k in
+                    ("locked_tangent","locked_tangent_union","locked_flat","locked_nonleading","locked_signed",
+                     "locked_same_probe","current_monotone"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1361,7 +1376,7 @@ def main(run=RUN):
                 a=table[ix,: ,j]
                 stats,matrices[arm]=summarize(a,actual[ix,j])
                 outcome["identity"].append(dict(n=n,arm=arm,subset=str(label),**stats))
-                if run in (OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS):
+                if run in (OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
                     for fixed in (True,False):
                         path=comparison_path(a,nominated[ix],frames[6][3][ix],fixed)
                         if not fixed:
@@ -1434,7 +1449,7 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
             if run in (RANDOM_EFFECTS,ANGULAR):
                 with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
@@ -1442,12 +1457,13 @@ def main(run=RUN):
                     outcome["predictive_terms"].extend(predictive_terms(*args))
                     if run==ANGULAR:
                         outcome["angular_terms"].extend(predictive_terms(*args,angular=True))
-            if run==HARD_PAIRS:
+            if run in (HARD_PAIRS,MONOTONE):
                 with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
                     proxy_rejections(n,y,nominated,actual,arms,day,f["proxy_margin"],f["proxy_name"],
                                      outcome["proxy_rejections"])
-                rejected_pairs(n,y,nominated,actual,arms,day,pairs[:9],outcome["rejected_pairs"],154)
-            if run in (MEMBERSHIP,HARD_PAIRS):
+                count,seed=(11,155) if run==MONOTONE else (9,154)
+                rejected_pairs(n,y,nominated,actual,arms,day,pairs[:count],outcome["rejected_pairs"],seed)
+            if run in (MEMBERSHIP,HARD_PAIRS,MONOTONE):
                 with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
                     outcome["member_rescue"].extend(member_audit(n,y,nominated,f["proxy"],actual,arms,record,day))
             if run==RANK:
@@ -1468,7 +1484,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1479,5 +1495,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
