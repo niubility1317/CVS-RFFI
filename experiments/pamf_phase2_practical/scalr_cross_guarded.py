@@ -7,6 +7,7 @@ import numpy as np
 from . import scalr_cross_pool as prior, scalr_dual as dual, scalr_transfer_run as src
 from .milkr.scalr_corroboration import Guarded, witnesses, rerank, preserve
 from .milkr.scalr_background import Background
+from .milkr.scalr_spectral_domain import SpectralDomain
 from .milkr.scalr_paired_metric import views
 from .milkr.scalr_pool_steer import add_evidence
 from .milkr.scalr_stacking import apply
@@ -26,7 +27,20 @@ MORE = ('bg_direct','bg_initial','bg_release','bg_no_return','bg_local','bg_join
         'background','bg_before0','bg_after0','bg_before1','bg_after1')
 
 
+SPECTRAL = ('sd_direct','sd_initial','sd_calibration','sd_order','sd_guard','sd_uniform',
+            'spectral_domain','sd_before0','sd_after0','sd_before1','sd_after1')
+SCORE_SOURCE = '20261230-phase2-scalr-cross-background-wisig-s2026092702-r110'
+
+
 def check(cfg):
+    if cfg['solver']=='cross_spectral_domain':
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_background_20261230.json')
+        check(prev)
+        require(cfg['primary']=='spectral_domain' and cfg['scores_from']==SCORE_SOURCE==prev['run_id']
+                and cfg['arms']==list((*ALL,*MORE,*SPECTRAL)) and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','primary','arms')),
+                'Wrong spectral transfer')
+        return
     if cfg['solver']=='cross_background':
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_guarded_20261230.json')
         check(prev)
@@ -61,7 +75,7 @@ def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
         seen,names = list(h.ids), list(h.names)
         elapsed = perf_counter()-start
         start = perf_counter()
-        kind = Background if cfg['primary']=='background' else Guarded
+        kind = {'background':Background,'spectral_domain':SpectralDomain,'guarded':Guarded}[cfg['primary']]
         obj = kind.fit(model)
         extra = perf_counter()-start
         dst = dest/f'{obj.primary}-{n}.npz'
@@ -102,7 +116,9 @@ def active_rows(local,joint,single,prev,control):
 
 
 def replay_background(obj,a,b,previous,names):
-    left,right = parent_scores(obj.previous,a,b)
+    spectral = isinstance(obj,SpectralDomain)
+    left,right = ((previous['s_memory'],previous['s_mem_direct']) if spectral
+                  else parent_scores(obj.previous,a,b))
     for tag,score in [('memory',left),('mem_direct',right)]:
         full,old = _decisions(score,names)
         require(np.array_equal(previous[tag],full) and np.array_equal(previous['old_'+tag],old),
@@ -112,12 +128,18 @@ def replay_background(obj,a,b,previous,names):
                     'Mismatched R104 arrival')
     values,extra = obj.evaluate(a,b,left,right)
     out = {}
-    for tag in (*EXTRA,*MORE):
+    for tag in ((*EXTRA,*MORE,*SPECTRAL) if spectral else (*EXTRA,*MORE)):
         source = tag[3:] if tag.startswith(('bg_before','bg_after')) else tag
         z = values[source]
         out[tag],out['old_'+tag] = _decisions(z,names)
         if len(names)>6:
             out['new_'+tag] = _decisions(z[:,6:],names[6:])[0]+6
+    if spectral:
+        for key in ('background','bg_direct','guarded','guard_direct'):
+            require(np.array_equal(previous[key],out[key]),'Frozen R110 winner changed')
+        out['s_spectral_domain'] = values['spectral_domain']
+        out['s_sd_direct'] = values['sd_direct']
+        out['whitened_z'] = extra['whitened_z']
     for k,z in [('memory',left),('mem_direct',right),
                 ('background',values['background']),('bg_direct',values['bg_direct'])]:
         out['s_'+k] = z
@@ -187,6 +209,15 @@ def predict(cfg,rt,root,u):
     dest = prior.leaf(root,u)
     dest.mkdir(exist_ok=False,parents=True)
     states = registration(cfg,rt,root,u,cap,srcdir,dest,rule)
+    if cfg['primary']=='spectral_domain':
+        scoredir = root.parent/cfg['scores_from']
+        require(read(scoredir/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
+                'Missing R110 source')
+        cache = prior.leaf(scoredir,u)
+        frozen = read(cache/'complete.json')
+        require(frozen['seed']==cfg['seed'] and frozen['capsule_id']==u['capsule_id'] and
+                not frozen['query_fit'] and not frozen['truth_read'] and frozen['model']==cfg['aligned'],
+                'Wrong R110 state')
     start = perf_counter()
     ids = src.query_ids(cap,u,u['splits'][-1])
     x = np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[ids]
@@ -207,22 +238,33 @@ def predict(cfg,rt,root,u):
             arr = {t+k:z[t+k] for t in (('','old_','new_') if n else ('','old_')) for k in prior.ARMS}
             rho = z['coherence']
         start = perf_counter()
+        extra = {}
+        if isinstance(model,SpectralDomain):
+            with np.load(cache/f'pred-{n}.npz',allow_pickle=False) as z:
+                require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
+                        np.array_equal(z['ids'],q),'Wrong score order')
+                extra = {k:z[k] for k in ('s_memory','s_mem_direct','background','bg_direct','guarded','guard_direct')}
         parts = []
         used = 0
         for j in range(0,len(q),256):
             items = pos[j:j+256]
             batch = [{k:v[items] for k,v in side.items()} for side in features]
             prev = {k:v[j:j+256] for k,v in arr.items() if k.endswith(('memory','mem_direct'))}
+            prev.update({k:v[j:j+256] for k,v in extra.items()})
             block,count = replay(model,*batch,prev,names)
             parts.append(block)
             used += count
         arr.update({k:np.concatenate([part[k] for part in parts]) for k in parts[0]})
         changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
-        if model.primary=='background':
+        if isinstance(model,Background):
             reclaim = (arr['guarded']>=6)&(arr['background']<6)
             require(np.array_equal(arr['background'][~reclaim],arr['bg_no_return'][~reclaim]),
                     'Unmatched rescue ablation')
-            row['returned'] = int(reclaim.sum())
+            row['returned'] = int(((arr['guarded']>=6)&(arr[model.primary]<6)).sum())
+        if isinstance(model,SpectralDomain):
+            require(np.array_equal(arr['spectral_domain']<6,arr['sd_calibration']<6) and
+                    np.array_equal(arr['old_spectral_domain'],arr['old_sd_calibration']),
+                    'Order correction changed group')
         row.update(rescored=used,switches=len(changed),count=len(q),decision_s=perf_counter()-start)
         loc = int(changed[0]) if len(changed) else 0
         idx = pos[loc]
@@ -236,7 +278,7 @@ def predict(cfg,rt,root,u):
             if n:
                 require(_decisions(v[:,6:],names[6:])[0][0]+6==arr['new_'+arm][loc],
                         'Single packet newcomer mismatch')
-        if model.primary=='background':
+        if isinstance(model,Background):
             require(np.allclose(result['paired_z'],arr['paired_z'][loc],atol=1.e-6,rtol=1.e-6),
                     'Single packet background mismatch')
         with (dest/f'pred-{n}.npz').open('xb') as f:
@@ -267,7 +309,7 @@ def verify(cfg,rt,root):
                         and np.array_equal(z['names'],orig['names']) and np.array_equal(orig['ids'],q),
                         'Wrong stage or order')
                 for arm in cfg['arms'][len(prior.ARMS):]:
-                    first = 'mem_direct' if arm in ('guard_direct','bg_direct') else 'memory'
+                    first = 'mem_direct' if arm in ('guard_direct','bg_direct','sd_direct') else 'memory'
                     base = orig[first]
                     final = z[arm]
                     require(final.shape==q.shape and ((final>=0)&(final<n+6)).all() and

@@ -37,6 +37,8 @@ def by_change(meta,roles,y,pred,rho):
         methods.append(('guard_direct','guarded'))
     if 'background' in pred:
         methods.append(('bg_direct','background'))
+    if 'spectral_domain' in pred:
+        methods.append(('sd_direct','spectral_domain'))
     for idx,label in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
         for tag,mask in [('all',np.ones(len(y),bool)),*roles]:
             keep = mask & (group==idx)

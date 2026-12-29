@@ -82,3 +82,11 @@ def test_background_reference_and_nested_donor_outputs(monkeypatch):
     prior['old_memory'][1]=2
     with pytest.raises(ValueError):
         job.replay_background(obj,{}, {},prior,names)
+
+
+def test_spectral_transfer_needs_the_identical_record_source():
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_cross_spectral_20261230.json').read_text())
+    job.check(cfg)
+    for key in ('reference','scores_from','units','alignment','gate','arms'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{key:'other'}))
