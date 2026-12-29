@@ -1,5 +1,7 @@
 # 独立拒识模块与 R88 开集联测
 
+**恢复器可替换。** 见 [通用判定接口](#osr-portable) 和 [同一算法的两种前端对照](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)。更换特征前端时按版本重新建立登记状态。
+
 **当前恢复器为 PAGR-Net PGT2-E。** 见 [R160 加载与增量接口](#r160pagr-net-pgt2-e-独立拒识入口)和[当前配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md)。旧版 DURA 配置保留历史身份。
 
 [开集拒识流程图和交互演示](osr_flow/index.html) · [矢量流程图](osr_flow/flow.svg)
@@ -1991,3 +1993,25 @@ def extend_pagr(model, received, names, ids, state_path, plane_path):
 ```
 
 输入为已对齐的 float32 数组。单包形状是 (1,2,256)。增量时每个新名字连续 5 条，补充实际物理 ID，两个输出均用新文件。自空库开始时用 Bank() 和本版 basis(root,cfg) 作为首次 register 的 params 参数。恢复器文件为 `runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt`。主规则 locked_clipped，固定起始段对照 locked_joint 与 locked_profile。末轮两个状态文件合计 27446252 字节。逐期首尾两名四规则共 32 次单包验证通过。
+
+<a id="osr-portable"></a>
+
+## R161　可替换恢复器的通用拒识接口
+
+[核心函数](../experiments/osr/anchor_verifier.py) · [两种既有前端的适配示例](../experiments/osr/aligned_anchors.py) · [试验结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)
+
+恢复器是上游组件。下一次更换时，使用相同的接收窗口、同一批带身份登记记录和新版本的冻结前端，重新生成对应特征与登记状态，沿用相同的判别公式。禁止混用不同时期前端的特征坐标。前端版本来自实际特征提供者，登记版本来自已保存状态。两个版本只用于一致性检查。当前默认工作点仍沿用 locked_clipped。
+
+```python
+from experiments.osr import anchor_verifier as osr
+
+def decide(names, sizes, candidate, frames, bank_version, feature_version):
+    return osr.baseline(names, sizes, candidate, frames,
+                        registered_space=bank_version, space=feature_version)
+```
+
+names 为按登记顺序追加的名字，sizes 为各期累计数量。frames 按前缀次序排列，全都针对同一条当前查询。尚未登记该候选的阶段传 None。其余每期传三元组 (None, claim, rescue)。claim 与 rescue 均为该期长度 n 的数组。claim 是已有候选检验的有符号分数 tangent_link，rescue 为执行 tanh 之前的成员证据 clipped。接收条件为从该名字注册起每一期 max(claim[j], tanh(rescue[j]/2)) 均非负。返回候选、最小余量、是否接收和实际输出。这个函数无需额外拟合或加载任何恢复器。上游仍须提供匹配的证据，仅输入任意恢复 IQ 无法直接判定。
+
+R161 的锚点规则仅为研究对照。使用 osr.Bank()，每个前缀调用 register(K,names,ids,space=version)。K 为该期合法支持的六个核矩阵，形状 (6,5n,5n)，连续五条对应一台发射机。save(file) 和 osr.Bank.load(file,names,ids,sizes,space=version) 保存与恢复状态。调用 verify 时三元组首项改为 (6,n) 的偏相关响应，可显式给 arm=osr.BASELINE 或 arm=osr.PRIMARY。前者为保留的基线，后者为这次研究分支。批量盲表和实时单包共用相同数学判据。新前端只需按这个约定形成证据，不需要提供 PAGR 的中间变量或专属网络结构。
+
+N607 数据目录 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r161/osr，当前前端 state-{n}.npz，历史侧 dura-state-{n}.npz。分别配 R160 的 state 与 plane 文件、R159 的 state 与 R127 的 state 文件。末轮新增文件 72822 字节。支持与观测版本不符直接报错。两套实际前端的历史基线复算总计 203904 项，原分数和判决逐项一致。此核对仅验证计算一致性。尚缺第三个实际前端以及独立未曝光面板的泛化证据。
