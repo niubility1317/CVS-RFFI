@@ -76,3 +76,27 @@ def observed_candidates(model, iq, *, reader, bridge, net, source_classes):
     bank = _transfer(model)
     columns = head_columns(list(source_classes), list(bank.base.raw.methods[0].names))
     return candidates(model, *mapped(reader, bridge, net, columns, iq[None], 1))
+
+
+def verified_nomination(decision, scores, *, classes, split_id, retain_membership=False):
+    """Consume one packet's frozen R182 locked_clipped scores, aligned by class name.
+
+    This is a downstream handoff. The caller owns the verifier. No update or
+    selection on ground truth is possible here. Both modes use the same zero threshold.
+    """
+    names = tuple(classes)
+    v = np.asarray(scores,dtype=float)
+    if (names!=tuple(decision['classes']) or v.shape!=(len(names),) or not np.isfinite(v).all()
+            or not decision['coordinate_version'].startswith(f'aligned/S0Q0/{split_id}/')):
+        raise ValueError('Mismatched per-name verification')
+    reference,proposed = decision['raw_winner'],decision['winner']
+    a,b = float(v[names.index(reference)]),float(v[names.index(proposed)])
+    nominated = proposed
+    if retain_membership and not (a>=0 and b>=0):
+        nominated = reference
+    score = a if retain_membership else b
+    return dict(identity=nominated if score>=0 else None,accepted=score>=0,
+                identity_score=float(v[names.index(nominated)]),membership_score=score,
+                reference=reference,proposed=proposed,
+                switched=bool(score>=0 and reference!=nominated),
+                policy='verified_switch' if retain_membership else 'native')

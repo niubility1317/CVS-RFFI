@@ -48,3 +48,25 @@ def test_read_only_prefix_and_single_packet(tmp_path):
         assert obj['arrival_gap'] == obj['group_gap'] and obj['arrival_start'] == 6
         assert obj['raw_winner'] == classes[before['raw'].argmax()]
         assert not obj['rejection_enabled']
+
+
+def test_single_verified_nomination_matches_frozen_table():
+    from experiments.pamf_phase2_practical.scalr_continuity_run import bind_pair
+    result = dict(raw_winner='C',winner='A',classes=('C','A','B'),
+                  coordinate_version='aligned/S0Q0/trainV/continuity101/trust102')
+    scores = np.array([[0.,.6,-1.],[.2,-.1,1.],[-.2,.1,.5],[-.8,-.3,1.]])
+    names,gate = bind_pair(scores[:,0],scores[:,1],np.zeros(4,int),np.ones(4,int))['verified_switch']
+    keys = dict(classes=result['classes'],split_id='trainV')
+    for i,v in enumerate(scores):
+        a = api.verified_nomination(result,v,**keys,retain_membership=True)
+        assert a['membership_score']==gate[i] and a['accepted']==(gate[i]>=0)
+        assert a['identity']==(result['classes'][names[i]] if gate[i]>=0 else None)
+        assert not a['accepted'] or a['identity_score']>=0
+        b = api.verified_nomination(result,v,**keys)
+        assert b['accepted']==(v[1]>=0)
+        assert b['identity']==('A' if v[1]>=0 else None)
+    for bad in [dict(keys,classes=('A','B','C')),dict(keys,split_id='train')]:
+        with pytest.raises(ValueError):
+            api.verified_nomination(result,scores[0],**bad)
+    with pytest.raises(ValueError):
+        api.verified_nomination(result,scores,**keys)

@@ -1,0 +1,66 @@
+# SCALR 双路注册与 OSR 单包交接
+
+本页约定输入、状态加载、追加注册及逐名验证。实验是否已完成以各自报告和已生成的状态为准。实现见[双路接口](../experiments/pamf_phase2_practical/scalr_paired_handoff.py)，回放检查见[单包测试](../tests/test_scalr_paired_handoff.py)。
+
+## 观测与状态
+
+WiSig 使用已补偿公共时延的 256 点固定观测，25 MHz 模拟窗口为 [24,280)。每条记录只接收一次，进入接口前已对齐。原始 PAMF 输入原观测，第二份 PAMF 输入同包的 PGT2-E 输出。两路的物理相位、时域、子带分支始终使用同一原观测。两份 PAMF 均为冻结的三视图识别器，使用相同的源端坐标映射。每个接收机只用自己的注册支持。闭集关闭拒识，OSR 在提名完成后单独核验。
+
+N607 的运行目录以 `runs/<run_id>/<scope>/aligned/<rx>` 为准。开发闭集为 `closed/aligned/1-1` 与 `closed/aligned/14-7`，OSR 对照为 `open/aligned/1-20`。表中各行按顺序叠加。同一前缀下，旧类 6 个，已注册新类数 n 取 0、5、10、20。每类有 5 条不同的物理支持。
+
+| 状态 | 加载参数 | 内容 |
+|---|---|---|
+| R97 | `dual_dir` | 两路 R88 及相同接收 IQ 的物理状态 |
+| R99 | `metric_dir` | 共享相位和类内散布度量 |
+| R100 | `steering_dir` | 频偏修正与每类角度混合 |
+| R101 | `continuity_dir` | 独立恢复特征度量和相邻批次竞争 |
+| R102 | `trust_dir` | 每个接收机按支持留一预测校准的双路权重 |
+| R103 | `stack_dir` | 早期两路分数对最终提名的交叉拟合校准 |
+
+## 预测与更新
+
+在原发布的环境中构造模型。以下是 R101 的例子，`runs` 为 N607 项目的运行目录，`config` 是 R101 的已解析配置。其余版本可按上表增减状态目录。
+
+```python
+from experiments.pamf_phase2_practical import scalr_paired_handoff as api
+
+u = next(v for v in config["units"] if v["scope"] == "open" and v["rx"] == "1-20")
+n = 20
+sid = u["splits"][config["sessions"].index(n)]
+
+def leaf(key):
+    return runs / config[key] / u["scope"] / "aligned" / u["rx"]
+
+state = api.load(leaf("reference"), leaf("cached"), n=n, split_id=sid,
+                 steering_dir=leaf("prior"), continuity_dir=leaf("run_id"))
+item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
+                               source_classes=source_classes)
+```
+
+`iq` 是 (2,256) 的 float32 数组。`reader`、`bridge`、`net` 和源类表必须与对应发布的无查询检查一致。若已有同包映射，直接调用 `api.candidates(state, raw, restored)`。两路都保留同一份 `observed_iq`。支持和查询不得交换，查询统计不参与拟合。接口只接收单包。相同分数按设备名升序打破平局。
+
+注册追加调用 `state.append(new_classes, raw_support, restored_support, y, ids, new_split_id)`，返回新状态，保留原状态。只追加本批记录。y 按扩充后的完整类表索引，逐类连续排列。新状态重算共享度量、中心及适用的校准。下游按新前缀刷新对应验证状态，保持与提名使用的类表一致。
+
+| 字段 | 解释 |
+|---|---|
+| `classes`、`coordinate_version` | 类别列顺序和前缀坐标，随新增注册变化 |
+| `candidate_order`、`winner` | 从高到低的列号及闭集首选 |
+| `scores`、`raw_scores`、`restored_scores` | 最终分数与两路各自的早期 R88 分数，未经跨包归一化 |
+| `local_distances` | 共享残差度量下的弦距离，越小越近，和分类分数方向相反 |
+| `margin`、`group_gap`、`arrival_gap` | 前两名差，原六类最高分减全部新增最高分，以及此前注册组最高分减本批最高分 |
+| `entropy`、`agree` | 当前分数经 softmax 后的熵，以及两路早期首选是否相同。熵仅用于相对诊断 |
+| `paired_weight`、`early_weights` | R102 及后续版本的双路权重，R103 的两个共享校准系数 |
+
+## 固定拒识器
+
+`verifier_scores` 是同一包、同一前缀、相同列顺序下，R182 PAGR 的 `locked_clipped` 逐名分数。调用方按物理包 ID 绑定，分数 ≥ 0 通过。实验回放在[验证绑定入口](../experiments/pamf_phase2_practical/scalr_transfer_run.py)检查 split、物理 ID 和类表。
+
+```python
+native = api.verified_nomination(item, verifier_scores, classes=verifier_classes, split_id=sid)
+fixed = api.verified_nomination(item, verifier_scores, classes=verifier_classes, split_id=sid,
+                                 retain_membership=True)
+```
+
+- 默认方式由闭集首选的核验结果决定接收或拒绝，适用于测量真实提名变化对误收的影响。
+- 保留成员判定时，原始 R88 的首选通过才允许接收。若新旧名称都通过，输出新的闭集首选。若仅原名称通过，保留它。此时接收的物理包集合逐条不变，成员分数和 AUROC 也保持原值。正确接收的变化只来自已接收包内的换名。
+- 被拒时 `identity` 为 `None`。`membership_score` 是成员判定分数，`identity_score` 是实际提名对应的分数。两者在保留成员判定的模式中可能不同。改变门限时应重新执行提名交接，固定门限下的换名结果仅描述该工作点。
