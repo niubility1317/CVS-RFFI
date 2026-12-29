@@ -42,6 +42,7 @@ DISJOINT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r177"
 SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r178"
 REPEATABILITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r179"
 ERROR_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r180"
+TRANSIENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r181"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3112,6 +3113,64 @@ def selection_history_effect(frames,arms,y,day):
     return dict(history_effect=rows,history_decisions=actions)
 
 
+def transient_diagnostics(frames,arms,y,day,scene,records):
+    main="review_direct_snapshot_selected"
+    extras=("review_direct_out","review_direct_selected","review_direct_member","live_direct_selected",
+            "review_direct_snapshot_member","review_direct_snapshot_separate",
+            "review_direct_credit_selected","review_direct_debit_selected","review_direct_veto_selected",
+            "floor_direct_snapshot_selected","review_difference_snapshot_selected","review_joint_snapshot_selected")
+    chosen=("locked_clipped","birth_uniform","review_direct_out","review_direct_selected",
+            main,"floor_direct_snapshot_selected","review_direct_credit_selected")
+    raw=("shot_natural","shot_forced","shot_out","shot_both")
+    pairs=[]
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"review_direct_selected"),(main,"review_direct_out"),
+            (main,"live_direct_selected"),("floor_direct_snapshot_selected","floor_direct_selected"),
+            ("review_direct_snapshot_member","review_direct_member"),
+            ("review_direct_snapshot_separate","review_direct_separate"),
+            ("review_difference_snapshot_selected","review_difference_selected"),
+            ("review_direct_credit_selected","review_direct_out"),
+            ("review_direct_debit_selected","review_direct_out")))
+    report=paired_evidence(frames,arms,y,day,scene,main,181,extras,chosen,raw,pairs)
+    counts=[]
+    old=0
+    for n in SIZES:
+        table,s,_,p=frames[n]
+        for pre in ("","dura_"):
+            def col(k):
+                return s[:,arms.index(pre+k)]
+            def score(k):
+                return table[:,:,arms.index(pre+k)]
+            for mode in ("review","floor"):
+                for link in ("direct","difference","joint"):
+                    k=mode+"_"+link+"_"
+                    for term in ("selected","member","separate"):
+                        first=score(k+"snapshot_"+term)
+                        second=score(k+term)
+                        np.testing.assert_allclose(first[:,old:],second[:,old:],atol=1.e-12)
+                        assert np.array_equal(first[:,old:]>=0,second[:,old:]>=0)
+                        fixed=score(k+"out")
+                        inc=score(k+"credit_"+term)
+                        dec=score(k+"debit_"+term)
+                        assert (inc>=fixed).all() and (dec<=fixed).all()
+                        np.testing.assert_allclose(inc+dec-fixed,first,atol=1.e-12)
+            for base in ("review_direct_selected","review_direct_out","live_direct_selected"):
+                before,after=col(base),col(main)
+                for role,group in (("hit",p==y),("miss",(p!=y)&(y<n)),("foreign",y>=n),("permanent",y>=26)):
+                    for cohort,subset in (("past",p<old),("added",p>=old)):
+                        mask=group&subset
+                        if not mask.any():
+                            continue
+                        a,b=before[mask],after[mask]
+                        counts.append(dict(n=n,arm=pre+main,control=pre+base,role=role,cohort=cohort,
+                            records=len(a),raised=int((b-a>1.e-12).sum()),lowered=int((a-b>1.e-12).sum()),
+                            added=int(((a<0)&(b>=0)).sum()),removed=int(((a>=0)&(b<0)).sum()),
+                            mean=float((b-a).mean())))
+        old=n
+    report.update(history_adjustments=counts)
+    return report
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3149,6 +3208,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==TRANSIENT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return transient_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ERROR_SELECTION:
         if flow:
             return selection_history_effect(frames,arms,y,day)
@@ -3616,7 +3678,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r180","history"]:
+    if sys.argv[1:]==["r181"]:
+        print(json.dumps(main(TRANSIENT),allow_nan=False))
+    elif sys.argv[1:]==["r180","history"]:
         print(json.dumps(main(ERROR_SELECTION,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r180"]:
         print(json.dumps(main(ERROR_SELECTION),allow_nan=False))

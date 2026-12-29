@@ -2145,3 +2145,11 @@ repeatability_verifier.Bank 版本 osr-rival-repeatability-v1，研究主版 rev
 error_selection_verifier.Bank 版本 osr-error-selection-v1，研究主版 review_direct_selected。扩库前使用上一期冻结 R88 给本批支持提名，初始 proposals=None。按期调用 bind_support(ref) 和 register(K, names, ids, space=..., proposals=...)。注册支持内部按设备和记录留出，拟合代理选择逆温度，再按各包可见错名总概率加权，真名列只参与竞争和校准，不作为错名项。查询时没有错名分组或真名输入，仅根据候选逐条计算方差比。
 
 调用 aligned_error_selection.load(file, ref) 和 aligned_error_selection.verify(bank, ref, feature, fields, name, space=...)。PAGR 的 state-{n}.npz 配 R160 对应期次，历史侧 dura-state-{n}.npz 配 R159/R127。切换版本用合法支持重建。PAGR 末轮附加文件 25284 字节，两侧四期附加文件合计 127048 字节，64 次合成单包核对通过。仍为开发诊断，默认锁定 locked_clipped。
+
+## R181　历史与当前分开处理
+
+[规则](../experiments/osr/transient_verifier.py) · [单包与离线联测入口](../experiments/osr/aligned_transient.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r181/report.md)
+
+研究主版 review_direct_snapshot_selected，规则版本 osr-membership-transient-v1。登记权重格式与 R180 的 osr-error-selection-v1 一致，不额外学习模型。按 R180 先在旧库求新支持提名，再以 bind_support 和 register 构建状态。用 aligned_transient.load(file, ref) 及 aligned_transient.verify(bank, ref, feature, fields, name, space=...) 在当前单包上依次算过各期的身份历史和本期两条分数，原提名保持。离线联测的 readout 可直接处理 R180 未绑定的全名表，两条路径已用 64 次合成单包核对。
+
+当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127，均按期重载。复用仅限 R180 的已冻结同版本及同序列。更换前端后根据合法支持重新建立状态。PAGR 末轮附加文件 25284 字节，八个文件 127048 字节。R181 未晋级。
