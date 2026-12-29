@@ -1350,3 +1350,35 @@ def verify_attraction(model, feature, r88_name):
 ```
 
 沿用 R129 的 register_batch 追加合法支持。每轮按当前可用设备重估矩阵，历史参数只影响当时已注册的名字。末轮的两个文件共 26877384 字节，单独拒识规则 30732 字节。N607 全部四轮模型重载、首尾设备验证通过。当前只作研究对照，未通过 P0。
+
+## R132　同一接收记录的三段频谱和独立验证
+
+[研究证据](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r132/report.md) · [接口实现](../experiments/osr/aligned_projective.py)。R132 在 R127 的单条特征之外，还读取本条已对齐 practical 观测和同一 DURA 输出的双路频谱。一次恢复可以同时供两部分使用。不上行地面 IQ 和源特征，不使用仿真真值、时间标签或其他查询。不改 R88 提名。实验尚未达到 P0。
+
+```python
+from pathlib import Path
+from experiments.osr import aligned_plane
+from experiments.osr.aligned_projective import Bank, paired
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+field_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r132" / "osr"
+
+def load_fields(n):
+    return Bank.load(field_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_fields(model, feature, raw, restored, candidate):
+    return model.verify_claim(feature, paired(raw, restored)[0], candidate,
+                              space=aligned_plane.SPACE)
+
+def add_fields(model, names, ids, features, raw, restored, new_parent, new_rules):
+    older = model.stages[-1][0]
+    bank = aligned_plane.Membership.register(names, ids, features, previous=older,
+                                              space=aligned_plane.SPACE)
+    model.register(bank, paired(raw, restored), ids)
+    bank.save(new_parent)
+    model.save(new_rules)
+    return model
+```
+
+单条 raw 和 restored 均为 (1,2,256)，feature 为同一记录的 R127 描述符 (161,320)。登记时新增 m 台设备、每台 5 条，features 为 (m,5,161,320)，两路信号均按同一设备顺序排成 (5m,2,256)，ids 按相同顺序给出。只保存对应前缀的登记支持、双路频谱和规则。末轮两文件共 27190810 字节。
