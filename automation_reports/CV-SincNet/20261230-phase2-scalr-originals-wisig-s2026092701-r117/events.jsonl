@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:20:14+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:22:20+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:22:42+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1659375，工作进程 1659882、1659962、1660062 在物理 GPU 2、3、4，检查时各使用 388 MiB。已核对命令、目录、PGT2_SMOKE_PASS 和增长日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:24:26+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:24:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 864 行闭集身份与 288 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:25:06+00:00", "status": "ANALYZED", "note": "VERIFIED。R117 两机均达 P0，26 类 H 为 83.17%，比 R88 高 2.31 个百分点，比匹配直通高 0.40 个百分点。累计新增 79.05% 高于 R88 的 76.68%。满足两池复验条件。", "evidence": ["report.md"], "row_id": null}
