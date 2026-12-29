@@ -62,11 +62,17 @@ def evaluate(z,tau,held,*,held_rx=False):
             rival = s[u,:,u[::-1]]
             du = true[u]-rival
             pair_id = ((du>0)+.5*(du==0)).mean()
+            first = gap[u]>0
+            rival_fail = du<=0
+            known_fail = (du>0)&(~first)
+            below = first&(true[u]<tau)
+            overlap = first&(other[u]>=tau)
             by_pair[i].append([unique[u].mean(), (true[u]>=tau).mean(), (other[u]<tau).mean(),
                                pair_id, np.quantile(gap[u],.1), auc, oscr, c10, credit.mean(),
                                (best[a]>=tau).mean(), (best[u]<tau).mean(),
-                               (credit*(best[a]>=tau)).mean(), (credit*(best[a]<tau)).mean()])
-    keys = 'S own95 reject5 pair_id gap10 auc oscr ccr10 closed4 C R A loss'.split()
+                               (credit*(best[a]>=tau)).mean(), (credit*(best[a]<tau)).mean(),
+                               rival_fail.mean(),known_fail.mean(),below.mean(),overlap.mean()])
+    keys = 'S own95 reject5 pair_id gap10 auc oscr ccr10 closed4 C R A loss rival_fail known_fail below overlap'.split()
     result = np.mean(by_pair,axis=1)
     score = dict(zip(keys,result.mean(0).tolist()))
     idx = list(held) if held else list(range(6))

@@ -1,0 +1,25 @@
+{
+  "run_id": "20261229-phase1-pamf-subspaces-wisig-m9-r11",
+  "rows": [
+    "ce_hold01",
+    "detce_hold01",
+    "bridge_hold01",
+    "ce_hold23",
+    "detce_hold23",
+    "bridge_hold23",
+    "ce_hold45",
+    "detce_hold45",
+    "bridge_hold45"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 0,
+  "steps": 0,
+  "peak_mib": 6144,
+  "reserve_mib": 3072,
+  "held_rx": 8,
+  "parents": {
+    "ce": "20261229-phase1-pamf-scratch-wisig-m6-r04",
+    "detce": "20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+    "bridge": "20261229-phase1-pamf-dualgeom-wisig-m12-r10"
+  }
+}

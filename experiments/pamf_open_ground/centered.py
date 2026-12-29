@@ -55,22 +55,29 @@ def encode(parts,z,stats,maps):
     return {k:array(v) for k,v in values.items()}
 
 
-def run(row):
+def run(row,subspaces=False):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair') and fold!='full','Wrong strict comparison')
+    if subspaces:
+        from . import subspaces as split
+        parent_run = split.PARENTS[mode]
+    else:
+        require(mode in ('ce','pair'),'Wrong strict comparison')
+        parent_run = PARENT
+    require(fold!='full','Expected held devices')
     root = Path.cwd()
     project = root.parents[1]
     run = project/'runs'/root.name.removesuffix('-release')
     out = run/row
     out.mkdir()
     tic = perf_counter()
-    cfg = read('configs/pamf_transfer_06.json')
-    require(cfg['source_run']==PARENT and cfg['run_id']==run.name,'Wrong source version')
+    cfg = read('configs/pamf_transfer_11.json' if subspaces else 'configs/pamf_transfer_06.json')
+    parent_ok = cfg['parents']==split.PARENTS if subspaces else cfg['source_run']==PARENT
+    require(parent_ok and cfg['run_id']==run.name,'Wrong source version')
     rt,c,files=ground_context(project)
     x,order,_,_=source_rows(files,c,'L_s')
     held=FOLDS[fold]
     seen,ix=fold_ids(order,held)
-    parent=project/'runs'/PARENT/row
+    parent=project/'runs'/parent_run/row
     prior=read(parent/'freeze.json')
     check_parent(prior,row,held,seen)
     torch.manual_seed(SEED)
@@ -83,22 +90,29 @@ def run(row):
     require(abs(threshold(array(z).reshape(12,4,70,160))-prior['thresholds']['native'])<1e-5,
             'Replayed native score does not match the source training configuration')
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),flush=True)
-    stats=fit_stats(z)
+    stats=split.fit(parts,z,reader) if subspaces else fit_stats(z)
     file=out/'statistics.pt'
     with file.open('xb') as f:
         torch.save(stats,f)
     stats=torch.load(file,weights_only=True,map_location='cuda:0')
-    centered=shifted(z,stats)['center']
-    maps,loss={},{}
-    for key,variant in (('learned','contract'),('learnedv','contractv')):
-        maps[key],loss[key]=fit_map(variant,parts,centered,out)
-        print('MAP_FROZEN',row,key,loss[key][-1]['loss'],flush=True)
-    thresholds={k:threshold(v.reshape(12,4,70,-1)) for k,v in encode(parts,z,stats,maps).items()}
+    if subspaces:
+        def transform(a,b):
+            return split.encode(a,b,stats)
+        info=dict(source_run=parent_run,init='strict_subspaces',map_updates=0,params=0)
+    else:
+        centered=shifted(z,stats)['center']
+        maps,loss={},{}
+        for key,variant in (('learned','contract'),('learnedv','contractv')):
+            maps[key],loss[key]=fit_map(variant,parts,centered,out)
+            print('MAP_FROZEN',row,key,loss[key][-1]['loss'],flush=True)
+        def transform(a,b):
+            return encode(a,b,stats,maps)
+        info=dict(source_run=parent_run,init='exact_r04',map_updates=STEPS,map_loss=loss,
+                  params=2560,center_norm=float(stats['center'].norm()),singular=stats['singular'].tolist())
+    thresholds={k:threshold(v.reshape(12,4,70,-1)) for k,v in transform(parts,z).items()}
     write(out/'freeze.json',dict(row=row,seed=SEED,trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
-        source_run=PARENT,init='exact_r04',prior_checkpoint_reads=1,observations=3360,epochs=0,updates=0,
-        map_updates=STEPS,map_loss=loss,thresholds=thresholds,params=2560,weight_bytes=file.stat().st_size,
-        train_s=perf_counter()-tic,U_reads=0,target_reads=0,center_norm=float(stats['center'].norm()),
-        singular=stats['singular'].tolist()))
+        prior_checkpoint_reads=1,observations=3360,epochs=0,updates=0,thresholds=thresholds,
+        weight_bytes=file.stat().st_size,train_s=perf_counter()-tic,U_reads=0,target_reads=0,**info))
     print('FROZEN',row,round(perf_counter()-tic,2),flush=True)
     v,order,rx,day=source_rows(files,c,'V')
     records=[]
@@ -107,7 +121,7 @@ def run(row):
         ids=order[:,:,:n].ravel()
         iq=v[ids] if scene=='clean' else simulate(v,ids,rx,day,c['role_ids']['V'],scene)
         parts,z,logits=extract(reader,iq,True)
-        fields=encode(parts,z,stats,maps)
+        fields=transform(parts,z)
         with (out/(scene+'.npz')).open('xb') as f:
             np.savez(f,ids=np.asarray(c['role_ids']['V'])[ids],
                      pred=np.asarray(seen)[array(logits.argmax(1))],**fields)

@@ -245,3 +245,29 @@ def test_dual_geometry_degeneracy_endpoints_and_gradient_paths():
     torch.testing.assert_close(gap.combine(a,b,96,'early',19)[0],origin)
     torch.testing.assert_close(gap.combine(a,b,96,'late',0)[0],origin)
     torch.testing.assert_close(gap.combine(a,b,96,'bridge',1)[0],gap.combine(b,a,96,'bridge',18)[0])
+
+
+def test_strict_subspace_projection_and_whitening():
+    from experiments.pamf_open_ground.subspaces import rowspace,decomposition,whiten_fit
+    gen=torch.Generator().manual_seed(71)
+    w=torch.randn(4,160,generator=gen)
+    q=rowspace(w)
+    z=torch.randn(25,160,generator=gen)
+    f=decomposition(torch.randn(25,sum(model.WIDTHS),generator=gen),z,q)
+    p=torch.nn.functional.normalize(w,dim=1)
+    diff=(p-p.mean(0))@f['residual'].T
+    assert diff.abs().max()<1e-6
+    assert f['head'].shape==(25,3)
+    with pytest.raises(ValueError):
+        whiten_fit(z)
+    u=torch.randn(3360,12,generator=gen)
+    m,t=whiten_fit(u)
+    assert torch.linalg.eigvalsh(t).min()>0 and m.shape==(12,)
+
+
+def test_attribution_partitions_all_probes_including_ties():
+    rng=np.random.default_rng(400)
+    for n in [np.ones((15,6,10,16)),rng.normal(size=(15,6,10,16))]:
+        a=metrics.evaluate(n,.25,(2,3),held_rx=True)
+        assert sum(a[k] for k in ('S','rival_fail','known_fail','below','overlap'))==pytest.approx(1.)
+        assert a['top1_all']==pytest.approx(a['S']+a['below']+a['overlap'])

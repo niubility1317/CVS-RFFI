@@ -49,7 +49,8 @@ def main():
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
-    centered = Path(sys.argv[1]).name=='pamf_transfer_06.json'
+    subspaces = Path(sys.argv[1]).name=='pamf_transfer_11.json'
+    centered = subspaces or Path(sys.argv[1]).name=='pamf_transfer_06.json'
     dual = Path(sys.argv[1]).name=='pamf_transfer_10.json'
     det = dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
@@ -58,6 +59,8 @@ def main():
     if strict:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
         require(cfg['epochs']==(0 if centered else 20) and cfg['held_rx']==8,'Incorrect scratch fold')
+    if subspaces:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','detce','bridge')]
     if comparison:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('phase','noise','both')]
     if virtual:
@@ -76,9 +79,9 @@ def main():
         require(cfg['geometry_forward']==('paired_train_eval' if dual else 'eval_with_grad'),'Wrong geometry route')
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     if centered:
-        train_module = 'experiments.pamf_open_ground.centered'
+        train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(0 if subspaces else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
@@ -154,7 +157,7 @@ def main():
             for gpu in sorted(cards,key=lambda g:-cards[g][1]):
                 if not waiting:
                     break
-                if sum(j['gpu']==gpu for j in claims.values()) >= (2 if virtual else 1):
+                if sum(j['gpu']==gpu for j in claims.values()) >= (2 if virtual or subspaces else 1):
                     continue
                 with (shared/f'gpu-{gpu}.lock').open('a') as lock:
                     fcntl.flock(lock,fcntl.LOCK_EX)

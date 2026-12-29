@@ -19,11 +19,16 @@ def run(row, comparison=None):
         out=out.parent.parent/comparison/row
         require(read(out.parent/'status.json')['complete'],'Missing original predictions')
     done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    subspaces = model.get('init')=='strict_subspaces'
+    if subspaces:
+        from .subspaces import PARENTS, FIELDS
+        require(model['source_run']==PARENTS[row.split('_')[0]] and model['prior_checkpoint_reads']==1,
+                'Wrong strict subspace model')
     centered = model.get('init')=='exact_r04'
     if centered:
         require(model['source_run']=='20261229-phase1-pamf-scratch-wisig-m6-r04' and model['prior_checkpoint_reads']==1,
                 'Missing paired source')
-    require(done['row']==model['row']==row and len(done['views'])==7 and (centered or (model['init']=='scratch'
+    require(done['row']==model['row']==row and len(done['views'])==7 and (subspaces or centered or (model['init']=='scratch'
             and model['prior_checkpoint_reads']==0)) and model['rx_held']==8,'Incomplete scratch predictions')
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
@@ -37,14 +42,16 @@ def run(row, comparison=None):
             ok = (f['pred'].reshape(5,3,6,n)==np.arange(6)[None,None,:,None])[:,:,model['trained']]
             result[scene] = dict(closed_seen=float(ok[:4].mean()),closed_rx8=float(ok[4].mean()))
             keys = ('native','center','rx','center_rx','learned','learnedv') if centered else ('native','contract','contractv')
+            if subspaces:
+                keys = FIELDS
             for key in keys:
-                grid = f[key].reshape(15,6,n,160)
+                grid = f[key].reshape(15,6,n,-1)
                 measured = evaluate(grid,model['thresholds'][key],model['held'],held_rx=True)
                 seen = evaluate(grid[:12],model['thresholds'][key],model['held'])
                 measured.update({'seen_'+k:v for k,v in seen.items() if isinstance(v,(float,int))})
                 result[scene][key] = measured
     write(dest,dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result))
-    print('SCORED',row,result['clean']['learned' if centered else 'contract']['S'],flush=True)
+    print('SCORED',row,result['clean']['white_joint' if subspaces else 'learned' if centered else 'contract']['S'],flush=True)
 
 
 if __name__=='__main__':
