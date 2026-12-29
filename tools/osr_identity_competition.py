@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
 ASSIGNMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r162"
 ANCHORS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r161"
 PAGR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r160"
@@ -1319,6 +1320,8 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
             _,table,_,p=frames[n]
             conditional="birth_conditional" in arms
             main=prefix+("birth_conditional" if conditional else "birth_incumbent")
+            if "birth_uniform" in arms:
+                main=prefix+"birth_uniform"
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1355,6 +1358,15 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                        ("conditional","cos_cond"),("conditional","scalar_cond"),("dot","exchangeable"),
                        ("paired_z","independent"),("paired_z","cyclic"),("incumbent","direct"),
                        ("conditional","null_cond"),("six_lr","direct"))]
+            if "birth_uniform" in arms:
+                comparisons=[(main,prefix+k) for k in ("locked_clipped","birth_winner","birth_direct",
+                             "birth_change_mean","birth_change_cov","birth_matched","birth_native_uniform",
+                             "always_uniform","old_uniform")]
+                stand=[(prefix+a,prefix+b) for a,b in (
+                       ("uniform","winner"),("change_mean","winner"),("change_cov","winner"),
+                       ("matched","winner"),("uniform","direct"),("diag_uniform","uniform"),
+                       ("diag_winner","winner"),("diag_matched","matched"),("uniform","matched"),
+                       ("change_mean","change_cov"),("uniform_contrast","winner_contrast"))]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
             enrolled_hit=(p==y)&(y>=old)
@@ -1419,6 +1431,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),161)
     if run==ASSIGNMENT:
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
+    if run==NOMINATION:
+        return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),163)
     if run==PAGR:
         return recovery_pairs(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
     if flow:
@@ -1812,7 +1826,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r162"]:
+    if sys.argv[1:]==["r163"]:
+        print(json.dumps(main(NOMINATION),allow_nan=False))
+    elif sys.argv[1:]==["r162"]:
         print(json.dumps(main(ASSIGNMENT),allow_nan=False))
     elif sys.argv[1:]==["r161"]:
         print(json.dumps(main(ANCHORS),allow_nan=False))
