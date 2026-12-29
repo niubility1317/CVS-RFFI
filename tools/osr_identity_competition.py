@@ -92,6 +92,7 @@ NESTED_TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r229"
 ANGULAR_MEMBER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r231"
 PREQUENTIAL_MIX = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r232"
 TWO_SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r233"
+PACKET_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r234"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5982,6 +5983,48 @@ def two_scatter_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def packet_precision_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("ppr_"+k for k in ["paired","guarded","active","ambient","all","span","full","peak","named","later","current"])
+    data,x,e=physical_evaluation(PACKET_PRECISION,frames,arms,y,day,scene,records,"locked_ppr_null",234,
+                "ppr_",rivals,tuple(map(tuple,[["ppr_raw","ppr_raw_active"],["ppr_raw","ppr_raw_ambient"],["ppr_raw","ppr_raw_all"]])))
+    cols=["ppr_raw","ppr_raw_active","ppr_raw_ambient","ppr_raw_all","locked_ppr_null","locked_ppr_paired","locked_ppr_guarded","locked_clipped","dura_locked_ppr_null","dura_locked_ppr_paired","dura_locked_ppr_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2341)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2342)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_ppr_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_ppr_","dura_locked_ppr_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["ppr_"+k for k in ["raw","raw_active","raw_ambient","raw_all"]],"locked_ppr_paired")
+    prior,keys,ids=frozen_frames(TWO_SCATTER)
+    with np.load(PACKET_PRECISION/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_ppr_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_twosc_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded","span","full"))
+        def col(k):
+            return t[:,:,arms.index("ppr_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        rows=rec["calibration"]["precision"]
+        assert rows[:len(history)]==history
+        history=rows
+        v=rows[-1]
+        for j,name in enumerate(("null","active","ambient","all","span","full","peak")):
+            stats.append(dict(n=n,mode=name,rank=v["rank"],active=v["active"],known=v["known"][j],
+                         foreign=v["foreign"][j],slope=v["slope"][j],pos=v["pos_precision"][0],
+                         neg=v["neg_precision"][0],pos_all=v["pos_precision"][1],neg_all=v["neg_precision"][1]))
+    data.update(ppr_checks=checks,ppr_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -6019,6 +6062,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PACKET_PRECISION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return packet_precision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==TWO_SCATTER:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return two_scatter_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6636,7 +6682,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r233"]:
+    if sys.argv[1:]==["r234"]:
+        print(json.dumps(main(PACKET_PRECISION),allow_nan=False))
+    elif sys.argv[1:]==["r233"]:
         print(json.dumps(main(TWO_SCATTER),allow_nan=False))
     elif sys.argv[1:]==["r232"]:
         print(json.dumps(main(PREQUENTIAL_MIX),allow_nan=False))
