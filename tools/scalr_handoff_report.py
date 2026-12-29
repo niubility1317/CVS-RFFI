@@ -10,6 +10,11 @@ LABELS = dict(raw='R88 直通',mem_direct='R104 直通',memory='R104 双路',gua
     raw_guarded='R88 与 R107 都通过',raw_background='R88 与 R109 都通过',
     guarded_background='R107 与 R109 都通过',choose_score='按核验分换名',
     choose_both='两种证据都同意才换名',choose_either='一种证据同意即可换名',strict_choice='换名后再核验 R88')
+NEW = dict(sd_direct='R112 直通',spectral_domain='R112 双路',pe_direct='R114 直通',
+           prefix_evidence='R114 双路',raw_spectral='R88 与 R112 都通过',
+           raw_prefix='R88 与 R114 都通过',match_prefix='R114 两路都通过',
+           route_agreement='同名用 R114，分歧用 R107',route_strict='共识提名始终加验 R88',
+           route_selective='分歧时加验 R88',route_held='共识换名，保留 R107 接收集合')
 VERIFIERS=('R182','R204','R213','R214')
 ORDER=(6,11,16,26)
 
@@ -23,7 +28,12 @@ def read(path):
 def build(folder):
     root=folder/'results'
     status=json.loads((root/'verdict.json').read_text(encoding='utf8'))
-    if status['status']!='SCORED' or status['rows']!=224 or status['queries']!=1728:
+    later=status['policies']==25
+    labels=dict(LABELS,**NEW) if later else LABELS
+    controls=['raw','guarded','background','bg_direct']
+    if later:
+        controls.extend(['prefix_evidence','pe_direct','spectral_domain'])
+    if status['status']!='SCORED' or status['rows']!=len(labels)*16 or status['queries']!=1728:
         raise ValueError('Incomplete replay')
     data={k:read(root/(k+'.csv')) for k in ('summary','changes','trace','roles')}
     def index(key,*fields):
@@ -37,7 +47,7 @@ def build(folder):
     trace=index('trace')
     for tag in VERIFIERS:
         for n in ORDER:
-            for key in LABELS:
+            for key in labels:
                 m=result[tag,n,key]
                 if m['known']!=48*n or m['unknown']!=48*(36-n):
                     raise ValueError('Wrong record groups')
@@ -46,45 +56,55 @@ def build(folder):
                 rows=[r for r in data['roles'] if (r['verifier'],r['classes'],r['arm'])==(tag,n,key)]
                 if sum(r['count'] for r in rows)!=1728 or sum(r['accepted_correct'] for r in rows)!=m['true_accept']:
                     raise ValueError('Missing group')
-                for control in ('raw','guarded','background','bg_direct'):
+                for control in controls:
                     d=changes[tag,n,key,control]
                     ref=result[tag,n,control]
                     if m['true_accept']-ref['true_accept']!=d['gain']-d['lost'] or m['false_accept']-ref['false_accept']!=d['fa_added']-d['fa_removed']:
                         raise ValueError('Unpaired difference')
-                if key.startswith('choose_'):
+                if key.startswith('choose_') or key=='route_held':
                     d=changes[tag,n,key,'guarded']
                     if d['changed_known'] or d['changed_unknown'] or m['AUROC']!=result[tag,n,'guarded']['AUROC']:
                         raise ValueError('Changed member policy')
                 if n>6 and trace[tag,n,key]['permanent']!=480:
                     raise ValueError('Fixed unknown set changed')
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    packed=json.dumps(dict(labels=LABELS,**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    packed=json.dumps(dict(labels=labels,controls=controls,**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
     with (folder/'comparison.html').open('x',encoding='utf8') as f:
-        f.write(html.replace('__DATA__',packed))
+        f.write(html.replace('SCALR R111','SCALR R116' if later else 'SCALR R111').replace('__DATA__',packed))
     def table(headers,rows):
         return '\n'.join('| '+' | '.join(str(v) for v in r)+' |' for r in
                            [headers,['---']+['---:']*(len(headers)-1),*rows])
     parts=['## 四套验证器的配对结果','',
            '每期使用同一批物理包，每个身份 48 条。末轮已知 1,248 条，永久未知 480 条。表中正确接收和错名只统计已知。A 为被正确识别且接收的已知比例，R 为未知被拒比例。各验证器均使用自己的 PAGR 主列与原有零门限。','',
            table(['验证器','26 类提名与验证','已知接对','已知错名接收','误收未知','A（%）','R（%）','AUROC（%）','OSCR（%）','A@10（%）'],
-                 [[tag,LABELS[k],*[int(r[f]) for f in ('true_accept','wrong_accept','false_accept')],
+                 [[tag,labels[k],*[int(r[f]) for f in ('true_accept','wrong_accept','false_accept')],
                    *[f'{r[f]:.2f}' for f in ('A','R','AUROC','OSCR','A_at10')]] for tag in VERIFIERS
-                  for k in ('raw','guard_direct','guarded','bg_direct','background','raw_guarded','choose_either')
+                  for k in (('raw','guarded','background','sd_direct','spectral_domain','pe_direct','prefix_evidence',
+                             'route_agreement','route_selective','route_strict','route_held') if later else
+                            ('raw','guard_direct','guarded','bg_direct','background','raw_guarded','choose_either'))
                   for r in [result[tag,26,k]]]),'',
            'A@10 是沿分数曲线读取未知误收不超过 10% 时的最高已知正确接收率，只用于分析。各轮样本和各验证器高度相关，不将它们作为独立重复试验。','',
+           *(['### 分歧时加验 R88 相对于原提名的变化','',
+              '只有两份 R114 提名不同，才用 R107 提名并额外核验原始 R88 名称。统计 R88 对照到此项的逐记录变化。未知误收总数持平时，也可能有部分新误收和部分原误收被纠回。','',
+              table(['验证器','在册数','新增接对','损失接对','净变化','新增误收','纠回误收','误收净变化'],
+                    [[tag,n,int(d['gain']),int(d['lost']),int(d['gain']-d['lost']),int(d['fa_added']),
+                      int(d['fa_removed']),int(d['fa_added']-d['fa_removed'])] for tag in VERIFIERS for n in ORDER
+                     for d in [changes[tag,n,'route_selective','raw']]]),''] if later else []),
            '### 固定 R107 接收集合的换名','',
-           '校准证据至少一路同意且新名称的核验分数严格更高时换名。下面统计两种方法共同接收的包，净增只计已知由错误变正确减去由正确变错误。其他换名包括两次都错的已知记录和未知误收后的身份变化。','',
+           ('R114 两路同名且该名称的核验分数更高时，在 R107 接收集合内换名。' if later else '校准证据至少一路同意且新名称的核验分数严格更高时换名。')+'下面统计两种方法共同接收的包，净增只计已知由错误变正确减去由正确变错误。其他换名包括两次都错的已知记录和未知误收后的身份变化。','',
            table(['验证器','在册数','换名数','已知纠正','已知误伤','净增','成员判断变化'],
                  [[tag,n,*[int(d[f]) for f in ('renames','gain','lost')],int(d['gain']-d['lost']),
                    int(d['changed_known']+d['changed_unknown'])] for tag in VERIFIERS for n in ORDER
-                  for d in [changes[tag,n,'choose_either','guarded']]]),'',
+                  for d in [changes[tag,n,'route_held' if later else 'choose_either','guarded']]]),'',
            '### 末批注册与永久未知','',
            '本批注册 10 个身份，共 480 条。前拒后认是这些记录在 16 类时被拒、在 26 类时被正确识别且接收的条数。永久未知始终为另外 480 条。','',
            table(['验证器','方法','本批此前被拒','前拒后认','新误收永久未知','纠回永久未知','上期接对','保持接对'],
-                 [[tag,LABELS[k],*[int(r[f]) for f in ('previously_rejected','registered_correct','new_false','fixed_false','previous','retained')]]
-                  for tag in VERIFIERS for k in ('raw','guarded','background','raw_guarded')
+                 [[tag,labels[k],*[int(r[f]) for f in ('previously_rejected','registered_correct','new_false','fixed_false','previous','retained')]]
+                  for tag in VERIFIERS for k in (('raw','guarded','prefix_evidence','route_agreement',
+                                                          'route_selective','route_strict') if later else
+                                                          ('raw','guarded','background','raw_guarded'))
                   for r in [trace[tag,26,k]]]),'',
-           '[全部 224 行](results/summary.csv) · [逐包配对计数](results/changes.csv) · [旧类与新类](results/roles.csv) · [相邻注册](results/trace.csv) · [日期和场景](results/slices.csv) · [评分状态](results/verdict.json)']
+           f'[全部 {len(result)} 行](results/summary.csv) · [逐包配对计数](results/changes.csv) · [旧类与新类](results/roles.csv) · [相邻注册](results/trace.csv) · [日期和场景](results/slices.csv) · [评分状态](results/verdict.json)']
     return '\n'.join(parts)
 
 

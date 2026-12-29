@@ -15,7 +15,7 @@
 <script>const data=__DATA__;
 const $=id=>document.getElementById(id),all=Object.keys(data.labels),gates=['R182','R204','R213','R214'],sizes=[6,11,16,26];
 function select(id,lst,start,labels={}){$(id).innerHTML=lst.map(k=>'<option value="'+k+'">'+(labels[k]||k)+'</option>').join('');$(id).value=start;$(id).addEventListener('change',render)}
-select('ver',gates,'R214');select('n',sizes,26);select('method',all,'raw_guarded',data.labels);select('base',['raw','guarded','background','bg_direct'],'raw',data.labels);
+select('ver',gates,'R214');select('n',sizes,26);select('method',all,all.includes('route_selective')?'route_selective':'raw_guarded',data.labels);select('base',data.controls,'raw',data.labels);
 const num=v=>Number(v).toFixed(2),sign=v=>(v>0?'+':'')+v;
 function table(h,rows){return '<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([cl,r])=>'<tr class="'+cl+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function render(){const g=$('ver').value,n=+$('n').value,m=$('method').value,b=$('base').value;
