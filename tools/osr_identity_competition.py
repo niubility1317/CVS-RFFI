@@ -78,6 +78,7 @@ MATCHED_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r214"
 JOINT_HISTORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r215"
 ENTRY_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r216"
 PAIRED_REVISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r217"
+SPHERICAL_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r218"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5392,6 +5393,47 @@ def paired_revision_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def spherical_identity_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("sphere_"+k for k in ["paired","guarded","gaussian","cosine","uniform","peak","named","current","veto","admit","uncalibrated"])
+    data,x,e=physical_evaluation(SPHERICAL_IDENTITY,frames,arms,y,day,scene,records,"locked_sphere_mixture",218,
+                "sphere_",rivals,tuple(map(tuple,[["sphere_raw","sphere_raw_gaussian"],["sphere_raw","sphere_raw_cosine"],["sphere_raw","sphere_raw_named"]])))
+    cols=["sphere_raw","sphere_raw_gaussian","sphere_raw_cosine","sphere_raw_named","locked_sphere_mixture","locked_sphere_paired","locked_sphere_guarded","locked_clipped","dura_locked_sphere_mixture","dura_locked_sphere_paired","dura_locked_sphere_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2181)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2182)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_sphere_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_sphere_","dura_locked_sphere_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["sphere_"+k for k in ("raw","raw_gaussian","raw_cosine","raw_named")],"locked_sphere_paired")
+    prior,keys,ids=frozen_frames(JOINT_HISTORY)
+    with np.load(SPHERICAL_IDENTITY/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,training,parameters,history=[],[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]["sphere"]
+        assert info[:len(history)]==history
+        history=info
+        h=info[-1]
+        for i,meth in enumerate(("mixture","gaussian","cosine","uniform","peak")):
+            a,b,v=(h[k][i] for k in ("positive","negative","variance"))
+            training.append(dict(n=n,method=meth,positive=a,negative=b,variance=v,separation=(a-b)**2/max(v,1.e-8)))
+        for i,field in enumerate(("fft","time","frequency","pa","sig")):
+            parameters.append(dict(n=n,view=field,**{k:h[k][i] for k in ("dimension","same","different","within","between")}))
+        a=t[:,:,arms.index("sphere_raw")]
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        error=max(abs(t[:,:,arms.index(pre+"locked_sphere_"+k)]-
+                      prior[n][0][:,:,keys.index(pre+"locked_history_"+k)]).max()
+                      for pre in ("","dura_") for k in ("paired","guarded"))
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+    data.update(sphere_checks=checks,sphere_training=training,sphere_parameters=parameters)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5429,6 +5471,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SPHERICAL_IDENTITY:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return spherical_identity_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PAIRED_REVISION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return paired_revision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6004,7 +6049,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r217"]:
+    if sys.argv[1:]==["r218"]:
+        print(json.dumps(main(SPHERICAL_IDENTITY),allow_nan=False))
+    elif sys.argv[1:]==["r217"]:
         print(json.dumps(main(PAIRED_REVISION),allow_nan=False))
     elif sys.argv[1:]==["r216"]:
         print(json.dumps(main(ENTRY_COHORT),allow_nan=False))
