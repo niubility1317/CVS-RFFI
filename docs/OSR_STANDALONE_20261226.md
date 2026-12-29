@@ -2357,3 +2357,9 @@ deletion_likelihood_verifier.Bank，版本 osr-device-omission-t4-f0-c8-v1。使
 [双端登记重放](../experiments/osr/enrollment_errors.py) · [条件证据](../experiments/osr/arrival_errors_verifier.py) · [联测入口](../experiments/osr/aligned_arrival_errors.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r213/report.md)
 
 arrival_errors_verifier.Bank，版本 osr-previous-errors-c8-v1。沿用 R200 的 encode，新增时除 proposals 外传入 prior，即上期基础 locked_clipped 对这批支持实际 R88 提名的余量。由旧库测量重建 R204 增量并标记登记前是否误收。space 为 capsule 与对应前端基础状态标识的拼接，两侧隔离。verify(observation, name, margin, space=space, method="robust") 对两个条件头共同的方向取保守值。PAGR 和 DURA 四期附加状态分别 6098156、6101436 字节。未替换默认。
+
+## R214　同一选择规则下的条件证据
+
+[实现](../experiments/osr/matched_selection_verifier.py) · [联测入口](../experiments/osr/aligned_matched_selection.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r214/report.md)
+
+matched_selection_verifier.Bank，版本 osr-matched-view-conditional-c8-v1。复用 R200 encode 和基础 locked_clipped 余量，按固定顺序登记可用支持。verify(observation, name, margin, space=space, method="conditioned") 按该名字首次登记的标定头计算条件项，外部名字保持 R88 提名。另有 protected 分别取两种证据的前缀最小值。四期共 6092740 字节附加状态，未更换默认。
