@@ -1,0 +1,207 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01",
+  "group_id": "rffi-osr-clean-pair",
+  "display_name": "OSR R158 同权重 clean 与 practical 配对诊断",
+  "description": "原始 R47、DURA v1、PAMF 和 R88，clean 同批支持重建 R158 各阶段，独立对比仅复用的 practical。",
+  "kind": "comparison",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "R158",
+    "R88",
+    "WiSig",
+    "clean"
+  ],
+  "comparison_group_id": "phase2-osr-continual-wisig",
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r150",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r153",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r156",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
+    "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r47"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求 Phase2 clean 对比，原 practical 结果保留。",
+  "code": {
+    "checkout": "codex/rffi-osr-compare-20261229",
+    "environment": "N607 CVS-RFFI Python 3.10, torch 2.1.0+cu121, numpy 2.2.5, FP32, TF32 off",
+    "cwd": "$CVS_PROJECT/releases/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01-release",
+    "commit": "605975f98205c44bec9ad769677e27b11cd6b566"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "Full WiSig eq1 crop24 p2_min_v1 VALIDATED_ONCE",
+    "representation": "WiSig Full eq1 pre-overlay RMS center 256 vs saved R97 practical [24,280)",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md sections 4,5 + docs/goals/GOAL_OSR.md",
+    "physical_ids_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "label_map_ref": "R97 split names and labels. No outside roster during training.",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0,
+      "support": 130,
+      "query": 1728
+    },
+    "train_ratio": "No training. 5 shots per device",
+    "capsule_id": [
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+      "osr-dev-rx1-20-clean-20261227-v1"
+    ],
+    "split_id": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26",
+      "osr-dev-20261227-clean-k5-c6",
+      "osr-dev-20261227-clean-k5-c11",
+      "osr-dev-20261227-clean-k5-c16",
+      "osr-dev-20261227-clean-k5-c26"
+    ],
+    "validation_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "support_query_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Diagnostic clean paired by support and query ID against prior practical. Rebuild R158 from scratch on clean supports with frozen frontends.",
+    "query_use": "test_only",
+    "external_method_exception": "DIAGNOSTIC_NEW_CLASS_NO_LEO_NON_FORMAL, all clean paired, authorization per user.",
+    "claim_scope": "Exposed development diagnostic, no formal clean deployment claim"
+  },
+  "checkpoint": {
+    "initialization": "frozen",
+    "sources": [
+      "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+      "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
+      "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01"
+    ],
+    "contract_check_ref": "R158 and R127 immutable releases, R47 no target, R42 source model and frozen R69 DURA, identical seed and split lineage.",
+    "provenance_verdict": "Matched original F0 and R88. Frozen R47 weights. No transfer of practical enrollment to clean.",
+    "selection_rule": "locked_joint as published. Clean registration only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "clean158-20261229",
+    "gpu_policy": "4096+3072 MiB, single OSR worker, shared per-card reservation",
+    "remote_run_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01",
+    "remote_log_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/rffi_clean158.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "osr/{bank,joint,pred}-*.npz",
+    "osr/complete.json",
+    "summary/{open,devices,paired,status}.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc",
+      "correct_at_far10",
+      "macro_f1",
+      "auc_delta",
+      "paired_device_CI95"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/osr/pred-*.npz",
+    "scorer_ref": "experiments.osr.rffi_clean158 score"
+  },
+  "rows": [
+    {
+      "row_id": "clean158",
+      "method": "OSR R158 locked_joint with matched clean R88 neighbor",
+      "purpose": "primary",
+      "config_ref": "configs/rffi_clean158.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/osr/complete.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": null,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "No new augmentation. Physical seeds and evaluation bootstrap retained.",
+      "k": 5,
+      "scenario": "Paired clean vs frozen practical",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "no training, 4 prefixes",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/osr",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-rffi-osr-clean-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/rffi_clean158.json",
+      "expected_artifacts": [
+        "osr/{bank,joint,pred}-*.npz",
+        "osr/complete.json",
+        "summary/{open,devices,paired,status}.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Matched query and roster, new clean scores only. Raw and DURA refer to one pre-overlay input.",
+    "$CVS_PROJECT is the N607 CV-SincNet project root and $HOME the regular user home. Local registry retains absolute paths."
+  ],
+  "registered_at": "2026-12-29T09:13:40+00:00"
+}

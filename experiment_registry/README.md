@@ -439,3 +439,5 @@
 本轮记录：[R17直接源clean纠正](by_method/no_waveform_teacher.md)。
 
 [WiSig 星地增强下的 CPAR、JRFFP-SC 与 OSR R158 配对比较](../automation_reports/CV-SincNet/20261229-phase2-rffi-cmp-wisig-s2026092701-r03/report.md)
+
+[WiSig 地面训练及三种开放识别方法的 clean 与 practical 配对比较](../automation_reports/CV-SincNet/20261229-phase2-ground-rffi-wisig-s2026092701-r01/report.md)
