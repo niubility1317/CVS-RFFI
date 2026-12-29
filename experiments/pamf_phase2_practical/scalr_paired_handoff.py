@@ -1,0 +1,64 @@
+"""One immutable SCALR registration prefix. Expose evidence, not a rejection threshold."""
+from pathlib import Path
+import numpy as np
+
+from .milkr.scalr_pagr_fusion import Dual
+from .milkr.scalr_paired_metric import Transfer, labels
+from .milkr.scalr_pool_steer import Steering
+from .milkr.scalr_continuity import Continuity
+
+
+def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None):
+    """Directories are the receiver leaves, e.g. run/open/aligned/1-20. No query I/O."""
+    if n not in (0, 5, 10, 20) or (continuity_dir is not None and steering_dir is None):
+        raise ValueError("Incomplete registration prefix")
+    pair = Dual.load(Path(dual_dir), n)
+    names, _, _ = labels(pair)
+    for bank, kind in ((pair.raw, 'S0Q0'), (pair.restored, 'PGT2_F')):
+        h = bank.methods[-1]
+        if h.path != kind or h.version != f'aligned/{kind}/{split_id}' or len(names) != n+6:
+            raise ValueError("Wrong registration, alignment or physical path")
+    model = Transfer.load(Path(metric_dir)/f'metric-{n}.npz', pair)
+    if steering_dir is not None:
+        model = Steering.load(Path(steering_dir)/f'steer-{n}.npz', model)
+    if continuity_dir is not None:
+        model = Continuity.load(Path(continuity_dir)/f'continuity-{n}.npz', model)
+    return model
+
+
+def _transfer(model):
+    tr = model.previous if isinstance(model, Continuity) else model
+    return tr.parent if isinstance(tr, Steering) else tr
+
+
+def candidates(model, raw, restored):
+    """A query is a single aligned packet, through two frozen PAMF paths."""
+    out = model.predict_one(raw, restored)
+    names = tuple(out['classes'])
+    s, r, p = (np.asarray(out[k]) for k in ('scores', 'raw', 'restored'))
+    d = out['distances']
+    if any(v.shape != (len(names),) or not np.isfinite(v).all() for v in (s, r, p, d)):
+        raise ValueError('Invalid per-class evidence')
+    def rank(v):
+        return tuple(sorted(range(len(names)), key=lambda j: (-float(v[j]), names[j])))
+    order, old, rec = rank(s), rank(r), rank(p)
+    bank = _transfer(model)
+    history = bank.base.raw.methods
+    cut = len(history[-2].names) if len(history)>1 else None
+    gap = None if cut is None else float(s[:cut].max()-s[cut:].max())
+    return dict(out, classes=names, candidate_order=order, winner=names[order[0]],
+                raw_winner=names[old[0]], restored_winner=names[rec[0]], agree=old[0]==rec[0],
+                raw_scores=r, restored_scores=p, local_distances=d,
+                distance_kind='joint_residual_whitened_chord',
+                group_gap=out['group_margin'], arrival_start=cut, arrival_gap=gap, rejection_enabled=False)
+
+
+def observed_candidates(model, iq, *, reader, bridge, net, source_classes):
+    """The PAGR network and PAMF reader are already frozen. No receiver state update."""
+    from .scalr_dual import mapped
+    from .milkr.prior_fusion import head_columns
+    if iq.shape != (2,256) or iq.dtype != np.float32 or not np.isfinite(iq).all():
+        raise ValueError("Expected one finite float32 received packet")
+    bank = _transfer(model)
+    columns = head_columns(list(source_classes), list(bank.base.raw.methods[0].names))
+    return candidates(model, *mapped(reader, bridge, net, columns, iq[None], 1))
