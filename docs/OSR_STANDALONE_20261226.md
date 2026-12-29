@@ -2459,3 +2459,9 @@ projected_roster_verifier.Bank，版本 osr-projected-roster-c8-v1。沿用 R200
 [实现](../experiments/osr/impostor_precision_verifier.py) · [联测入口](../experiments/osr/aligned_impostor_precision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r225/report.md)
 
 impostor_precision_verifier.Bank，版本 osr-impostor-precision-c8-v1。沿用 R200 单包读出。verify(observation, name, margin, space=space, method="conditional") 保留 R215 同期保护并加入按名字登记时的背景校正。四期附加状态共 6092644 字节，未替换默认。
+
+## R226　完整响应方向和同机模板
+
+[实现](../experiments/osr/roster_signature_verifier.py) · [联测入口](../experiments/osr/aligned_roster_signature.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r226/report.md)
+
+roster_signature_verifier.Bank，版本 osr-roster-signature-c8-v1。复用 R200 读出。verify(observation, name, margin, space=space, method="pattern") 使用该名字首次登记时的各设备完整响应模板和相关背景。四期附加状态共 6092612 字节。未更换默认。

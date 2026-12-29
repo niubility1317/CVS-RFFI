@@ -237,3 +237,4 @@
 |R223　直接优化整库逻辑损失 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/report.md)|
 |R224　积分消除整库分数的公共尺度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r224/report.md)|
 |R225　按其余名字校正非本人分布 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r225/report.md)|
+|R226　对全部已登记名字的响应方向 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r226/report.md)|
