@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:23:24+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:23:46+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:24:31+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1585165。10 个进程依次为 1585246、1585342、1585570、1585653、1585752、1585896、1586253、1586536、1586680、1586844，对应物理 GPU 2、3、5、6、0、1、2、3、5、6。逐项核查工作目录、命令与显存，日志从真实模型检查增长至 40 组 guarded 状态全部保存。前端运行时单工作进程约 432 MiB。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:29:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:29:08+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 1080 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:29:27+00:00", "status": "ANALYZED", "note": "VERIFIED。R107 双路在 10 个单元的 H 都超过同结构直通，平均提高 0.65 个百分点，原六类提高 0.97 个百分点，累计新增提高 0.39 个百分点。末轮通过 P0 的单元为 7/10。", "evidence": ["report.md"], "row_id": null}

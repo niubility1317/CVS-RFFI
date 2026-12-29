@@ -1,0 +1,816 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108",
+  "group_id": "phase2-scalr-transfer",
+  "display_name": "SCALR R108　两池五机复验历史新增保护",
+  "description": "固定 R107 逐包重排策略，复用 R105 对应的 K5、P02/P03、MIX02 和第二个 PAMF 的匹配注册状态。验证历史保护后新类识别及 PAGR 双路收益。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "PAGR",
+    "K5",
+    "closed",
+    "P02",
+    "P03",
+    "MIX02",
+    "guarded"
+  ],
+  "comparison_group_id": "phase2-scalr-transfer",
+  "parent_run_ids": [
+    "20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99",
+    "20261230-phase2-scalr-steer-wisig-s2026092701-r100",
+    "20261230-phase2-scalr-continuity-wisig-s2026092701-r101",
+    "20261230-phase2-scalr-trust-wisig-s2026092701-r102",
+    "20261230-phase2-scalr-stack-wisig-s2026092701-r103",
+    "20261230-phase2-scalr-memory-wisig-s2026092701-r104",
+    "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105",
+    "20261230-phase2-scalr-corroborate-wisig-s2026092701-r106",
+    "20261230-phase2-scalr-guarded-wisig-s2026092701-r107",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261230-phase2-osr-aligned-wisig-s2026092701-r182",
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261228-phase1-wisig-crop24-cde-m3-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested SCALR using new-class support with PAGR and OSR interoperability. Closed confirmation only. No DURA, no query updates. Other queues unchanged.",
+  "code": {
+    "commit": "244e3054f19c1c4abe5172ee34559bf16420acdd",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release"
+  },
+  "data": {
+    "dataset": "/home/szu2070436088/2510044040/CV-SincNet/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "WiSig fixed 25 MHz [24,280); observed IQ on both paths; physical fingerprint uses raw IQ.",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "2-1",
+      "20-1",
+      "7-14",
+      "7-7",
+      "8-8"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:2-1",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:20-1",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-14",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-7",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:8-8",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:2-1",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:20-1",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-14",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-7",
+      "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:8-8"
+    ],
+    "split_id": {
+      "P02/2-1": [
+        "60d00a9b9b2553d743005c02",
+        "442ea3239b78118d5e156437",
+        "38a7a78cd746e163996ea69b",
+        "bad55a6ad4be98285f21025f"
+      ],
+      "P02/20-1": [
+        "be0884dc020d826e6bf147c0",
+        "4bc29f5bf1f461a51ef12fb1",
+        "1736b26fc98e05181bdc364a",
+        "3cd4137767cdb4a8a863e132"
+      ],
+      "P02/7-14": [
+        "b37ff159da2c81e66fd885fb",
+        "6288074530fe1de98e56a2b2",
+        "dd35b1b49c6fe040424f62d3",
+        "07ee31453a0a87c35323eee6"
+      ],
+      "P02/7-7": [
+        "21c324ac1bb39d370cc1f297",
+        "11f8ea11e985c7a1528908ca",
+        "7e8497c77f31e734cbfede2e",
+        "df0019ad4d1ac5e4f010f03d"
+      ],
+      "P02/8-8": [
+        "05192470aaa117dd35ca8b2f",
+        "6c7ccf2bac66e3a43f89317a",
+        "a9df9eb0091efb55f09bbecb",
+        "842eb2ebb9e63af7ab42e2f6"
+      ],
+      "P03/2-1": [
+        "b144de5102f9bcb4f5ccfed9",
+        "f23fecdc14173806743fc6fd",
+        "9458bc50a334cca9ac273a25",
+        "9f48dfed8ab1b8ad57f76f9f"
+      ],
+      "P03/20-1": [
+        "fe0ab9bd17a54d7541d2dd30",
+        "7f720bfa1a8fe97631b8cfd5",
+        "a13138f95e654029319e655b",
+        "14cb9bfc2041c92dbba4829d"
+      ],
+      "P03/7-14": [
+        "2ece494938fb7253f57ff26f",
+        "6babddd94941f29216aa789e",
+        "0d1f2ecab744c15b300d65b1",
+        "bc2cfebea678339cc3e027fb"
+      ],
+      "P03/7-7": [
+        "55cd3d3d0832167ce1640ccd",
+        "a61d1f7bcf09bc66dfcc5eeb",
+        "fce186d6d6bb61f7a546b6e6",
+        "7d4194b64e823a267968612d"
+      ],
+      "P03/8-8": [
+        "56cecd1e2025c93e256666de",
+        "74ca5e47494b854598862ca5",
+        "145d4c257fb511b394316351",
+        "d4c9dd64b66b8395634f81a9"
+      ]
+    },
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P02",
+        "P03"
+      ],
+      "episodes": [
+        "MIX02"
+      ],
+      "receivers": [
+        "2-1",
+        "20-1",
+        "7-14",
+        "7-7",
+        "8-8"
+      ],
+      "model_seeds": [
+        2026092702
+      ],
+      "arms": [
+        "R42",
+        "R13",
+        "raw",
+        "pagr",
+        "mean",
+        "dual",
+        "direct",
+        "transfer",
+        "anchor",
+        "ac_direct",
+        "steer",
+        "native",
+        "continuity",
+        "trust_old",
+        "trust",
+        "stack_old",
+        "stack_direct",
+        "stack",
+        "mem_direct",
+        "memory",
+        "before0",
+        "after0",
+        "before1",
+        "after1",
+        "guard_direct",
+        "guard_free",
+        "guarded"
+      ],
+      "gates": [
+        "disabled"
+      ],
+      "query": "Each receiver on both pools, same stage-wise complement for all methods."
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "Matched diagnostic panel. Preselected R88 and PGT2 lineages. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION. No formal promotion or retuning."
+  },
+  "checkpoint": {
+    "initialization": "Seed 2026092702 PAMF and matching R42 mapping, PGT2-E and the corresponding R105 support banks. No other target states.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092702/source_orbit_cca.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105/<pool>/closed/aligned/<rx>"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "PGT2 CHECKPOINT_TARGET_CONTAMINATED for formal generalization due to historical development-panel readout selection. Fixed retrospective diagnostics only.",
+    "selection_rule": "Same fixed PGT2-E 4800 steps / 62400 observations. Frozen R107. Reuse same-packet R105 decision arrays; no labels or score reports. One support bank per current prefix; individual packet decisions only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108",
+    "gpu_policy": "N607 2,3 then spare 0-7. Shared queue, OSR first, peak 1450 MiB and extra 3072 MiB margin.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108",
+    "launch_command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded launch --config configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "<pool>/closed/aligned/<rx>/complete.json",
+    "results/verdict.json",
+    "results/summary.csv",
+    "results/units.csv",
+    "results/retained.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "old",
+      "new",
+      "H",
+      "loss",
+      "floor",
+      "macro F1",
+      "AUROC",
+      "OSCR",
+      "correct acceptance",
+      "unknown rejection",
+      "paired changes",
+      "timing"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/<pool>/closed/aligned/<rx>/pred-<n>.npz",
+    "scorer_ref": "experiments/pamf_phase2_practical/scalr_transfer_score.py",
+    "primary": "guarded vs matched R42, R13 and enhanced direct, device-macro H per receiver and pool, then unweighted mean.",
+    "secondary": "All arm-by-stage recalls, retention, day, scene, device, old loss decomposition, resource and paired change tables.",
+    "success": "Report per-unit P0 and old loss below 5 pp, R107 minus R104, matched direct and R88, historical vs recent effects and receiver-paired intervals. No parameter changes or ranking based on query labels."
+  },
+  "rows": [
+    {
+      "row_id": "P02-MIX02-2-1-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:2-1",
+        "split_ids": {
+          "5": [
+            "60d00a9b9b2553d743005c02",
+            "442ea3239b78118d5e156437",
+            "38a7a78cd746e163996ea69b",
+            "bad55a6ad4be98285f21025f"
+          ]
+        },
+        "pool": "P02",
+        "receiver": "2-1",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P02/closed/aligned/2-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-0.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 0 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-20-1-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:20-1",
+        "split_ids": {
+          "5": [
+            "be0884dc020d826e6bf147c0",
+            "4bc29f5bf1f461a51ef12fb1",
+            "1736b26fc98e05181bdc364a",
+            "3cd4137767cdb4a8a863e132"
+          ]
+        },
+        "pool": "P02",
+        "receiver": "20-1",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 7095606412082455291,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P02/closed/aligned/20-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-1.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 1 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-7-14-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-14",
+        "split_ids": {
+          "5": [
+            "b37ff159da2c81e66fd885fb",
+            "6288074530fe1de98e56a2b2",
+            "dd35b1b49c6fe040424f62d3",
+            "07ee31453a0a87c35323eee6"
+          ]
+        },
+        "pool": "P02",
+        "receiver": "7-14",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1899875226650901723,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P02/closed/aligned/7-14",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-2.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 2 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-7-7-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-7",
+        "split_ids": {
+          "5": [
+            "21c324ac1bb39d370cc1f297",
+            "11f8ea11e985c7a1528908ca",
+            "7e8497c77f31e734cbfede2e",
+            "df0019ad4d1ac5e4f010f03d"
+          ]
+        },
+        "pool": "P02",
+        "receiver": "7-7",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15829391275793061213,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P02/closed/aligned/7-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-3.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 3 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-8-8-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:8-8",
+        "split_ids": {
+          "5": [
+            "05192470aaa117dd35ca8b2f",
+            "6c7ccf2bac66e3a43f89317a",
+            "a9df9eb0091efb55f09bbecb",
+            "842eb2ebb9e63af7ab42e2f6"
+          ]
+        },
+        "pool": "P02",
+        "receiver": "8-8",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1652845500030637586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P02/closed/aligned/8-8",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-4.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 4 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-2-1-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:2-1",
+        "split_ids": {
+          "5": [
+            "b144de5102f9bcb4f5ccfed9",
+            "f23fecdc14173806743fc6fd",
+            "9458bc50a334cca9ac273a25",
+            "9f48dfed8ab1b8ad57f76f9f"
+          ]
+        },
+        "pool": "P03",
+        "receiver": "2-1",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P03/closed/aligned/2-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-5.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 5 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-20-1-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:20-1",
+        "split_ids": {
+          "5": [
+            "fe0ab9bd17a54d7541d2dd30",
+            "7f720bfa1a8fe97631b8cfd5",
+            "a13138f95e654029319e655b",
+            "14cb9bfc2041c92dbba4829d"
+          ]
+        },
+        "pool": "P03",
+        "receiver": "20-1",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 11241857757235099545,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P03/closed/aligned/20-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-6.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 6 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-7-14-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-14",
+        "split_ids": {
+          "5": [
+            "2ece494938fb7253f57ff26f",
+            "6babddd94941f29216aa789e",
+            "0d1f2ecab744c15b300d65b1",
+            "bc2cfebea678339cc3e027fb"
+          ]
+        },
+        "pool": "P03",
+        "receiver": "7-14",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12217681449916345590,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P03/closed/aligned/7-14",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-7.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 7 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-7-7-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-7",
+        "split_ids": {
+          "5": [
+            "55cd3d3d0832167ce1640ccd",
+            "a61d1f7bcf09bc66dfcc5eeb",
+            "fce186d6d6bb61f7a546b6e6",
+            "7d4194b64e823a267968612d"
+          ]
+        },
+        "pool": "P03",
+        "receiver": "7-7",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12778187885516973496,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P03/closed/aligned/7-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-8.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 8 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-8-8-K5",
+      "method": "SCALR-R107-cross-guarded-R108",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108-release/configs/pamf_phase2_scalr_cross_guarded_20261230.json",
+      "data_overrides": {
+        "capsule": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:8-8",
+        "split_ids": {
+          "5": [
+            "56cecd1e2025c93e256666de",
+            "74ca5e47494b854598862ca5",
+            "145d4c257fb511b394316351",
+            "d4c9dd64b66b8395634f81a9"
+          ]
+        },
+        "pool": "P03",
+        "receiver": "8-8",
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 4209939303130196295,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "R105 same-prefix R104 state with the fixed R107 guarded within-new match. Hold each receiver fixed. No query fitting.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/P03/closed/aligned/8-8",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-cross-guarded-wisig-s2026092702-r108/CONFIRM-9.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_cross_guarded predict --config configs/pamf_phase2_scalr_cross_guarded_20261230.json --index 9 --path CONFIRM",
+      "expected_artifacts": [
+        "complete.json",
+        "pred-20.npz",
+        "guarded-20.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "P01 met the R107 expansion condition. Parent R105 blind same-record decisions only, no truth or test statistics available to prediction. No P01 classifier transfer. No extra OTA observation or delay correction. Shared SCALR dispatcher with OSR priority.",
+    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. P01 and RX1-20 classifier state never used here."
+  ],
+  "registered_at": "2026-12-29T20:23:24+00:00"
+}
