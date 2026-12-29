@@ -53,6 +53,7 @@ POOL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r189"
 BISPECTRUM = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r190"
 HAAR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r191"
 ORBITCOV = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r192"
+MATCHED = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r193"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3905,6 +3906,49 @@ def orbit_covariance_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def matched_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("matched_"+k for k in ("original","count","gallery","unweighted","latest","raw_balanced"))
+    data,_,_=physical_evaluation(MATCHED,frames,arms,y,day,scene,records,"locked_matched_balanced",193,
+            "matched_",rivals,(("matched_count","matched_original"),("matched_raw_balanced","matched_raw_original")))
+    names0=["matched_balanced","matched_original","matched_raw_balanced","matched_count","matched_gallery"]
+    for pre in ("","dura_"):
+        names0.extend(pre+k for k in ("locked_clipped","locked_matched_balanced","locked_matched_original"))
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,names0)
+    old,keys,ids=frozen_frames(ORBITCOV)
+    with np.load(MATCHED/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    stats,tests,checks=[],[],[]
+    hist=[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        prior=old[n]
+        assert prior[2]==names and np.array_equal(prior[3],p)
+        with np.load(MATCHED/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            temps=f["temperatures"]
+            np.testing.assert_array_equal(temps,info["params"])
+        for pre,key,j in (("","selected",1),("raw_","plain",0)):
+            def u(tag):
+                return table[:,:,arms.index("matched_"+pre+tag)]
+            a,h,v,b4,b5,last,neg=temps[:,j]
+            stats.append(dict(n=n,mode="raw" if pre else "white",a=a,h=h,unweighted=v,b4=b4,b5=b5,
+                     matched=h-b4,original=a-b5,library=h-a,shot=b5-b4,last=last-neg))
+            np.testing.assert_allclose(u("balanced"),u("count")+u("gallery")-u("original"),atol=1.e-9)
+            delta=u("original")-prior[0][:,:,keys.index("orbitcov_"+key)]
+            checks.append(dict(n=n,mode=key,count=delta.size,max_abs=float(abs(delta).max())))
+        if n>6:
+            assert info["history"][:-1]==hist
+            hist=info["history"]
+            k=hist[-1]
+            assert abs(k["positive"]*k["weight"]-k["negative"])<1.e-9
+            tests.append(dict(n=n,old=k["old"],positive=k["positive"],foreign=k["negative"],weight=k["weight"],
+                  raw_gain=k["held_gain"][0] if k["held_gain"] else None,
+                  white_gain=k["held_gain"][1] if k["held_gain"] else None))
+    data.update(matched_factors=stats,matched_arrivals=tests,matched_reference=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3942,6 +3986,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==MATCHED:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return matched_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ORBITCOV:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return orbit_covariance_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4442,7 +4489,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r192"]:
+    if sys.argv[1:]==["r193"]:
+        print(json.dumps(main(MATCHED),allow_nan=False))
+    elif sys.argv[1:]==["r192"]:
         print(json.dumps(main(ORBITCOV),allow_nan=False))
     elif sys.argv[1:]==["r191"]:
         print(json.dumps(main(HAAR),allow_nan=False))
