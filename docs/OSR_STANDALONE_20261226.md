@@ -2321,3 +2321,9 @@ conditional_birth_verifier.Bank，版本 osr-birth-schur-c8-v1，输入与 R205 
 [嵌套留出和判决](../experiments/osr/rank_gate_verifier.py) · [联测入口](../experiments/osr/aligned_rank_gate.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r207/report.md)
 
 rank_gate_verifier.Bank，版本 osr-rank-cap-f0-c8-v1。沿用 R204 的登记和观测接口。verify(observation, name, margin, space=capsule, method="birth") 使用 R204 原判余量和名字首次登记秩上限的较小者。输入 margin 仍是未附加 R204 调整前的 locked_clipped。四期状态 6092532 字节，加载后重建各折，不更换默认。
+
+## R208　六类头的初始身份核验
+
+[分类头与秩](../experiments/osr/initial_head_verifier.py) · [联测入口](../experiments/osr/aligned_initial_head.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r208/report.md)
+
+initial_head_verifier.Bank，版本 osr-original-head-c8-f0-crop24-v1。encode(reader, iq, device, batch) 在原有原生视图之外同一次提取 8×6 默认头输出。verify(observation, name, margin, space=capsule, method="consensus") 仅对初始六台额外取秩上限。传入的 margin 是 locked_clipped。四期状态共 6206004 字节，不更换默认。
