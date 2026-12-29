@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:42:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:42:51+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:44:05+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1688413，八个工作进程 1688435、1688523、1688615、1688822、1688907、1688990、1689088、1689290 分别在 GPU 2、3、5、6、7、0、1、2，检查时为 394 至 432 MiB。已核对命令、目录、真实权重无查询检查和各行注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:46:46+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 40 期支持库与同包预测记录均已冻结，逐项检查无查询拟合和评分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:46:46+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收四档预算、五阶段的自然补集与共同查询各 370 行及按类、按场景日期、保持率、计时与纠错统计。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:47:36+00:00", "status": "ANALYZED", "note": "VERIFIED。达到扩大复验条件。按 6→8→11→16→26 连续登记，每类 5、10、20 条支持的 26 类 H 分别是 83.13%、87.27%、89.23%，相对同预算 R88 高 2.34、3.00、2.96 个百分点。累计新增分别为 78.97%、83.72%、85.96%，平均旧损为 2", "evidence": ["report.md"], "row_id": null}
