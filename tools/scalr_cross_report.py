@@ -77,6 +77,13 @@ def layout(primary):
         comparisons = BASES + [('guarded',control) for control in
             ('guard_direct','memory','guard_free','raw','R42','R13')]
         return names, comparisons, 1080
+    if primary=='background':
+        labels,comparisons,_=layout('guarded')
+        names = dict(labels,bg_direct='R109 直通',bg_initial='原六类作参照',bg_release='放开末级保护',
+                     bg_no_return='关闭旧类纠回',bg_local='只加子带校正',bg_joint='只加联合校正',background='R109 双路')
+        comparisons = comparisons + [('background',control) for control in
+            ('bg_direct','guarded','memory','raw','bg_initial','bg_no_return','bg_release','bg_local','bg_joint','R42','R13')]
+        return names, comparisons, 1520
     raise ValueError('Unknown confirmation panel')
 
 
@@ -147,8 +154,10 @@ def summarize(folder):
                     net=sum(int(unit(p,rx,arm)['correct'])-int(unit(p,rx,control)['correct']) for p,rx in selected)))
     by_band = []
     paired = [v for v in comparisons[:7] if v[0]!='steer']
-    if status['candidate']=='guarded':
+    if status['candidate'] in ('guarded','background'):
         paired.append(('guarded','guard_direct'))
+    if status['candidate']=='background':
+        paired.append(('background','bg_direct'))
     for (a,b),n in itertools.product(paired,ROSTER):
         rows = [r for r in coh if r['arm']==a and r['baseline']==b and r['classes']==str(n)]
         if not rows:
@@ -173,7 +182,11 @@ def summarize(folder):
     transfer = []
     for (p,rx),n in itertools.product(pairs,ROSTER[1:]):
         before,after = (lookup[p,rx,a,str(n)] for a in ('before','after'))
-        transfer.append(dict(pool=p,rx=rx,classes=n,**{k:float(after[k])-float(before[k]) for k in ('old','batch')}))
+        row = dict(pool=p,rx=rx,classes=n,**{k:float(after[k])-float(before[k]) for k in ('old','batch')})
+        if status['candidate']=='background':
+            a,b=(lookup[p,rx,t,str(n)] for t in ('bg_before','bg_after'))
+            row.update({'bg_'+k:float(b[k])-float(a[k]) for k in ('old','batch')})
+        transfer.append(row)
     return dict(units=public,p0=p0,totals=totals,impacts=impacts,coherence=by_band,donors=transfer)
 
 def describe(folder,data):
@@ -214,6 +227,11 @@ def describe(folder,data):
             [[n,fmt(mean(r['old'] for r in rows)),fmt(mean(r['batch'] for r in rows)),
               f"{sum(r['old']>0 for r in rows)}/10"] for n in ROSTER[1:]
                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),'',
+        *(['R109 另看异类参照名单。每个待测旧设备保留自身注册支持，轮流从供其他设备作参照的名单中排除。其余三类单独作参照与加入新增设备的变化单独统计。前序 R99 的域度量和完整候选保持相同。','',
+           table(['注册数','背景校准留出旧类变化','本批变化','本批改善单元'],
+              [[n,fmt(mean(r['bg_old'] for r in rows)),fmt(mean(r['bg_batch'] for r in rows)),
+               f"{sum(r['bg_batch']>0 for r in rows)}/10"] for n in ROSTER[1:]
+                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),''] if primary=='background' else []),
         f'ρ 为原始与恢复波形的归一化复相关幅值。ρ 越低，两波形变化越大。分层只用于诊断。表中以相同物理记录上的 {version} 双路和 {version} 直通作比较，正确净增率的分母为相应分层的物理记录总数。','',
         table(['类别组','ρ 区间','记录数','直通正确','双路正确','纠正','误伤','净增','净增率'],
             [[dict(all='全部',old='原六类',new='累计新增')[r['role']],r['band'],
@@ -223,12 +241,16 @@ def describe(folder,data):
         '### 证据与开销','',
         '[设备](results/devices.csv) · [日期和场景](results/slices.csv) · [逐组净改判](results/pairs.csv) · [相邻保持](results/retained.csv) · [实测成本](results/costs.csv) · [完整单元](results/units.csv) · [分层明细](results/coherence.csv) · [评分结果](results/verdict.json)','']
     costs = [r for r in read(folder/'results/costs.csv') if r['classes']=='26']
-    if primary=='guarded':
+    if primary in ('guarded','background'):
         v = {k:mean(float(r[k]) for r in costs) for k in
              ('load_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
         used,switched,total = [sum(int(r[k]) for r in costs) for k in ('rescored','switches','count')]
-        text.append(f"末轮共 {total:,} 条，{used:,} 条需要重算原始分数，{switched:,} 条改变全类首选。重排保留新旧组别，重算包含匹配直通与两路的并集。")
-        text.append(f"末轮十个单元的均值，读取同前缀原状态 {v['load_s']:.3f} 秒，附加注册 {v['fit_s']:.4f} 秒，新增状态 {v['state_bytes']:.0f} 字节。单包完整判别抽查 {1000*v['one_s']:.1f} 毫秒，不含特征前端与载入，优先检查发生换名的第一包。共享前端 {v['query_s_shared']:.1f} 秒，26 类条件重算和一致性检查 {v['decision_s']:.1f} 秒。GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB。原注册和前端的总成本另见 R105。")
+        if primary=='background':
+            returned=sum(int(r['returned']) for r in costs)
+            text.append(f"末轮共 {total:,} 条，完整复算 {used:,} 条。相对 R104 有 {switched:,} 条改判，含 {returned:,} 条从新增转回原六类，原有旧类首选全部保持。换名数包含纠正、误伤和错名之间的转移。")
+        else:
+            text.append(f"末轮共 {total:,} 条，{used:,} 条需要重算原始分数，{switched:,} 条改变全类首选。重排保留新旧组别，重算包含匹配直通与两路的并集。")
+        text.append(f"末轮十个单元的均值，读取同前缀原状态 {v['load_s']:.3f} 秒，附加注册 {v['fit_s']:.4f} 秒，新增状态 {v['state_bytes']:.0f} 字节。单包完整判别抽查 {1000*v['one_s']:.1f} 毫秒，不含特征前端与载入，优先检查发生换名的第一包。共享前端 {v['query_s_shared']:.1f} 秒，26 类重算和一致性检查 {v['decision_s']:.1f} 秒。GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB。原注册和前端的总成本另见 R105。")
     else:
         v = {k:mean(float(r[k]) for r in costs) for k in
              ('feature_s','parent_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
@@ -244,7 +266,7 @@ def main(folder):
     for key,rows in data.items():
         save(folder/(key+'.csv'),rows)
     template = Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    payload = json.dumps(dict(names=names,primary=primary,baseline=dict((a,b) for a,b in comparisons if b in ('mem_direct','guard_direct'))[primary],**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    payload = json.dumps(dict(names=names,primary=primary,baseline=dict((a,b) for a,b in comparisons if b in ('mem_direct','guard_direct','bg_direct'))[primary],**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
     with (folder/'comparison.html').open('x',encoding='utf8') as f:
         f.write(template.replace('__DATA__',payload))
     print(describe(folder,data))
