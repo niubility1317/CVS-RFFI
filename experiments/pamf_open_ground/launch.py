@@ -58,7 +58,8 @@ def main():
     pairs = Path(sys.argv[1]).name=='pamf_transfer_16.json'
     grouped = Path(sys.argv[1]).name=='pamf_transfer_17.json'
     multirx = Path(sys.argv[1]).name=='pamf_transfer_18.json'
-    calibrate = Path(sys.argv[1]).name=='pamf_transfer_19.json'
+    anchored = Path(sys.argv[1]).name=='pamf_transfer_20.json'
+    calibrate = anchored or Path(sys.argv[1]).name=='pamf_transfer_19.json'
     kin = calibrate or multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
@@ -99,6 +100,10 @@ def main():
             parents={'kinrand':'20261229-phase1-pamf-kin-wisig-m9-r12',
                      'proxyrx':'20261229-phase1-pamf-multirx-wisig-m12-r18'}
             modes=('floorreal','floorproxy','floorall','floorlate')
+            if anchored:
+                del parents['proxyrx']
+                modes=('fixedall','fixedreal','fixedproxy','fixedlight')
+                require((cfg['light_factor'],cfg['guard'])==(.25,.01),'Wrong calibration guard')
             expected=[m+'_'+f for ms in (tuple(parents),modes)
                       for f in ('hold01','hold23','hold45') for m in ms]
             require(cfg['parents']==parents and cfg['proxy']=='kinrand' and cfg['ref_budget']==5 and

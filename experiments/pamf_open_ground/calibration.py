@@ -12,24 +12,50 @@ from .metrics import threshold, unit, three_references
 from .source import SEED, require, read, write, source_rows, ground_context
 
 PARENTS = {"kinrand":"20261229-phase1-pamf-kin-wisig-m9-r12","proxyrx":"20261229-phase1-pamf-multirx-wisig-m12-r18"}
-MODES = ('floorreal','floorproxy','floorall','floorlate')
+FIXED = ('fixedall','fixedreal','fixedproxy','fixedlight')
+MODES = ('floorreal','floorproxy','floorall','floorlate')+FIXED
 
 
-def three_threshold(z):
-    """Only training data. For each probe RX, the other three RXs supply five records."""
+def guarded_cutoff(g,correct,old,proposal):
+    # At most floor(N/100) additional correct matches may be rejected in training.
+    if g.ndim!=1 or g.shape!=correct.shape or correct.dtype!=bool or not len(g):
+        raise ValueError('Wrong training scores')
+    scores=np.sort(g[correct])
+    allowed=np.searchsorted(scores,old,side='left')+len(g)//100
+    cap=scores[allowed] if allowed<len(scores) else np.inf
+    return float(max(old,min(proposal,cap)))
+
+
+def training_thresholds(z,old):
+    """A probe can only use five cells from the three other training receivers."""
     if z.shape!=(12,4,70,160) or not np.isfinite(z).all():
         raise ValueError('Expected strict L_s grid only')
     x=unit(z.astype(np.float64))
     values=[]
+    hits=[]
     for e in range(12):
         for cells in three_references(e):
             ref=unit(x[cells,:,np.arange(5),:].mean(0))
-            values.append((x[e,:,5:]*ref[:,None,:]).sum(-1).ravel())
+            g=(x[e,:,5:]*ref[:,None,:]).sum(-1)
+            s=x[e,:,5:]@ref.T
+            best=np.where(np.eye(4,dtype=bool)[:,None,:],-np.inf,s).max(-1)
+            values.append(g.ravel())
+            hits.append((g>best).ravel())
     g=np.concatenate(values)
-    return float(np.sort(g)[len(g)//20])
+    correct=np.concatenate(hits)
+    proposed=float(np.sort(g)[len(g)//20])
+    guarded=guarded_cutoff(g,correct,old,proposed)
+    def lost(t):
+        return int(np.count_nonzero(correct&(g<t)))
+    return dict(three=proposed,guarded=guarded),dict(n=len(g),correct=int(correct.sum()),
+                old_loss=lost(old),proposed_loss=lost(proposed),guarded_loss=lost(guarded))
 
 
-def floor_loss(x,n,mode,epoch):
+def three_threshold(z):
+    return training_thresholds(z,-1.)[0]['three']
+
+
+def floor_loss(x,n,mode,epoch,anchor=None):
     """Use a detached 5th percentile of the current real cross-domain self scores."""
     if mode not in MODES or n not in (88,96) or x.shape!=(n+24,160) or not 0<=epoch<20:
         raise ValueError('Wrong episode')
@@ -45,13 +71,23 @@ def floor_loss(x,n,mode,epoch):
         return g,b
     a,b=scores(real,0)
     c,d=scores(proxy,4)
-    t=a.detach().flatten().sort().values[n//20]
+    current=a.detach().flatten().sort().values[n//20]
+    t=current
+    if mode in FIXED and epoch>=10:
+        if anchor is None or not -1.<=anchor<=1.:
+            raise ValueError('Missing frozen tenth-epoch anchor')
+        t=current.new_tensor(anchor)
     def penalty(g,other):
         return .5*(F.softplus(12*(t-g))+F.softplus(12*(other-t))).mean()
     r,p=penalty(a,b),penalty(c,d)
-    extra={'floorreal':r,'floorproxy':p,'floorall':.5*(r+p),
-           'floorlate':.5*(r+p) if epoch>=10 else (r+p)*0.}[mode]
-    logs=torch.stack((t,r,p,((a>=t)&(b<t)).float().mean(),((c>=t)&(d<t)).float().mean(),extra))
+    if mode in FIXED:
+        extra={'fixedall':.5*(r+p),'fixedreal':r,'fixedproxy':p,'fixedlight':.125*(r+p)}[mode]
+        if epoch<10:
+            extra=(r+p)*0.
+    else:
+        extra={'floorreal':r,'floorproxy':p,'floorall':.5*(r+p),
+               'floorlate':.5*(r+p) if epoch>=10 else (r+p)*0.}[mode]
+    logs=torch.stack((current,r,p,((a>=t)&(b<t)).float().mean(),((c>=t)&(d<t)).float().mean(),extra))
     return extra,logs.detach()
 
 
@@ -85,10 +121,11 @@ def replay(row):
     grid=array(z).reshape(12,4,70,160)
     require(abs(threshold(grid)-prior['thresholds']['native'])<1.e-5,'Mismatched L_s threshold')
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),flush=True)
-    thresholds=dict(prior['thresholds'],three=three_threshold(grid))
+    extra,calibration_stats=training_thresholds(grid,prior['thresholds']['native'])
+    thresholds=dict(prior['thresholds'],**extra)
     write(out/'freeze.json',dict(row=row,init='calibration_only',source_run=PARENTS[mode],
         seed=SEED,trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,observations=3360,
-        prior_checkpoint_reads=1,thresholds=thresholds,updates=0,map_updates=0,epochs=0,params=232673,
+        prior_checkpoint_reads=1,thresholds=thresholds,calibration_stats=calibration_stats,updates=0,map_updates=0,epochs=0,params=232673,
         train_s=perf_counter()-start,U_reads=0,target_reads=0))
     print('FROZEN',row,round(perf_counter()-start,2),flush=True)
     prior_done=read(parent/'predicted.json')

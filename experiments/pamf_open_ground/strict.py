@@ -112,6 +112,7 @@ def fit(reader,x,mode,row):
         alignment = torch.zeros(4,device=x.device)
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
+        anchor=history[9]['episode_tau'] if floor in calibration.FIXED and epoch>=10 else None
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -178,7 +179,7 @@ def fit(reader,x,mode,row):
                 loss = loss+.125*penalty
                 competition_stats += logs
             if floor:
-                penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch)
+                penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch,anchor)
                 loss=loss+.125*penalty
                 floor_stats += logs
             loss.backward()
@@ -197,6 +198,7 @@ def fit(reader,x,mode,row):
             history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
                                virtual_records=0,virtual_accuracy=None,virtual_loss=None)
         if floor:
+            history[-1].update(anchor=anchor)
             history[-1].update(dict(zip(('episode_tau','real_penalty','proxy_penalty','unique_real',
                                          'unique_proxy','floor_penalty'),(floor_stats/36).tolist())))
         if multi:
@@ -290,12 +292,14 @@ def run(row):
     for variant in ('contract','contractv'):
         maps[variant],loss[variant] = fit_map(variant,parts,z,out)
     thresholds = {k:threshold(v.reshape(12,4,70,-1)) for k,v in embeddings(maps,parts,z).items()}
+    calibration_stats=None
     if mode in calibration.MODES:
-        thresholds['three']=calibration.three_threshold(array(z).reshape(12,4,70,160))
+        extra,calibration_stats=calibration.training_thresholds(array(z).reshape(12,4,70,160),thresholds['native'])
+        thresholds.update(extra)
     write(out/'freeze.json',dict(row=row,seed=SEED,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
         init='scratch',prior_checkpoint_reads=0,observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
-        map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,
+        map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,calibration_stats=calibration_stats,
         params=sum(p.numel() for p in reader.parameters()),weight_bytes=file.stat().st_size,
         train_s=perf_counter()-start,U_reads=0,target_reads=0))
     print('FROZEN',row,round(perf_counter()-start,2),flush=True)

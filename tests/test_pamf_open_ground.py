@@ -466,7 +466,7 @@ def test_training_calibration_excludes_the_probe_rx_and_date():
 
 
 def test_floor_uses_real_scores_only_and_symmetric_directions():
-    from experiments.pamf_open_ground.calibration import floor_loss, MODES
+    from experiments.pamf_open_ground.calibration import floor_loss, MODES, FIXED
     torch.manual_seed(42)
     for n in (88,96):
         x=torch.randn(n+24,160,requires_grad=True)
@@ -474,8 +474,9 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
         proxy=x[n:].reshape(2,4,3,160)
         swapped=torch.cat([r.flip(0).reshape(-1,160) for r in (real,proxy)])
         for mode in MODES:
-            a,logs=floor_loss(x,n,mode,10)
-            b,_=floor_loss(swapped,n,mode,10)
+            anchor=.4 if mode in FIXED else None
+            a,logs=floor_loss(x,n,mode,10,anchor)
+            b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
             assert grad.isfinite().all() and grad.norm()>0
@@ -493,3 +494,30 @@ def test_mixed_calibration_preserves_cosine_ranking():
         assert lo['own95']>hi['own95'] and lo['reject5']<hi['reject5']
         for field in ('pair_id','top1_all','known_fail','auc','oscr'):
             assert lo[field]==hi[field]
+
+
+def test_guarded_training_cutoff_counts_all_probes_and_ties():
+    from experiments.pamf_open_ground.calibration import guarded_cutoff
+    g=np.arange(200)/200.
+    valid=np.arange(200)%2==0
+    assert guarded_cutoff(g,valid,.3,.8)==.32
+    g[62:67]=.31
+    t=guarded_cutoff(g,valid,.3,.8)
+    assert t==.31 and np.count_nonzero(valid&(g<t))-np.count_nonzero(valid&(g<.3))<=2
+    assert guarded_cutoff(g,valid,.4,.1)==.4
+    assert guarded_cutoff(g,valid,.3,.301)==.301
+
+
+def test_anchor_is_fixed_and_quarter_loss_uses_same_episode():
+    from experiments.pamf_open_ground.calibration import floor_loss, FIXED
+    x=torch.randn(120,160)
+    for mode in FIXED:
+        assert floor_loss(x,96,mode,9)[0]==0.
+        with pytest.raises(ValueError):
+            floor_loss(x,96,mode,10)
+    def loss(m):return floor_loss(x,96,m,11,.53)[0]
+    torch.testing.assert_close(loss('fixedall'),(loss('fixedreal')+loss('fixedproxy'))/2)
+    torch.testing.assert_close(loss('fixedall'),4*loss('fixedlight'))
+    batch=floor_loss(x,96,'floorall',12)
+    torch.testing.assert_close(floor_loss(x,96,'fixedall',12,float(batch[1][0]))[0],batch[0])
+    assert not torch.isclose(batch[0],loss('fixedall'))

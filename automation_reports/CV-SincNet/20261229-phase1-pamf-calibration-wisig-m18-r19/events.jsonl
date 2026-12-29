@@ -1,0 +1,3 @@
+{"at": "2026-12-29T06:19:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T06:20:16+00:00", "status": "RUNNING", "note": "VERIFIED。发布包 56726 字节，单次 SHA 比对一致，远端编译完成。控制器 784823。12 个训练进程实际位于 GPU 7、6、5、0、3、1、2、4、7、6、1、3。17.4 秒日志 13500 字节，31 条轮次记录。12 个训练进程及 5 个对照均取得实际 PID、命令、CWD 和显存记录。第 6 个对照 kinrand_hold01 于采样间隔内完成，GPU 3 PID 784841 由启动、真实权重前向、2.76 秒冻结及七景只读独立评分核实，未取得瞬时显存读数。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T06:23:09+00:00", "status": "ANALYZED", "note": "VERIFIED 18/18 行，84 份新预测和 42 份复用预测均已独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

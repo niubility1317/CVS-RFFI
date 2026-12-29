@@ -75,6 +75,10 @@ def run(row, comparison=None):
                                          ('mixed',4,'native'),('mixed_cal',4,'three')):
                         result[scene][k]=evaluate(grid,model['thresholds'][tau],model['held'],
                                                   held_rx=True,mixed=layout)
+                    if 'guarded' in model['thresholds']:
+                        for k,layout in (('three_guard',3),('mixed_guard',4)):
+                            result[scene][k]=evaluate(grid,model['thresholds']['guarded'],model['held'],
+                                                      held_rx=True,mixed=layout)
                 elif key=='native' and (comparison=='20261229-phase1-pamf-kin-wisig-m9-r12' or
                                       row.split('_')[0] in ('realrx','proxyrx','jointrx','laterx')):
                     result[scene]['mixed']=evaluate(grid,model['thresholds'][key],model['held'],
