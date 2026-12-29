@@ -60,6 +60,7 @@ FINITE_FIELD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r196"
 FIELD_GP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r197"
 MATRIXGP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r198"
 INNOVATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r199"
+RELATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r200"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4312,6 +4313,67 @@ def innovation_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def relation_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("relation_"+k for k in ("named","native","physical","linear","peak","others",
+                   "interaction","drop_clock","drop_projection"))
+    data,_,_=physical_evaluation(RELATION,frames,arms,y,day,scene,records,"locked_relation_member",200,
+                "relation_",rivals,(("relation_named","relation_named_native"),("relation_named","relation_named_linear")))
+    cols=["relation_member","relation_named","relation_native","relation_physical","relation_linear",
+          "relation_peak","relation_others","locked_relation_member","locked_clipped","dura_locked_relation_member",
+          "dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    training,groups,checks,aucs=[],[],[],[]
+    rng=np.random.default_rng(2001)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        assert info["true_count"]==5*n and info["wrong_count"]==5*n*(n-1)
+        for h in info["records"]:
+            assert h["stationarity"]<1.e-9 and abs(h["positive"]+h["negative"])<1.e-9
+            cols0=h["coefficients"]
+            training.append(dict(n=n,block=h["block"],mode=h["mode"],dimension=h["dimension"],
+             positive=h["positive"],negative=h["negative"],norm=h["norm"],stationarity=h["stationarity"],
+             linear_norm=float(np.linalg.norm(cols0))))
+        z=table[:,:,arms.index("relation_named")]
+        cap=np.log(n+1.)
+        assert abs(z).max()<=cap+1.e-9
+        a=np.exp(z)
+        diff=table[:,:,arms.index("relation_member")]-np.log(a.mean(1,keepdims=True))
+        removed=table[:,:,arms.index("relation_others")]
+        check=np.log(np.column_stack([np.delete(a,i,axis=1).mean(1) for i in range(n)]))
+        assert abs(diff).max()<1.e-9 and abs(removed-check).max()<1.e-9
+        checks.append(dict(n=n,count=z.size,mean_error=float(abs(diff).max()),other_error=float(abs(removed-check).max())))
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                keep=mask&use
+                if not keep.any():
+                    continue
+                d,inv,count=np.unique(y[keep],return_inverse=True,return_counts=True)
+                def avg(q):
+                    return float((np.bincount(inv,weights=q)/count).mean())
+                actual=z[keep,p[keep]]
+                groups.append(dict(n=n,subset=tag,role=role,devices=len(d),count=int(keep.sum()),
+                   member=avg(np.log(a[keep].mean(1))),named=avg(actual),others=avg(removed[keep,p[keep]]),
+                   positive=avg(a[keep].mean(1)>=1.),same_peak=avg(p[keep]==z[keep].argmax(1)),
+                   peak_true=avg(y[keep]==z[keep].argmax(1)) if role!="unknown" else None,
+                   true=avg(z[keep,y[keep]]) if role!="unknown" else None,
+                   max_clip=avg(z[keep].max(1)>=cap-1.e-10),
+                   min_clip=avg((z[keep]<=-cap+1.e-10).mean(1)),
+                   fraction=avg(a[keep,p[keep]]/a[keep].sum(1))))
+            take=mask&((y>=n)|((y<n)&(p!=y)))
+            if not (take&(y<n)).any() or not (take&(y>=n)).any():
+                continue
+            base=panel_auc(y[take],n,s[take,arms.index("relation_named")])
+            for k in cols:
+                pair=panel_auc(y[take],n,s[take,arms.index(k)])
+                interval=bootstrap(pair-base,rng)
+                aucs.append(dict(n=n,subset=tag,arm=k,auc=float(pair.mean()),reference=float(base.mean()),
+                             delta=float((pair-base).mean()),lo=interval["lo"],hi=interval["hi"],
+                             devices=pair.shape[0],neg=pair.shape[1]))
+    data.update(relation_training=training,relation_roles=groups,relation_checks=checks,relation_miss=aucs)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4349,6 +4411,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==RELATION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return relation_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==INNOVATION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return innovation_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4870,7 +4935,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r199"]:
+    if sys.argv[1:]==["r200"]:
+        print(json.dumps(main(RELATION),allow_nan=False))
+    elif sys.argv[1:]==["r199"]:
         print(json.dumps(main(INNOVATION),allow_nan=False))
     elif sys.argv[1:]==["r198"]:
         print(json.dumps(main(MATRIXGP),allow_nan=False))
