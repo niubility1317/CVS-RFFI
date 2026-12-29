@@ -2031,3 +2031,9 @@ N607 数据目录 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r161/osr，
 接口沿用 R161 的六路矩阵和版本检查，模型类 nomination_verifier.Bank。将所有未注册模拟负例与其候选逐一配对估计方向，保留最强候选校准工作点。研究分支 birth_uniform 使用同一组参数公式和控制项，实际基线仍是 anchor_verifier.baseline。申明前端版本后，用各自的合法支持重建判据。该方法无需保存每个前缀的精度矩阵，R163 与 R161、R162 状态文件相互隔离。R163 两侧真实前缀单包验证共 64 次通过。
 
 N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当前侧加载 state-{n}.npz 和 R160 的登记状态。历史侧加载 dura-state-{n}.npz 并配 R159、R127。每个恢复器独立生成对应的核与输入。新规则仅存线性参数、名称、登记 ID 和前缀元数据，末轮附加状态 22512 字节。该接口要求六路证据的含义与登记阶段一致，任意新结构的效果需要实测。
+
+## R164　分开搜索与复核备选设备
+
+[核心算法](../experiments/osr/alternative_verifier.py) · [加载与推理](../experiments/osr/aligned_alternative.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r164/report.md)
+
+沿用 R161 的公共接口，类 alternative_verifier.Bank，状态版本 osr-alternative-v1。birth_guard 为研究工作点，仅缓解 R163 的负项，实际身份不重排。原判据继续用 anchor_verifier.baseline。R164 在 N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r164/osr 保存各期 state-{n}.npz（当前 PAGR-E）和 dura-state-{n}.npz（历史对照），与 R160、R159/R127 各自配套。两侧均通过首尾两名、四前缀及四判据共 64 次单包验证。末轮附加状态 21236 字节，承接的六路响应各视图顺序固定。
