@@ -149,7 +149,7 @@ class Bank(ref.Bank):
         extra,report=choices(self.raw[n],self.raw[old] if old else None,
                              self._incoming,self.cuts[-1] if old else None)
         cut=np.vstack((state,extra))
-        require(cut.shape==self.shape and np.isfinite(cut).all(),"Invalid conditional choice model")
+        require(cut.shape==Bank.shape and np.isfinite(cut).all(),"Invalid conditional choice model")
         return cut,dict(**stats,choice=report)
 
     def verify(self,name,frames,*,space,arm=PRIMARY,probe=None):
