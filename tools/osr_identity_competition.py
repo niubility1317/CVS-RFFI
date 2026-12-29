@@ -64,6 +64,7 @@ RELATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r200"
 PREQUENTIAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r201"
 ASSOCIATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r202"
 WITHIN_CLOCK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r203"
+PROTECTED_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r204"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4566,6 +4567,85 @@ def within_clock_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def boundary_changes(frames,arms,y,methods):
+    """Audit all possible names as well as the actual R88 history; the two need not agree."""
+    movements=[]
+    for pre in ("","dura_"):
+        for method in methods:
+            arm=pre+method
+            j=arms.index(arm)
+            previous=None
+            for n in SIZES:
+                table,s,_,p=frames[n]
+                current=table[:,:,j]
+                if previous is not None:
+                    old=previous.shape[1]
+                    step=current[:,:old]-previous
+                    added=(previous<0)&(current[:,:old]>=0)
+                    lost=(previous>=0)&(current[:,:old]<0)
+                    new=(y>=26)&~last&(s[:,j]>=0)
+                    movements.append(dict(n=n,arm=arm,comparison=int(step.size),increased=int((step>1.e-10).sum()),
+                        max_step=float(step.max()),opened=int(added.sum()),closed=int(lost.sum()),
+                        permanent_opened=int(added[y>=26].sum()),permanent_closed=int(lost[y>=26].sum()),
+                        proposed_opened=int((added[np.arange(len(y)),np.minimum(p,old-1)]&(p<old)).sum()),
+                        unchanged_known=int(((y<n)&(y==p)&(p==last_name)&~last&(s[:,j]>=0)).sum()),
+                        fixed_same=int((new&(p==last_name)).sum()),
+                        fixed_old=int((new&(p!=last_name)&(p<old)).sum()),
+                        fixed_new=int((new&(p>=old)).sum())))
+                previous=current
+                last=s[:,j]>=0
+                last_name=p
+    return movements
+
+
+def protected_cohort_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("protect_"+k for k in ("current","birth","credit","average","diagonal_guard","flat_guard",
+                   "pa_guard","equal_guard","positive","negative"))
+    data,_,_=physical_evaluation(PROTECTED_COHORT,frames,arms,y,day,scene,records,"locked_protect_guarded",204,
+                "protect_",rivals,(("protect_current","protect_equal"),("protect_current","protect_pa")))
+    cols=["protect_guarded","protect_current","protect_birth","protect_equal","protect_pa",
+          "locked_protect_guarded","locked_protect_current","locked_clipped","dura_locked_protect_guarded",
+          "dura_locked_protect_current","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2041)
+    prior,keys,ids=frozen_frames(WITHIN_CLOCK)
+    with np.load(PROTECTED_COHORT/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    methods=[a for a in arms if a.startswith("locked_protect_")]+["locked_clipped"]
+    moves=boundary_changes(frames,arms,y,methods)
+    training,checks=[],[]
+    parts=[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]
+        assert info["stages"][:-1]==parts
+        parts=info["stages"]
+        current=parts[-1]
+        assert n==current["n"]
+        for i,key in enumerate(info["fields"]):
+            w=current["weights"][i]
+            a,b,v=[current[k][i] for k in ("positive","negative","scale")]
+            training.append(dict(n=n,field=key,positive=a,negative=b,scale=v,weight=w,
+                   separation=(a-b)/v,contribution=w*(a-b),condition=current["condition"],
+                   shrinkage=current["shrinkage"]))
+        old=SIZES[SIZES.index(n)-1] if n>6 else 0
+        controls=[float(abs(table[:,:,arms.index("protect_"+new)]-prior[n][0][:,:,keys.index("within_"+previous)]).max())
+                  for new,previous in (("equal","alignment"),("pa","pa"))]
+        for live,g in [("current","guarded"),("pa","pa_guard"),("equal","equal_guard"),
+                         ("diagonal","diagonal_guard"),("flat","flat_guard")]:
+            expected=table[:,:,arms.index("protect_"+live)].copy()
+            for b in SIZES:
+                if b>=n:
+                    break
+                expected[:,:b]=np.minimum(expected[:,:b],frames[b][0][:,:,arms.index("protect_"+live)])
+            diff=abs(expected-table[:,:,arms.index("protect_"+g)]).max()
+            checks.append(dict(n=n,guard=g,count=int(expected.size),replay_error=float(diff),equal=controls[0],
+                   pa=controls[1],new_max=float(abs(expected[:,old:]-table[:,old:,arms.index("protect_"+live)]).max())))
+    data.update(guard_weights=training,guard_checks=checks,boundary_changes=moves)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4603,6 +4683,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PROTECTED_COHORT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return protected_cohort_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==WITHIN_CLOCK:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return within_clock_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5136,7 +5219,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r203"]:
+    if sys.argv[1:]==["r204"]:
+        print(json.dumps(main(PROTECTED_COHORT),allow_nan=False))
+    elif sys.argv[1:]==["r203"]:
         print(json.dumps(main(WITHIN_CLOCK),allow_nan=False))
     elif sys.argv[1:]==["r202"]:
         print(json.dumps(main(ASSOCIATION),allow_nan=False))
