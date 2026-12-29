@@ -2369,3 +2369,9 @@ matched_selection_verifier.Bank，版本 osr-matched-view-conditional-c8-v1。�
 [实现](../experiments/osr/joint_history_verifier.py) · [联测入口](../experiments/osr/aligned_joint_history.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/report.md)
 
 joint_history_verifier.Bank，版本 osr-joint-enrollment-history-c8-v1。保存登记支持的 C8 和同包时钟读出，重建 R204 和 R214 历史头。verify(observation, name, margin, space=space, method="paired") 只读名字首次登记以来的实际时期，每期两项先相加再取最小值。基础 margin 对同一包和同一名字若随登记不增，最终余量也不增。重换基础模块要重新核实这个前提。四期附加文件 6092740 字节，未替换默认。
+
+## R216　用旧库控制登记时的相似度
+
+[实现](../experiments/osr/entry_cohort_verifier.py) · [联测入口](../experiments/osr/aligned_entry_cohort.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/report.md)
+
+entry_cohort_verifier.Bank，版本 osr-entry-control-c8-v1。保持 R200 encode 和 locked_clipped 输入。verify(observation, name, margin, space=space, method="conditional") 对新名按登记批次计算留出一台其他设备时的平均预测，旧库分数仅作协变量。首次六台该项为零。四期附加状态合计 6092564 字节，未替换默认。

@@ -1789,3 +1789,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/compare.html) · [逐包代价](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/results/component_price.csv) · [上下界](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r215/results/joint_proof.csv)
 
 把同一期的 R204 关联判别与 R214 条件证据相加，再逐身份取登记以来的最低值。主版 PAGR 四期 AUROC 为 83.56%、79.89%、76.30%、75.12%，DURA 为 80.27%、76.80%、73.71%、75.95%。相对 locked_clipped 末轮 AUROC 提高 3.33 和 3.34 个百分点。两端同名重开均为零。与两项分别取最低分相比，PAGR 多接对 14 条同时多误收 14 条，DURA 分别为 8 和 11。对旧区域的控制仍无法约束新名字获提名后的边界，P0、P1 未过。
+
+## R216　对同一包比较含本机与去本机子库
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/compare.html) · [登记预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/results/entry_training.csv) · [跨日排序](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/results/new_names.csv)
+
+每批用相同的获准支持留出记录构造两个等规模子库，旧库分数作为控制量。登记前预报在后两批同包比较中胜率 76%、68%。实际 R88 提名为新名字的正确包与未知包之间，条件项 AUROC 由 74.01% 降至 64.93%、47.15%，末轮两日为 64.06% 和 39.58%。同包比较的均值差无法保证跨设备、跨日排序。
+
+主版 PAGR 四期 AUROC 为 83.56%、79.77%、75.79%、74.56%，DURA 为 80.27%、76.73%、72.92%、74.90%。相对 R215，固定未知累计新增误收由 119、69 增至 125、74 次。P0、P1 未过。
