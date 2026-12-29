@@ -229,3 +229,19 @@ def test_inference_geometry_uses_running_stats_with_gradients_and_restores_train
     assert torch.equal(reader.features[1].running_mean,old)
     (z.square().mean()+classification.square().mean()).backward()
     assert all(p.grad.isfinite().all() and p.grad.norm()>0 for p in reader.parameters())
+
+
+def test_dual_geometry_degeneracy_endpoints_and_gradient_paths():
+    from experiments.pamf_open_ground import gap
+    a=torch.randn(120,160,requires_grad=True)
+    b=torch.randn(120,160,requires_grad=True)
+    origin=gap.penalty(a[:96],a[96:],'crossce')[0]
+    for mode in gap.DUAL:
+        loss,stats=gap.combine(a,a,96,mode,9)
+        torch.testing.assert_close(loss,origin)
+        loss,_=gap.combine(a,b,96,mode,9)
+        ga,gb=torch.autograd.grad(loss,(a,b))
+        assert all(t.isfinite().all() and t[:96].norm()>0 and t[96:].norm()>0 for t in (ga,gb))
+    torch.testing.assert_close(gap.combine(a,b,96,'early',19)[0],origin)
+    torch.testing.assert_close(gap.combine(a,b,96,'late',0)[0],origin)
+    torch.testing.assert_close(gap.combine(a,b,96,'bridge',1)[0],gap.combine(b,a,96,'bridge',18)[0])

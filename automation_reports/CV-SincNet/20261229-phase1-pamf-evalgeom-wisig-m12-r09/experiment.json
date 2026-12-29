@@ -1,0 +1,593 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+  "group_id": "phase1-pamf-strict-identity",
+  "display_name": "PAMF 从零留两台发射机及 RX8 的严格地面验证 r09",
+  "description": "四类从零训练，同一批次比较训练态及推理态同机、异机相似度，检验推理态表征损失，冻结后核对两种独立收缩特征与同一原生对照。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "b917e55759c82595c6b2a2312729d8315251d6ac",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-evalgeom-wisig-m12-r09-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "Outer F0 unchanged. Train only L_s 4 TX x 4 RX x 3 days x 70 = 3360. No U. RX8 and held transmitters only in frozen V evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Strict source-development holdout from initialization; no deployed model, target labels or target records."
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [],
+    "contract_check_ref": "report.md; strict.fold_ids and scratch.build_model",
+    "provenance_verdict": "No inherited weights. Only compatible Phase1 code and original source ID contract.",
+    "selection_rule": "Final E20/720 only, each map final 840 steps; tau from four training devices and four receivers."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0-7 by available memory and shared GPU reservations, worker peak estimate 6144 MiB + margin 3072 MiB; at most two of this matrix on one card.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "status.json",
+    "<row>/source.pt",
+    "<row>/contract.pt",
+    "<row>/contractv.pt",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "top1_all",
+      "seen_S",
+      "seen_auc",
+      "virtual_accuracy",
+      "virtual_loss"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/<row>/<scene>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.strict_score"
+  },
+  "rows": [
+    {
+      "row_id": "detband_hold01",
+      "method": "detband x native,contract,contractv",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detband_hold01/source.pt",
+        "detband_hold01/contract.pt",
+        "detband_hold01/contractv.pt",
+        "detband_hold01/freeze.json",
+        "detband_hold01/predicted.json",
+        "detband_hold01/<scene>.npz",
+        "detband_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "detpair_hold01",
+      "method": "detpair x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detpair_hold01/source.pt",
+        "detpair_hold01/contract.pt",
+        "detpair_hold01/contractv.pt",
+        "detpair_hold01/freeze.json",
+        "detpair_hold01/predicted.json",
+        "detpair_hold01/<scene>.npz",
+        "detpair_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "detcross_hold01",
+      "method": "detcross x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detcross_hold01/source.pt",
+        "detcross_hold01/contract.pt",
+        "detcross_hold01/contractv.pt",
+        "detcross_hold01/freeze.json",
+        "detcross_hold01/predicted.json",
+        "detcross_hold01/<scene>.npz",
+        "detcross_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold01",
+      "method": "detce x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detce_hold01/source.pt",
+        "detce_hold01/contract.pt",
+        "detce_hold01/contractv.pt",
+        "detce_hold01/freeze.json",
+        "detce_hold01/predicted.json",
+        "detce_hold01/<scene>.npz",
+        "detce_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "detband_hold23",
+      "method": "detband x native,contract,contractv",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detband_hold23/source.pt",
+        "detband_hold23/contract.pt",
+        "detband_hold23/contractv.pt",
+        "detband_hold23/freeze.json",
+        "detband_hold23/predicted.json",
+        "detband_hold23/<scene>.npz",
+        "detband_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "detpair_hold23",
+      "method": "detpair x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detpair_hold23/source.pt",
+        "detpair_hold23/contract.pt",
+        "detpair_hold23/contractv.pt",
+        "detpair_hold23/freeze.json",
+        "detpair_hold23/predicted.json",
+        "detpair_hold23/<scene>.npz",
+        "detpair_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "detcross_hold23",
+      "method": "detcross x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detcross_hold23/source.pt",
+        "detcross_hold23/contract.pt",
+        "detcross_hold23/contractv.pt",
+        "detcross_hold23/freeze.json",
+        "detcross_hold23/predicted.json",
+        "detcross_hold23/<scene>.npz",
+        "detcross_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold23",
+      "method": "detce x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detce_hold23/source.pt",
+        "detce_hold23/contract.pt",
+        "detce_hold23/contractv.pt",
+        "detce_hold23/freeze.json",
+        "detce_hold23/predicted.json",
+        "detce_hold23/<scene>.npz",
+        "detce_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "detband_hold45",
+      "method": "detband x native,contract,contractv",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detband_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detband_hold45/source.pt",
+        "detband_hold45/contract.pt",
+        "detband_hold45/contractv.pt",
+        "detband_hold45/freeze.json",
+        "detband_hold45/predicted.json",
+        "detband_hold45/<scene>.npz",
+        "detband_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "detpair_hold45",
+      "method": "detpair x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detpair_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detpair_hold45/source.pt",
+        "detpair_hold45/contract.pt",
+        "detpair_hold45/contractv.pt",
+        "detpair_hold45/freeze.json",
+        "detpair_hold45/predicted.json",
+        "detpair_hold45/<scene>.npz",
+        "detpair_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "detcross_hold45",
+      "method": "detcross x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detcross_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detcross_hold45/source.pt",
+        "detcross_hold45/contract.pt",
+        "detcross_hold45/contractv.pt",
+        "detcross_hold45/freeze.json",
+        "detcross_hold45/predicted.json",
+        "detcross_hold45/<scene>.npz",
+        "detcross_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold45",
+      "method": "detce x native,contract,contractv",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_09.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/detce_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-evalgeom-wisig-m12-r09/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_09.json",
+      "expected_artifacts": [
+        "detce_hold45/source.pt",
+        "detce_hold45/contract.pt",
+        "detce_hold45/contractv.pt",
+        "detce_hold45/freeze.json",
+        "detce_hold45/predicted.json",
+        "detce_hold45/<scene>.npz",
+        "detce_hold45/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only in-fold labeled source constructs proxy training IQ. Detband and detpair real only. Detce and detcross with R07 physical proxies. CE retains train mode, geometry uses same-batch eval with gradients."
+  ],
+  "registered_at": "2026-12-29T05:17:45+00:00"
+}

@@ -50,7 +50,8 @@ def main():
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
     centered = Path(sys.argv[1]).name=='pamf_transfer_06.json'
-    det = Path(sys.argv[1]).name=='pamf_transfer_09.json'
+    dual = Path(sys.argv[1]).name=='pamf_transfer_10.json'
+    det = dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
     strict = virtual or centered or comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
@@ -70,7 +71,9 @@ def main():
     if det:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                     for m in ('detband','detpair','detcross','detce')]
-        require(cfg['geometry_forward']=='eval_with_grad','Wrong geometry route')
+        if dual:
+            expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('blend','late','early','bridge')]
+        require(cfg['geometry_forward']==('paired_train_eval' if dual else 'eval_with_grad'),'Wrong geometry route')
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     if centered:
         train_module = 'experiments.pamf_open_ground.centered'

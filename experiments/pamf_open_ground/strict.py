@@ -66,6 +66,9 @@ def evaluation_features(reader,batch):
 
 
 def fit(reader,x,mode,row):
+    dual = mode if mode in gap.DUAL else None
+    if dual:
+        mode = 'detce'
     inference_geometry = mode in DETERMINISTIC
     mode = DETERMINISTIC.get(mode,mode)
     kind = 'physics' if mode in gap.MODES and mode!='realband' else mode
@@ -99,6 +102,8 @@ def fit(reader,x,mode,row):
             logits = reader.classify_features(z)
             ce = F.cross_entropy(logits,y)
             if inference_geometry:
+                if dual:
+                    training_batch = combined
                 actual = evaluation_features(reader,inputs)
                 with torch.no_grad():
                     arm = 'crossband' if bank is not None else 'realband'
@@ -114,7 +119,11 @@ def fit(reader,x,mode,row):
                 return F.cross_entropy(12*scores.flatten(0,1),tx.repeat_interleave(q.shape[1]))
             pair = .5*(match(ref,probe)+match(probe,ref))
             loss = ce+.5*pair if mode=='pair' else ce
-            if mode in gap.MODES:
+            if dual:
+                extra,summary = gap.combine(training_batch,actual,len(batch),dual,epoch)
+                loss = loss+extra
+                alignment += summary
+            elif mode in gap.MODES:
                 extra,summary = gap.penalty(z,combined[len(batch):] if bank is not None else None,mode)
                 loss = loss+extra
                 alignment += summary
@@ -186,7 +195,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC) and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

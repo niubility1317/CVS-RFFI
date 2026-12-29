@@ -42,3 +42,29 @@ def penalty(real,virtual,mode):
     b,y=directional(real.flip(0),None if virtual is None else virtual.flip(0),mode)
     loss=.5*(a+b)
     return loss,torch.cat((loss.detach().reshape(1),.5*(x+y)))
+
+
+DUAL = ('blend','late','early','bridge')
+
+
+def combine(training,inference,n,mode,epoch):
+    """Same records in two forward modes. Both views share the same encoder and optimizer."""
+    if mode not in DUAL or not 0<=epoch<20 or training.shape!=inference.shape or len(training)!=n+24:
+        raise ValueError('Invalid mixed geometry task')
+    if mode=='bridge':
+        def split(z):
+            return (F.normalize(z[:n],dim=-1).reshape(2,4,-1,160),
+                    F.normalize(z[n:],dim=-1).reshape(2,4,3,160))
+        r0,v0=split(training)
+        r1,v1=split(inference)
+        values=[]
+        for i in (0,1):
+            for ra,rb,va,vb in ((r0,r1,v0,v1),(r1,r0,v1,v0)):
+                values.append(directional(torch.stack((ra[i],rb[1-i])),
+                                          torch.stack((va[i],vb[1-i])),'crossce'))
+        loss=sum(v[0] for v in values)/4
+        return loss,torch.cat([loss.detach().reshape(1),torch.stack([v[1] for v in values]).mean(0)])
+    a,x=penalty(training[:n],training[n:],'crossce')
+    b,y=penalty(inference[:n],inference[n:],'crossce')
+    w={'blend':.5,'late':epoch/19.,'early':1.-epoch/19.}[mode]
+    return (1-w)*a+w*b,(1-w)*x+w*y
