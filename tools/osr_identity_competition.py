@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+THREE_STATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r166"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1328,6 +1329,9 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                 main=prefix+"birth_guard"
             if "birth_span_guard" in arms:
                 main=prefix+"birth_span_guard"
+            three="birth_mixture" in arms
+            if three:
+                main=prefix+"birth_mixture"
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1387,6 +1391,12 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                        ("split","common","whole","diagonal","trim","level","opponent")]
                 stand.extend((prefix+"common",prefix+k) for k in ("opponent","level","geometry","saturation"))
                 stand+=[(prefix+"opponent",prefix+"direct"),comparisons[1]]
+            if three:
+                comparisons=[(main,prefix+k) for k in ("birth_uniform","locked_clipped","birth_merged",
+                             "birth_hit_only","birth_miss_guard","birth_top","birth_flat","birth_linear")]
+                stand=[(prefix+"mixture",prefix+k) for k in ("merged","hit_only","miss_only","linear",
+                       "diagonal","top","flat","score_only","cohort_only","direct","uniform")]
+                comparisons+=stand[:1]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
             enrolled_hit=(p==y)&(y>=old)
@@ -1396,14 +1406,14 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                     ("all",mask,comparisons if tag=="all" else comparisons[:1]),
                     ("new_hit",mask&(enrolled_hit|challenger),stand+comparisons[:1]),
                     ("new_denied",mask&(enrolled_hit|challenger)&~baseline,stand+comparisons[:1])]
-                if "birth_guard" in arms:
+                if "birth_guard" in arms or three:
                     wrong=mask&(p!=y)
                     new=wrong&(p>=old)
                     penalized=new&(table[:,arms.index(prefix+"uniform")]<0)
                     groups.extend((key,g,stand+comparisons[:1]) for key,g in
                                   (("miss",wrong),("miss_batch",new),("miss_negative",penalized)))
                 for role,group,tests in groups:
-                    if role!="all" and (not old or tag.startswith("practical")):
+                    if role!="all" and ((not old and not (three and role=="miss")) or tag.startswith("practical")):
                         continue
                     meta=dict(n=n,frontend=side,subset=tag,role=role,pos=int((group&(y<n)).sum()),
                               neg=int((group&(y>=n)).sum()))
@@ -1509,6 +1519,50 @@ def alternative_rank(frames,arms,y,day):
     return dict(alternative_rank=rank,matched_claim=matched)
 
 
+def state_probabilities(frames,arms,y,day):
+    """Reconstruct three-state beliefs from two frozen odds, never writing trial-level values."""
+    out=[]
+    for side,pre in (("current",""),("historical","dura_")):
+        for n,(_,scores,_,p) in frames.items():
+            def column(k):
+                return scores[:,arms.index(pre+k)]
+            def logprob(x):
+                return -np.logaddexp(0.,-x)
+            def belief(a,b):
+                return np.stack((logprob(a)+logprob(b),logprob(a)+logprob(-b),logprob(-a)),axis=-1)
+            L=column("mixture")
+            C=column("right_given_known")
+            merged=column("merged")
+            logp=belief(L,C)
+            post=np.exp(logp)
+            assert np.allclose(post.sum(1),1.) and np.isfinite(logp).all()
+            role=np.where(y>=n,2,np.where(p==y,0,1))
+            target=np.eye(3)[role]
+            known=(y<n).astype(float)
+            losses={"brier":(np.exp(logprob(L))-known)**2,
+                    "merged_brier":(np.exp(logprob(merged))-known)**2,
+                    "logloss":np.logaddexp(0.,L)-known*L,
+                    "merged_logloss":np.logaddexp(0.,merged)-known*merged,
+                    "three_brier":np.square(target-post).sum(1),
+                    "three_logloss":-logp[np.arange(len(y)),role]}
+            for tag,mask in [("all",np.ones(len(y),bool))]+[(str(v),day==v) for v in np.unique(day)]:
+                base=np.zeros(len(y))
+                for t in (y<n,y>=n):
+                    ids,inv,num=np.unique(y[mask&t],return_inverse=True,return_counts=True)
+                    base[mask&t]=.5/len(ids)/num[inv]
+                for label,group in (("balanced",mask),("known",mask&(y<n)),("hit",mask&(role==0)),
+                                    ("wrong",mask&(role==1)),("foreign",mask&(role==2))):
+                    w=base*group
+                    w=w/w.sum()
+                    bad=np.where(y<n,np.exp(logprob(-L)),np.exp(logprob(L)))>=.9
+                    out.append(dict(frontend=side,n=n,subset=tag,role=label,count=int(group.sum()),
+                                    hit=float(w@post[:,0]),wrong=float(w@post[:,1]),unknown=float(w@post[:,2]),
+                                    known=float(w@(1.-post[:,2])),correct_given_known=float(w@np.exp(logprob(C))),
+                                    high_conf_errors=int((bad&group).sum()),
+                                    **{k:float(w@v) for k,v in losses.items()}))
+    return out
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1546,6 +1600,11 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==THREE_STATE:
+        data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),166)
+        data.update(admission_strata(frames,arms,y,("birth_mixture","birth_uniform")))
+        data["state_probabilities"]=state_probabilities(frames,arms,y,day)
+        return data
     if run==COMPLEMENT:
         data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),165)
         data.update(admission_strata(frames,arms,y,("birth_span_guard","birth_uniform")))
@@ -1952,7 +2011,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r165"]:
+    if sys.argv[1:]==["r166"]:
+        print(json.dumps(main(THREE_STATE),allow_nan=False))
+    elif sys.argv[1:]==["r165"]:
         print(json.dumps(main(COMPLEMENT),allow_nan=False))
     elif sys.argv[1:]==["r164","ranks"]:
         print(json.dumps(main(ALTERNATIVE,flow=True),allow_nan=False))
