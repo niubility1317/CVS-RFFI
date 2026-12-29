@@ -38,6 +38,7 @@ SHOT_SPREAD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r173"
 ENROLLMENT_SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r174"
 CONDITIONAL_CHOICE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r175"
 EXCLUDED_CLAIM = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r176"
+DISJOINT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r177"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2705,6 +2706,156 @@ def excluded_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def disjoint_matched(y,p,positive,negative,u,v,rng,same_claim=False):
+    """Device-uniform product measure, conditioned on equal single-win scores."""
+    a,ia,na=np.unique(y[positive],return_inverse=True,return_counts=True)
+    b,ib,nb=np.unique(y[negative],return_inverse=True,return_counts=True)
+    equal=np.abs(u[positive,None]-u[None,negative])<1.e-12
+    if same_claim:
+        equal&=p[positive,None]==p[None,negative]
+    if not equal.any():
+        return dict(pairs=0)
+    diff=v[positive,None]-v[None,negative]
+    tie=np.abs(diff)<1.e-12
+    credit=(diff>1.e-12)+.5*tie
+    idx=(ia[:,None]*len(b)+ib[None,:]).ravel()
+    def aggregate(z):
+        cell=np.bincount(idx,weights=z.ravel(),minlength=len(a)*len(b))
+        return cell.reshape(len(a),len(b))/(na[:,None]*nb[None,:])
+    weight=aggregate(equal)
+    num=aggregate(equal*credit)
+    x=rng.multinomial(len(a),np.ones(len(a))/len(a),5000)
+    z=rng.multinomial(len(b),np.ones(len(b))/len(b),5000)
+    den=((x@weight)*z).sum(1)
+    draws=((x@num)*z).sum(1)[den>0]/den[den>0]
+    lo,hi=np.quantile(draws,[.025,.975])
+    return dict(pairs=int(equal.sum()),device_pairs=int((weight>0).sum()),
+                tied=int((tie&equal).sum()),mass=float(weight.mean()),
+                tie_rate=float(aggregate(tie&equal).sum()/weight.sum()),
+                win=float(num.sum()/weight.sum()),lo=float(lo),hi=float(hi),resamples=len(draws))
+
+
+def disjoint_limits(y,n,p,u,v,past_u,past_v):
+    """No fitted decision. Equal observed vote keys have identical acceptance probability."""
+    known=y<n
+    hit=p==y
+    # Use exact keys; rounding would exaggerate the overlap. Every device has 48 records.
+    assert np.all(np.bincount(y)==48)
+    B=hit.sum()/known.sum()
+    result=[]
+    for name,features in (("win",[u]),("double",[v]),("both",[u,v]),
+                          ("both_and_old",[u,v,past_u,past_v])):
+        keys,idx=np.unique(np.stack(features,axis=1),axis=0,return_inverse=True)
+        idx=idx.reshape(-1)
+        def hist(mask):
+            return np.bincount(idx[mask],minlength=len(keys))/mask.sum()
+        a,b,h=hist(known),hist(~known),hist(hit)
+        joint=np.minimum(a,b).sum()
+        correct=np.minimum(h,b).sum()
+        # 1-C + 1-R >= joint, (B-A)/B + 1-R >= correct.
+        result.append(dict(n=n,stat=name,bins=len(keys),shared=int(((a>0)&(b>0)).sum()),
+                      B=float(B),overlap=float(joint),hit_overlap=float(correct),
+                      required_hit_max=float(.1+.02/B),
+                      bound_R=float(min(1.,1.1-joint,1.+.02/B-correct)),
+                      bound_A_far10=float(B*min(1.,1.1-correct))))
+    return result
+
+
+def disjoint_orders():
+    """Exhaust all strict merged support orders, independently count pairs by enumeration."""
+    from itertools import combinations,permutations
+    out=[]
+    for k in (4,5):
+        profile={}
+        ij=list(permutations(range(k),2))
+        for left in combinations(range(2*k),k):
+            right=sorted(set(range(2*k))-set(left))
+            wins=np.array(left)[:,None]>np.array(right)[None,:]
+            s=int(wins.sum())
+            v=sum(int(wins[i,j] and wins[h,l]) for i,h in ij for j,l in ij)
+            assert v==s*s+s-(wins.sum(0)**2).sum()-(wins.sum(1)**2).sum()
+            profile.setdefault(s,[]).append(v)
+        for s,counts in sorted(profile.items()):
+            out.append(dict(k=k,wins=s,orders=len(counts),distinct=len(set(counts)),
+                        smallest=min(counts),largest=max(counts),denominator=len(ij)**2,
+                        can_outrank=" ".join(str(t) for t in sorted(profile)
+                                             if t>s and max(counts)>min(profile[t]))))
+    return out
+
+
+def disjoint_diagnostics(frames,arms,y,day,scene,records):
+    main="review_direct_repeat"
+    extras=("review_direct_out","review_direct_arrival","review_direct_separate","review_direct_win",
+            "review_direct_twice","review_direct_complete","review_direct_quadratic","review_direct_win_mix",
+            "review_direct_twice_mix","review_difference_repeat","review_difference_out",
+            "live_direct_repeat","floor_direct_repeat")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main=main,seed=177,extra=extras)
+    chosen=("locked_clipped","birth_uniform","review_direct_out",main,"review_direct_arrival",
+            "review_direct_twice_mix","review_difference_repeat")
+    data.update(frontend_stability(frames,arms,y,day,scene,chosen,("shot_repeat","shot_out","double_rate")))
+    data.update(vote_limits=[],vote_orders=disjoint_orders())
+    auc_rows,groups,matched=[],[],[]
+    rng=np.random.default_rng(177)
+    old=0
+    for n,rec in zip(SIZES,records,strict=True):
+        assert rec["classes"]==n and rec["votes"]==rec["historical"]["votes"]
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        hit,foreign=p==y,y>=n
+        u,v=col("win_rate"),col("double_rate")
+        data["vote_limits"].extend(disjoint_limits(y,n,p,u,v,col("old_win"),col("old_double")))
+        for key in ("win_rate","double_rate","old_win","old_double","win_rival_old","win_gap","shot_separate"):
+            assert np.array_equal(full[:,:,arms.index(key)],full[:,:,arms.index("dura_"+key)])
+        assert np.all((u>=0)&(u<=1)&(v>=0)&(v<=u+1.e-12))
+        # Only the first three features enter the conditional contrast.
+        coef=np.array(rec["votes"]["conditional"])
+        assert not coef[3:7].any()
+        delta=np.stack((u,u*u,5.*(v-u*u)),axis=1)@coef[:3]+coef[7]
+        np.testing.assert_allclose(delta,col("shot_separate"),atol=1.e-9)
+        np.testing.assert_allclose(delta+col("shot_out"),col("shot_repeat"),atol=1.e-9)
+        np.testing.assert_allclose(delta*((p>=old)&(old>0))+col("shot_out"),col("shot_arrival"),atol=1.e-9)
+        for role,mask in (("hit",hit),("wrong",~foreign&~hit),("foreign",foreign),
+                          ("new_hit",hit&(p>=old)&(old>0)),("new_fixed",(y>=26)&(p>=old)&(old>0))):
+            if not mask.any():
+                continue
+            groups.append(dict(n=n,role=role,count=int(mask.sum()),u=float(u[mask].mean()),
+                v=float(v[mask].mean()),d=float((5.*(v-u*u))[mask].mean()),delta=float(delta[mask].mean()),
+                delta_sd=float(delta[mask].std()),old_rival=float(col("win_rival_old")[mask].mean()),
+                u_old=float(col("old_win")[mask].mean()),v_old=float(col("old_double")[mask].mean()),
+                saturated=int((u[mask]==1.).sum()),majority=int((u[mask]>.5).sum())))
+        for tag,region in [("all",y>=0)]+[(str(vv),day==vv) for vv in np.unique(day)]:
+            checks=[("all",hit,foreign,u,v,False),("same",hit,foreign,u,v,True)]
+            if old:
+                left,right=hit&(p>=old),(y>=26)&(p>=old)
+                checks.extend([("new",left,right,u,v,False),
+                               ("new_against_old",left,right,col("old_win"),col("old_double"),False)])
+            for group,pa,pb,w,t,same in checks:
+                matched.append(dict(n=n,subset=tag,role=group,
+                             **disjoint_matched(y,p,pa&region,pb&region,w,t,rng,same)))
+            for role,group in (("hit",foreign|hit),("miss",~hit),("all",y>=0)):
+                mask=region&group
+                if not (mask&~foreign).any():
+                    continue
+                pairs=[("double_rate","win_rate"),("shot_complete","shot_quadratic"),
+                       ("shot_twice","shot_win"),("shot_repeat","shot_out"),("shot_win","shot_pooled"),
+                       ("shot_win","shot_fixed"),("shot_win","shot_gap"),("shot_separate","shot_out")]
+                if role=="all":
+                    for pre in ("","dura_"):
+                        pairs.extend((pre+a,pre+b) for a,b in (
+                            (main,"review_direct_out"),(main,"locked_clipped"),
+                            ("review_direct_arrival","review_direct_out"),
+                            ("review_difference_repeat","review_difference_out"),
+                            ("review_direct_twice_mix","review_direct_win_mix")))
+                for a,b in pairs:
+                    left,right=[panel_auc(y[mask],n,col(k)[mask]) for k in (a,b)]
+                    auc_rows.append(dict(n=n,role=role,subset=tag,arm=a,control=b,auc=float(left.mean()),
+                                         reference=float(right.mean()),**bootstrap(left-right,rng)))
+        old=n
+    data.update(vote_auc=auc_rows,vote_groups=groups,vote_matched=matched)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2742,6 +2893,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==DISJOINT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return disjoint_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==EXCLUDED_CLAIM:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return excluded_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3195,7 +3349,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r176"]:
+    if sys.argv[1:]==["r177"]:
+        print(json.dumps(main(DISJOINT),allow_nan=False))
+    elif sys.argv[1:]==["r176"]:
         print(json.dumps(main(EXCLUDED_CLAIM),allow_nan=False))
     elif sys.argv[1:]==["r175","stability"]:
         print(json.dumps(main(CONDITIONAL_CHOICE,flow=True),allow_nan=False))
