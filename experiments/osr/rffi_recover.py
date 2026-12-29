@@ -9,7 +9,8 @@ import torch
 
 from experiments.pamf_phase2_practical.io import read, require, write
 from .predict import check, take
-from .rffi_compare import check_query, load_model
+from .rffi_compare import check_query, load_model, export_prediction
+from experiments.pamf_phase2_practical.fast_transfer import to_tensor
 
 
 def verify_inventory(c, records):
@@ -66,11 +67,12 @@ def run(config):
     with np.load(cap/'query.npz',allow_pickle=False) as batch:
         check_query(batch,ids)
         qids = batch['ids']
-        query = torch.as_tensor(batch['iq'],dtype=torch.float32)
+        query = to_tensor(batch['iq'],'cpu',np.float32)
     for rec,infer in zip(records,models,strict=True):
         n,method = rec['classes'],rec['method']
         start = perf_counter()
-        y,s = [torch.cat(parts).numpy() for parts in zip(*(infer(x) for x in query.split(32)))]
+        preds, margins = zip(*(infer(x) for x in query.split(32)))
+        y,s = export_prediction(torch.cat(preds),torch.cat(margins))
         rec.update(query_count=len(y),query_s=perf_counter()-start)
         require(s.shape==(len(qids),n) and np.isfinite(s).all(),'Missing distances')
         with (out/f'{method}-{n}.npz').open('xb') as f:

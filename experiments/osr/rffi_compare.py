@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from experiments.pamf_phase2_practical.io import read, require, write
+from experiments.pamf_phase2_practical.fast_transfer import to_numpy, to_tensor
 from .rffi_models import CPAR, fit_cpar, fit_jr, jr_models, encode, distance, spectrum
 
 
@@ -14,6 +15,11 @@ def check_query(q, prior):
     require(set(q)=={'ids','iq'} and q['iq'].shape==(1728,2,256)
             and q['ids'].shape==(1728,) and len(set(q['ids']))==1728
             and not set(q['ids']).intersection(prior), 'Invalid blind query or ID overlap')
+
+
+def export_prediction(y, scores):
+    # The N607 Torch 2.1 / NumPy 2.2 native output bridge can segfault.
+    return to_numpy(y,np.int64), to_numpy(scores,np.float32)
 
 
 def load_model(state, n, method, device):
@@ -92,7 +98,7 @@ def run(path, config):
     with np.load(cap/'query.npz',allow_pickle=False) as q:
         check_query(q,ids)
         qids = q['ids']
-        query = torch.tensor(q['iq'],dtype=torch.float32,device='cuda')
+        query = to_tensor(q['iq'],'cuda',np.float32)
     with torch.inference_mode():
         for rec in records:
             n, method = rec['classes'], rec['method']
@@ -108,7 +114,7 @@ def run(path, config):
                 costs.append(1000*(perf_counter()-start))
             start = perf_counter()
             y, scores = infer(query)
-            y, scores = y.cpu().numpy(), scores.cpu().numpy()
+            y, scores = export_prediction(y,scores)
             rec.update(query_count=len(qids),query_s=perf_counter()-start,
                        b1_median_ms=float(np.median(costs[2:])))
             require(scores.shape==(len(qids),n) and np.isfinite(scores).all(),'Invalid distances')

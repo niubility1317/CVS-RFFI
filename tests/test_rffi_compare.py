@@ -74,3 +74,14 @@ def test_recovery_rejects_missing_stage_and_no_satellite():
     rows[0]['sat_exposure'][0] = 0
     with pytest.raises(ValueError,match='satellite'):
         verify_inventory(CFG,rows)
+
+
+def test_no_native_torch_numpy_export(monkeypatch):
+    from experiments.osr.rffi_compare import export_prediction
+    def unavailable(*args,**kwargs):
+        raise RuntimeError("native export unavailable on N607")
+    monkeypatch.setattr(torch.Tensor,'numpy',unavailable)
+    y,s = export_prediction(torch.tensor([1,0]), torch.tensor([[-1.,0.],[2.,-3.]]))
+    np.testing.assert_array_equal(y,[1,0])
+    np.testing.assert_array_equal(s,[[-1.,0.],[2.,-3.]])
+    assert y.dtype==np.int64 and s.dtype==np.float32
