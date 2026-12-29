@@ -58,6 +58,7 @@ TEMPORAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r194"
 PILOT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r195"
 FINITE_FIELD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r196"
 FIELD_GP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r197"
+MATRIXGP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r198"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4184,6 +4185,76 @@ def field_gp_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def matrix_gp_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("matrixgp_"+k for k in ("classic","diagonal","spherical","real","plug","fixed","equal_variance"))
+    data,x,e=physical_evaluation(MATRIXGP,frames,arms,y,day,scene,records,"locked_matrixgp_student",198,
+        "matrixgp_",rivals,(("matrixgp_plug","matrixgp_classic"),("matrixgp_spherical","matrixgp_classic")))
+    cols=["matrixgp_student","matrixgp_classic","matrixgp_plug","matrixgp_diagonal","matrixgp_spherical",
+          "matrixgp_relative","locked_clipped","locked_matrixgp_student","dura_locked_clipped",
+          "dura_locked_matrixgp_student"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    old,keys,ids=frozen_frames(FIELD_GP)
+    with np.load(MATRIXGP/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    q=x[:,:12]+1j*x[:,68:80]
+    Y=x[:,12:68]+1j*x[:,80:]
+    stats,groups,checks=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert old[n][2]==names and np.array_equal(old[n][3],p)
+        control=table[:,:,arms.index("matrixgp_classic")]-old[n][0][:,:,keys.index("fieldgp_hierarchy")]
+        with np.load(MATRIXGP/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z=f["values"].reshape(-1,136)
+            noise=f["errors"].ravel()
+        h=z[:,:12]+1j*z[:,68:80]
+        target=z[:,12:68]+1j*z[:,80:]
+        info=rec["calibration"]
+        a,b,c,d,g=info["calibration"]["coefficients"]
+        label=np.arange(len(z))//5
+        K=(h@h.conj().T/12.)*(a+b*(label[:,None]==label))+np.diag(d+g*noise)
+        psi=target.conj().T@np.linalg.solve(K,target)+info["kappa"]*np.eye(56)
+        L=np.linalg.cholesky(psi)
+        mass=len(z)+info["kappa"]
+        ratio=float(psi.trace().real/(56*mass))
+        stats.append(dict(n=n,kappa=info["kappa"],fraction=info["off_diagonal"],rank=info["rank"],
+                 multiplier=ratio,log_gain=info["objective"]["fixed"]-info["objective"]["estimated"]))
+        k=q@h.conj().T/12.
+        var=(a+b)*(abs(q)**2).mean(1)+d+g*e[:,0]
+        def predict(j):
+            cross=k*(a+b*(label==j))
+            gain=np.linalg.solve(K,cross.conj().T).conj().T
+            residual=Y-gain@target
+            v=var-(gain*cross.conj()).sum(1).real
+            t=(abs(np.linalg.solve(L,residual.conj().T))**2).sum(0)
+            value=-np.log(v)-(mass+57.)/56.*np.log1p(t/v)
+            return value,(abs(residual)**2).mean(1),v
+        null,base,u=predict(-1)
+        values,sq,v=np.stack([predict(j) for j in range(n)],axis=-1)
+        classic=table[:,:,arms.index("matrixgp_classic")]
+        main=table[:,:,arms.index("matrixgp_student")]
+        expected=values-null[:,None]
+        np.testing.assert_allclose(expected,main,atol=1.e-8,rtol=1.e-8)
+        checks.append(dict(n=n,count=main.size,max_abs=float(abs(expected-main).max()),
+                           previous=float(abs(control).max())))
+        for tag,mask in [("all",y>=0)]+[(str(v0),day==v0) for v0 in np.unique(day)]:
+            for role,use,j in (("true",y<n,y),("hit",p==y,p),("miss",(y<n)&(p!=y),p),("unknown",y>=n,p)):
+                take=mask&use
+                if not take.any():
+                    continue
+                _,ix,count=np.unique(y[take],return_inverse=True,return_counts=True)
+                def avg(t):
+                    return float(np.mean(np.bincount(ix,weights=t)/count))
+                def named(t):
+                    return avg(t[take,j[take]])
+                groups.append(dict(n=n,subset=tag,role=role,rows=int(take.sum()),null_mse=avg(base[take]),
+                     mse=named(sq),null_variance=avg(u[take]),variance=named(v),matrix_null=ratio*avg(u[take]),
+                     matrix_named=ratio*named(v),classic=named(classic),student=named(main),
+                     positive_before=named(np.maximum(classic,0.)),positive_after=named(np.maximum(main,0.))))
+    data.update(matrix_parameters=stats,matrix_exposure=groups,matrix_reconstruction=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4221,6 +4292,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==MATRIXGP:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return matrix_gp_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==FIELD_GP:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return field_gp_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4736,7 +4810,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r197"]:
+    if sys.argv[1:]==["r198"]:
+        print(json.dumps(main(MATRIXGP),allow_nan=False))
+    elif sys.argv[1:]==["r197"]:
         print(json.dumps(main(FIELD_GP),allow_nan=False))
     elif sys.argv[1:]==["r196"]:
         print(json.dumps(main(FINITE_FIELD),allow_nan=False))
