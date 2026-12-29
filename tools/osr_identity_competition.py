@@ -2063,6 +2063,97 @@ def scale_diagnostics(frames,arms,y,day,scene):
     return data
 
 
+def fractional_bound(edges,hit):
+    """Dual certificate only. Round DOWN the edge weights, verify capacities as integers."""
+    from scipy.optimize import linprog
+    from scipy.sparse import coo_matrix
+    known,foreign=edges.shape
+    i,j=np.nonzero(edges)
+    all_cap,hit_cap=known//10,known//50
+    if not len(i):
+        return dict(weight=0,common=0,extra=0,denom=1,dual_min_fa=0)
+    k=np.arange(len(i))
+    a,b=np.arange(known),np.flatnonzero(hit)
+    rows=np.r_[i,known+j,a,b]
+    cols=np.r_[k,k,np.full(len(a),len(i)),np.full(len(b),len(i)+1)]
+    mat=coo_matrix((np.r_[np.ones(2*len(i)),-np.ones(len(a)+len(b))],(rows,cols)),
+                   shape=(known+foreign,len(i)+2)).tocsr()
+    # Each unit entering a rejected unknown must come from a rejected known.
+    opt=linprog(np.r_[-np.ones(len(i)),all_cap,hit_cap],A_ub=mat,
+                b_ub=np.r_[np.zeros(known),np.ones(foreign)],bounds=(0,None),method="highs")
+    if not opt.success:
+        raise RuntimeError(opt.message)
+    weights=np.floor(np.maximum(0.,opt.x[:-2])*1.e6).astype(np.int64)
+    outgoing=np.zeros(known,dtype=np.int64)
+    incoming=np.zeros(foreign,dtype=np.int64)
+    np.add.at(outgoing,i,weights)
+    np.add.at(incoming,j,weights)
+    common=int(outgoing[~hit].max(initial=0))
+    extra=max(0,int(outgoing[hit].max(initial=0))-common)
+    denom=max(1,int(incoming.max()))
+    mass=int(weights.sum())
+    balance=mass-common*all_cap-extra*hit_cap
+    lower=max(0,(balance+denom-1)//denom)
+    assert (outgoing<=common+hit*extra).all() and (incoming<=denom).all() and lower<=foreign
+    return dict(weight=mass,common=common,extra=extra,denom=denom,dual_min_fa=lower)
+
+
+def scale_limits(frames,arms,y):
+    """Post-score impossibility tests for monotone fusion, including historical gate inputs."""
+    out=[]
+    assert np.array_equal(np.bincount(y),np.full(36,48))
+    for side,pre in (("current",""),("historical","dura_")):
+        for n in SIZES:
+            _,current,_,p=frames[n]
+            known=y<n
+            hit=p[known]==y[known]
+            same=p[known,None]==p[~known][None,:]
+            groups={"original":("c","r"),"primary":("c","r","conjugate"),
+                    "difference":("c","r","conjugate","change"),
+                    "combined":("c","r","conjugate","change","absolute","radial"),
+                    "all_scores":("c","r","change","absolute","radial","conjugate","center","location",
+                                  "flat","scale","plugin"),
+                    "all_changes":("c","r","absolute","radial","conjugate","center","location","flat","scale","plugin",
+                                   "change","diff_radial","diff_center","diff_location","diff_flat","diff_scale","diff_plugin")}
+            graphs={g:same.copy() for g in groups}
+            for size in SIZES:
+                if size>n:
+                    break
+                rows=np.flatnonzero(p<size)
+                table=frames[size][0][rows,p[rows]]
+                values={k:table[:,arms.index(pre+"h_"+k)] for k in
+                        ("absolute","radial","conjugate","center","location","flat","scale","plugin")}
+                values.update({"diff_"+k:values[k]-values["absolute"] for k in
+                               ("radial","center","location","flat","scale","plugin")})
+                values.update(c=table[:,arms.index(pre+"tangent_link")],r=table[:,arms.index(pre+"clipped")],
+                              change=values["conjugate"]-values["absolute"])
+                for key,v in values.items():
+                    scores=np.zeros(len(p))
+                    scores[rows]=v
+                    ordered=scores[known,None]<=scores[~known][None,:]
+                    for g,keys in groups.items():
+                        if key in keys:
+                            graphs[g]&=ordered
+            for group,graph in graphs.items():
+                classic=necessary_errors(graph,hit)
+                cert=fractional_bound(graph,hit)
+                minimum=max(classic["min_fa"],cert["dual_min_fa"])
+                rules=["locked_clipped"]
+                if group!="original":
+                    rules.extend(["review_add_conjugate","review_common_conjugate","review_gate_conjugate"])
+                if group not in ("original","primary"):
+                    rules.append("review_difference_conjugate")
+                if group=="all_changes":
+                    rules.extend([name for name in arms if name.startswith(("review_","floor_add_","live_add_"))])
+                left,right=np.nonzero(graph)
+                for rule in rules:
+                    yes=current[:,arms.index(pre+rule)]>=0
+                    assert not (yes[known][left]&~yes[~known][right]).any()
+                out.append(dict(frontend=side,n=n,group=group,coordinates="+".join(groups[group]),
+                          **classic,**cert,certified_FA=minimum,certified_R_max=1.-minimum/int((~known).sum())))
+    return dict(scale_limits=out)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2101,6 +2192,8 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==SCALE_PRIOR:
+        if flow:
+            return scale_limits(frames,arms,y)
         return scale_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==PROJECTED:
         return projected_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
@@ -2529,7 +2622,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r171"]:
+    if sys.argv[1:]==["r171","bounds"]:
+        print(json.dumps(main(SCALE_PRIOR,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r171"]:
         print(json.dumps(main(SCALE_PRIOR),allow_nan=False))
     elif sys.argv[1:]==["r170"]:
         print(json.dumps(main(PROJECTED),allow_nan=False))
