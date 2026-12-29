@@ -58,16 +58,18 @@ class Regressors:
             B=ridge(K,y,center@mu[other],n-2)
             self.models.append((mu[j]@K,W,population@y,population@K,B))
 
-    def errors(self,cross,y,j):
+    def predictions(self,cross,j):
         own_x,W,background,bg_x,B=self.models[j]
         variation=(cross-own_x)@W
         innovation=(cross-bg_x)@B
+        return self.targets[j]+variation,background+innovation,variation,background
+
+    def errors(self,cross,y,j):
+        own,null,variation,background=self.predictions(cross,j)
         direct=y-self.targets[j]
         residual=y-background
         # Mean response under a uniformly chosen other packet within every class:
         # the expected response of centered Y_i is -Y_i/(k-1).
-        own=self.targets[j]+variation
-        null=background+innovation
         return (sq(direct),sq(y-own),sq(residual),sq(y-null),
                 sq(direct+variation/(self.k-1)),sq(direct+variation),sq(own-null))
 
@@ -87,7 +89,7 @@ class Regressors:
         return float(np.log(g[0]+1.e-10)-np.log(w[0]+1.e-10))
 
 
-def held_positions(gram,fields):
+def held_banks(gram,fields):
     """Predict each of the five positions after removing it from every device."""
     n=len(fields)
     require(fields.shape==(n,5,*SHAPE) and gram.shape==(5*n,5*n),"Incomplete five-shot enrollment")
@@ -97,7 +99,12 @@ def held_positions(gram,fields):
         keep=np.delete(ix,f,axis=1).ravel()
         q=ix[:,f]
         fit=Regressors(gram[np.ix_(keep,keep)],y[keep],4)
-        yield fit.score(gram[np.ix_(q,keep)],y[q])
+        yield fit,gram[np.ix_(q,keep)],y[q]
+
+
+def held_positions(gram,fields):
+    for fit,cross,y in held_banks(gram,fields):
+        yield fit.score(cross,y)
 
 
 def calibrate(gram,fields):
