@@ -1,0 +1,161 @@
+{
+  "run_id": "20261230-phase1-pamf-e75-unknown-guard-wisig-m8-r45",
+  "rows": [
+    "guard05_e75",
+    "guard20_e75",
+    "guard60_e75",
+    "keep05_e75",
+    "keep20_e75",
+    "flip20_e75",
+    "lowref_e75",
+    "midref_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 8192,
+  "reserve_mib": 3072,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "guard05_e75": 2026092701,
+    "guard20_e75": 2026092701,
+    "guard60_e75": 2026092701,
+    "keep05_e75": 2026092701,
+    "keep20_e75": 2026092701,
+    "flip20_e75": 2026092701,
+    "lowref_e75": 2026092701,
+    "midref_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "guard05": [
+      0.01,
+      "shigh"
+    ],
+    "guard20": [
+      0.01,
+      "shigh"
+    ],
+    "guard60": [
+      0.01,
+      "shigh"
+    ],
+    "keep05": [
+      0.01,
+      "shigh"
+    ],
+    "keep20": [
+      0.01,
+      "shigh"
+    ],
+    "flip20": [
+      0.01,
+      "shigh"
+    ],
+    "lowref": [
+      0.0025,
+      "shigh"
+    ],
+    "midref": [
+      0.005,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "guard05_e75": "guard05",
+    "guard20_e75": "guard20",
+    "guard60_e75": "guard60",
+    "keep05_e75": "keep05",
+    "keep20_e75": "keep20",
+    "flip20_e75": "flip20",
+    "lowref_e75": "lowref",
+    "midref_e75": "midref"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "guard05": [
+      0.01,
+      0.0005,
+      0,
+      false
+    ],
+    "guard20": [
+      0.01,
+      0.002,
+      0,
+      false
+    ],
+    "guard60": [
+      0.01,
+      0.006,
+      0,
+      false
+    ],
+    "keep05": [
+      0.01,
+      0.002,
+      0.0005,
+      false
+    ],
+    "keep20": [
+      0.01,
+      0.002,
+      0.002,
+      false
+    ],
+    "flip20": [
+      0.01,
+      0.002,
+      0.0005,
+      true
+    ],
+    "lowref": [
+      0.0025,
+      0.002,
+      0.0005,
+      false
+    ],
+    "midref": [
+      0.005,
+      0.002,
+      0.0005,
+      false
+    ]
+  },
+  "stop_epoch_utc": 1798588080
+}

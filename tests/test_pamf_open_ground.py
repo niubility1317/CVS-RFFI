@@ -1387,3 +1387,29 @@ def test_e75_end_to_end_nested_sampler_plan(monkeypatch):
         for i in (665,666,5549):
             packet=e.base.batch(i)
             assert packet.shape==(48,2,256) if row=='rbare' else packet[0].shape==(90,2,256)
+
+
+def test_e75_guard_penalizes_unknown_and_protects_correct_members():
+    from experiments.pamf_open_ground import reference_open as ro
+    x=torch.eye(160)
+    ref=x[:6].repeat_interleave(5,0)
+    good=torch.cat([ref,x[:12]])
+    assert ro.guard_loss(good,.95,'keep05')[0]==0
+    intruder=torch.cat([ref,x[:6],x[:6]])
+    assert ro.guard_loss(intruder,.95,'keep05')[0]>0
+    assert ro.guard_loss(good,.95,'flip20')[0]>0
+    drift=torch.cat([ref,.8*x[:6]+.6*x[6:12],x[6:12]])
+    assert ro.guard_loss(drift,.95,'guard20')[0]==0
+    assert ro.guard_loss(drift,.95,'keep05')[0]>0
+
+
+def test_timed_guard_budget_and_original_e50_start():
+    from experiments.pamf_open_ground import reinforce as r
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_45.json').read_text())
+    r.validate(cfg)
+    for row in cfg['rows']:
+        assert r.duration(row)==25 and r.method(row) in r.reference_open.GUARD and r.ROW_SEEDS[row]==r.SEED
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,stop_epoch_utc=0))

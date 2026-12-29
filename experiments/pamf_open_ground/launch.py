@@ -35,6 +35,38 @@ def devices():
 
 
 
+def stop_at_deadline(processes):
+    # Only unreaped direct children of this dispatcher and this immutable release.
+    pending=[]
+    unresolved=[]
+    for row,child in processes.items():
+        if child.poll() is not None:
+            continue
+        proc=Path('/proc')/str(child.pid)
+        try:
+            argv=(proc/'cmdline').read_bytes().decode().split(chr(0))[:-1]
+            cwd=(proc/'cwd').resolve(strict=True)
+        except OSError as exc:
+            if child.poll() is None:
+                unresolved.append((row,child.pid,str(exc)))
+            continue
+        if cwd!=Path.cwd() or argv!=child.args or row not in argv:
+            if child.poll() is None:
+                unresolved.append((row,child.pid,'unexpected command or working directory'))
+            continue
+        pending.append((row,child))
+    for row,child in pending:
+        print('DEADLINE_STOP',row,child.pid,flush=True)
+        child.terminate()
+    for _,child in pending:
+        try:
+            child.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+    require(not unresolved,f'Unverified children at deadline: {unresolved}')
+
+
 def main():
     cfg = read(sys.argv[1])
     project = Path.cwd().parents[1]
@@ -162,15 +194,15 @@ def main():
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
-    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json','pamf_transfer_44.json')
+    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json','pamf_transfer_44.json','pamf_transfer_45.json')
     if continuation:
         from . import reinforce
         reinforce.validate(cfg)
         expected={'pamf_transfer_35.json':reinforce.ROWS,'pamf_transfer_36.json':reinforce.DELTA_ROWS,
                   'pamf_transfer_37.json':reinforce.ENERGY_ROWS,'pamf_transfer_38.json':reinforce.boundary.ROWS,
                   'pamf_transfer_39.json':reinforce.protection.ROWS,'pamf_transfer_40.json':reinforce.clean_geometry.ROWS,
-                  'pamf_transfer_41.json':reinforce.field_teacher.ROWS,'pamf_transfer_43.json':reinforce.reference_open.ROWS,
-                  'pamf_transfer_44.json':reinforce.LONG_ROWS}[Path(sys.argv[1]).name]
+                  'pamf_transfer_41.json':reinforce.field_teacher.ROWS,'pamf_transfer_43.json':reinforce.reference_open.ORIGINAL_ROWS,
+                  'pamf_transfer_44.json':reinforce.LONG_ROWS,'pamf_transfer_45.json':reinforce.GUARD_ROWS}[Path(sys.argv[1]).name]
         train_module='experiments.pamf_open_ground.reinforce'
     audit=Path(sys.argv[1]).name=='pamf_transfer_42.json'
     if audit:
@@ -231,7 +263,17 @@ def main():
                 subprocess.run([sys.executable,'-u','-m',score_module,m+'_'+fold,cfg['reuse_source_scores']],
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),check=True)
     live=set()
+    deadline=cfg.get('stop_epoch_utc')
     while workers or scores or waiting:
+        if deadline is not None and time.time()>=deadline:
+            stop_at_deadline({**workers,**scores})
+            interrupted=[r for r in expected if r not in scored and r not in failed]
+            waiting.clear()
+            claims.clear()
+            publish()
+            write(run/'status.json',dict(failed=failed,scored=scored,complete=False,interrupted=interrupted,
+                                          reason='user_deadline'))
+            return
         cards,apps = devices()
         for row,p in list(workers.items()):
             job = claims[row]
@@ -269,7 +311,7 @@ def main():
             publish()
         if waiting:
             for gpu in sorted(cards,key=lambda g:-cards[g][1]):
-                if not waiting:
+                if not waiting or (deadline is not None and time.time()>=deadline):
                     break
                 if sum(j['gpu']==gpu for j in claims.values()) >= (2 if virtual or subspaces else 1):
                     continue

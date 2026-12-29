@@ -11,6 +11,10 @@ from .worker import array, tensor
 from .synthetic import N, HELD, FRESH, score_features
 
 PLANS={"r025":[0.0025,"spool"],"r100":[0.01,"spool"],"r400":[0.04,"spool"],"r1000":[0.1,"spool"],"rbare":[0.01,"none"],"rnear":[0.01,"snear"],"rperm":[0.01,"spermute"],"rstrong":[0.01,"shigh"]}
+GUARD={'guard05': [0.01, 0.0005, 0, False], 'guard20': [0.01, 0.002, 0, False], 'guard60': [0.01, 0.006, 0, False], 'keep05': [0.01, 0.002, 0.0005, False], 'keep20': [0.01, 0.002, 0.002, False], 'flip20': [0.01, 0.002, 0.0005, True], 'lowref': [0.0025, 0.002, 0.0005, False], 'midref': [0.005, 0.002, 0.0005, False]}
+ORIGINAL_PLANS=PLANS.copy()
+ORIGINAL_ROWS=list(PLANS)
+PLANS.update({k:[v[0],'shigh'] for k,v in GUARD.items()})
 ROWS=list(PLANS)
 
 
@@ -43,8 +47,25 @@ def capture(reader,iq,amount,q=None):
     return z,inject(z,response[0],q,amount)
 
 
+def guard_loss(z,tau,mode):
+    _,wo,wk,flip=GUARD[mode]
+    scores=field_teacher.geometry(z)
+    known,outsiders=scores.chunk(2)
+    if flip:
+        # Reverse only the supervision assignment for three sibling pairs.
+        mask=torch.arange(6,device=z.device)[:,None]%2==0
+        known,outsiders=torch.where(mask,outsiders,known),torch.where(mask,known,outsiders)
+    genuine=known.diagonal()
+    eligible=(genuine==known.amax(1))
+    unknown=outsiders.amax(1)
+    above=40.*F.relu(unknown-tau).mean()
+    below=40.*(F.relu(tau-genuine)*eligible).mean()
+    return wo*above+wk*below,torch.stack((above,below,eligible.float().mean(),(unknown>=tau).float().mean())).detach()
+
+
 class OpenEpisodes:
     def __init__(self,row,source,steps=666):
+        self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
                    else field_teacher.FieldEpisodes(self.teacher,source,steps))
@@ -56,7 +77,12 @@ class OpenEpisodes:
             return extra,torch.cat((h[:3],h[4:6],h.new_zeros(4),h[-1:]))
         iq,teacher=self.base.batch(i)
         _,z=capture(reader,iq,self.amount)
-        return field_teacher.loss(z,teacher,self.teacher,tau)
+        extra,h=field_teacher.loss(z,teacher,self.teacher,tau)
+        if self.mode in GUARD:
+            term,detail=guard_loss(z[48:],tau,self.mode)
+            extra=extra+term
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        return extra,h
 
 
 @torch.no_grad()

@@ -33,7 +33,10 @@ ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
 LONG_PLAN={'repl_e75': 'repl', 'brepel_e75': 'brepel', 'spool_e75': 'spool', 'r025_e75': 'r025', 'r100_e75': 'r100', 'rbare_e75': 'rbare', 'rnear_e75': 'rnear', 'rstrong_e75': 'rstrong'}
 LONG_ROWS=list(LONG_PLAN)
-ROW_SEEDS.update(dict.fromkeys(LONG_ROWS,SEED))
+GUARD_PLAN={m+'_e75':m for m in reference_open.GUARD}
+GUARD_ROWS=list(GUARD_PLAN)
+LONG_PLAN.update(GUARD_PLAN)
+ROW_SEEDS.update(dict.fromkeys(LONG_PLAN,SEED))
 LONG_EPOCHS=25
 
 
@@ -61,12 +64,16 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows']==LONG_ROWS:
-        refs={v:reference_open.PLANS[v] for v in LONG_PLAN.values() if v in reference_open.ROWS}
-        require(cfg['methods']==LONG_PLAN and cfg['reference_plans']==refs and
-                cfg['row_seeds']==dict.fromkeys(LONG_ROWS,SEED) and cfg['model_seed']==SEED and
+    if cfg['rows'] in (LONG_ROWS,GUARD_ROWS):
+        selected={r:LONG_PLAN[r] for r in cfg['rows']}
+        refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
+        guard=cfg['rows']==GUARD_ROWS
+        if guard:
+            require(cfg['guard']==reference_open.GUARD and cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
+        require(cfg['methods']==selected and cfg['reference_plans']==refs and
+                cfg['row_seeds']==dict.fromkeys(selected,SEED) and cfg['model_seed']==SEED and
                 cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
-                cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['spool']
+                cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['shigh' if guard else 'spool']
                 and cfg['real_seed']==boundary.RADIO_SEED and cfg['scale']==boundary.SLOPE
                 and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['teacher']=='clean_12bin_STF'
                 and cfg['fresh']==FRESH and cfg['virtual_test_seed']==HELD and cfg['virtual_devices']==N
@@ -77,9 +84,9 @@ def validate(cfg):
                 and cfg['secondary']=='fixed_parent_tau' and cfg['target_counts']==[126000,42000],
                 'Expected original E50 followed by full 25-epoch paired extension')
         return
-    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS,reference_open.ROWS):
-        if cfg['rows']==reference_open.ROWS:
-            require(cfg['reference_plans']==reference_open.PLANS and cfg['teacher']=='clean_12bin_STF'
+    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS,reference_open.ORIGINAL_ROWS):
+        if cfg['rows']==reference_open.ORIGINAL_ROWS:
+            require(cfg['reference_plans']==reference_open.ORIGINAL_PLANS and cfg['teacher']=='clean_12bin_STF'
                     and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015]
                     and cfg['open_output']=='open' and cfg['classification_output']=='native','Wrong reference plan')
         elif cfg['rows']==field_teacher.ROWS:
@@ -288,6 +295,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
         cfg.update(reference_amount=amount,field_teacher=teacher,field_weight=field_teacher.WEIGHTS.get(teacher,0),
                    extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
                    virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if teacher=='none' else steps)
+        if mode in reference_open.GUARD:
+            cfg['guard']=reference_open.GUARD[mode]
         episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
         cfg.update(field_weight=field_teacher.WEIGHTS[mode],extension_scale=boundary.SLOPE,
@@ -352,7 +361,11 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     require(len(stats)==(0 if method(row)=='repl' else steps),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if mode in field_teacher.ROWS or mode in reference_open.ROWS:
+    if mode in reference_open.GUARD:
+        columns=field_teacher.COLUMNS[:-1]+['outside_hinge','known_hinge','eligible','intrusion','weighted_loss']
+        log=torch.stack(stats).reshape(epochs,222,len(columns)).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=columns,real=True,virtual=True,epochs=log))
+    elif mode in field_teacher.ROWS or mode in reference_open.ROWS:
         log=torch.stack(stats).reshape(epochs,222,len(field_teacher.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=mode!='rbare',epochs=log))
     elif row in clean_geometry.ROWS:
