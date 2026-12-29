@@ -207,6 +207,28 @@ decision = state.predict_one(received, method="hold_consensus", gate="R220")
 
 已有登记好的 R114 或 R117 分类器时，使用 `fast = api.prepare(model, cached=True)`。每次调用 `api.candidates(fast, raw, restored)` 只输入同一包的两种描述。该对象预计算子带、留一折和分类头核系数。仅在当前包内共用核向量、补偿角和历史前缀分数。改变接收机、登记名单、支持或坐标后，为新状态重新调用 prepare。当前投影数组的字节数可从 `fast.projections.nbytes` 读取。默认关闭缓存时仍使用 R123 计算路径。
 
+## R128 同包合并前向
+
+已配对验证的单包快速用法是 R128 前端、R124 缓存投影、R117 分类和 R220 核验。执行目录和模块搜索路径见 [R128 记录](../automation_reports/CV-SincNet/20261230-phase2-scalr-phase-batch-wisig-s2026092701-r128/report.md)。在该发布目录加载配置，沿用 R220 的两个 Python 模块目录。
+
+```python
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_packed_pair import PhaseFrontend
+from experiments.pamf_phase2_practical.scalr_single_packet import Snapshot
+
+cfg, rt, root = context("configs/pamf_phase2_scalr_phase_batch_20261230.json")
+front = PhaseFrontend.load(cfg, rt)
+snap = Snapshot.load(front, cfg, root.parent, 20, cached=True)
+decision = snap.predict_one(received, method="hold_consensus", gate="R220")
+identity = decision["identity"]
+```
+
+`received` 仍为同一条已经补偿的 float32 IQ，形状为 (2, 256)。只调用一次 PGT2-E，原始和恢复各 8 个相位打包进一次 PAMF 前向。分类和核验采用各自的冻结映射。这里的 16 个视图只来自当前包，下一包重新计算。当前实现用前向钩子获取时域和功放响应，读出期间由同一调用者独占 reader。
+
+接口返回的 `accepted` 表示是否接收，`candidate` 是候选名称，拒识时 `identity` 为 None。严格双名通过可用 `method="route_strict"`。加载参数 20 依然是累计新增数，早期使用 0、5、10 对应状态。每次变更登记名单，重新创建当前快照。不要将五阶段预算实验的状态直接交给四阶段核验器。
+
+在 RX1-20 的 [同包实测](../automation_reports/CV-SincNet/20261230-phase2-scalr-phase-batch-wisig-s2026092701-r128/comparison.html) 中，1,728 条、四期、两个核验器和七种交接的接受与身份决定和 R124 保持一致。同名核验分存在最大 5.57×10⁻⁶ 的浮点差别。26 类时整条链路的配对 P50 从 580.83 ms 降到 295.25 ms。绝对速度会随并发负载和硬件变化。
+
 ## R120 多预算闭集注册
 
 在本轮预算发布目录中使用 `SharedBudget`。K1、K5、K10、K20 的支持互不混用。每个阶段只传新登记的类别、标签和物理记录，按 6→8→11→16→26 变化。初始 `previous=None`，后续 `labels` 在累计类表上从前期类数开始编号。同一物理包的两路都携带原始 `observed_iq`。
