@@ -61,6 +61,8 @@ FIELD_GP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r197"
 MATRIXGP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r198"
 INNOVATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r199"
 RELATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r200"
+PREQUENTIAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r201"
+ASSOCIATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r202"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4374,6 +4376,124 @@ def relation_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def prequential_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("episode_"+k for k in ("original","proxy","linear","native","physical","peak",
+                   "trimmed","latest","unscaled","student"))
+    data,_,_=physical_evaluation(PREQUENTIAL,frames,arms,y,day,scene,records,"locked_episode_matched",201,
+                "episode_",rivals,(("episode_original","episode_proxy"),))
+    cols=["episode_matched","episode_original","episode_proxy","episode_linear","episode_physical",
+          "episode_peak","episode_trimmed","locked_episode_matched","locked_clipped",
+          "dura_locked_episode_matched","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    prior,keys,ids=frozen_frames(RELATION)
+    with np.load(PREQUENTIAL/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    training,groups,checks,aucs=[],[],[],[]
+    history=[]
+    rng=np.random.default_rng(201)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]
+        assert info["history"][:len(history)]==history
+        history=info["history"]
+        assert sum(t["new_count"] for t in history)==5*(n-6)
+        for i,k in enumerate(info["fields"]):
+            mu,v=np.array(info["pooled"])[:,i]
+            u,w=np.array(info["proxy"])[:,i]
+            a,b=info["offset"][i],info["std"][i]
+            training.append(dict(n=n,field=k,center=a,scale=b,arrival=mu,variance=v,
+                  latest=info["latest"][0][i],proxy=u,proxy_var=w,slope=max(-mu,0.)/(b*v),
+                  midpoint=a+.5*b*mu if mu<0 else None,
+                  proxy_midpoint=a+.5*b*u if u<0 else None))
+        m=table[:,:,arms.index("episode_original")]
+        delta=m-prior[n][0][:,:,keys.index("relation_member")]
+        z=(m-info["offset"][0])/info["std"][0]
+        mu,v=np.array(info["pooled"])[:,0]
+        expected=max(-mu,0.)*(z-.5*mu)/v
+        error=table[:,:,arms.index("episode_matched")]-expected
+        assert abs(error).max()<1.e-9
+        checks.append(dict(n=n,count=m.size,member=float(abs(delta).max()),formula=float(abs(error).max()),
+                           r200_decision=int(((s[:,arms.index("locked_episode_original")]>=0)!=
+                                (prior[n][1][:,keys.index("locked_relation_member")]>=0)).sum())))
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                keep=mask&use
+                if not keep.any():
+                    continue
+                d,inv,count=np.unique(y[keep],return_inverse=True,return_counts=True)
+                def avg(q):
+                    return float((np.bincount(inv,weights=q)/count).mean())
+                current=expected[keep,0]
+                raw=m[keep,0]
+                groups.append(dict(n=n,subset=tag,role=role,devices=len(d),count=int(keep.sum()),
+                 raw=avg(raw),normalized=avg(z[keep,0]),matched=avg(current),
+                 original_positive=avg(raw>=0.),positive=avg(current>0.),negative=avg(current<0.),
+                 proxy_positive=avg(s[keep,arms.index("episode_proxy")]>0.),
+                 cost_before=avg(np.logaddexp(0.,raw if role=="unknown" else -raw)),
+                 cost=avg(np.logaddexp(0.,current if role=="unknown" else -current))))
+            take=mask&((y>=n)|((y<n)&(p!=y)))
+            if not (take&(y<n)).any() or not (take&(y>=n)).any():
+                continue
+            base=panel_auc(y[take],n,s[take,arms.index("episode_original")])
+            for k in cols:
+                pair=panel_auc(y[take],n,s[take,arms.index(k)])
+                interval=bootstrap(pair-base,rng)
+                aucs.append(dict(n=n,subset=tag,arm=k,auc=float(pair.mean()),reference=float(base.mean()),
+                             delta=float((pair-base).mean()),lo=interval["lo"],hi=interval["hi"],
+                             devices=pair.shape[0],neg=pair.shape[1]))
+    data.update(episode_training=training,episode_roles=groups,episode_checks=checks,episode_miss=aucs)
+    return data
+
+
+def association_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("assoc_"+k for k in ("all","paired","native","clock","maximum","pa","time","sig","local"))
+    data,_,_=physical_evaluation(ASSOCIATION,frames,arms,y,day,scene,records,"locked_assoc_matched",202,
+                "assoc_",rivals,(("assoc_raw","assoc_raw_all"),))
+    cols=["assoc_matched","assoc_all","assoc_paired","assoc_native","assoc_clock","assoc_maximum",
+          "assoc_raw","assoc_raw_all","assoc_local","locked_assoc_matched","locked_clipped",
+          "dura_locked_assoc_matched","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    training,groups,checks=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        assert info["positive"]==5*n*(n-1) and info["negative"]==5*n
+        for i,k in enumerate(info["fields"]):
+            a,b,v,w=np.array(info["parameters"])[:,i]
+            training.append(dict(n=n,field=k,positive=a,negative=b,variance=v,weight=w,
+                 extra=info["extra"],standardized=(a-b)/np.sqrt(max(v,1.e-10))))
+        raw=table[:,:,arms.index("assoc_raw")]
+        full=table[:,:,arms.index("assoc_raw_all")]
+        delta=raw[:,0]-table[:,:,arms.index("assoc_local")].mean(1)
+        checks0=[]
+        for i,k,x in [(0,"assoc_matched",raw),(1,"assoc_all",full)]:
+            a,b,v,w=np.array(info["parameters"])[:,i]
+            expected=(np.square(x-b)-np.square(x-a))/(2.*max(v,1.e-10)) if a>b else x*0.
+            checks0.append(abs(table[:,:,arms.index(k)]-expected).max())
+        assert max(checks0)<1.e-8 and abs(delta).max()<1.e-8
+        checks.append(dict(n=n,count=raw.size,formula=float(max(checks0)),local=float(abs(delta).max())))
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                keep=mask&use
+                d,inv,count=np.unique(y[keep],return_inverse=True,return_counts=True)
+                if not len(d):
+                    continue
+                def avg(q):
+                    return float((np.bincount(inv,weights=q)/count).mean())
+                t=raw[keep,0]
+                a=full[keep,0]
+                loc=table[keep,:,arms.index("assoc_local")]
+                nominal=loc[np.arange(len(t)),p[keep]]
+                groups.append(dict(n=n,subset=tag,role=role,count=len(t),devices=len(d),t=avg(t),
+                     variance=avg((t-avg(t))**2),full=avg(a),abs_diff=avg(abs(t-a)),positive=avg(t>0.),
+                     nominal=avg(nominal),top=avg(loc.max(1)),named_peak=avg(loc.argmax(1)==p[keep]),
+                     true_peak=avg(loc.argmax(1)==y[keep]) if role!="unknown" else None,
+                     contribution=avg(s[keep,arms.index("assoc_matched")])))
+    data.update(association_training=training,association_roles=groups,association_checks=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4411,6 +4531,12 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ASSOCIATION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return association_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
+    if run==PREQUENTIAL:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return prequential_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==RELATION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return relation_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4935,7 +5061,11 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r200"]:
+    if sys.argv[1:]==["r202"]:
+        print(json.dumps(main(ASSOCIATION),allow_nan=False))
+    elif sys.argv[1:]==["r201"]:
+        print(json.dumps(main(PREQUENTIAL),allow_nan=False))
+    elif sys.argv[1:]==["r200"]:
         print(json.dumps(main(RELATION),allow_nan=False))
     elif sys.argv[1:]==["r199"]:
         print(json.dumps(main(INNOVATION),allow_nan=False))
