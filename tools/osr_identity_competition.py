@@ -49,6 +49,7 @@ TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r185"
 COHERENCE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r186"
 ENVELOPE_MEMORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r187"
 INTEGRAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r188"
+POOL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r189"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3667,6 +3668,87 @@ def integral_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def selected_ranking(frames,arms,y,day,columns):
+    """Restrict original transmitter weights to hits, optionally compare only the same nomination."""
+    rows=[]
+    for n in SIZES:
+        _,s,_,p=frames[n]
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            counts=np.bincount(y[region],minlength=36)
+            assert counts.min()>0
+            for role,positive in (("hit",p==y),("miss",(y<n)&(p!=y)),("all",y<n)):
+                left=positive&region
+                right=(y>=n)&region
+                if not left.any():
+                    continue
+                same=p[left,None]==p[None,right]
+                w=1./(counts[y[left,None]]*counts[y[None,right]])
+                via=w*same
+                for k in columns:
+                    d=s[left,arms.index(k)][:,None]-s[right,arms.index(k)]
+                    gain=(d>0)+.5*(d==0)
+                    rows.append(dict(n=n,subset=tag,role=role,arm=k,pairs=int(d.size),
+                      same_pairs=int(same.sum()),share=float(via.sum()/w.sum()),
+                      auc=float((gain*w).sum()/w.sum()),
+                      same_auc=float((gain*via).sum()/via.sum()) if via.sum()>0 else None))
+    return rows
+
+
+def pool_diagnostics(frames,arms,y,day,scene,records):
+    opponents=tuple("pool_"+k for k in ("old","match_gain","flat","uncentered","phase","memory","free"))
+    data,x,e=physical_evaluation(POOL,frames,arms,y,day,scene,records,"locked_pool_selected",189,
+                  "pool_",opponents,(("pool_true","pool_foreign"),))
+    cols=["pool_selected","pool_old","pool_carrier","pool_match_gain","pool_pick_gain",
+          "pool_phase","pool_memory","pool_equal","pool_free"]
+    for pre in ("","dura_"):
+        cols.extend(pre+k for k in ("locked_clipped","locked_pool_selected","locked_pool_old",
+                                    "review_direct_snapshot_selected","transient_pool_selected"))
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    old,keys,ids=frozen_frames(TILT)
+    with np.load(POOL/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    stats,terms,exposure=[],[],[]
+    past=[]
+    rng=np.random.default_rng(189)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        prior=old[n]
+        assert prior[2]==names and np.array_equal(prior[3],p)
+        def measure(k):
+            return table[:,:,arms.index("pool_"+k)]
+        np.testing.assert_allclose(measure("old"),prior[0][:,:,keys.index("tilt_conditional")],atol=1.e-9)
+        np.testing.assert_allclose(measure("true")-measure("foreign"),measure("selected"),atol=1.e-9)
+        np.testing.assert_allclose(measure("match_gain")-measure("pick_gain"),measure("selected"),atol=1.e-9)
+        for key in ("true","foreign","carrier"):
+            np.testing.assert_allclose(np.exp(measure(key)).mean(1),1.,atol=1.e-9)
+        if n==6:
+            np.testing.assert_array_equal(measure("selected"),np.zeros((len(y),6)))
+        else:
+            assert info["history"][:-1]==past
+            past=info["history"]
+        stats.append(dict(n=n,devices=info["devices"],before=past[-1]["increment"] if past else None,
+                      sd=past[-1]["device_sd"] if past else None))
+        for label,a,b in zip(info["labels"],info["genuine"]["selected"],info["selected"]["selected"],strict=True):
+            terms.append(dict(n=n,component=label,genuine=a,selected=b,gap=a-b))
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,group in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n),("permanent",y>=26)):
+                mask=group&region
+                if not mask.any():
+                    continue
+                d,j,c=np.unique(y[mask],return_inverse=True,return_counts=True)
+                def average(k):
+                    return np.bincount(j,weights=measure(k)[mask,p[mask]])/c
+                delta=average("pick_gain")
+                weights=rng.multinomial(len(d),np.ones(len(d))/len(d),5000)/len(d)
+                lo,hi=np.quantile(weights@delta,[.025,.975])
+                exposure.append(dict(n=n,subset=tag,role=role,devices=len(d),count=int(mask.sum()),
+                          gain=float(delta.mean()),lo=float(lo),hi=float(hi),
+                          genuine=float(average("match_gain").mean()),increment=float(average("selected").mean())))
+    data.update(pool_stats=stats,pool_coefficients=terms,pool_exposure=exposure)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3704,6 +3786,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==POOL:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return pool_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==INTEGRAL:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return integral_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4192,7 +4277,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r188"]:
+    if sys.argv[1:]==["r189"]:
+        print(json.dumps(main(POOL),allow_nan=False))
+    elif sys.argv[1:]==["r188"]:
         print(json.dumps(main(INTEGRAL),allow_nan=False))
     elif sys.argv[1:]==["r187"]:
         print(json.dumps(main(ENVELOPE_MEMORY),allow_nan=False))
