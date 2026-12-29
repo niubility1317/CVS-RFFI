@@ -193,3 +193,4 @@
 |R179 移除提名后的重复性与错名成员验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r179/report.md)|
 |R180 错名事件的选择概率与方差比分布 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r180/report.md)|
 |R181 历史身份边界与本期成员修正分离 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r181/report.md)|
+|R182 单包拒识预计算与全名等价性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r182/report.md)|

@@ -2153,3 +2153,21 @@ error_selection_verifier.Bank 版本 osr-error-selection-v1，研究主版 revie
 研究主版 review_direct_snapshot_selected，规则版本 osr-membership-transient-v1。登记权重格式与 R180 的 osr-error-selection-v1 一致，不额外学习模型。按 R180 先在旧库求新支持提名，再以 bind_support 和 register 构建状态。用 aligned_transient.load(file, ref) 及 aligned_transient.verify(bank, ref, feature, fields, name, space=...) 在当前单包上依次算过各期的身份历史和本期两条分数，原提名保持。离线联测的 readout 可直接处理 R180 未绑定的全名表，两条路径已用 64 次合成单包核对。
 
 当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127，均按期重载。复用仅限 R180 的已冻结同版本及同序列。更换前端后根据合法支持重新建立状态。PAGR 末轮附加文件 25284 字节，八个文件 127048 字节。R181 未晋级。
+
+## R182　预计算单包接口
+
+[实现](../experiments/osr/prepared_osr.py) · [数值对照与计时](../experiments/osr/aligned_prepared.py) · [测试](../tests/test_osr_prepared.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r182/report.md)
+
+默认规则 locked_clipped 只需要冻结的前置登记对象。PAGR 例子中的 folder 指 R160 的 osr 文件夹，n 为 6、11、16、26 之一。feature 和 fields 是同一固定接收记录经对应前端产生的单条输出。name 是当前 R88 提名。一个实例服务于同一版本、同一前缀的任意独立查询，每次扩库或更新上游后重新准备实例。
+
+```python
+from pathlib import Path
+from experiments.osr import aligned_pagr as front, prepared_osr as fast
+
+folder = Path(folder)
+ref = front.Bank.load(folder / f"state-{n}.npz", folder / f"plane-{n}.npz")
+gate = fast.Prepared(ref, space=front.INPUT)
+decision = gate.verify(feature, fields, name, space=front.INPUT)
+```
+
+研究规则 fast.OUT 与 fast.TRANSIENT 另需同时期的 R181 规则状态文件，用 aligned_prepared.load(file, ref, space=front.INPUT, arm=fast.TRANSIENT) 构造。当前状态默认从获准登记支持重建，禁止把实验的查询表、历史真值或评测标签当成部署依赖。更换恢复器时重新形成与当前特征坐标匹配的 ref 和规则状态，保持算法一致。缓存仅含登记变换，不保存查询记录。26 台默认专用数组 32714240 字节，研究版 38309440 字节，未计其他对象。
