@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:00:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:02:03+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:02:36+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1788289，单包 worker 1788519，物理 GPU 5，初查 390 MiB。核实 PID、目录、命令、日志增长与相位合并冒烟，6、11、16、26 类实际状态全部通过无查询检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:29:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "8 份单包预测冻结，核实 1,728 条、四阶段逐包读取，无查询拟合、无提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:29:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 56 组单包核验、1,728 次同包前端配对计时与 45 行类间分差、错认和排名统计。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:30:17+00:00", "status": "ANALYZED", "note": "VERIFIED。R128 达到预设速度和判决一致性要求。26 类单包整条链路的配对中位耗时从 580.83 ms 降到 295.25 ms，下降 49.2%，P95 从 748.89 ms 降至 392.08 ms。四阶段整链中位耗时均下降。", "evidence": ["report.md"], "row_id": null}
