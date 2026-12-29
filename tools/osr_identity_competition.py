@@ -79,6 +79,7 @@ JOINT_HISTORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r215"
 ENTRY_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r216"
 PAIRED_REVISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r217"
 SPHERICAL_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r218"
+TANGENT_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r219"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3539,7 +3540,8 @@ def coherence_diagnostics(frames,arms,y,day,scene,records):
 def physical_evaluation(run,frames,arms,y,day,scene,records,main,seed,prefix,opponents,contrasts,*,distinct=False):
     """Compare fixed physical evidence under unchanged proposals, including previously rejected pairs."""
     stem=main.removeprefix("locked_")
-    raw=tuple(k for k in arms if k.startswith(prefix))
+    # A baseline such as tangent_link can share the stem without being an auxiliary rule.
+    raw=tuple(k for k in arms if k.startswith(prefix) and "locked_"+k in arms)
     extra=tuple("locked_"+k for k in raw if k!=stem)
     chosen=("locked_clipped","birth_uniform",main,"locked_"+opponents[0],"locked_"+opponents[1])
     pairs=[(stem,k) for k in opponents]+list(contrasts)
@@ -5434,6 +5436,48 @@ def spherical_identity_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def tangent_identity_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("tangent_"+k for k in ["original","paired","centered","whitened","gaussian","cosine","peak","veto","admit","now","named"])
+    data,x,e=physical_evaluation(TANGENT_IDENTITY,frames,arms,y,day,scene,records,"locked_tangent_tangent",219,
+                "tangent_",rivals,tuple(map(tuple,[["tangent_raw","tangent_raw_original"],["tangent_raw","tangent_raw_centered"],["tangent_raw","tangent_raw_whitened"]])))
+    cols=["tangent_raw","tangent_raw_original","tangent_raw_centered","tangent_raw_whitened","locked_tangent_tangent","locked_tangent_original","locked_tangent_paired","locked_clipped","dura_locked_tangent_tangent","dura_locked_tangent_original","dura_locked_tangent_paired","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2191)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2192)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_tangent_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_tangent_","dura_locked_tangent_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["tangent_"+k for k in ("raw","raw_original","raw_centered","raw_whitened")],"locked_tangent_paired")
+    prior,keys,ids=frozen_frames(SPHERICAL_IDENTITY)
+    with np.load(TANGENT_IDENTITY/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,training,parameters,history=[],[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]["tangent"]
+        assert info[:len(history)]==history
+        history=info
+        h=info[-1]
+        for i,meth in enumerate(("tangent","original","centered","whitened","gaussian","cosine","peak")):
+            a,b,v=(h[k][i] for k in ("positive","negative","variance"))
+            training.append(dict(n=n,method=meth,positive=a,negative=b,variance=v,separation=(a-b)**2/max(v,1.e-8)))
+        for field,row in zip(("fft","time","frequency","pa","sig"),h["views"],strict=True):
+            for transform,(d,u,v) in zip(("tangent","original","centered","whitened"),row,strict=True):
+                parameters.append(dict(n=n,view=field,transform=transform,dimension=d,same=u,different=v))
+        a=t[:,:,arms.index("tangent_raw")]
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        error=max(abs(t[:,:,arms.index(pre+"locked_tangent_"+k)]-
+                      prior[n][0][:,:,keys.index(pre+"locked_sphere_"+z)]).max()
+                      for pre in ("","dura_") for k,z in (("paired","paired"),("original","mixture")))
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+    data.update(tangent_checks=checks,tangent_training=training,tangent_parameters=parameters)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5471,6 +5515,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==TANGENT_IDENTITY:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return tangent_identity_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==SPHERICAL_IDENTITY:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return spherical_identity_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6049,7 +6096,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r218"]:
+    if sys.argv[1:]==["r219"]:
+        print(json.dumps(main(TANGENT_IDENTITY),allow_nan=False))
+    elif sys.argv[1:]==["r218"]:
         print(json.dumps(main(SPHERICAL_IDENTITY),allow_nan=False))
     elif sys.argv[1:]==["r217"]:
         print(json.dumps(main(PAIRED_REVISION),allow_nan=False))
