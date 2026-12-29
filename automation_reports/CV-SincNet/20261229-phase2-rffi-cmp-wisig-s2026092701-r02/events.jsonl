@@ -1,0 +1,2 @@
+{"at": "2026-12-29T08:37:17+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T08:38:36+00:00", "status": "FAILED", "note": "VERIFIED eight CPU probes passed. FAILED before first saved table at the NumPy score check, PID 939376 exited. Isolated synthetic native tensor export crashed with torch 2.1.0 and numpy 2.2.5. DLPack and explicit float32 input were exact.", "evidence": ["$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r02/run.log"], "row_id": null}

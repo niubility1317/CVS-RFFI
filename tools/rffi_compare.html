@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiSig 开集识别 · 5-shot 配对实验</title>
+<style>
+:root{--bg:#f4f5f1;--ink:#152e37;--sub:#506571;--grid:#dbe1df;--teal:#006b64;--accent:#b1582e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,95vw);margin:38px auto}header{border-top:4px solid var(--teal);padding:22px 0 10px}h1{font-size:clamp(25px,3vw,38px);line-height:1.25;margin:8px 0 12px;letter-spacing:-.5px}p{margin:6px 0 13px;color:var(--sub)}.kicker{font-size:13px;color:var(--teal);font-weight:800;letter-spacing:1.8px}
+.choose{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin:10px 0 22px}label{display:grid;gap:4px;color:var(--sub);font-size:13px}
+select,button{background:white;border:1px solid #b6c7c8;color:var(--ink);border-radius:5px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}button:hover{border-color:var(--teal)}
+section{background:white;border:1px solid var(--grid);border-radius:10px;padding:22px 25px;margin:14px 0}
+h2{font-size:20px;margin:0 0 8px}small{font-size:13px;color:var(--sub)}.strip{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:10px 11px;border-bottom:1px solid #e8edec}th{font-size:13px;color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:4px}
+tr:first-child td{color:var(--teal);font-weight:750}tr:last-child td{border-bottom:0}.plots td{min-width:140px;width:20%}.plots td:first-child{width:19%}
+.track{background:#e7edec;display:inline-block;vertical-align:middle;margin-right:10px;width:calc(100% - 65px);height:9px;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:#53768a}.plots tr:first-child i{background:var(--teal)}.plots tr:nth-child(2) i,.plots tr:nth-child(3) i{background:#b76134}
+.picked{background:#f0f7f6}.criterion{margin:16px 0 0;padding:13px 16px;background:#edf4f2;border-radius:5px}
+footer{padding:10px 3px;font-size:14px}a{color:var(--teal)}.links{display:flex;flex-wrap:wrap;gap:20px}
+@media(max-width:730px){main{margin-top:16px}section{padding:14px}header{padding-top:15px}th,td{padding:8px}button,select{padding:8px 10px}}
+</style></head>
+<body><main>
+<header><div class="kicker">WiSig　/　RX1-20　/　5-SHOT</div>
+<h1>注册设备增加后，拒识效果如何变化？</h1>
+<p>固定 36 台发射机，每台 48 条查询。3 月 8 日注册，3 月 15 日和 23 日测试。各阶段使用相同的物理查询，设备身份随注册进度变化。</p></header>
+<div class="choose">
+<label>测试范围<select id="subset"></select></label>
+<label>四阶段图表指标<select id="metric"></select></label>
+<div><small>查看注册阶段</small><div id="stages"></div></div></div>
+<section><h2 id="plotTitle"></h2><small>各项均为百分数。条形长度使用统一的 0 至 100 刻度。</small>
+<div class="strip"><table class="plots" id="matrix"></table></div></section>
+<section><h2 id="title"></h2><p id="counts"></p>
+<div class="strip"><table id="detail"></table></div>
+<div id="note" class="criterion"></div></section>
+<footer>
+<p>AUROC 按全部已知和未知设备分别等权。已知接收含错认，正确接收要求身份也正确。开集 H 取正确接收与未知拒识的调和平均。损失为闭集准确率减去正确接收率，单位为百分点。转换成功要求同一查询注册前被拒、注册后被正确接收。</p>
+<p>R158 使用冻结的 R88 提名。CPAR 和 JRFFP-SC 采用各自提名。R88+CPAR 保留全库成员判断，R88+CPAR-claim 只看被提名设备，R88+SIA 比较被提名设备的注册谱。外部模型每阶段都从头训练，额外使用六景星地增强。此处是单种子、单接收机开发实验。</p>
+<div class="links"><a href="results/overall.csv">总体结果</a><a href="results/metrics.csv">日期与场景</a><a href="results/devices.csv">按设备查看</a><a href="results/pairs.csv">配对差值和区间</a><a href="results/resources.csv">训练与推理成本</a></div>
+</footer></main>
+<script>
+const data=/*DATA*/[], $=id=>document.getElementById(id);
+const levels=[6,11,16,26], arms=[...new Set(data.map(r=>r.arm))];
+const labels={auc:'AUROC',B:'闭集',C:'已知接收',A:'正确接收',W:'接受错认',R:'未知拒识',loss:'损失',H:'开集 H',oscr:'OSCR',joint:'转换成功'};
+const groups={all:'全部查询',practical_high:'郊区 · 高仰角',practical_mid:'郊区 · 中仰角',practical_low_suburban:'郊区 · 低仰角',practical_high_urban:'城区 · 高仰角',practical_mid_urban:'城区 · 中仰角',practical_low_urban:'城区 · 低仰角'};
+let stage=26;
+function options(el,items){items.forEach(([k,v])=>$(el).add(new Option(v,k)));$(el).onchange=render}
+options('metric',Object.entries(labels));options('subset',[...new Set(data.map(r=>r.subset))].map(k=>[k,groups[k]||k.replaceAll('_','-')]));
+const f=x=>x==null?'—':(100*x).toFixed(2);
+function render(){
+ const scope=$('subset').value,k=$('metric').value,rows=data.filter(r=>r.subset===scope);
+ const hit=(name,n)=>rows.find(r=>r.arm===name&&r.n===n);
+ $('stages').innerHTML=levels.map(n=>'<button aria-pressed="'+(n===stage)+'" data-n="'+n+'">'+n+' 台</button>').join(' ');
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{stage=Number(b.dataset.n);render()});
+ $('plotTitle').textContent=labels[k]+'随注册规模的变化';
+ const cell=(name,n)=>{let v=hit(name,n)[k];return '<td class="'+(n===stage?'picked':'')+'"><span class="track"><i style="width:'+((v??0)*100)+'%"></i></span>'+f(v)+'</td>'};
+ const head=cols=>'<thead><tr><th>方法</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead>';
+ $('matrix').innerHTML=head(levels.map(n=>n+' 台'))+'<tbody>'+arms.map(a=>'<tr><td>'+a+'</td>'+levels.map(n=>cell(a,n)).join('')+'</tr>').join('')+'</tbody>';
+ const r=hit(arms[0],stage);
+ $('title').textContent=stage+' 台已注册，'+(36-stage)+' 台未知';
+ $('counts').textContent='当前范围有 '+r.known+' 条已知查询和 '+r.unknown+' 条未知查询。表内各方法均使用事前固定的校准规则。';
+ $('detail').innerHTML=head(Object.values(labels))+'<tbody>'+arms.map(a=>'<tr><td>'+a+'</td>'+Object.keys(labels).map(key=>'<td>'+f(hit(a,stage)[key])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('note').textContent='R158 在本组的开集 H 为 '+f(r.H)+'%，已知误拒率为 '+f(1-r.C)+'%，未知误收率为 '+f(1-r.R)+'%。';
+}
+render();
+</script></body></html>

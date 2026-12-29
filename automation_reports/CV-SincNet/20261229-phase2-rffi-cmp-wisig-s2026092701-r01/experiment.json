@@ -1,0 +1,209 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase2-rffi-cmp-wisig-s2026092701-r01",
+  "group_id": "rffi-osr-wisig-satellite",
+  "display_name": "WiSig 星地增强下的 CPAR、JRFFP-SC 与 OSR R158 配对比较",
+  "description": "同一 WiSig 接收机、日期、注册顺序和查询上比较外部完整模型及固定 R88 提名的拒识效果。两种外部模型使用六景星地训练增强。",
+  "kind": "comparison",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "CPAR",
+    "JRFFP-SC",
+    "WiSig",
+    "satellite",
+    "R88",
+    "crop24"
+  ],
+  "comparison_group_id": "phase2-osr-continual-wisig",
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r150",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r153",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r156",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
+    "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求复现相近开集 RFFI 并对比当前 OSR，全部使用 WiSig，模型训练用星地增强。",
+  "code": {
+    "checkout": "codex/rffi-osr-compare-20261229",
+    "environment": "N607 CVS-RFFI Python 3.10, torch 2.1.0+cu121, numpy 2.2.5, FP32, TF32 off",
+    "cwd": "$CVS_PROJECT/releases/20261229-phase2-rffi-cmp-wisig-s2026092701-r01-release",
+    "commit": "dfb11eab961ceed3e8718a95bcd1ab2dbbc2a4fd"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "Full WiSig eq1 crop24 p2_min_v1 VALIDATED_ONCE",
+    "representation": "one 25 MHz practical RX [24,280), float32 (2,256)",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md sections 4,5 + docs/goals/GOAL_OSR.md",
+    "physical_ids_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "label_map_ref": "R97 split names and labels. No outside roster during training.",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0,
+      "support": 130,
+      "query": 1728
+    },
+    "train_ratio": "每台 5 条支持。每条 6 个额外星地训练视图，仅从同物理记录在隔离进程生成。无地面训练数据。",
+    "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+    "split_id": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26"
+    ],
+    "validation_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "support_query_ref": "$CVS_PROJECT/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "External matched-ID comparison with explicit satellite training augmentation. Frozen OSR R158 and R88 decisions reused.",
+    "query_use": "test_only",
+    "external_method_exception": "§6 仅在独立离线进程读取同一 03/08 支持的未叠加记录。模型只读 R97 和增强后的信号，R97 原观测用于注册、校准和查询。",
+    "claim_scope": "单种子已曝光 WiSig 开发面板。重训使用额外模拟视图，非主线单观测权限。"
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r158",
+      "20261101-phase2-r42-mix16-mgpu-m4-r07"
+    ],
+    "contract_check_ref": "R126/R158 experiment.json & report.md, R97 manifest, source_selection.json, original R42 parent. No parent weights in external models.",
+    "provenance_verdict": "R126 R88 neighbor S0Q0 and R158 locked_joint on the same R97 aligned panel. Frozen original F0/R42 and DURA. No query feedback, external models fit independently for each prefix.",
+    "selection_rule": "Each final step 800, no early stopping, no transfer across prefixes. R158 locked_joint fixed at task start."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "rffi-cmp-20261229",
+    "gpu_policy": "One GPU 0 or 1 using shared launch.py lock, 11500 + 3072 MiB free after reservations.",
+    "remote_run_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01",
+    "remote_log_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase2-rffi-cmp-wisig-s2026092701-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/rffi_compare.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "satellite/built.json",
+    "osr/frozen.json",
+    "osr/{cpar,jr}-*.pt",
+    "osr/{cpar,jr,bound}-*.npz",
+    "osr/complete.json",
+    "summary/{metrics,devices,pairs,status}.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc",
+      "correct_at_far10",
+      "macro_f1",
+      "auc_delta",
+      "paired_device_CI95"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/osr/bound-*.npz",
+    "scorer_ref": "experiments.osr.rffi_score"
+  },
+  "rows": [
+    {
+      "row_id": "RFFI-five-shot",
+      "method": "Paired single-seed WiSig 6/11/16/26 × OSR-R158, CPAR, JRFFP-SC, R88+CPAR, R88+SIA, R88+CPAR-claim",
+      "purpose": "primary",
+      "config_ref": "configs/rffi_compare.json",
+      "resolved_config_ref": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/osr/complete.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122907,
+        "support": 2026122602,
+        "evaluation": 2026092701
+      },
+      "seed_notes": "R97 original physical split/support seeds retained. Channel augmentation seed and network seed separate. Evaluation seed controls 2000 device bootstraps only. No epochs or FL rounds.",
+      "k": 5,
+      "scenario": "six-way practical MIX",
+      "optimizer": "CPAR AdamW wd=5e-4, JR Adam",
+      "lr": {
+        "cpar": 0.0015,
+        "jr": 0.0003
+      },
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "800 steps per method and prefix. No early stopping. R158/R88 frozen reuse.",
+      "output_root": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/osr",
+      "log_path": "$CVS_PROJECT/runs/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code $HOME/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/rffi_compare.json",
+      "expected_artifacts": [
+        "satellite/built.json",
+        "osr/frozen.json",
+        "osr/{cpar,jr}-*.pt",
+        "osr/{cpar,jr,bound}-*.npz",
+        "osr/complete.json",
+        "summary/{metrics,devices,pairs,status}.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R88+CPAR retains global minimum membership. R88+CPAR-claim uses the named distance with identical calibration. R88+SIA uses the named distance. No refitting R158.",
+    "Simulation seed 2026122907, equal sampling from six overlays per shot during training, augmented CE coefficient 0.68, step RNG reset to 2026092701 per model, fixed R97 observations untouched.",
+    "$CVS_PROJECT is the existing N607 CV-SincNet project root. $HOME denotes the ordinary user home. Absolute machine paths remain in the local registry."
+  ],
+  "registered_at": "2026-12-29T08:20:32+00:00"
+}

@@ -170,3 +170,6 @@
 |R156 控制通道后的首名影响和逐轮保守接收 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r156/report.md)|
 |R157 前导起始包络与同机鉴别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/report.md)|
 |R158 起始响应的多包联合预测 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r158/report.md)|
+|WiSig 星地增强下的 CPAR、JRFFP-SC 与 OSR R158 配对比较|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-rffi-cmp-wisig-s2026092701-r01/report.md)|
+|WiSig 星地增强下的开集射频指纹比较|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-rffi-cmp-wisig-s2026092701-r02/report.md)|
+|WiSig 星地增强下的开集射频指纹比较|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-rffi-cmp-wisig-s2026092701-r03/report.md)|
