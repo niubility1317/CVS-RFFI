@@ -75,13 +75,11 @@ def scores(response,pi,old):
                      (centered*abs(centered)).mean(1)),axis=-1)
 
 
-def trials(K,old,measure):
-    """For each absent transmitter, compare its winning rival to genuine names on the same gallery."""
+def support_folds(K,old):
+    """One device excluded entirely, all other probes excluded by position."""
     n=K.shape[1]//5
     require(K.shape==(6,5*n,5*n) and (old==0 or 5<=old<n-1),"Wrong support blocks")
     ix=np.arange(5*n).reshape(n,5)
-    positive=[]
-    negative=[]
     for absent in range(n):
         present=np.arange(n)!=absent
         count=old-int(absent<old)
@@ -90,10 +88,18 @@ def trials(K,old,measure):
             te=ix[:,f]
             models=band_span.fit(K[:,training][:,:,training],4)
             z=partial_identity.responses(models,K[:,te][:,:,training],K[:,te,te])
-            data=measure(z,precision(models),count)
-            positive.append(data[present,np.arange(n-1)])
-            winning=z[absent].mean(0)
-            negative.append(data[absent,winning==winning.max()].mean(0))
+            yield z,models,count,present,absent
+
+
+def trials(K,old,measure):
+    """For each absent transmitter, compare its winning rival to genuine names on the same gallery."""
+    positive=[]
+    negative=[]
+    for z,models,count,present,absent in support_folds(K,old):
+        data=measure(z,precision(models),count)
+        positive.append(data[present,np.arange(z.shape[2])])
+        winning=z[absent].mean(0)
+        negative.append(data[absent,winning==winning.max()].mean(0))
     return np.concatenate(positive),np.stack(negative)
 
 
@@ -149,6 +155,7 @@ class Bank:
     version=SPACE
     shape=(2,len(MODES))
     rules=RULES
+    use_precision=True
     fit=staticmethod(calibrate)
 
     @staticmethod
@@ -169,7 +176,7 @@ class Bank:
                 and len(set(ids))==len(ids)==5*n and K.shape==(6,5*n,5*n)
                 and np.isfinite(K).all(),"Unmatched kernel enrollment")
         cut,info=self.fit(K,old)
-        pi=precision(band_span.fit(K,5))
+        pi=precision(band_span.fit(K,5)) if self.use_precision else None
         self.pi.append(pi)
         self.sizes.append(n)
         self.cuts.append(cut)
@@ -181,7 +188,7 @@ class Bank:
         with file.open("xb") as f:
             np.savez(f,version=self.version,space=self.space,names=self.names,ids=self.ids,
                      cuts=np.stack(self.cuts),sizes=self.sizes,
-                     **{f"pi_{n}":p for n,p in zip(self.sizes,self.pi,strict=True)})
+                     **{f"pi_{n}":p for n,p in zip(self.sizes,self.pi,strict=True) if p is not None})
 
     @classmethod
     def load(cls,file,names,ids,sizes,*,space):
@@ -194,6 +201,9 @@ class Bank:
                     and cuts.shape==(len(sizes),*cls.shape)
                     and (cuts[:,1]>0).all() and np.isfinite(cuts).all(),"Stale anchor rules")
             for n in sizes:
+                if not cls.use_precision:
+                    out.pi.append(None)
+                    continue
                 p=f[f"pi_{n}"]
                 require(p.shape==(6,n,n) and np.isfinite(p).all(),"Wrong precision matrix")
                 out.pi.append(p)
