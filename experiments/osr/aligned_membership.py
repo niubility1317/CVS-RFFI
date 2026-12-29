@@ -31,7 +31,7 @@ class Scores(random.Evidence):
         return np.stack([self.controls(cross,y,j) for j in range(self.n)],axis=1)
 
 
-def episodes(G,y):
+def episodes(G,y,*,full=False):
     """Each probe is absent. The true and foreign trials use the identical four-shot gallery."""
     n=len(y)//5
     ix=np.arange(5*n).reshape(n,5)
@@ -47,7 +47,11 @@ def episodes(G,y):
             model=Scores(gram.mean(0),y[tr],4)
             s=model.score(cross.mean(0),y[te])
             w=rank_weights(z.mean(1))
-            yield s[keep,j],w[keep,j],s[absent],w[absent]
+            trial=s[keep,j],w[keep,j],s[absent],w[absent]
+            if full:
+                yield trial,absent,f,s,z,gram,cross,G[:,te,te]
+            else:
+                yield trial
 
 
 def calibrate(pos,rank,neg,other):
@@ -108,10 +112,12 @@ def membership(s,sim,rule):
                      others,joint+np.log(n),repeat(logsumexp(original[:,:,1],axis=1)-np.log(n))),axis=-1)
 
 
-def combine(history,plane,z,model,sim):
+def combine(history,plane,z,model,sim,*,more=None,pool_names=POOLS,arms=ARMS):
     q=z[:,:,INDEX]
     s=q*model.scale+model.cut
     pools=membership(s,sim,model.extra)
+    if more is not None:
+        pools=np.concatenate((pools,more),axis=2)
     links=plane[:,:,None]+np.tanh(.5*q)
     other=z[:,:,len(angular.DIRECT)]
     backup=np.maximum(links,np.tanh(.5*other[:,:,None]))
@@ -120,16 +126,16 @@ def combine(history,plane,z,model,sim):
     step=np.maximum(links[:,:,1:2],rescue)
     if history is not None:
         n=history.shape[1]
-        require(history.shape==(len(z),n,len(ARMS)) and n<plane.shape[1],"Wrong prefix")
-        cols=[ARMS.index(k) for k in ("locked_plane","locked_conditional","locked_tangent",
+        require(history.shape==(len(z),n,len(arms)) and n<plane.shape[1],"Wrong prefix")
+        cols=[arms.index(k) for k in ("locked_plane","locked_conditional","locked_tangent",
                                      "locked_mean_other","locked_tangent_union")]
-        old=[ARMS.index("locked_"+name) for name in POOLS]
+        old=[arms.index("locked_"+name) for name in pool_names]
         locked[:,:n]=np.minimum(locked[:,:n],history[:,:,cols])
         step[:,:n]=np.minimum(step[:,:n],history[:,:,old])
     current=np.maximum(locked[:,:,2:3],rescue)
     out=np.concatenate((plane[:,:,None],locked[:,:,:1],q,other[:,:,None],links,locked[:,:,1:],
                         pools,z[:,:,-6:],step,current),axis=2)
-    require(out.shape==(*plane.shape,len(ARMS)) and np.isfinite(out).all(),"Invalid member scores")
+    require(out.shape==(*plane.shape,len(arms)) and np.isfinite(out).all(),"Invalid member scores")
     return out
 
 
