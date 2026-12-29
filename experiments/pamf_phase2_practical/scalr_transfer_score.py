@@ -35,6 +35,8 @@ def by_change(meta,roles,y,pred,rho):
                ('native','trust'),('stack_direct','stack'),('mem_direct','memory')]
     if 'guarded' in pred:
         methods.append(('guard_direct','guarded'))
+    if 'background' in pred:
+        methods.append(('bg_direct','background'))
     for idx,label in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
         for tag,mask in [('all',np.ones(len(y),bool)),*roles]:
             keep = mask & (group==idx)
@@ -185,7 +187,7 @@ def score(cfg,rt,root,*,fresh=False):
                                 extra_accept=int((mask&ok&~first).sum()),extra_reject=int((mask&~ok&first).sum())))
             if n and 'before0' in pred:
                 # Each tested old identity is absent from both nuisance estimates.
-                for tag in ['before','after']:
+                for tag in (['before','after','bg_before','bg_after'] if 'bg_before0' in pred else ['before','after']):
                     p = np.where(y%2==0,pred[tag+'0'],pred[tag+'1'])
                     tables['donors'].append(dict(meta,arm=tag,old=macro(y,p,range(6)),
                         batch=np.mean([macro(y,pred[tag+str(i)],range(cut,size)) for i in (0,1)])))

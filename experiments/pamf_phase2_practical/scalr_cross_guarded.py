@@ -1,4 +1,4 @@
-"""Confirm the fixed R107 protected arrival correction on R105's own blind predictions."""
+"""Confirm frozen arrival corrections on the R105 physical pools and support states."""
 import argparse
 from pathlib import Path
 from time import perf_counter
@@ -6,6 +6,7 @@ import numpy as np
 
 from . import scalr_cross_pool as prior, scalr_dual as dual, scalr_transfer_run as src
 from .milkr.scalr_corroboration import Guarded, witnesses, rerank, preserve
+from .milkr.scalr_background import Background
 from .milkr.scalr_paired_metric import views
 from .milkr.scalr_pool_steer import add_evidence
 from .milkr.scalr_stacking import apply
@@ -21,9 +22,18 @@ MODULE = 'experiments.pamf_phase2_practical.scalr_cross_guarded'
 SOURCE = '20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105'
 EXTRA = ('guard_direct','guard_free','guarded')
 ALL = (*prior.ARMS,*EXTRA)
+MORE = ('bg_direct','bg_initial','bg_release','bg_no_return','bg_local','bg_joint',
+        'background','bg_before0','bg_after0','bg_before1','bg_after1')
 
 
 def check(cfg):
+    if cfg['solver']=='cross_background':
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_guarded_20261230.json')
+        check(prev)
+        require(cfg['primary']=='background' and cfg['arms']==list((*ALL,*MORE)) and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','primary','arms')),
+                'Incorrect background confirmation')
+        return
     reference = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_pool_20261230.json')
     prior.check(reference)
     require(cfg['reference']==SOURCE==reference['run_id'] and cfg['solver']=='cross_guarded' and
@@ -51,11 +61,12 @@ def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
         seen,names = list(h.ids), list(h.names)
         elapsed = perf_counter()-start
         start = perf_counter()
-        obj = Guarded.fit(model)
+        kind = Background if cfg['primary']=='background' else Guarded
+        obj = kind.fit(model)
         extra = perf_counter()-start
-        dst = dest/f'guarded-{n}.npz'
+        dst = dest/f'{obj.primary}-{n}.npz'
         obj.save(dst)
-        obj = Guarded.load(dst,model)
+        obj = kind.load(dst,model)
         row = dict(n=n,sid=sid,load_s=elapsed,fit_s=extra,state_bytes=dst.stat().st_size)
         states.append((row,obj))
         print('REGISTERED',u['pool'],u['rx'],n,len(seen),flush=True)
@@ -90,7 +101,34 @@ def active_rows(local,joint,single,prev,control):
     return ((i==p)&(p!=prev)) | ((i==d)&(d!=control))
 
 
+def replay_background(obj,a,b,previous,names):
+    left,right = parent_scores(obj.previous,a,b)
+    for tag,score in [('memory',left),('mem_direct',right)]:
+        full,old = _decisions(score,names)
+        require(np.array_equal(previous[tag],full) and np.array_equal(previous['old_'+tag],old),
+                'Mismatched R104 parent')
+        if len(names)>6:
+            require(np.array_equal(previous['new_'+tag],_decisions(score[:,6:],names[6:])[0]+6),
+                    'Mismatched R104 arrival')
+    values,extra = obj.evaluate(a,b,left,right)
+    out = {}
+    for tag in (*EXTRA,*MORE):
+        source = tag[3:] if tag.startswith(('bg_before','bg_after')) else tag
+        z = values[source]
+        out[tag],out['old_'+tag] = _decisions(z,names)
+        if len(names)>6:
+            out['new_'+tag] = _decisions(z[:,6:],names[6:])[0]+6
+    for k,z in [('memory',left),('mem_direct',right),
+                ('background',values['background']),('bg_direct',values['bg_direct'])]:
+        out['s_'+k] = z
+    for k in ('subband_z','paired_z','direct_z'):
+        out[k] = extra[k]
+    return out,len(left)
+
+
 def replay(obj,a,b,previous,names):
+    if isinstance(obj,Background):
+        return replay_background(obj,a,b,previous,names)
     local,paired,native = witnesses(obj.support,obj.previous.pair.raw.methods[-1].y,a,b)
     out = {}
     for key in EXTRA:
@@ -179,7 +217,12 @@ def predict(cfg,rt,root,u):
             parts.append(block)
             used += count
         arr.update({k:np.concatenate([part[k] for part in parts]) for k in parts[0]})
-        changed = np.flatnonzero(arr['guarded']!=arr['memory'])
+        changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
+        if model.primary=='background':
+            reclaim = (arr['guarded']>=6)&(arr['background']<6)
+            require(np.array_equal(arr['background'][~reclaim],arr['bg_no_return'][~reclaim]),
+                    'Unmatched rescue ablation')
+            row['returned'] = int(reclaim.sum())
         row.update(rescored=used,switches=len(changed),count=len(q),decision_s=perf_counter()-start)
         loc = int(changed[0]) if len(changed) else 0
         idx = pos[loc]
@@ -187,12 +230,15 @@ def predict(cfg,rt,root,u):
         tick = perf_counter()
         result = model.predict_one(*one)
         row['one_s'] = perf_counter()-tick
-        for arm,key in [('guarded','scores'),('guard_direct','direct'),('memory','parent_scores')]:
+        for arm,key in [(model.primary,'scores'),(model.direct_key,'direct'),('memory','parent_scores')]:
             v = result[key][None]
             require(_decisions(v,names)[0][0]==arr[arm][loc], 'Single packet replay changed')
             if n:
                 require(_decisions(v[:,6:],names[6:])[0][0]+6==arr['new_'+arm][loc],
                         'Single packet newcomer mismatch')
+        if model.primary=='background':
+            require(np.allclose(result['paired_z'],arr['paired_z'][loc],atol=1.e-6,rtol=1.e-6),
+                    'Single packet background mismatch')
         with (dest/f'pred-{n}.npz').open('xb') as f:
             np.savez_compressed(f,names=names,sid=sid,ids=q,coherence=rho,**arr)
         rows.append(row)
@@ -220,11 +266,15 @@ def verify(cfg,rt,root):
                 require(row['sid']==sid==str(z['sid']) and n==row['n'] and np.array_equal(z['ids'],q)
                         and np.array_equal(z['names'],orig['names']) and np.array_equal(orig['ids'],q),
                         'Wrong stage or order')
-                for arm in EXTRA:
-                    first = 'mem_direct' if arm=='guard_direct' else 'memory'
-                    require(z[arm].shape==q.shape and ((z[arm]>=0)&(z[arm]<n+6)).all() and
-                            np.array_equal(z[arm]<6,orig[first]<6) and
-                            np.array_equal(z['old_'+arm],orig['old_'+first]), 'Group changed')
+                for arm in cfg['arms'][len(prior.ARMS):]:
+                    first = 'mem_direct' if arm in ('guard_direct','bg_direct') else 'memory'
+                    base = orig[first]
+                    final = z[arm]
+                    require(final.shape==q.shape and ((final>=0)&(final<n+6)).all() and
+                            np.array_equal(final[base<6],base[base<6]),'Protected decision changed')
+                    if arm in EXTRA or arm=='bg_no_return':
+                        require(np.array_equal(final<6,base<6) and
+                                np.array_equal(z['old_'+arm],orig['old_'+first]),'Group changed')
                     if n:
                         w = z['new_'+arm]
                         require(w.shape==q.shape and ((w>=6)&(w<n+6)).all(),'Wrong new class')

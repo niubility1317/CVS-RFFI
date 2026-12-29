@@ -52,3 +52,33 @@ def test_replay_matches_dense_for_both_paths_and_keeps_incumbent(monkeypatch):
     prior['memory'][0]=3
     with pytest.raises(ValueError):
         job.replay(obj,payload,payload,prior,names)
+
+
+def test_background_reference_and_nested_donor_outputs(monkeypatch):
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_cross_background_20261230.json').read_text())
+    job.check(cfg)
+    for key in ('reference','seed','gate','primary','units','arms'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{key:'wrong'}))
+    names=list('ABCDEFGHIJK')
+    left=np.eye(11)
+    right=left[::-1].copy()
+    prior={}
+    for key,val in [('memory',left),('mem_direct',right)]:
+        prior[key],prior['old_'+key]=job._decisions(val,names)
+        prior['new_'+key]=job._decisions(val[:,6:],names[6:])[0]+6
+    monkeypatch.setattr(job,'parent_scores',lambda *_:(left,right))
+    def evaluate(*args):
+        scores={k:right if k in ('bg_direct','guard_direct') else left for k in (*job.EXTRA,*job.MORE)}
+        for key in ('before0','before1','after0','after1'):
+            scores[key]=scores.pop('bg_'+key)
+        scores['before0']=right
+        return scores,dict(subband_z=left,paired_z=left,direct_z=right)
+    obj=SimpleNamespace(previous=None,evaluate=evaluate)
+    out,n=job.replay_background(obj,{}, {},prior,names)
+    assert n==len(names) and 'before0' not in out
+    np.testing.assert_array_equal(out['bg_before0'],prior['mem_direct'])
+    np.testing.assert_array_equal(out['bg_after0'],prior['memory'])
+    prior['old_memory'][1]=2
+    with pytest.raises(ValueError):
+        job.replay_background(obj,{}, {},prior,names)
