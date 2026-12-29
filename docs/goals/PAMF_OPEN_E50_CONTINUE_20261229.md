@@ -58,3 +58,15 @@
 用户在 R43 所有训练行冻结后指定延长续训。自 R44 起，新增 PAMF 优化版本从已核实的原始 E50 联合学生独立出发，追加 25 轮至 E75。每轮 222 步，新增 5550 步，累计 16650 步。原体制的冻结审计不新增更新。R31 至 R43 中已有 E53 结果按原 3 轮预算保留，作为短训配对，不改标或串接。原始 E50、同预算 REPL 和机制消融均保留，原头联合更新，验证和原目标七景仍按每行冻结后独立评分。
 
 [R42 分支诊断](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-branch-audit-wisig-m3-r42/report.md) 的参考响应投影在三个种子的模拟星地成员 AUROC 平均 52.87%，原始表征 49.50%。单独使用它在地面六景的 AUROC 约为 50.53%。[R43 首轮组合](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-reference-open-wisig-m8-r43/report.md) 将正交参考方向占比设为 1% 后，模拟星地 OSCR 较同权重原生读出更高，真实地面 S 低 3.04 个百分点。仅 0.25% 版通过地面双基线，尚无完整迁移通过。新预算保留不同机制和同配方短训参照，采用 25 轮完整余弦日程。
+
+## E75 三种子复验与参考条件（2026-12-30）
+
+[交互对照表](../PAMF_E75_OPEN_COMPARISON_20261230.html) 可切换模型、种子、场景与输入条件。[R44](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e75-long-open-wisig-m8-r44/report.md) 至 [R47](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-paired-seeds-wisig-m8-r47/report.md) 完成四批共 32 次独立 E50 至 E75 续训，含同预算 REPL。每行 25 轮、5550 步，合计新增 177600 次更新。每行原目标 168000 条、七景，合计 37632000 条次。所有新版本均保留三视图原识别器和默认分类头联合训练。
+
+- [R44](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e75-long-open-wisig-m8-r44/report.md) 的 8 组配方相对各自 E53，地面 S 均增加，但已知正确接收都下降。rstrong 通过地面双对照，模拟拒识较 E50 下降 6.27 个百分点。
+- [R45](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-unknown-guard-wisig-m8-r45/report.md) 增加模拟未知过线惩罚，有助拒识。直接拉高模拟已知得分又会增加误收，强保护下的模拟未知拒识只有 26.39%。
+- [R46](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-real-protection-wisig-m8-r46/report.md) 提高真实同身份跨接收机拉近权重，首种子 4 行通过地面与模拟联合条件。R47 固定 p60a/b/c 和同预算 REPL，扩到第二、三个原始种子。每个配方只有首种子通过联合条件。主对照 p60b 三种子地面同景 S 从 51.82% 到 56.58%，原目标 clean 从 86.92% 到 87.04%，星地六景从 70.58% 到 70.89%。
+- [R48](../../automation_reports/CV-SincNet/20261230-phase1-pamf-frozen-new-devices-wisig-m3-r48/report.md) 在新生成的 24 组共 864 台设备复验。p60b 的模拟库外拒识提高 14.00 个百分点，库内正确接收下降 2.54 个百分点，成员 AUROC 50.86%。正确却被拒增加 8.21 个百分点，超过六选一正确率 5.67 个百分点的净收益。
+- 复用已评分的源 V 输出后发现，干净建库、星地查询时，原版 S 为 45.69%，p60b 为 38.23%。两侧同景时的收益未转移到这种设置。原版保留干净库及原阈值，只对查询用 R33 的历史 PGT2 输出，S 为 81.70%。PGT2 曾由研发面板选版，单列描述，不反馈训练或晋级。
+
+当前保持原版。后续优化需同时检查原版与同预算对照、同景与干净参考、地面已见身份与独立模拟身份、已知正确接收与未知拒识、原目标域分类准确率和宏 F1。R48 的 24 组新模拟设备在这次复验后视为已曝光开发资料。尚无跨种子联合达标的新 PAMF 交付 OSR。
