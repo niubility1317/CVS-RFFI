@@ -2564,3 +2564,9 @@ component_agreement_verifier.Bank，版本 osr-prefix-agreement-v1。拒识器�
 [实现](../experiments/osr/component_tail_verifier.py) · [联测入口](../experiments/osr/aligned_component_tail.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/report.md)
 
 component_tail_verifier.Bank，版本 osr-empirical-agreement-tail-v1。主规则 student 按库内两个分布在独立置换下的方差作标准化，计算同一名字首次登记时历史参考的右尾秩。四期附加状态共 53056 字节。
+
+## R240　拼接前得分的方向与共同突出名字
+
+[实现](../experiments/osr/component_peak_verifier.py) · [联测入口](../experiments/osr/aligned_component_peak.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md)
+
+component_peak_verifier.Bank，版本 osr-concentrated-name-v1。主规则 common 在两种匹配向量分别中心化和标准化后，估计和方向的同名证据。每个增量批次用当时真实的旧库到达支持估计平均密度比。四期附加文件共 55744 字节。

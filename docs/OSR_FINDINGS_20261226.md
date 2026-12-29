@@ -1965,3 +1965,9 @@ PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/compare.html) · [到达期预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/results/vote_training.csv)
 
 主版 PAGR 四期 AUROC 为 83.56%、79.06%、74.00%、74.42%，历史 DURA 为 80.27%、75.64%、70.04%、72.59%。第二和第三批旧库预报的标准化尾秩变换均值约 1.59。末轮相较 R238，PAGR 接对总数相同，多误收 17 条，DURA 多误收 27 条。
+
+## R240　拼接前得分的方向与共同突出名字
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/compare.html) · [新批次条件对照](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/results/new_names.csv)
+
+主版 PAGR 四期 AUROC 为 83.56%、79.54%、74.60%、73.85%，历史 DURA 为 80.27%、76.23%、71.41%、72.24%。仅用 R88 拼接前分数作为附加方向，末轮新名提对与未知间的条件 AUROC 达 87.82%，全库为 75.02%。两端全程合格提高到 271、267 条，固定累计新增误收也升至 132、111 次。

@@ -251,3 +251,4 @@
 |R237　保持原形状的八相位 CUDA Graph 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r237/report.md)|
 |R238　R88 拼接前得分与原生距离的一致性|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/report.md)|
 |R239　R88 一致性的置换尺度与已到达新设备的尾秩|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r239/report.md)|
+|R240　真实 R88 两路向量的共同突出方向|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md)|
