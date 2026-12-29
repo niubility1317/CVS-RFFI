@@ -4,8 +4,12 @@ import time
 import numpy as np
 import torch
 
-from common import DATA,N,SIDE,VIEWS,check,read,save
-from choice import A,ARMS,ROOT,select
+from common import MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from choice import select
+if MODAL:
+    from modal import A,ARMS,ROOT
+else:
+    from choice import A,ARMS,ROOT
 from rec_model import distance
 from train import tensor
 from validation import episodes
@@ -34,12 +38,15 @@ def validate(port,gates):
         check(len(np.unique(rx))==5 and len(tx)==cfg["n"],"source receivers")
         clean=data["clean"]
         for view,raw in zip(VIEWS,[clean,*data["y"].transpose(1,0,2)]):
-            pred,feats,err,take=[],[],[],[]
+            pred,feats,err,take,codes=[],[],[],[],[]
             for i in range(0,len(tx),step):
                 z,x,p=port(tensor(raw[i:i+step]).cuda())
+                if MODAL:
+                    codes.append(x[:,128:])
                 gold=tensor(clean[i:i+step]).cuda()
                 take.append(torch.stack([g(x,p) for g in gates.values()],1))
-                logits,h=port.exact(z.flatten(0,1))
+                parts=[port.exact(t) for t in z.flatten(0,1).split(160 if SIDE=="wisig" else 64)]
+                logits,h=[torch.cat(t) for t in zip(*parts)]
                 check(torch.isfinite(logits).all() and torch.isfinite(h).all(),"invalid V")
                 pred.append(logits.argmax(1).view(-1,A))
                 feats.append(h.reshape(len(z),A,-1))
@@ -62,6 +69,12 @@ def validate(port,gates):
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
                      parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
+                if MODAL:
+                    c=port.heads[a].context(torch.cat(codes))
+                    probe_tx,probe_rx,swap=port.probes[a]
+                    stats[a][view].update(tx_probe=float(((c@probe_tx).argmax(1)==labels).float().mean()),
+                        rx_probe=float(((c@probe_rx).argmax(1)==groups).float().mean()),
+                        condition_var=float(c.var(0).mean()),modal=True,swap=swap)
             print("SOURCE_V",view,[stats[a][view]["parent_fix"]-stats[a][view]["parent_harm"] for a in gates],
                   flush=True)
     results={}
@@ -74,6 +87,7 @@ def validate(port,gates):
                           worst_rx=rx_delta.min(),per_rx=rx_delta.tolist())
         save(ROOT/arm/"validation.json",dict(side=SIDE,arm=arm,views=rows,clean_delta=raw[0],six_delta=raw[1:].mean(),
              parent_clean_delta=change[0],parent_six_delta=change[1:].mean(),seconds=time.perf_counter()-tic,
-             peak_mib=torch.cuda.max_memory_reserved()//2**20))
+             peak_mib=torch.cuda.max_memory_reserved()//2**20,
+             **(dict(swap_self_correct_wrong_zero=port.probes[arm][2]) if MODAL else {})))
     save(ROOT/"selected.json",dict(side=SIDE,results=results,selected=choose(results),query_reads=0,
          peak_mib=torch.cuda.max_memory_reserved()//2**20))

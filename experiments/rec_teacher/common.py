@@ -14,7 +14,11 @@ CHOICE = os.environ.get("REC_STAGE")=="choice"
 if CHOICE:
     PREVIOUS=ORIGINAL
     RUN=f"20261229-phase1-pagr-choice-{SIDE}-m6-r01"
-CYCLE=4 if CHOICE else 3
+MODAL=os.environ.get("REC_STAGE")=="modal"
+if MODAL:
+    PREVIOUS=f"20261229-phase1-pagr-choice-{SIDE}-m6-r01"
+    RUN=f"20261229-phase1-pagr-modal-{SIDE}-m6-r01"
+CYCLE=5 if MODAL else 4 if CHOICE else 3
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"

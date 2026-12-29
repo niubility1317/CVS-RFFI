@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import CHOICE, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -80,7 +80,7 @@ def states(shared):
 
 
 def jobs():
-    if CHOICE:
+    if CHOICE or MODAL:
         from choice_jobs import matrix
         yield from matrix()
         return
@@ -114,7 +114,7 @@ def dispatch():
     def available(name,job):
         if job[1] not in SIDES or not set(job[3]).issubset(done):
             return False
-        if CHOICE or job[0]!="fit":
+        if CHOICE or MODAL or job[0]!="fit":
             return True
         old=read(PROJECT/"runs"/ORIGINAL/"state.json")
         # Failed dispatchers stop taking new tasks, but their healthy workers are allowed to finish.
@@ -133,12 +133,12 @@ def dispatch():
         key = bucket(stage,side,arm)
         if stage in ("score","cycle","merge"):
             return 0
-        if CHOICE and stage!="smoke":
+        if (CHOICE or MODAL) and stage!="smoke":
             return max(4800,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2400,peaks.get(key,0))
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 6500 if CHOICE else 4600
+            return 7900 if MODAL else 6500 if CHOICE else 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
@@ -204,7 +204,7 @@ def dispatch():
             print("END",name,rc,flush=True)
             publish()
         ready = [(k,j) for k,j in wait.items() if available(k,j)]
-        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3,"cache":3,"merge":0}[v[1][0]])
+        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3,"cache":3,"merge":0,"validate":2}[v[1][0]])
         for name,job in ready:
             if failed:
                 break
@@ -244,7 +244,7 @@ if __name__=="__main__":
         if stage=="cycle":
             from prior import next_cycle
             next_cycle()
-        elif CHOICE and stage!="score":
+        elif (CHOICE or MODAL) and stage!="score":
             from choice_jobs import execute
             execute(stage,arm)
         elif stage=="smoke":

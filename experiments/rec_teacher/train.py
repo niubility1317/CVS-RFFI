@@ -6,7 +6,7 @@ from collections import deque
 import numpy as np
 import torch
 
-from common import PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
+from common import MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
 
 
 def tensor(a):
@@ -31,6 +31,8 @@ def checked(side, y, t):
           and np.array_equal(rx_values[rx], t["rx_i"].ravel())
           and len(np.unique(tx[mask])) == 2 and len(np.unique(rx[mask])) == 2
           and len(set(zip(tx[mask],rx[mask]))) == 4, "bad IQ/role/rectangle")
+    if MODAL:
+        check((mask.reshape(10,4).sum(1)==4).sum()==1,"split L rectangle")
     return [tensor(a) for a in (y,t["clean"].reshape(40,n),np.argsort(perm).astype(np.int64),
                                  tx,rx,t["physics"].reshape(40,3,-1))]
 
@@ -51,6 +53,8 @@ def stream(side, arm, visit, offset):
         start = time.perf_counter()
         y,t = next(iterator)
         data = [a.pin_memory() for a in checked(side,y,t)]
+        if MODAL:
+            data.append(tensor(t["scene"][:,0,0].astype(np.int64)))
         return data, time.perf_counter()-start
     with ThreadPoolExecutor(1) as pool:
         pending = deque()

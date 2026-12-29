@@ -3,8 +3,11 @@ import time
 import numpy as np
 import torch
 
-from common import CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-from choice import A, ARMS, ROOT, Portfolio, load_gate, select
+from common import MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if MODAL:
+    from modal import A, ARMS, ROOT, Portfolio, load_teacher, outputs as modal_rows
+else:
+    from choice import A, ARMS, ROOT, Portfolio, load_gate, select
 from choice_fit import MICRO, peak
 from evaluation import batch_decisions, observations
 
@@ -26,6 +29,8 @@ def benchmark(port,gates):
             tic=time.perf_counter()
             if arm=="PARENT":
                 port.base(probe)
+            elif MODAL:
+                port.single(arm,probe)
             else:
                 waves,x,p=port(probe)
                 select(waves,gates[arm](x,p))
@@ -55,8 +60,12 @@ def predict(view):
     check(frozen["side"]==SIDE and set(frozen["results"])==set(ARMS) and frozen["query_reads"]==0,
           "source comparison incomplete")
     api=reader_api(SIDE)
-    port=Portfolio(api)
-    gates={a:load_gate(a) for a in ARMS}
+    if MODAL:
+        port=Portfolio(api,{a:load_teacher(a) for a in ARMS})
+        gates=modal_rows()
+    else:
+        port=Portfolio(api)
+        gates={a:load_gate(a) for a in ARMS}
     models=list(api.paper.readers(SIDE))
     check(tuple(m[0] for m in models)==SEEDS,"wrong readouts")
     if view=="clean":

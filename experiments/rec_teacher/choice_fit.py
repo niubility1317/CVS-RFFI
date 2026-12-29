@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-from common import (BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
+from common import (MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
 from choice import (A,ACTIONS,ARMS,D,Gate,PARENTS,Portfolio,READER,ROOT,UPDATE,load_gate,targets)
 from train import batches,checked,stream
 
@@ -97,12 +97,17 @@ def cache(visit):
     folder=ROOT/f"v{visit}"
     folder.mkdir()
     batches(SIDE,"ALL",visit)
-    port=Portfolio(reader_api(SIDE))
+    if MODAL:
+        from modal_fit import build,encode as extract
+        port=build(reader_api(SIDE))
+    else:
+        port=Portfolio(reader_api(SIDE))
+        extract=encode
     start=time.perf_counter()
     stats=np.zeros(4)
     rows=[]
     for j,cpu,decode,wait in stream(SIDE,"ALL",visit,0):
-        values,(copy_s,compute_s)=encode(port,cpu)
+        values,(copy_s,compute_s)=extract(port,cpu)
         rows.append(values)
         stats+=[decode,wait,copy_s,compute_s]
         if (j+1)%BLOCK==0:
