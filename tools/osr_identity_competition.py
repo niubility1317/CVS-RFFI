@@ -17,6 +17,7 @@ CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r134"
 ENVELOPE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r135"
 DIRECTIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r136"
 COHORT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r137"
+BIVARIATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r138"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -360,6 +361,40 @@ def cofluctuation(n,days,table,arms,modes,rule):
                        correlation=float(cov.mean()/np.sqrt(var*estimate)) if var*estimate>0 else None)
 
 
+def selected_moments(n,days,table,arms,modes,rule,y,p):
+    """Compare enrollment mixtures, named trials and the actual frozen nominations."""
+    cut,scale=rule[12:].reshape(2,-1)
+    def raw(key):
+        j=modes.index(key)
+        return table[:,:,arms.index(key)]*scale[j]+cut[j]
+    v=raw("centered")
+    assert np.allclose(v,raw("matched"))
+    x=np.stack((v,v-raw("innovation")),axis=-1)
+    mu=rule[:4].reshape(2,2)
+    cov=rule[4:12].reshape(2,2,2)
+    def describe(key,label,count,center,s):
+        denom=np.sqrt(s[0,0]*s[1,1])
+        return dict(n=n,group=key,days=label,count=count,v=float(center[0]),d=float(center[1]),
+                    var_v=float(s[0,0]),var_d=float(s[1,1]),covariance=float(s[0,1]),
+                    correlation=float(s[0,1]/denom) if denom>0 else None)
+    for j,label in enumerate(("support_genuine","support_foreign")):
+        yield describe(label,"support",5*n*(n-1),mu[j],cov[j])
+    for t,idx in (("both",np.stack(days)),("first",np.stack(days[:1])),("second",np.stack(days[1:]))):
+        k=idx[:,:n].ravel()
+        u=idx[:,n:].ravel()
+        hit=k[y[k]==p[k]]
+        miss=k[y[k]!=p[k]]
+        rows=(("genuine",x[k,y[k]]),("unknown_all",x[u].reshape(-1,2)),("hit",x[hit,p[hit]]),
+              ("miss",x[miss,p[miss]]),("unknown_selected",x[u,p[u]]))
+        for label,a in rows:
+            if len(a)>1:
+                yield describe(label,t,len(a),a.mean(0),np.cov(a.T,ddof=0))
+    for label,a in (("genuine",x[np.stack(days)[:,:n],np.arange(n)[None,:,None]]),
+                    ("unknown_all",x[np.stack(days)[:,n:]].transpose(0,1,3,2,4))):
+        centered=(a-a.mean(-2,keepdims=True)).reshape(-1,2)
+        yield describe(label,"within",len(centered),a.reshape(-1,2).mean(0),np.cov(centered.T,ddof=0))
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -436,6 +471,14 @@ def main(run=RUN):
                ("locked_innovation","locked_conditional"),("locked_innovation","locked_plane"),
                ("locked_innovation","locked_mean"),("locked_innovation","locked_rotated"),
                ("locked_innovation","locked_opposite"),("locked_innovation","locked_centered"))
+    if run==BIVARIATE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],moments=[])
+        pairs=(("joint_qda","conditional"),("joint_qda","matched"),("joint_qda","single"),
+               ("joint_qda","pooled"),("joint_qda","diagonal"),("joint_qda","reversed"),
+               ("joint_qda","given_other"),("locked_joint_qda","locked_conditional"),
+               ("locked_joint_qda","locked_innovation"),("locked_joint_qda","locked_matched"),
+               ("locked_joint_qda","locked_diagonal"),("locked_joint_qda","locked_pooled"),
+               ("locked_joint_qda","locked_reversed"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -488,7 +531,14 @@ def main(run=RUN):
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT):
+        if run==BIVARIATE:
+            with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
+                assert f["names"].tolist()==names
+                modes=status["costs"]["osr"]["modes"]
+                outcome["moments"].extend(selected_moments(n,days,table,arms,modes,f["rules"][-1],y,nominated))
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -496,5 +546,6 @@ def main(run=RUN):
 
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
-           ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT}
+           ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
+           ("r138",):BIVARIATE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
