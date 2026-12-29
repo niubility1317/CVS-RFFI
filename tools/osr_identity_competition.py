@@ -45,6 +45,7 @@ ERROR_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r180"
 TRANSIENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r181"
 OSCILLATOR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r183"
 CARRIER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r184"
+TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r185"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3345,6 +3346,83 @@ def carrier_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def tilt_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.special import logsumexp
+    main="locked_tilt_conditional"
+    extra=tuple("locked_tilt_"+k for k in ("joint","true_only","foreign_only","unit","relative",
+                "calibrated","absolute","negative","nomination","unselected","discount"))
+    chosen=("locked_clipped","birth_uniform",main,"locked_tilt_true_only","locked_tilt_absolute")
+    raw=tuple(k for k in arms if k.startswith("tilt_"))
+    pairs=[("tilt_conditional","tilt_"+k) for k in ("true_only","absolute","relative","joint")]
+    for pre in ("","dura_"):
+        pairs.extend((pre+main,pre+"locked_tilt_"+k) for k in
+                     ("true_only","absolute","relative","unit","joint","discount"))
+        pairs.extend((pre+a,pre+b) for a,b in (("review_tilt_conditional","review_direct_out"),
+                    ("transient_tilt_conditional","review_direct_snapshot_selected")))
+    data=paired_evidence(frames,arms,y,day,scene,main,185,extra,chosen,raw,pairs)
+    rng=np.random.default_rng(185)
+    lift,stats,events=[],[],[]
+    history=[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        a,b=info["genuine"],info["selected"]
+        assert rec["classes"]==n and info["devices"]==n-6
+        if n>6:
+            assert info["history"][:-1]==history
+            history=info["history"]
+        with np.load(TILT/f"osr/state-{n}.npz",allow_pickle=False) as z:
+            assert z["names"].tolist()==names and z["picks"].shape==(5*(n-6),)
+            for h in history:
+                v=z["picks"][5*(h["old"]-6):5*(h["size"]-6)]
+                assert (v>=0).all() and (v<h["old"]).all()
+        for k in raw:
+            assert np.array_equal(table[:,:,arms.index(k)],table[:,:,arms.index("dura_"+k)])
+        def col(k):
+            return s[:,arms.index(k)]
+        def physical(k):
+            return table[:,:,arms.index("tilt_"+k)]
+        L=physical("absolute")
+        def g(t):
+            return t*L-logsumexp(t*L,axis=1,keepdims=True)+np.log(n)
+        np.testing.assert_allclose(physical("conditional"),g(a)-g(b),atol=1.e-10)
+        np.testing.assert_allclose(physical("joint"),g(a)-g(b)+L-g(1.),atol=1.e-10)
+        np.testing.assert_allclose(physical("nomination"),g(b),atol=1.e-10)
+        known=y<n
+        stats.append(dict(n=n,**{k:v for k,v in info.items() if k!="history"},
+                          pre=history[-1]["pre"] if history else None,
+                          pre_gain=history[-1]["pre_gain"] if history else None,
+                          pre_unit=history[-1]["unit_gain"] if history else None))
+        for role,mask in (("hit",p==y),("miss",known&(p!=y)),("unknown",~known),("permanent",y>=26)):
+            for tag,use in [("all",y>=0)]+[(str(v),a1==v) for a1 in (day,scene) for v in np.unique(a1)]:
+                k=use&mask
+                if not k.any():
+                    continue
+                d,idx,counts=np.unique(y[k],return_inverse=True,return_counts=True)
+                def average(u):
+                    return np.bincount(idx,weights=u[k,p[k]])/counts
+                fixed,selected,true=average(g(1.)),average(g(b)),average(g(a))
+                weights=rng.multinomial(len(d),np.ones(len(d))/len(d),5000)/len(d)
+                lo,hi=np.quantile(weights@selected,[.025,.975])
+                delta_lo,delta_hi=np.quantile(weights@(true-selected),[.025,.975])
+                lift.append(dict(n=n,subset=tag,role=role,count=int(k.sum()),devices=len(d),
+                    true=float(true.mean()),selected=float(selected.mean()),lo=float(lo),hi=float(hi),
+                    unit=float(fixed.mean()),delta=float((true-selected).mean()),
+                    delta_lo=float(delta_lo),delta_hi=float(delta_hi),
+                    first=float(average(L==L.max(1,keepdims=True)).mean()),
+                    positive=float(average(physical("conditional")>0).mean())))
+            for pre in ("","dura_"):
+                after=col(pre+main)>=0
+                for other in ("locked_clipped","locked_tilt_true_only","locked_tilt_absolute",
+                              "locked_tilt_joint","locked_tilt_discount"):
+                    before=col(pre+other)>=0
+                    events.append(dict(n=n,role=role,arm=pre+main,control=pre+other,
+                        gained=int((mask&after&~before).sum()),lost=int((mask&~after&before).sum()),
+                        unchanged=int((mask&(after==before)).sum())))
+    data.update(tilt_selection=lift,tilt_stats=stats,tilt_events=events)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3382,6 +3460,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==TILT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return tilt_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==CARRIER:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return carrier_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3858,7 +3939,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r184"]:
+    if sys.argv[1:]==["r185"]:
+        print(json.dumps(main(TILT),allow_nan=False))
+    elif sys.argv[1:]==["r184"]:
         print(json.dumps(main(CARRIER),allow_nan=False))
     elif sys.argv[1:]==["r183"]:
         print(json.dumps(main(OSCILLATOR),allow_nan=False))
