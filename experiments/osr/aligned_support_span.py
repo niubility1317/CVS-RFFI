@@ -1,0 +1,18 @@
+"""Correct the old-device mean subspace for within-device support variation."""
+import sys
+from . import aligned_oscillator as raw, support_span_verifier as core
+from .aligned_oscillator import unbound,prev,CONTROL,BASES,SOURCE
+
+SPACE="aligned-support-span-v1"
+RAW=tuple("sspan_"+k for k in core.METHODS)
+RULES=tuple(a+"_sspan_"+k for a in ("locked","review","transient") for k in core.METHODS)
+COLUMNS=CONTROL+RAW+RULES
+ARMS=COLUMNS+tuple("dura_"+k for k in COLUMNS)
+PRIMARY="locked_sspan_corrected"
+
+def fuse(control,measurement):
+    return core.fuse(control,measurement,CONTROL,BASES)
+
+
+if __name__=="__main__":
+    raw.run(*sys.argv[1:],method=core,verifier="aligned_support_span",space=SPACE,arms=ARMS,adapter=core.encode,fusion=fuse)
