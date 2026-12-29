@@ -143,6 +143,16 @@ class Bank:
     arms=ARMS
     model_type=Model
     combine=staticmethod(update)
+    needs_features=False
+
+    def fit_rule(self,bank,fields):
+        return calibrate(fields,modes=self.model_type.modes,describe=self.model_type.describe)
+
+    def make_model(self,bank,fields,rule):
+        return self.model_type(fields,rule)
+
+    def claim_correction(self,model,feature,fields,j):
+        return model.deployed(fields[None])[0,j]
 
     def __init__(self):
         self.stages=[]
@@ -156,14 +166,14 @@ class Bank:
                 and list(bank.gate.counts)==[len(b.names) for b,_ in self.stages]+[len(bank.names)]
                 and len(bank.names)>k and fields.shape==(len(bank.names),5,*SHAPE)
                 and np.isfinite(fields).all(),"Mismatched enrollment")
-        self.stages.append((bank,self.model_type(fields,rule)))
+        self.stages.append((bank,self.make_model(bank,fields,rule)))
         self.names,self.ids,self.fields=bank.names,bank.ids,fields
 
     def register(self,bank,added,ids):
         require(tuple(ids)==bank.ids[len(self.ids):] and added.shape==(len(ids),*SHAPE),
                 "Wrong support order or incomplete update")
         fields=np.concatenate((self.fields,added.astype(np.complex64).reshape(-1,5,*SHAPE)))
-        rule,info=calibrate(fields,modes=self.model_type.modes,describe=self.model_type.describe)
+        rule,info=self.fit_rule(bank,fields)
         self._append(bank,fields,rule)
         return info
 
@@ -196,7 +206,7 @@ class Bank:
                 continue
             s,_,_,z=bank.gate.full(feature[None])
             plane=bank.table(s,z)[0,j,2]
-            result.append(float(plane+np.tanh(.5*model.deployed(fields[None])[0,j])))
+            result.append(float(plane+np.tanh(.5*self.claim_correction(model,feature,fields,j))))
         require(np.isfinite(result).all(),"Nonfinite decision")
         score=min(result)
         return dict(candidate=name,margin=score,accepted=score>=0,output=name if score>=0 else None)
@@ -271,7 +281,8 @@ def run(path, config, *, bank_type=Bank):
         require(len(ids)==len(set(ids))==1728 and not set(ids).intersection(seq.ids),
                 "Invalid query IDs")
         tic=perf_counter()
-        q=extract(f["iq"])
+        inputs=extract(f["iq"],True) if bank_type.needs_features else (extract(f["iq"]),)
+        require(all(len(v)==len(ids) for v in inputs),"Mismatched query features")
         query_s=perf_counter()-tic
     print("FIELD_EXTRACTION",len(ids),query_s,flush=True)
     table=None
@@ -285,9 +296,10 @@ def run(path, config, *, bank_type=Bank):
                     and tuple(f["names"])==bank.names and np.array_equal(f["ids"],ids)
                     and not {"truth","y"}.intersection(f.files),"Unmatched R127 blind table")
             plane=f["claims"][:,:,2]
-        scores=np.concatenate([model.margins(q[i:i+128]) for i in range(0,len(q),128)])
+        scores=np.concatenate([model.margins(*(v[i:i+128] for v in inputs))
+                               for i in range(0,len(ids),128)])
         table=bank_type.combine(table,plane,scores)
-        require(np.allclose(scores[:1],model.margins(q[:1]),rtol=1.e-6,atol=1.e-6),
+        require(np.allclose(scores[:1],model.margins(*(v[:1] for v in inputs)),rtol=1.e-6,atol=1.e-6),
                 "Cross-query dependence")
         with (dst/f"choices-{n}.npz").open("xb") as f:
             np.savez(f,ids=ids,names=bank.names,split=row["split"],arms=bank_type.arms,space=bank_type.space,scores=table)
