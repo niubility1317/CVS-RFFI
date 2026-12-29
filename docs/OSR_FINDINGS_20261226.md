@@ -1815,3 +1815,11 @@ PAGR 的 R215 末轮 157 条正确提名被拒，其中 57 条有更早的同名
 主版只释放超过五次成组删除敏感度的上升部分。PAGR 末轮比 R215 多接对 5 条，误收未知增加 2 条，DURA 分别为 3、4 条。按实际分母两端的 A 改善均小于 R 下降。早期被同名拒绝的正确提名分别救回 4/57、3/142。固定未知同名新增误收比每期立即更新从 42、51 次降为 4、4 次，但相对 R215 三期前拒后认合计各少 14 次。
 
 PAGR 四期 AUROC 为 83.56%、79.61%、75.98%、75.02%，DURA 为 80.27%、76.36%、73.32%、75.84%。P0、P1 未过。
+
+## R218　球面发射机方向与高斯随机效应
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/compare.html) · [视图参数](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/results/sphere_parameters.csv) · [留出试次](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/results/sphere_training.csv)
+
+用五个原生方向分组，积分消去各设备的真实方向。只用登记期标定的球面、高斯、余弦补充分，末轮 AUROC 为 52.35%、54.64%、45.01%。R215 误拒正确对误收未知两组上，球面补充分为 46.45% 和 42.57%。时域同机、异机平均余弦均高于 0.97，频域读出差仅约 0.0042。
+
+主版 PAGR 四期 AUROC 为 83.31%、79.45%、76.11%、75.13%，DURA 为 79.87%、76.37%、73.49%、75.82%。相较 R215 末轮两端 A 增加 0.96、2.48 个百分点，R 均下降约 1.88 个百分点。P0、P1 未过。

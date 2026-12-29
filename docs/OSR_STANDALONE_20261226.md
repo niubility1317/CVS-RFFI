@@ -2381,3 +2381,9 @@ entry_cohort_verifier.Bank，版本 osr-entry-control-c8-v1。保持 R200 encode
 [实现](../experiments/osr/paired_revision_verifier.py) · [联测入口](../experiments/osr/aligned_paired_revision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/report.md)
 
 paired_revision_verifier.Bank，版本 osr-paired-revision-c8-v1。复用 R215 登记支持与分类系数。verify(observation, name, margin, space=space, method="stable") 以各期删去同序号支持后的分差估计敏感度，允许超过敏感度的证据上升解除部分历史否决。主版允许同名重开，返回的接收名字保持输入提名。四期附加状态共 6092596 字节，未替换默认。
+
+## R218　球面随机方向与注册支持
+
+[实现](../experiments/osr/spherical_identity_verifier.py) · [联测入口](../experiments/osr/aligned_spherical_identity.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/report.md)
+
+spherical_identity_verifier.Bank，版本 osr-spherical-identity-c8-v1。verify(observation, name, margin, space=space, method="mixture") 使用 R200 原始路 C8 观测和同包 locked_clipped 基础余量。上游 R88 提供名字，拒识器读取该名字首次登记时的库、条件浓度和一维校准，再加 R215 的联合保护。四期附加状态合计 6092644 字节。未更换默认。
