@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+ANCHORS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r161"
 PAGR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r160"
 FACTORIZED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r159"
 FORWARD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r158"
@@ -1286,6 +1287,72 @@ def recovery_pairs(frames,arms,ids,y,day,scene):
     return stats
 
 
+def insertion_pairs(frames,arms,y,day,scene,seed):
+    """Jointly score two frontends, matching subjects and nominations within every contrast."""
+    out=dict(admission=[],admission_auc=[])
+    rng=np.random.default_rng(seed)
+    width=len(arms)//2
+    assert [f"dura_{k}" for k in arms[:width]]==arms[width:]
+    topics=[("all",y>=0)]+[(str(k),a==k) for a in (day,scene) for k in np.unique(a)]
+    for side,prefix in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            _,table,_,p=frames[n]
+            main=prefix+"birth_incumbent"
+            reference=prefix+"locked_clipped"
+            baseline=table[:,arms.index(reference)]>=0
+            for key in arms[:width]:
+                name=prefix+key
+                if key not in ("locked_clipped","locked_tangent","locked_joint","locked_profile") and not key.startswith(("birth_","always_","old_")):
+                    continue
+                accept=table[:,arms.index(name)]>=0
+                batch=(y>=old)&(y<n)
+                hit=p==y
+                permanent=y>=26
+                row=dict(n=n,frontend=side,arm=name,batch=int(batch.sum()),
+                         batch_hits=int((batch&hit).sum()),batch_correct=int((batch&hit&accept).sum()),
+                         total_correct=int((hit&accept).sum()),wrong=int(((y<n)&~hit&accept).sum()),
+                         unknown=int(((y>=n)&accept).sum()),permanent=int((permanent&accept).sum()))
+                if old:
+                    _,prev,_,q=frames[old]
+                    before=prev[:,arms.index(name)]>=0
+                    change=(~before)&accept&permanent
+                    row.update(pre_rejected=int((batch&~before).sum()),
+                               joint=int((batch&~before&hit&accept).sum()),gained=int(change.sum()),
+                               new_gained=int((change&(p>=old)).sum()),
+                               old_gained=int((change&(p<old)&(p!=q)).sum()),
+                               cleared=int((permanent&before&~accept).sum()))
+                    assert row["gained"]==row["new_gained"]+row["old_gained"]
+                out["admission"].append(row)
+            comparisons=[(main,reference),(main,prefix+"birth_direct"),
+                         (main,prefix+"always_incumbent"),(main,prefix+"birth_shifted")]
+            stand=[(prefix+"incumbent",prefix+k) for k in
+                   ("retained","shifted","all_rivals","direct","uncentered","cross_view","first_six")]
+            if not old:
+                assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
+            enrolled_hit=(p==y)&(y>=old)
+            challenger=(y>=26)&(p>=old)
+            for tag,mask in topics:
+                for role,group,tests in (
+                    ("all",mask,comparisons if tag=="all" else comparisons[:1]),
+                    ("new_hit",mask&(enrolled_hit|challenger),stand+comparisons[:1]),
+                    ("new_denied",mask&(enrolled_hit|challenger)&~baseline,stand+comparisons[:1])):
+                    if role!="all" and (not old or tag.startswith("practical")):
+                        continue
+                    meta=dict(n=n,frontend=side,subset=tag,role=role,pos=int((group&(y<n)).sum()),
+                              neg=int((group&(y>=n)).sum()))
+                    def measure(name):
+                        return panel_auc(y[group],n,table[group,arms.index(name)])
+                    for arm,control in tests:
+                        item=dict(**meta,arm=arm,control=control)
+                        if meta["pos"] and meta["neg"]:
+                            a,b=measure(arm),measure(control)
+                            item.update(auc=float(a.mean()),reference=float(b.mean()),**bootstrap(a-b,rng))
+                        out["admission_auc"].append(item)
+            old=n
+    return out
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1317,6 +1384,8 @@ def main(run=RUN,*,flow=False):
     y=np.array([keys[i]["y"] for i in ids])
     day=np.array([keys[i]["day"] for i in ids])
     assert np.array_equal(np.bincount(y),np.full(36,48)) and len(set(day))==2
+    if run==ANCHORS:
+        return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),161)
     if run==PAGR:
         return recovery_pairs(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
     if flow:
@@ -1710,7 +1779,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r160"]:
+    if sys.argv[1:]==["r161"]:
+        print(json.dumps(main(ANCHORS),allow_nan=False))
+    elif sys.argv[1:]==["r160"]:
         print(json.dumps(main(PAGR),allow_nan=False))
     elif sys.argv[1:]==["r159","flow"]:
         print(json.dumps(main(FACTORIZED,flow=True),allow_nan=False))
