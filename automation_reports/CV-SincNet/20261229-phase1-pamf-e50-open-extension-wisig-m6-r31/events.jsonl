@@ -1,0 +1,3 @@
+{"at": "2026-12-29T07:37:32+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T07:37:55+00:00", "status": "RUNNING", "note": "VERIFIED。70361 字节，单归档 SHA 比对一致，远端编译通过。控制器 875880，PID 875898、875903、875908、875913、875932、875937 分布在 GPU 4、5、6、7、3、0，实际命令、CWD、显存和日志增长匹配。14.9 秒日志达 43363 字节。6 行均使用原 BASE 训练器，六个真实检查点无查询前向的阈值均为 0.9541154982045909，与原版一致。第一步均见 256 条 U，接受 249 条，原版对照附加损失调用 0，其余各 1，已核实 REPL 确实执行。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T07:55:01+00:00", "status": "ANALYZED", "note": "VERIFIED 6/6 行，42 份地面预测、84 份目标分组预测及独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

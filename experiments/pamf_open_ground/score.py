@@ -38,6 +38,8 @@ def run(row):
                                  closed_day=ok.mean((0,2,3)).tolist(),closed_tx=ok.mean((0,1,3)).tolist())
             for key in (['native'] if original else sorted(set(f.files)-{'pred','ids'})):
                 result[scene][key] = evaluate(f[key].reshape(15,6,n,-1),model['thresholds'][key],model['held'])
+            if 'initial_tau' in model and 'native' in f:
+                result[scene]['parent_tau']=evaluate(f['native'].reshape(15,6,n,-1),model['initial_tau'],model['held'])
     write(out/'complete.json',dict(row=row,source_only=True,seconds=perf_counter()-tic,metrics=result))
     key='native' if original or 'fp' not in result['clean'] else 'fp'
     print('SCORED',row,result['clean'][key]['S'],result['clean'][key]['auc'],flush=True)

@@ -800,11 +800,16 @@ def test_e50_objective_has_detached_six_class_support_and_separate_gradients():
     a=tail.match(clean,y,refs,.95)
     b=tail.match(moved,y,refs,.95)
     assert a[2][2]==1. and a[2][1]==0.
-    f=lambda m:tail.objective(m,a,b)
-    torch.testing.assert_close(f('pull')+f('repel'),f('joint'))
-    torch.testing.assert_close(f('balanced'),.5*(f('clean')+f('joint')))
-    grad=torch.autograd.grad(f('joint'),moved)[0]
-    assert grad.isfinite().all() and grad.norm()>0
+    teacher=clean.detach().roll(1,dims=1)
+    f=lambda m:tail.objective(m,b,clean,teacher)[0]
+    torch.testing.assert_close(2*f('pullquarter'),f('pullhalf'))
+    torch.testing.assert_close(f('jointhalf')-f('pullhalf'),.025*b[1])
+    torch.testing.assert_close(f('anchorpull')-f('pullhalf'),torch.tensor(2.))
+    torch.testing.assert_close(f('anchorjoint')-f('anchorpull'),.025*b[1])
+    with pytest.raises(ValueError):
+        tail.objective('anchorpull',b,clean,clean)
+    grad,raw=torch.autograd.grad(f('anchorjoint'),(moved,clean))
+    assert grad.isfinite().all() and grad.norm()>0 and raw.norm()>0
     with pytest.raises(ValueError):
         tail.match(moved,y,refs.requires_grad_(),.95)
 
@@ -813,9 +818,9 @@ def test_e50_training_source_and_two_target_populations_are_fixed():
     import json
     from pathlib import Path
     from experiments.pamf_open_ground import reinforce as tail
-    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_31.json').read_text())
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_32.json').read_text())
     tail.validate(cfg)
-    for k,v in [('source_run','other'),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
+    for k,v in [('source_run','other'),('anchor_weight',0),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
         with pytest.raises(ValueError):
             tail.validate(dict(cfg,**{k:v}))
 

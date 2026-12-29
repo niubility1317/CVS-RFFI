@@ -13,12 +13,13 @@ from .metrics import threshold
 from .source import SEED, SOURCE_RUN, ORDER, RXS, DAYS, OLD, frozen, ground_context, read, require, simulate, source_rows, write
 from .worker import SCENES, array
 
-ROWS=['repl','clean','pull','repel','joint','balanced']
+ROWS=['repl', 'pullhalf', 'pullquarter', 'jointhalf', 'anchorpull', 'anchorjoint']
 PARENT=f'main_split-repl-shuffled_time-3view-s{SEED}'
 EPOCHS=3
 STEPS=222*EPOCHS
 LR=2.e-5
-WEIGHT=.05
+WEIGHT=.025
+ANCHOR=2.
 SCALE=24.
 
 
@@ -26,6 +27,7 @@ def validate(cfg):
     require(cfg['source_run']==SOURCE_RUN and cfg['rows']==ROWS and cfg['model_seed']==SEED and
             (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
             and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
+            cfg['anchor_weight']==ANCHOR and cfg['secondary']=='fixed_parent_tau' and
             cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Invalid E50 extension')
 
 
@@ -73,15 +75,24 @@ def match(z,y,refs,tau):
     return pull,repel,torch.stack([genuine.mean(),wrong.mean(),unique,pull,repel]).detach()
 
 
-def objective(mode,raw,distorted):
-    def both(t):
-        return t[0]+t[1]
-    return WEIGHT*{'clean':both(raw),'pull':distorted[0],'repel':distorted[1],
-                   'joint':both(distorted),'balanced':.5*(both(raw)+both(distorted))}[mode]
+def objective(mode,distorted,raw,parent):
+    pull,repel=distorted[:2]
+    require(mode in ROWS[1:],'Unknown supervised objective')
+    extra=WEIGHT*(pull+repel if mode in ('jointhalf','anchorjoint') else pull)
+    if mode=='pullquarter':
+        extra=.5*extra
+    if mode in ('anchorpull','anchorjoint'):
+        require(parent is not None and raw.shape==parent.shape and not parent.requires_grad,
+                'Missing frozen same-record E50 features')
+        drift=(1.-F.cosine_similarity(raw,parent,dim=-1)).mean()
+        extra=extra+ANCHOR*drift
+    else:
+        drift=raw.new_zeros(())
+    return extra,drift.detach()
 
 
 @contextmanager
-def extension(mode,bank,tau,stats):
+def extension(mode,bank,tau,stats,teacher):
     from experiments.cric_dura_comparison import f_train,t1_model
     old_args,old_hook=f_train.arguments,t1_model.hook
 
@@ -125,8 +136,13 @@ def extension(mode,bank,tau,stats):
             reader.train()
         clean=match(zr,y[use],refs,tau)
         noisy=match(za,y[use],refs,tau)
-        extra=objective(mode,clean,noisy)
-        stats.append(torch.cat([clean[2],noisy[2],extra.detach().reshape(1)]))
+        target=None
+        if mode in ('anchorpull','anchorjoint'):
+            require(not teacher.training and teacher is not reader,'Expected a separate frozen E50')
+            with torch.no_grad():
+                target=teacher.features(raw)
+        extra,drift=objective(mode,noisy,zr,target)
+        stats.append(torch.cat([clean[2],noisy[2],drift.reshape(1),extra.detach().reshape(1)]))
         return value+extra,metrics
 
     hook._accepts_labeled_inputs=True
@@ -139,7 +155,7 @@ def extension(mode,bank,tau,stats):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau):
+def fit(out,row,parent,reference,tau,teacher):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -152,7 +168,8 @@ def fit(out,row,parent,reference,tau):
              extension_lr=LR,extension_steps=STEPS)
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
                epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
-               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT)
+               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT*(.5 if row=="pullquarter" else 0 if row=="repl" else 1),
+               anchor_weight=ANCHOR if row in ("anchorpull","anchorjoint") else 0)
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
@@ -172,7 +189,7 @@ def fit(out,row,parent,reference,tau):
         return result
     native._detach_log_mapping=monitor
     try:
-        with extension(row,reference,tau,stats),installed(cfg,holder,True):
+        with extension(row,reference,tau,stats,teacher),installed(cfg,holder,True):
             f_train.train(cfg)
     finally:
         native._detach_log_mapping=detach
@@ -183,9 +200,9 @@ def fit(out,row,parent,reference,tau):
     folder=out/'source'
     write(folder/'repl_state.json',state)
     if stats:
-        log=torch.stack(stats).reshape(EPOCHS,222,11).mean(1).tolist()
+        log=torch.stack(stats).reshape(EPOCHS,222,12).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=[p+'_'+k for p in ('raw','as') for k in
-            ('g','b','unique','pull','repel')]+['weighted_loss'],epochs=log))
+            ('g','b','unique','pull','repel')]+['anchor_drift','weighted_loss'],epochs=log))
     done=read(folder/'complete.json')
     require(done['status']=='SOURCE_FROZEN' and done['ancestors']==[str(parent)] and
             done['updates']==STEPS and not done['U_truth_read'] and not done['target_access'] and
@@ -222,7 +239,7 @@ def run(row):
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,initial)
+    weights,state=fit(out,row,parent,bank,initial,reader)
     prefix='id_backbone.encoder.'
     student={k[len(prefix):]:v for k,v in weights.items() if k.startswith(prefix)}
     head='core.id_backbone.cls_head.weight'
