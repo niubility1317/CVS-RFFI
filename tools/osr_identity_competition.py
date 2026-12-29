@@ -34,6 +34,7 @@ COUPLED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r169"
 PROJECTED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r170"
 SCALE_PRIOR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r171"
 VIEW_CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r172"
+SHOT_SPREAD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r173"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2234,7 +2235,7 @@ def view_contrasts(frames,arms,y,day,scene,ids):
     return data
 
 
-def additional_bounds(frames,arms,y):
+def additional_bounds(frames,arms,y,*,prior=None):
     """Same nominee, all existing versions. Audit incremental coordinates against existing orders."""
     assert np.array_equal(np.bincount(y),np.full(36,48))
     result=[]
@@ -2244,7 +2245,7 @@ def additional_bounds(frames,arms,y):
             known=y<n
             hit=p[known]==y[known]
             primary=p[known,None]==p[~known][None,:]
-            diff,view=primary.copy(),primary.copy()
+            diff,view,other=primary.copy(),primary.copy(),primary.copy()
             for size in SIZES:
                 if size>n:
                     break
@@ -2259,18 +2260,112 @@ def additional_bounds(frames,arms,y):
                 for k in ("tangent_link","clipped","h_conjugate"):
                     primary &= order(column(k))
                 diff &= order(column("h_conjugate")-column("identity_lr"))
-                view &= order(column("view_conditional"))
+                if prior is None:
+                    view &= order(column("view_conditional"))
+                else:
+                    view &= order(column("shot_paired"))
+                    other &= order(prior[size][ix,p[ix],int(bool(pre))])
             for kind,graph in (("primary",primary),("difference",primary&diff)):
-                reduced=graph&view
-                rule="review_"+("direct" if kind=="primary" else "difference")+"_conditional"
-                accept=s[:,arms.index(pre+rule)]>=0
-                assert not (reduced&accept[known,None]&~accept[None,~known]).any()
-                bounds=necessary_errors(reduced,hit)
-                dual=fractional_bound(reduced,hit,method="highs-ipm")
-                result.append(dict(n=n,frontend=side,base=kind,before=int(graph.sum()),
-                            before_hit=int(graph[hit].sum()),after_hit=int(reduced[hit].sum()),
-                            **bounds,**dual,certified_FA=max(bounds["min_fa"],dual["dual_min_fa"])))
-    return dict(view_limits=result)
+                for group in (("view",) if prior is None else ("shot","both")):
+                    reduced=graph&view
+                    if group=="both":
+                        reduced &= other
+                    rule="review_"+("direct" if kind=="primary" else "difference")+("_conditional" if prior is None else "_paired")
+                    accept=s[:,arms.index(pre+rule)]>=0
+                    assert not (reduced&accept[known,None]&~accept[None,~known]).any()
+                    bounds=necessary_errors(reduced,hit)
+                    dual=fractional_bound(reduced,hit,method="highs-ipm")
+                    result.append(dict(n=n,frontend=side,base=kind,before=int(graph.sum()),
+                                before_hit=int(graph[hit].sum()),after_hit=int(reduced[hit].sum()),
+                                **bounds,**dual,certified_FA=max(bounds["min_fa"],dual["dual_min_fa"])))
+                    if prior is not None:
+                        result[-1]["added"]=group
+    return {"view_limits" if prior is None else "shot_limits":result}
+
+
+def shot_bounds(frames,arms,y,ids):
+    status=json.loads((VIEW_CONDITIONAL/"summary/status.json").read_text(encoding="utf8"))
+    assert status["complete"]
+    prior={}
+    for n in SIZES:
+        with np.load(VIEW_CONDITIONAL/f"osr/choices-{n}.npz",allow_pickle=False) as f:
+            assert np.array_equal(f["ids"],ids) and f["names"].tolist()==frames[n][2]
+            cols=[f["arms"].tolist().index(pre+"view_conditional") for pre in ("","dura_")]
+            prior[n]=f["scores"][:,:,cols].copy()
+    return additional_bounds(frames,arms,y,prior=prior)
+
+
+def shot_contrasts(frames,arms,y,day,scene):
+    extra=("live_direct_paired","floor_direct_paired","review_direct_none","review_difference_none",
+           "review_difference_paired","review_joint_paired","review_direct_mapped","review_direct_native",
+           "review_direct_permuted","review_direct_conditional","review_direct_mean","review_direct_mean_paired")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="review_direct_paired",seed=173,extra=extra)
+    contrasts,groups,matches=[],[],[]
+    rng=np.random.default_rng(173)
+    for n,(full,actual,_,p) in frames.items():
+        def col(key):
+            return actual[:,arms.index(key)]
+        for key in arms:
+            if key.startswith("shot_"):
+                assert np.array_equal(full[:,:,arms.index(key)],full[:,:,arms.index("dura_"+key)])
+        hit=p==y
+        known=y<n
+        for prefix in ("","dura_"):
+            np.testing.assert_allclose(col(prefix+"floor_direct_none"),col(prefix+"locked_clipped"))
+            for name in ("paired","permuted","mean","conditional"):
+                scores=[col(prefix+k+"_direct_"+name) for k in ("floor","review","live")]
+                assert ((scores[0]<=scores[1])&(scores[1]<=scores[2])).all()
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,positive in (("hit",hit),("miss",known&~hit),("all",known)):
+                mask=(positive|~known)&region
+                if not (positive&region).any():
+                    continue
+                def measure(key):
+                    return panel_auc(y[mask],n,col("shot_"+key)[mask])
+                checks=[("mean_paired","mean"),("paired","permuted"),("joint","mean")]
+                if tag=="all":
+                    checks+=[("paired",k) for k in ("mapped","native","mean","conditional","correlation")]
+                for key,control in checks:
+                    a,b=measure(key),measure(control)
+                    contrasts.append(dict(n=n,subset=tag,role=role,arm=key,control=control,
+                                     auc=float(a.mean()),reference=float(b.mean()),**bootstrap(a-b,rng)))
+        # Positive and negative records are compared only after nomination and final scoring.
+        for role,mask in (("hit",hit),("wrong",known&~hit),("foreign",~known)):
+            rows=np.flatnonzero(mask)
+            for k in ("log_ratio","location","paired","mean","mean_paired","permuted","correlation"):
+                t=full[rows,:,arms.index("shot_"+k)]
+                v=t[np.arange(len(rows)),p[rows]]
+                rival=(t.sum(1)-v)/(n-1.)
+                row=dict(n=n,role=role,key=k,count=len(rows),median=float(np.median(v)),
+                         mean=float(v.mean()),rival=float(rival.mean()),positive=int((v>=0.).sum()),
+                         nominated_top=int((v==t.max(1)).sum()))
+                if role!="foreign":
+                    true=t[np.arange(len(rows)),y[rows]]
+                    row.update(true_mean=float(true.mean()),true_median=float(np.median(true)),
+                               true_top=int((true==t.max(1)).sum()),true_above=int((true>v).sum()))
+                groups.append(row)
+        for role,positive in (("hit",hit),("miss",known&~hit)):
+            i,j=np.flatnonzero(positive),np.flatnonzero(~known)
+            cells=y[i,None]*36+y[j]
+            def same(x):
+                return x[i,None]==x[None,j]
+            mu=col("shot_location")
+            close=np.abs(mu[i,None]-mu[None,j])<=.1
+            nom=same(p)&same(day)
+            for tag,mask in (("day_name",nom),("close",close),("day_name_close",nom&close),
+                             ("day_name_scene",nom&same(scene))):
+                row=dict(n=n,role=role,match=tag,possible=int(mask.size),pairs=int(mask.sum()),
+                         positive_covered=int(mask.any(1).sum()),negative_covered=int(mask.any(0).sum()))
+                if mask.any():
+                    _,inv,num=np.unique(cells[mask],return_inverse=True,return_counts=True)
+                    row["tx_pairs"]=int(len(num))
+                    for k in ("mean","paired","mean_paired","permuted","conditional","joint"):
+                        h=col("shot_"+k)
+                        diff=(h[i,None]-h[None,j])[mask]
+                        row[k]=float((np.bincount(inv,weights=(diff>0)+.5*(diff==0))/num).mean())
+                matches.append(row)
+    data.update(shot_auc=contrasts,shot_roles=groups,shot_match=matches)
+    return data
 
 
 def frozen_frames(run):
@@ -2310,6 +2405,10 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SHOT_SPREAD:
+        if flow:
+            return shot_bounds(frames,arms,y,ids)
+        return shot_contrasts(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==VIEW_CONDITIONAL:
         if flow:
             return additional_bounds(frames,arms,y)
@@ -2745,7 +2844,11 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r172","bounds"]:
+    if sys.argv[1:]==["r173","bounds"]:
+        print(json.dumps(main(SHOT_SPREAD,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r173"]:
+        print(json.dumps(main(SHOT_SPREAD),allow_nan=False))
+    elif sys.argv[1:]==["r172","bounds"]:
         print(json.dumps(main(VIEW_CONDITIONAL,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r172"]:
         print(json.dumps(main(VIEW_CONDITIONAL),allow_nan=False))
