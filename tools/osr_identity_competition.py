@@ -29,6 +29,7 @@ TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
 THREE_STATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r166"
 PREDICTIVE_TAIL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r167"
+RENEWAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r168"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1727,6 +1728,92 @@ def gate_limits(frames,arms,y,day,scene):
     return dict(gate_bounds=limits,gate_routes=paths)
 
 
+def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168):
+    """Evaluate changed nominations separately from boundary drift on the same name."""
+    halves=len(arms)//2
+    assert arms[halves:]==["dura_"+k for k in arms[:halves]]
+    rng=np.random.default_rng(seed)
+    report=dict(admission=[],admission_auc=[],renewal_changes=[],renewal_paths=[])
+    topics=[("all",y>=0)]+[(str(v),a==v) for a in (day,scene) for v in np.unique(a)]
+    controls=("locked_clipped","birth_uniform","floor_pooled","live_pooled","renew_legacy",
+              "renew_max_paths","renew_no_kernel","renew_no_rest","renew_with_self","renew_nominee",
+              "renew_alternative","renew_equal","renew_exchangeable","renew_bounded","renew_no_front")
+    for side,pre in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            _,s,_,p=frames[n]
+            known=y<n
+            permanent=y>=26
+            hit=y==p
+            batch=known&(y>=old)
+            meta=dict(n=n,frontend=side)
+            def col(key):
+                return s[:,arms.index(pre+key)]
+            np.testing.assert_allclose(col("floor_legacy"),col("locked_clipped"),atol=1.e-12)
+            if old:
+                _,prev,_,q=frames[old]
+                same=p==q
+                changed_old=(p<old)&~same
+                changed_new=p>=old
+            for key in arms[:halves]:
+                name=pre+key
+                a=col(key)>=0.
+                count=lambda t:int(t.sum())
+                row=dict(**meta,arm=name,batch=count(batch),batch_hits=count(batch&hit),
+                         batch_correct=count(batch&hit&a),total_correct=count(hit&a),
+                         wrong=count(known&~hit&a),unknown=count(~known&a),permanent=count(permanent&a))
+                if old:
+                    b=prev[:,arms.index(name)]>=0.
+                    gain=permanent&~b&a
+                    loss=permanent&b&~a
+                    row.update(pre_rejected=count(batch&~b),joint=count(batch&~b&hit&a),
+                               gained=count(gain),cleared=count(loss))
+                    for tag,event in (("same",same),("old",changed_old),("new",changed_new)):
+                        row[tag+"_gained"]=count(gain&event)
+                        row[tag+"_cleared"]=count(loss&event)
+                    assert row["gained"]==sum(row[k+"_gained"] for k in ("same","old","new"))
+                report["admission"].append(row)
+            for key in controls:
+                a,b=col(main)>=0,col(key)>=0
+                for label,region in (("all",y>=0),("original",y<6),("history",(y>=6)&(y<old)),
+                                     ("batch",batch),("permanent",permanent)):
+                    row=dict(**meta,arm=pre+main,control=pre+key,role=label)
+                    for k,mask in (("correct",hit),("wrong",known&~hit),("foreign",~known)):
+                        mark=mask&region
+                        row[k+"_gained"]=count(mark&a&~b)
+                        row[k+"_lost"]=count(mark&~a&b)
+                    report["renewal_changes"].append(row)
+            for tag,mask in topics:
+                for role,region in (("all",mask),("hit",mask&(hit|~known)),("miss",mask&~hit)):
+                    if role!="all" and tag!="all":
+                        continue
+                    def measure(k):
+                        return panel_auc(y[region],n,col(k)[region])
+                    estimate=measure(main)
+                    for key in controls if tag=="all" else controls[:2]:
+                        ref=measure(key)
+                        report["admission_auc"].append(dict(**meta,subset=tag,role=role,arm=pre+main,
+                            control=pre+key,auc=float(estimate.mean()),reference=float(ref.mean()),
+                            **bootstrap(estimate-ref,rng)))
+            x=col("live_nominee")
+            w=col("live_alternative")
+            other=2.*w-col("clipped")
+            for role,mask in (("hit",hit),("wrong",known&~hit),("foreign",~known)):
+                row=dict(**meta,role=role,count=count(mask))
+                for label,t in (("D",x),("W",w),("L",col("identity_lr")),("T",other),
+                                ("candidate",col("tangent_link")),("member",col("clipped")),
+                                ("live",col("live_pooled")),("renew",col(main))):
+                    row[label+"_median"]=float(np.median(t[mask]))
+                    row[label+"_positive"]=count(mask&(t>=0))
+                row["alternative_larger"]=count(mask&(w>x))
+                row["member_overturned"]=count(mask&(col("clipped")>=0)&(w<0))
+                row["alone_admitted"]=count(mask&(x<0)&(col("live_pooled")>=0))
+                report["renewal_paths"].append(row)
+            old=n
+    report.update(admission_strata(frames,arms,y,(main,"locked_clipped")))
+    return report
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1764,6 +1851,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==RENEWAL:
+        return renewal_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==PREDICTIVE_TAIL:
         if flow:
             return gate_limits(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
@@ -2183,7 +2272,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r167","bounds"]:
+    if sys.argv[1:]==["r168"]:
+        print(json.dumps(main(RENEWAL),allow_nan=False))
+    elif sys.argv[1:]==["r167","bounds"]:
         print(json.dumps(main(PREDICTIVE_TAIL,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r167"]:
         print(json.dumps(main(PREDICTIVE_TAIL),allow_nan=False))
