@@ -1258,3 +1258,44 @@ def test_short_field_query_gradients_and_negative_controls():
         assert dx.isfinite().all() and dx[:48].norm()>0 and dx[78:84].norm()>0 and dx[84:].norm()>0
     with pytest.raises(ValueError):
         r.validate(dict(cfg,reference_seed=r.HELD))
+
+
+def test_six_class_head_projection_and_exact_sequence_residual():
+    from experiments.pamf_open_ground import branch_audit as b
+    q=b.head_basis(torch.randn(6,160))
+    x=torch.randn(7,160)
+    add=torch.randn_like(x)*.01
+    parts=torch.randn(7,sum(b.WIDTHS))
+    out=b.decompose(parts,x,torch.randn(7,48,16),add,q)
+    torch.testing.assert_close(out['before_sig']+add,x)
+    torch.testing.assert_close(out['head'].double()@q+out['residual'].double(),
+                               torch.nn.functional.normalize(x.double(),dim=-1),atol=1.e-6,rtol=1.e-6)
+    assert (out['residual'].double()@q.T).abs().max()<1.e-6
+    torch.testing.assert_close(torch.cat([out[f'sig{i}'] for i in (1,2,3)],1),out['sig'])
+    with pytest.raises(ValueError):
+        b.head_basis(torch.randn(4,160))
+
+
+def test_layer_audit_preserves_e50_registration_and_tie_rule():
+    from experiments.pamf_open_ground import branch_audit as b,synthetic as s
+    for seed in s.FRESH[:1]:
+        z=np.random.default_rng(seed).standard_normal((6,36,11,160))
+        ref=s.score_features(z,.91,seed)
+        now=b.score_radio(z,seed,.91,False)
+        for key in ['auc','oscr','ccr10','R','A','closed6']:
+            assert now[key]==pytest.approx(ref[key],abs=1.e-12)
+        for pooled in (True,False):
+            ties=b.score_radio(np.ones((6,36,11,6)),seed,.91,pooled)
+            assert ties['auc']==ties['pair']==.5 and ties['closed6']==pytest.approx(1/6)
+            assert ties['oscr']==pytest.approx(1/12)
+
+
+def test_layer_audit_has_no_training_or_target_role():
+    from experiments.pamf_open_ground import branch_audit as b
+    import json
+    from pathlib import Path
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_42.json').read_text())
+    b.validate(cfg)
+    for key,value in [('role','U_s'),('steps',1),('simulations',[2026122934]),('fields',['native'])]:
+        with pytest.raises(ValueError):
+            b.validate(dict(cfg,**{key:value}))

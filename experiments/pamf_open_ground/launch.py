@@ -171,6 +171,12 @@ def main():
                   'pamf_transfer_39.json':reinforce.protection.ROWS,'pamf_transfer_40.json':reinforce.clean_geometry.ROWS,
                   'pamf_transfer_41.json':reinforce.field_teacher.ROWS}[Path(sys.argv[1]).name]
         train_module='experiments.pamf_open_ground.reinforce'
+    audit=Path(sys.argv[1]).name=='pamf_transfer_42.json'
+    if audit:
+        from . import branch_audit
+        branch_audit.validate(cfg)
+        expected=branch_audit.ROWS
+        train_module='experiments.pamf_open_ground.branch_audit'
     recovery_run=Path(sys.argv[1]).name=='pamf_transfer_33.json'
     if recovery_run:
         from . import pgt2
@@ -185,7 +191,7 @@ def main():
         expected=ROWS
         train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run or recovery_run else 720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run or recovery_run or audit else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
@@ -245,7 +251,7 @@ def main():
             if p.returncode or not (run/row/'predicted.json').exists():
                 failed.append(row)
             else:
-                args=[train_module,row,'score'] if continuation else [score_module,row]
+                args=[train_module,row,'score'] if continuation or audit else [score_module,row]
                 scores[row]=subprocess.Popen([sys.executable,'-u','-m',*args],
                                               env=dict(os.environ,CUDA_VISIBLE_DEVICES=''))
             publish()
