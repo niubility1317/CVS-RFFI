@@ -856,3 +856,30 @@ def test_continuation_uses_native_tensor_reader_without_auxiliary_outputs():
     x[129]=float('nan')
     with pytest.raises(ValueError):
         native_features(Reader(),x,'cpu')
+
+
+def test_pgt2_is_frozen_original_window_diagnostic_only():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import pgt2
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_33.json').read_text())
+    pgt2.validate(cfg)
+    for key,value in [('role','U_s'),('epochs',1),('window','crop24'),('diagnostic_only',False)]:
+        with pytest.raises(ValueError):
+            pgt2.validate(dict(cfg,**{key:value}))
+    meta=dict(side='wisig',key='PGT2',center='C0',parent_key='LCF1',recipe=pgt2.RECIPE,
+              packets=4800,source_observations=62400,steps=4800,parameters=559019,
+              U_label_reads=0,target_reads=0,f_updated=False)
+    pgt2.check_export(meta)
+    for key,value in [('recipe',['PGD0',1.04,1.,2.25,.5]),('side','lora'),('target_reads',1)]:
+        with pytest.raises(ValueError):
+            pgt2.check_export(dict(meta,**{key:value}))
+
+
+def test_pgt2_packet_conversion_keeps_native_phase_and_amplitude():
+    from experiments.pamf_open_ground.pgt2 import recover
+    x=torch.randn(3,2,256)*3.
+    torch.testing.assert_close(recover(lambda z:1j*z,x),torch.stack([-x[:,1],x[:,0]],1))
+    for network in (lambda z:z[:,:255],lambda z:z*float('nan'),lambda z:z.real):
+        with pytest.raises(ValueError):
+            recover(network,x)

@@ -168,6 +168,12 @@ def main():
         reinforce.validate(cfg)
         expected=reinforce.ROWS
         train_module='experiments.pamf_open_ground.reinforce'
+    recovery_run=Path(sys.argv[1]).name=='pamf_transfer_33.json'
+    if recovery_run:
+        from . import pgt2
+        pgt2.validate(cfg)
+        expected=pgt2.ROWS
+        train_module='experiments.pamf_open_ground.pgt2'
     original_run=Path(sys.argv[1]).name=='pamf_transfer_28.json'
     if original_run:
         from .original import ROWS, REUSE, SOURCE_RUN
@@ -176,7 +182,7 @@ def main():
         expected=ROWS
         train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run else 720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run or recovery_run else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
