@@ -1,0 +1,57 @@
+{
+  "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r237",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "input_path": "S0Q0",
+  "paths": [
+    "practical"
+  ],
+  "stages": [
+    6,
+    11,
+    16,
+    26
+  ],
+  "shots": 5,
+  "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+  "splits": [
+    "osr-crop24-r97-k5-c6",
+    "osr-crop24-r97-k5-c11",
+    "osr-crop24-r97-k5-c16",
+    "osr-crop24-r97-k5-c26"
+  ],
+  "receiver": "1-20",
+  "batch": 64,
+  "reference_run": "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+  "verifier": "aligned_joint_endpoint",
+  "elastic_gpu": true,
+  "peak_mib": {
+    "osr": 2048
+  },
+  "pair_seed": 2026122618,
+  "source_bank": "20261029-phase3-star-representation-s2026092701-r01",
+  "classifier_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+  "axis_ref": "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+  "classifier": "R88",
+  "r88_run": "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+  "r88_commit": "7b9fa1594d96b9d6394f2f081669e4c3a7d52959",
+  "aligned_run": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "recovery": "PAGR-Net/PGT2-E",
+  "recovery_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "recovery_code": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1.0,
+    2.25,
+    0.25
+  ],
+  "scope": "EXPOSED_HISTORICAL_DIAGNOSTIC_ONLY",
+  "pagr_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r160",
+  "dura_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r159",
+  "dura_plane": "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+  "endpoint_ref": "20261230-phase2-osr-aligned-wisig-s2026092701-r220",
+  "score_ref": "20261230-phase2-osr-aligned-wisig-s2026092701-r181",
+  "orbit_runtime": "captured_c8_v1"
+}

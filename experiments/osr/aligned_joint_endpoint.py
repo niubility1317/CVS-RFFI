@@ -14,7 +14,7 @@ PRIMARY=previous.PRIMARY
 RULES=previous.single.RULES
 
 
-def bench(system,probe,independent,api):
+def bench(system,probe,independent,api,*,replay=False):
     import torch
     before,after,front_ms,proposal,decision=[],[],[],[],[]
     n=len(system.names)
@@ -22,11 +22,15 @@ def bench(system,probe,independent,api):
         for shared in ((True,False) if i%2 else (False,True)):
             torch.cuda.synchronize()
             t=perf_counter()
-            f,h,x,mapped=system.readout(probe)
-            if not shared:
+            if replay and not shared:
+                f,h,x,separate=independent(probe)
+                features=separate
+            elif not shared:
+                f,h,x,_=system.readout(probe)
                 separate=independent(probe)
                 features=separate
             else:
+                f,h,x,mapped=system.readout(probe)
                 features=mapped
             torch.cuda.synchronize()
             mid=perf_counter()
@@ -91,6 +95,23 @@ def run(path,config):
                     for t in (ref,old)),"Wrong upstream states")
     api=integration.published(rt["project"],c)
     shared,probe,separate=front.frontend(c,rt,share_raw=True,with_proposal=True)
+    replay="orbit_runtime" in c
+    checks=[]
+    if replay:
+        from .orbit_replay import compare
+        rng=np.random.default_rng(237)
+        for size in (1,64):
+            for j in range(2):
+                synthetic=rng.normal(size=(size,2,256)).astype(np.float32)
+                tic=perf_counter()
+                fast=shared(synthetic)
+                fast_s=perf_counter()-tic
+                tic=perf_counter()
+                plain=separate(synthetic)
+                normal_s=perf_counter()-tic
+                checks.append(dict(batch=size,warm=bool(j),fast_s=fast_s,normal_s=normal_s,
+                                   error=compare(fast,plain)))
+                print("ORBIT_REPLAY_PASS",checks[-1],flush=True)
     osr,proposal=root/"osr",root/"practical"
     osr.mkdir()
     proposal.mkdir()
@@ -106,7 +127,7 @@ def run(path,config):
         system=integration.assemble(c,root,n,api,shared)
         load_s=perf_counter()-start
         require(system.names==names and system.ids==ids,"Mismatched enrolled devices")
-        times=bench(system,probe,separate,api)
+        times=bench(system,probe,separate,api,replay=replay)
         rows.append(dict(classes=n,split=sid,added=len(tx),load_s=load_s,fit_s=0.,
                    b1_median_ms=times["after"]["median_ms"],b1_p95_ms=times["after"]["p95_ms"],
                    state_bytes=record["state_bytes"],incremental_state_bytes=record["incremental_state_bytes"],
@@ -160,7 +181,8 @@ def run(path,config):
           records=proposals,release=integration.PUBLISHED,registration_ref=c["classifier_ref"]))
     write(osr/"complete.json",dict(**common,module=SPACE,path=path,records=rows,recovery=c["recovery"],
           scope=c["scope"],recovery_run=c["recovery_run"],endpoint_ref=c["endpoint_ref"],
-          query_features_s=feature_s,modes=RULES,peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+          query_features_s=feature_s,modes=RULES,peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20,
+          orbit_runtime=c.get("orbit_runtime","eager"),graph_comparisons=checks))
 
 
 if __name__=="__main__":

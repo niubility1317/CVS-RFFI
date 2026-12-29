@@ -142,19 +142,19 @@ def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False,with_pr
     reader,bridge,_=_freeze(c,rt)
     net=load_recovery(rt["project"],"cuda:0")
     columns=head_columns(read(rt["source_contract"])["classes"],rt["old_classes"])
-    def encode(x,restored):
-        f,extra=parent.encode(reader,x,"cuda:0",c["batch"])
+    def encode(x,restored,encoder=parent.encode):
+        f,extra=encoder(reader,x,"cuda:0",c["batch"])
         return bridge.transform(f,restored=restored,old_columns=columns),f,extra
     def extract(iq):
         rec=restore(net,iq,c["batch"])
         return parent.extract(iq,rec,encode),paired(iq,rec)
-    def joint(iq):
+    def joint(iq,encoder=parent.encode):
         # Preserve the native C8 output before the comparison tensor casts to float32.
         from .gallery import views
         native=[]
         proposal=[]
         def capture(x,restored):
-            mapped,f,extra=encode(x,restored)
+            mapped,f,extra=encode(x,restored,encoder)
             if not restored:
                 native.append(views(f,f)[:,:8].reshape(len(x),-1))
                 if with_proposal:
@@ -173,6 +173,13 @@ def frontend(c,rt,*,include_views=False,raw_adapter=None,share_raw=False,with_pr
     print("PAGR_E_SMOKE_PASS",E_RUN,559019,flush=True)
     if with_proposal:
         require(share_raw and raw_adapter is None,"Request the joint readout for an upstream proposal")
+        if "orbit_runtime" in c:
+            from . import orbit_replay as replay
+            require(c["orbit_runtime"]==replay.ENGINE,"Unknown joint orbit runtime")
+            cached=replay.Encoder()
+            def accelerated(iq):
+                return joint(iq,cached)
+            return accelerated,probe[:1],joint
         def independent(iq):
             from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features
             f,_=orbit_features(reader,iq,"cuda:0",c["batch"],True)
