@@ -8,6 +8,7 @@ from . import scalr_memory_run as source, scalr_continuity_run as flow, scalr_tr
 from .io import read, write, require
 from .milkr.scalr_corroboration import Corroboration, Guarded
 from .milkr.scalr_background import Background
+from .milkr.scalr_spectral_domain import SpectralDomain
 from .scalr_dual import folder,inputs
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
@@ -27,13 +28,26 @@ BACKGROUND = (*GUARDED,'bg_direct','bg_initial','bg_release','bg_no_return','bg_
               'background','before0','after0','before1','after1')
 
 
+SPECTRAL = (*BACKGROUND,'sd_direct','sd_initial','sd_calibration','sd_order','sd_guard','sd_uniform',
+            'spectral_domain','sd_before0','sd_after0','sd_before1','sd_after1')
+
+
 def variant(cfg):
+    if cfg['solver']=='scalr_spectral_domain':
+        return SpectralDomain
     if cfg['solver']=='scalr_background':
         return Background
     return Guarded if cfg['solver']=='scalr_guarded' else Corroboration
 
 
 def check(cfg):
+    if variant(cfg) is SpectralDomain:
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_background_20261230.json')
+        check(prev)
+        require(cfg['paths']==['SPECTRAL'] and cfg['arms']==list(SPECTRAL) and cfg['primary']=='spectral_domain'
+                and all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','arms','primary','paths')),
+                'Mismatched spectral prefix')
+        return
     if variant(cfg) is Background:
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_guarded_20261230.json')
         check(prev)
@@ -133,7 +147,7 @@ def forward(cfg,rt,root,u):
             arr[key],arr['old_'+key] = _decisions(v,names)
             if n:
                 arr['new_'+key] = _decisions(v[:,6:],names[6:])[0]+6
-            baseline = 'mem_direct' if key in ('cor_direct','guard_direct','bg_direct') else 'memory'
+            baseline = 'mem_direct' if key in ('cor_direct','guard_direct','bg_direct','sd_direct') else 'memory'
             if key in GUARDED or key=='bg_no_return':
                 require(np.array_equal(arr['old_'+key],arr['old_'+baseline]) and
                         np.array_equal(arr[key]<6,arr[baseline]<6),'Witness changed group decision')
@@ -149,11 +163,15 @@ def forward(cfg,rt,root,u):
             for base,alternate in [('memory','guarded'),('mem_direct','guard_direct')]:
                 protected = (arr[base]>=6)&(arr[base]<cut)
                 require((arr[alternate][protected]<cut).all(),'Newest cohort overrides incumbent')
-        if model.primary=='background':
+        if isinstance(model,Background):
             reclaim = (arr['guarded']>=6)&(arr['background']<6)
             require(np.array_equal(arr['background'][~reclaim],arr['bg_no_return'][~reclaim]),
                     'Recovery ablation mismatch')
-            row['returned'] = int(reclaim.sum())
+            row['returned'] = int(((arr['guarded']>=6)&(arr[model.primary]<6)).sum())
+        if isinstance(model,SpectralDomain):
+            require(np.array_equal(arr['spectral_domain']<6,arr['sd_calibration']<6) and
+                    np.array_equal(arr['old_spectral_domain'],arr['old_sd_calibration']),
+                    'Spectral ranking changed group or original name')
         changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
         row['switches'] = len(changed)
         # A fixed replay check on the first changed row when there is one. No label is opened.
@@ -167,6 +185,9 @@ def forward(cfg,rt,root,u):
                 and np.allclose(single['direct'],arr['s_'+model.direct_key][pick],rtol=1e-7,atol=1e-7)
                 and np.allclose(single['paired_match'],arr['paired_match'][pick],rtol=1e-7,atol=1e-7),
                 'Reconstructed single-packet discrepancy')
+        if isinstance(model,SpectralDomain):
+            require(np.allclose(single['whitened_z'],arr['whitened_z'][pick],rtol=1.e-6,atol=1.e-6),
+                    'Single packet calibration mismatch')
         if u['scope']=='open':
             flow.add_verifier(cfg,root,n,ids,names,sid,arr,cfg['arms'])
         with (out/f'pred-{n}.npz').open('xb') as dest:

@@ -8,6 +8,7 @@ from experiments.pamf_phase2_practical.milkr import scalr_corroboration as c
 from experiments.pamf_phase2_practical.milkr.scalr_cohort import subset
 from experiments.pamf_phase2_practical.scalr_registration import Registration
 from experiments.pamf_phase2_practical.milkr.scalr_background import Background
+from experiments.pamf_phase2_practical.milkr.scalr_spectral_domain import SpectralDomain
 from tests.test_milkr_adaptive_residual import example,fixed
 
 
@@ -43,7 +44,7 @@ def test_no_cross_record_product(monkeypatch):
     np.testing.assert_allclose(t,j)
 
 
-@pytest.mark.parametrize('kind',[c.Corroboration,c.Guarded,Background])
+@pytest.mark.parametrize('kind',[c.Corroboration,c.Guarded,Background,SpectralDomain])
 def test_same_in_batch_and_single_and_direct_independent(tmp_path,kind):
     rng = np.random.default_rng(806)
     iq = rng.normal(size=(55,2,256))

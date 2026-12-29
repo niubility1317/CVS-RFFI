@@ -186,8 +186,9 @@ def score(cfg,rt,root,*,fresh=False):
                                 lost=int((mask&~(ok&hit)&(first&(pred['raw']==y))).sum()),
                                 extra_accept=int((mask&ok&~first).sum()),extra_reject=int((mask&~ok&first).sum())))
             if n and 'before0' in pred:
-                # Each tested old identity is absent from both nuisance estimates.
-                for tag in (['before','after','bg_before','bg_after'] if 'bg_before0' in pred else ['before','after']):
+                # Hold out each test identity as a donor in the specific nuisance estimate.
+                tags = ('before','after','bg_before','bg_after','sd_before','sd_after')
+                for tag in (k for k in tags if k+'0' in pred):
                     p = np.where(y%2==0,pred[tag+'0'],pred[tag+'1'])
                     tables['donors'].append(dict(meta,arm=tag,old=macro(y,p,range(6)),
                         batch=np.mean([macro(y,pred[tag+str(i)],range(cut,size)) for i in (0,1)])))
