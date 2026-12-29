@@ -206,3 +206,4 @@
 |R192　相位公共协方差与真实提名校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r192/report.md)|
 |R193　历史登记库与支持数量配对校准 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r193/report.md)|
 |R194　前导时间协方差的贝叶斯核验 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r194/report.md)|
+|R195　短长训练频点的相对响应与信道不确定性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r195/report.md)|

@@ -2243,3 +2243,9 @@ matched_trials_verifier.Bank，版本 osr-c8-matched-trials-v1，登记与加载
 [逆 Wishart 模型](../experiments/osr/temporal_spd_verifier.py) · [联测](../experiments/osr/aligned_temporal_spd.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r194/report.md)
 
 temporal_spd_verifier.Bank，版本 osr-c8-temporal-covariance-f0-2701-v1。经 encode 得到 4×34×34 的矩阵，按 R190 方式输入。verify(observation, name, margin, space=capsule, method="joint") 保留 R88 名字。四期附加状态 10968548 字节。对照与主版只作诊断，主版存在严重误收。
+
+## R195　按登记支持估计信道的短长训练核验
+
+[频点观测与似然](../experiments/osr/pilot_ratio_verifier.py) · [联测入口](../experiments/osr/aligned_pilot_ratio.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r195/report.md)
+
+pilot_ratio_verifier.Bank，版本 osr-pilot-response-posterior-v1。沿用 R183 单条受扰 IQ 与给定名字接口，登记每台 5 条，更新非负时延功率、测量精度与设备随机效应。verify(iq, name, margin, space=capsule, method="conditional") 固定 [204,252) 长段和 ±4 点响应。四期附加状态 331932 字节。无源域逐条记录。研究版未替换原默认。
