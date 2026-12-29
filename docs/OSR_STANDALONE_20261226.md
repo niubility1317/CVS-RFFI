@@ -2453,3 +2453,9 @@ set_logistic_verifier.Bank，版本 osr-conditional-gallery-logit-c8-v1。复用
 [实现](../experiments/osr/projected_roster_verifier.py) · [联测入口](../experiments/osr/aligned_projected_roster.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r224/report.md)
 
 projected_roster_verifier.Bank，版本 osr-projected-roster-c8-v1。沿用 R200 原始路观测。verify(observation, name, margin, space=space, method="direction") 按名字登记期积分消去中心化分数的长度，R215 同期保护仍在。四期附加状态共 6092612 字节。未替换默认。
+
+## R225　按其他名字预测非本人分数
+
+[实现](../experiments/osr/impostor_precision_verifier.py) · [联测入口](../experiments/osr/aligned_impostor_precision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r225/report.md)
+
+impostor_precision_verifier.Bank，版本 osr-impostor-precision-c8-v1。沿用 R200 单包读出。verify(observation, name, margin, space=space, method="conditional") 保留 R215 同期保护并加入按名字登记时的背景校正。四期附加状态共 6092644 字节，未替换默认。
