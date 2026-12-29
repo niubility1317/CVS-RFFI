@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher
+from . import boundary, protection, clean_geometry, field_teacher, reference_open
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -26,7 +26,7 @@ REAL=['weakpull',*VIRTUAL]
 DELTA_WEIGHT=.005
 SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
 ROW_SEEDS.update(SEEDS36)
-PAIRED_ROWS=clean_geometry.ROWS+field_teacher.ROWS
+PAIRED_ROWS=clean_geometry.ROWS+field_teacher.ROWS+reference_open.ROWS
 EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS+PAIRED_ROWS
 ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
@@ -49,8 +49,12 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS):
-        if cfg['rows']==field_teacher.ROWS:
+    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS,reference_open.ROWS):
+        if cfg['rows']==reference_open.ROWS:
+            require(cfg['reference_plans']==reference_open.PLANS and cfg['teacher']=='clean_12bin_STF'
+                    and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015]
+                    and cfg['open_output']=='open' and cfg['classification_output']=='native','Wrong reference plan')
+        elif cfg['rows']==field_teacher.ROWS:
             require(cfg['field_weights']==field_teacher.WEIGHTS and cfg['teacher']=='clean_12bin_STF'
                     and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015],
                     'Incorrect short-field parameters')
@@ -161,6 +165,10 @@ def extension(mode,bank,tau,stats,episodes):
             reader=self.id_backbone.encoder
             reader.eval()
             try:
+                if mode in reference_open.ROWS:
+                    extra,summary=episodes.step(reader,len(stats),tau)
+                    stats.append(summary)
+                    return value+extra,metrics
                 if mode in protection.ROWS or mode in PAIRED_ROWS:
                     iq,old=episodes.batch(len(stats))
                     criterion=(field_teacher.loss if mode in field_teacher.ROWS else
@@ -245,7 +253,13 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
                virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
-    if row in field_teacher.ROWS:
+    if row in reference_open.ROWS:
+        amount,teacher=reference_open.PLANS[row]
+        cfg.update(reference_amount=amount,field_teacher=teacher,field_weight=field_teacher.WEIGHTS.get(teacher,0),
+                   extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if teacher=='none' else STEPS)
+        episodes=reference_open.OpenEpisodes(row,source)
+    elif row in field_teacher.ROWS:
         cfg.update(field_weight=field_teacher.WEIGHTS[row],extension_scale=boundary.SLOPE,
                    extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
                    virtual_seed=protection.REFERENCE_SEED,virtual_episodes=STEPS)
@@ -301,9 +315,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in field_teacher.ROWS:
+    if row in field_teacher.ROWS or row in reference_open.ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,len(field_teacher.COLUMNS)).mean(1).tolist()
-        write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=True,epochs=log))
+        write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=row!='rbare',epochs=log))
     elif row in clean_geometry.ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,len(clean_geometry.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=clean_geometry.COLUMNS,real=True,
@@ -360,12 +374,16 @@ def run(row):
     torch.backends.cudnn.allow_tf32=False
     x,order,rx,day=source_rows(files,contract,'L_s')
     samples=x[order.ravel()]
-    with torch.no_grad():
+    mixing=row in reference_open.ROWS
+    if mixing:
+        z,other,original_logits=reference_open.extract(reader,samples,row,check=True)
+    else:
         z,original_logits=native_features(reader,samples)
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
+    training_tau=threshold(array(other).reshape(15,6,70,160)) if mixing else initial
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,initial,(x,order,rx,day,contract['role_ids']['L_s']),reader,z)
+    weights,state=fit(out,row,parent,bank,training_tau,(x,order,rx,day,contract['role_ids']['L_s']),reader,z)
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
     if method(row)=='repl':
@@ -394,15 +412,26 @@ def run(row):
     require(changed>0.,'Default head did not update')
     reader.load_state_dict(student,strict=True)
     reader.eval().requires_grad_(False)
-    with torch.no_grad():
+    thresholds={}
+    if mixing:
+        z,other,logits=reference_open.extract(reader,samples,row,check=True)
+        thresholds['open']=threshold(array(other).reshape(15,6,70,160))
+    else:
         z,logits=native_features(reader,samples)
-    tau=threshold(array(z).reshape(15,6,70,160))
+    thresholds['native']=threshold(array(z).reshape(15,6,70,160))
     write(out/'freeze.json',dict(row=row,seed=seed,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
         held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+EPOCHS,
-        updates=11100+STEPS,extra_steps=STEPS,head_change=changed,initial_tau=initial,thresholds=dict(native=tau),
+        updates=11100+STEPS,extra_steps=STEPS,head_change=changed,initial_tau=initial,training_tau=training_tau,thresholds=thresholds,
         training_seconds=perf_counter()-started,L_logit_change=float((logits-original_logits).abs().max()),
         target_reads=0,U_truth_read=False,seen=state['seen'],accepted=state['accepted']))
     print('FROZEN',row,round(perf_counter()-started,1),flush=True)
+    if mixing:
+        reference_open.write_pair(out,row,reader,held,'unseen')
+        for sd,iq in fresh.items():
+            reference_open.write_pair(out,row,reader,iq,f'student_{sd}')
+            reference_open.write_pair(out,row,reader,clean_iq[sd],f'clean_student_{sd}')
+        predict(row,out,reader,contract,files,project,started)
+        return
     virtual_z,_=native_features(reader,held)
     with (out/'virtual_unseen.npy').open('xb') as f:
         np.save(f,array(virtual_z).reshape(6,N,11,160))
@@ -443,9 +472,14 @@ def predict(row,out,reader,contract,files,project,started):
     for scene in SCENES:
         ids=order[:,:,:300 if scene=='clean' else 20].ravel()
         iq=v[ids] if scene=='clean' else simulate(v,ids,rx,day,contract['role_ids']['V'],scene)
-        z,logits=native_features(reader,iq)
+        features={}
+        if row in reference_open.ROWS:
+            z,other,logits=reference_open.extract(reader,iq,row,check=True)
+            features['open']=array(other)
+        else:
+            z,logits=native_features(reader,iq)
         with (out/(scene+'.npz')).open('xb') as f:
-            np.savez(f,ids=np.asarray(contract['role_ids']['V'])[ids],native=array(z),pred=array(logits.argmax(1)))
+            np.savez(f,ids=np.asarray(contract['role_ids']['V'])[ids],native=array(z),pred=array(logits.argmax(1)),**features)
         views.append([scene,len(ids)])
         print('SOURCE_PRED',row,scene,len(ids),flush=True)
     c=config(project,out,row,'predict')
@@ -517,6 +551,8 @@ def score(row):
                     tau=freeze['initial_tau'] if model=='clean_parent' else freeze['thresholds']['native']
                     group[model]=score_features(z,tau,sd)
             diagnostic['fresh'][str(sd)]=group
+    if row in reference_open.ROWS:
+        diagnostic['open']=reference_open.score_pair(out,freeze)
     write(out/'virtual_scores.json',diagnostic)
     score_source(row)
 

@@ -1299,3 +1299,48 @@ def test_layer_audit_has_no_training_or_target_role():
     for key,value in [('role','U_s'),('steps',1),('simulations',[2026122934]),('fields',['native'])]:
         with pytest.raises(ValueError):
             b.validate(dict(cfg,**{key:value}))
+
+
+def test_open_reference_preserves_class_angles_and_native_gradients():
+    from experiments.pamf_open_ground import reference_open as r
+    with torch.random.fork_rng():
+        torch.manual_seed(58)
+        w=torch.randn(6,160,requires_grad=True)
+        z=torch.randn(36,160,requires_grad=True)
+        physical=torch.randn_like(z,requires_grad=True)
+        q=r.basis(w)
+        assert not q.requires_grad
+        for amount in [.0025,.01,.04,.10]:
+            y=r.inject(z,physical,q,amount)
+            x=torch.nn.functional.normalize(z,dim=-1)
+            torch.testing.assert_close(y.norm(dim=-1),torch.ones(36))
+            torch.testing.assert_close(y@w.T,(1-amount)**.5*(x@w.T),atol=1.e-5,rtol=1.e-5)
+            torch.testing.assert_close((y*x).sum(1),torch.full((36,),(1-amount)**.5))
+            dz,dp=torch.autograd.grad(y[:,0].sum(),(z,physical))
+            assert dz.isfinite().all() and dp.isfinite().all() and dz.norm()>0 and dp.norm()>0
+
+
+def test_open_reference_only_uses_one_response_and_removes_hook():
+    from experiments.pamf_open_ground.reference_open import capture
+    class Reader:
+        response_projection=torch.nn.Linear(160,160)
+        def features(self,x):
+            return x+.04*self.response_projection(x)
+    r=Reader()
+    x=torch.randn(12,160)
+    q=torch.eye(160)[:,:6]
+    z,y=capture(r,x,.01,q)
+    torch.testing.assert_close(r.features(x),z)
+    assert y.shape==z.shape and not r.response_projection._forward_hooks
+
+
+def test_reference_plan_rejects_mixing_classifier_and_open_roles():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_43.json').read_text())
+    r.validate(cfg)
+    assert all(r.method(m)==m for m in cfg['rows'])
+    for k in ['classification_output','open_output']:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**{k:'wrong'}))
