@@ -1,0 +1,201 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "locked_incoming",
+  "candidate_conditioned": true,
+  "joint_verifier": false,
+  "P0_development": false,
+  "P0_subsets": [
+    "all",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 4,
+  "costs": {
+    "practical": {
+      "path": "practical",
+      "module": "R88/neighbor",
+      "input_path": "S0Q0",
+      "release": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-mix03-s2026092701-r88-release",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "registration_s": 0.5534821134060621,
+          "query_count": 1728,
+          "decision_s": 0.5093052852898836
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "registration_s": 2.2100623389706016,
+          "query_count": 1728,
+          "decision_s": 1.3057524235919118
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "registration_s": 3.7329991050064564,
+          "query_count": 1728,
+          "decision_s": 2.8033652994781733
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "registration_s": 6.375234505161643,
+          "query_count": 1728,
+          "decision_s": 4.860304465517402
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-a2d039ff-1792-4222-2b47-140429e10f94"
+    },
+    "osr": {
+      "module": "pamf-f0-2701-r69-stf-time-pa-correlation-v1-band-patch-anchor-v1-crop24-v2-attraction-v1",
+      "path": "osr",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.0,
+          "fit_s": 0.10036882292479277,
+          "state_bytes": 6205696,
+          "incremental_state_bytes": 6392,
+          "b1_median_ms": 193.14203411340714,
+          "b1_p95_ms": 237.7820348367095,
+          "column_weight": 0.778195327709357,
+          "pair_weight": 0.8411069663529034,
+          "scale": 0.26382215164125333,
+          "bias_rms": 0.08585767903561371,
+          "pair_rms": 0.1592889336342878,
+          "query_count": 1728,
+          "decision_s": 0.04912747908383608
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.0,
+          "fit_s": 0.21783017087727785,
+          "state_bytes": 11372832,
+          "incremental_state_bytes": 11512,
+          "b1_median_ms": 243.27084328979254,
+          "b1_p95_ms": 269.95662450790405,
+          "column_weight": 0.8594542808337787,
+          "pair_weight": 0.8125687161618003,
+          "scale": 0.23139128865555406,
+          "bias_rms": 0.08664372800759278,
+          "pair_rms": 0.1341448822464024,
+          "query_count": 1728,
+          "decision_s": 0.0647694943472743
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.0,
+          "fit_s": 0.41561261378228664,
+          "state_bytes": 16542288,
+          "incremental_state_bytes": 17752,
+          "b1_median_ms": 290.70046078413725,
+          "b1_p95_ms": 357.5802382081747,
+          "column_weight": 0.9100691324107147,
+          "pair_weight": 0.8069182255242074,
+          "scale": 0.2616112776387103,
+          "bias_rms": 0.11741052704410146,
+          "pair_rms": 0.15134249596230154,
+          "query_count": 1728,
+          "decision_s": 0.09015590604394674
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.0,
+          "fit_s": 1.2752104988321662,
+          "state_bytes": 26877384,
+          "incremental_state_bytes": 30732,
+          "b1_median_ms": 381.753608584404,
+          "b1_p95_ms": 438.2411418482661,
+          "column_weight": 0.9510245958225438,
+          "pair_weight": 0.7896461798650922,
+          "scale": 0.21347679565199978,
+          "bias_rms": 0.10990251528376276,
+          "pair_rms": 0.12056709204213575,
+          "query_count": 1728,
+          "decision_s": 0.1431930074468255
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "support_and_blind_inputs": "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "peak_cuda_mib": 48.0
+    }
+  },
+  "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+  "split_ids": [
+    "osr-crop24-r97-k5-c6",
+    "osr-crop24-r97-k5-c11",
+    "osr-crop24-r97-k5-c16",
+    "osr-crop24-r97-k5-c26"
+  ],
+  "arms": [
+    "plane_margin",
+    "column",
+    "pair_only",
+    "incoming",
+    "reverse",
+    "direction",
+    "winner",
+    "locked_plane",
+    "locked_column",
+    "locked_incoming",
+    "locked_reverse",
+    "locked_direction"
+  ],
+  "classifier_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+  "builder": {
+    "protocol_schema": "p2_min_v1",
+    "phase2_data_status": "VALIDATED_ONCE",
+    "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+    "split_ids": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26"
+    ],
+    "receiver": "1-20",
+    "k": 5,
+    "single_leo_observation": true,
+    "clean_source_runtime_access": false,
+    "query_fit_access": false,
+    "query_decision_policy": "per_sample_all_registered_classes",
+    "alignment": {
+      "version": "wisig-24-same-prefix-v2",
+      "common_delay": 24,
+      "upstream_removed": 0,
+      "window": [
+        24,
+        280
+      ],
+      "fs_hz": 25000000
+    }
+  }
+}

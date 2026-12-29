@@ -1328,3 +1328,25 @@ def verify(model, feature, candidate):
 ```
 
 更新沿用上述 register_batch，向已有 Bank 追加完整的下一轮登记库，再分别保存登记库和规则。Bank.register 返回当前支持的留包检索和残差有效维数，供登记诊断。只读取场景已补偿的双路 PAMF 坐标。每条查询独立计算，不使用真实标签、日期、信道标识或其他查询。末轮两文件共 26866516 字节，不含前向权重或分类器。全名决策锁定仅约束同一名字从注册以来的最低分，换名后会引入新的放行机会。
+
+## R131　支持设备交叉验证与有向混淆校正
+
+[实验记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r131/report.md) · [实现](../experiments/osr/aligned_attraction.py)。使用 R127 同一登记前缀和 R131 对应文件，不读取历史查询。每个名字的偏差由不同设备对它的响应估计。逐包只在该候选以外的名字上分配权重，从预先拟合的交叉响应矩阵中估计其偏差。候选名由外部 R88 给出。
+
+```python
+from pathlib import Path
+from experiments.osr import aligned_plane
+from experiments.osr.aligned_attraction import Bank
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+prior_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r131" / "osr"
+
+def load_attraction(n):
+    return Bank.load(prior_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_attraction(model, feature, r88_name):
+    return model.verify_claim(feature, r88_name, space=aligned_plane.SPACE)
+```
+
+沿用 R129 的 register_batch 追加合法支持。每轮按当前可用设备重估矩阵，历史参数只影响当时已注册的名字。末轮的两个文件共 26877384 字节，单独拒识规则 30732 字节。N607 全部四轮模型重载、首尾设备验证通过。当前只作研究对照，未通过 P0。
