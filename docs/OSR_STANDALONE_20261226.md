@@ -1865,3 +1865,24 @@ def verify_monotone(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27199522 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R156　固定通道的逐名补充判定
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r156/report.md) · [实现](../experiments/osr/aligned_influence.py)。主版 locked_clipped 对每轮的全库与去首名证据取小，再同原切向验证取大，沿名字登记历史取最小值。可用 arm 选择事前对照。部署用同阶段 R127 与本轮两个状态文件。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_influence import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r156" / "osr"
+
+def load_influence(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_influence(model, feature, raw, restored, name, arm='locked_clipped'):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE, arm=arm)
+```
+
+主版及 locked_all_views、locked_nonleading、locked_drop_tangent、locked_drop_claim 均完成四轮首尾身份单包检查。增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27195782 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
