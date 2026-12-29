@@ -43,6 +43,7 @@ SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r178"
 REPEATABILITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r179"
 ERROR_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r180"
 TRANSIENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r181"
+OSCILLATOR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r183"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3171,6 +3172,85 @@ def transient_diagnostics(frames,arms,y,day,scene,records):
     return report
 
 
+def oscillator_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.stats import rankdata
+    main="locked_clock_extra"
+    extra=("locked_clock_carrier","locked_clock_sample","locked_clock_joint",
+           "locked_clock_pooled_extra","locked_clock_gaussian_extra",
+           "review_direct_out","review_clock_extra","review_direct_snapshot_selected",
+           "transient_clock_extra","clock_extra")
+    chosen=("locked_clipped","birth_uniform",main,"locked_clock_carrier","locked_clock_joint")
+    raw=tuple("clock_"+key for key in ("carrier","sample","joint","extra","pooled_carrier","pooled_sample",
+                    "pooled_joint","pooled_extra","gaussian_extra","pooled_gaussian_extra"))
+    pairs=[("clock_joint","clock_carrier"),("clock_extra","clock_sample"),
+           ("clock_extra","clock_pooled_extra"),("clock_joint","clock_pooled_joint"),
+           ("clock_carrier","clock_pooled_carrier"),("clock_extra","clock_gaussian_extra")]
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"locked_clipped"),("locked_clock_carrier","locked_clipped"),
+            ("locked_clock_joint","locked_clock_carrier"),("review_clock_extra","review_direct_out"),
+            ("transient_clock_extra","review_direct_snapshot_selected")))
+    data=paired_evidence(frames,arms,y,day,scene,main,183,extra,chosen,raw,pairs)
+    folder=OSCILLATOR/"osr"
+    with np.load(folder/"observations.npz",allow_pickle=False) as f, np.load(folder/"choices-26.npz",allow_pickle=False) as t:
+        assert np.array_equal(f["ids"],t["ids"])
+        x,error=f["x"],f["error"]
+    rng=np.random.default_rng(183)
+    stability,identity=[],[]
+    for n,record in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(folder/f"state-{n}.npz",allow_pickle=False) as state:
+            assert tuple(state['names'])==tuple(names)
+            bank=state["values"]
+            se=state["errors"]
+        assert n==record["classes"]
+        for key in raw:
+            assert np.array_equal(table[:,:,arms.index(key)],table[:,:,arms.index("dura_"+key)])
+        for route,base in (("locked","locked_clipped"),("review","review_direct_out"),
+                           ("transient","review_direct_snapshot_selected")):
+            for pre in ("","dura_"):
+                original=table[:,:,arms.index(pre+base)]
+                for key in raw:
+                    np.testing.assert_allclose(table[:,:,arms.index(pre+route+"_"+key)],
+                            original+np.tanh(.5*table[:,:,arms.index(key)]),rtol=0.,atol=1.e-12)
+        known=y<n
+        for label,use in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,mask in (("hit",use&((p==y)|~known)),("all",use),("miss",use&(p!=y))):
+                if not (known&mask).any():
+                    continue
+                for key in ("clock_carrier","clock_sample","clock_extra"):
+                    auc=panel_auc(y[mask],n,s[mask,arms.index(key)])
+                    data["evidence_auc"].append(dict(n=n,role=role,subset=label,arm=key,control="chance",
+                          auc=float(auc.mean()),reference=.5,**bootstrap(auc-.5,rng)))
+            for j,key in enumerate(("carrier","sample")):
+                a=bank[:,:,j].mean(1)
+                centers=np.array([x[(y==i)&use,j].mean() for i in range(n)])
+                scatter=np.array([x[(y==i)&use,j].var(ddof=1) for i in range(n)])
+                selected=known&use
+                sd=np.sqrt(error[selected,j,j])
+                centered=(x[selected,j]-a[y[selected]])
+                stability.append(dict(n=n,subset=label,field=key,train_sd=float(a.std(ddof=1)),
+                    query_sd=float(centers.std(ddof=1)),query_within=float(np.sqrt(scatter.mean())),
+                    support_within=float(np.sqrt(bank[:,:,j].var(1,ddof=1).mean())),
+                    predicted_std=float(np.sqrt(se[:,:,j,j].mean())),se_median=float(np.median(sd)),
+                    se_p90=float(np.quantile(sd,.9)),bias=float((centers-a).mean()),
+                    correlation=float(np.corrcoef(a,centers)[0,1]),
+                    rank=float(np.corrcoef(rankdata(a),rankdata(centers))[0,1]),
+                    median_gap=float(np.median(abs(centered))),rmse=float(np.sqrt(np.mean(centered**2)))))
+            # How well does a score at the true name separate genuine observations from
+            # the same packet at other names? This decomposition is scorer-side only.
+            ix=np.flatnonzero(known&use)
+            for key in ("clock_carrier","clock_sample","clock_extra","clock_joint"):
+                z=table[ix,:,arms.index(key)]
+                truth=z[np.arange(len(ix)),y[ix]]
+                rivals=z[np.arange(n)!=y[ix,None]].reshape(len(ix),n-1)
+                rank=(rivals<truth[:,None])+.5*(rivals==truth[:,None])
+                identity.append(dict(n=n,subset=label,field=key,pairs=len(ix)*(n-1),
+                    matched=float(rank.mean()),first=float(np.mean(truth>rivals.max(1))),
+                    gap=float(np.median(truth-rivals.max(1)))))
+    data.update(clock_stability=stability,clock_identity=identity)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3208,6 +3288,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==OSCILLATOR:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return oscillator_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==TRANSIENT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return transient_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3678,7 +3761,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r181"]:
+    if sys.argv[1:]==["r183"]:
+        print(json.dumps(main(OSCILLATOR),allow_nan=False))
+    elif sys.argv[1:]==["r181"]:
         print(json.dumps(main(TRANSIENT),allow_nan=False))
     elif sys.argv[1:]==["r180","history"]:
         print(json.dumps(main(ERROR_SELECTION,flow=True),allow_nan=False))
