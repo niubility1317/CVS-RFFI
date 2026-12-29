@@ -73,6 +73,7 @@ OLD_SPACE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r209"
 SUPPORT_SPAN = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r210"
 CROSS_VIEW = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r211"
 DELETION_LIKELIHOOD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r212"
+ARRIVAL_ERRORS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r213"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3530,7 +3531,7 @@ def coherence_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
-def physical_evaluation(run,frames,arms,y,day,scene,records,main,seed,prefix,opponents,contrasts):
+def physical_evaluation(run,frames,arms,y,day,scene,records,main,seed,prefix,opponents,contrasts,*,distinct=False):
     """Compare fixed physical evidence under unchanged proposals, including previously rejected pairs."""
     stem=main.removeprefix("locked_")
     raw=tuple(k for k in arms if k.startswith(prefix))
@@ -3541,14 +3542,20 @@ def physical_evaluation(run,frames,arms,y,day,scene,records,main,seed,prefix,opp
         pairs.extend((pre+main,pre+"locked_"+k) for k in opponents)
         pairs.extend((pre+name+stem,pre+base) for name,base in
                      (("review_","review_direct_out"),("transient_","review_direct_snapshot_selected")))
-    data=paired_evidence(frames,arms,y,day,scene,main,seed,extra,chosen,raw,pairs)
+    shared=() if distinct else raw
+    if distinct:
+        # Previous decisions are legitimate enrollment inputs; evaluate the two calibrations separately.
+        pairs.extend(("dura_"+stem,"dura_"+k) for k in opponents)
+        pairs.extend(("dura_"+a,"dura_"+b) for a,b in contrasts)
+        raw=raw+tuple("dura_"+k for k in raw)
+    data=paired_evidence(frames,arms,y,day,scene,main,seed,extra,chosen,shared,pairs)
     rng=np.random.default_rng(seed)
     auc,changes=[],[]
     for n,rec in zip(SIZES,records,strict=True):
         table,s,names,p=frames[n]
         assert rec["classes"]==n and rec["query_count"]==len(y)
         mask=(p==y)|(y>=n)
-        for k in raw:
+        for k in shared:
             assert np.array_equal(table[:,:,arms.index(k)],table[:,:,arms.index("dura_"+k)])
         cohorts={"all":y>=0,"hit":mask}
         for pre,side in (("","current"),("dura_","historical")):
@@ -5094,6 +5101,85 @@ def deletion_likelihood_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def conditional_errors(frames,arms,y,day,methods,baseline):
+    """Keep the original packet weighting for partitions of a balanced panel."""
+    data=[]
+    for n in SIZES:
+        _,s,_,p=frames[n]
+        for pre in ("","dura_"):
+            before=s[:,arms.index(pre+baseline)]>=0
+            hit=y==p
+            known=y<n
+            for tag,keep in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+                for key in methods:
+                    a=s[:,arms.index(pre+key)]
+                    for role,positive,negative in (
+                         ("opposite",hit&~before,~known&before),("rescue",hit&~before,~known&~before),
+                         ("protect",hit&before,~known&before),("miss",known&~hit&~before,~known&before)):
+                        u,v=a[keep&positive],np.sort(a[keep&negative])
+                        if not min(len(u),len(v)):
+                            continue
+                        score=.5*(np.searchsorted(v,u)+np.searchsorted(v,u,side="right")).mean()/len(v)
+                        data.append(dict(n=n,subset=tag,arm=pre+key,role=role,known=len(u),unknown=len(v),auc=float(score),
+                                pos_penalty=int((u<0).sum()),neg_penalty=int((v<0).sum()),pos_bonus=int((u>0).sum()),
+                                neg_bonus=int((v>0).sum()),known_score=float(u.mean()),foreign_score=float(v.mean())))
+    return data
+
+
+def arrival_errors_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("exposure_"+k for k in ["guarded","pooled","accepted","rejected","average","recent","live","veto","admit","old_guard"])
+    data,x,e=physical_evaluation(ARRIVAL_ERRORS,frames,arms,y,day,scene,records,"locked_exposure_robust",213,
+                "exposure_",rivals,tuple(map(tuple,[["exposure_raw","exposure_raw_pool"],["exposure_raw_accept","exposure_raw_reject"]])),distinct=True)
+    cols=["exposure_raw","exposure_raw_pool","exposure_raw_accept","exposure_raw_reject","locked_exposure_robust","locked_exposure_guarded","locked_exposure_pooled","locked_clipped","dura_locked_exposure_robust","dura_locked_exposure_guarded","dura_locked_exposure_pooled","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2131)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2132)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_exposure_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_exposure_","dura_locked_exposure_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    raw=["exposure_"+name for name in ("raw","raw_pool","raw_accept","raw_reject")]
+    data["opposing"]=conditional_errors(frames,arms,y,day,raw,"locked_exposure_guarded")
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(ARRIVAL_ERRORS/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    history,checks=[],[]
+    for pre,path in (("",""),("dura_","dura-")):
+        previous=None
+        logs=[]
+        for n,row in zip(SIZES,records,strict=True):
+            t,s,names,p=frames[n]
+            assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+            src=row if not pre else row["historical"]
+            info=src["calibration"]["history"]
+            assert info[:len(logs)]==logs
+            logs=info
+            with np.load(ARRIVAL_ERRORS/f"osr/{path}state-{n}.npz",allow_pickle=False) as f:
+                assert str(f["space"])==src["space"] and len(f["picks"])==5*(n-6)
+                a=f["exposure"]
+                assert np.isfinite(a).all() and len(a)==5*(n-6)
+            if logs:
+                q=logs[-1]
+                incoming=a[-q["count"]:]
+                assert q["hits"]==int((a>=0).sum()) and q["admitted"]==int((incoming>=0).sum())
+                history.append(dict(n=n,old=q["old"],front=pre or "pagr",observations=len(incoming),
+                   count=q["admitted"],exposures=len(a),admitted=q["hits"],mean=float(incoming.mean()),
+                   pooled=q["groups"][0]["separation"],hard=q["groups"][1]["separation"],
+                   easy=q["groups"][2]["separation"],seconds=src["replay_s"],state=src["incremental_state_bytes"]))
+            def col(k):
+                return t[:,:,arms.index(pre+"exposure_"+k)]
+            a,b=col("raw_accept"),col("raw_reject")
+            expected=np.where(a*b>0.,np.sign(a)*np.minimum(abs(a),abs(b)),0.)
+            actual=col("raw")
+            fixed=abs(actual[:,:previous.shape[1]]-previous).max() if previous is not None else abs(actual).max()
+            pool=col("raw_pool")
+            checks.append(dict(n=n,front=pre or "pagr",size=actual.size,history=float(fixed),
+             sign=float(abs(expected-actual).max()),pooled=float(abs(pool-t[:,:,arms.index("exposure_raw_pool")]).max()),
+             earlier=float(abs(t[:,:,arms.index(pre+"locked_exposure_guarded")]-prior[n][0][:,:,keys.index(pre+"locked_protect_guarded")]).max())))
+            previous=actual
+    data.update(arrival_checks=checks,arrival_statistics=history)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5131,6 +5217,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ARRIVAL_ERRORS:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return arrival_errors_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==DELETION_LIKELIHOOD:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return deletion_likelihood_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5691,7 +5780,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r212"]:
+    if sys.argv[1:]==["r213"]:
+        print(json.dumps(main(ARRIVAL_ERRORS),allow_nan=False))
+    elif sys.argv[1:]==["r212"]:
         print(json.dumps(main(DELETION_LIKELIHOOD),allow_nan=False))
     elif sys.argv[1:]==["r211"]:
         print(json.dumps(main(CROSS_VIEW),allow_nan=False))
