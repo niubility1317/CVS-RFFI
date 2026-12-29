@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:20:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:20:34+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:21:28+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1580172 和三条子进程 1580268、1580444、1581570 均核对命令和工作目录。实际物理 GPU 3，单进程注册显存约 388 MiB。三个进程的 PGT2_SMOKE_PASS 和注册日志已增长。两处闭集末轮分别处理 26,471、26,226 条查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:21:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:21:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 432 行闭集身份与 144 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:22:55+00:00", "status": "ANALYZED", "note": "VERIFIED。R107 在两台闭集接收机都通过 P0。末轮 H 为 82.18%，累计新增 78.29%，原六类 86.68%，旧类平均损失 2.86 个百分点。与 R88 直通相比，H 提高 1.33 个百分点，净多认对 935 条。已触发 R108 的两池五机确认。", "evidence": ["report.md"], "row_id": null}
