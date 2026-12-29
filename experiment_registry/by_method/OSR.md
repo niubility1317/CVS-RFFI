@@ -185,3 +185,4 @@
 |R171 按登记支持正则化单包尺度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r171/report.md)|
 |R172 六视图对固定合成分的附加信息 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r172/report.md)|
 |R173 五条支持的组内方差比 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r173/report.md)|
+|R174 注册前提名修正选择偏差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r174/report.md)|
