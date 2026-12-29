@@ -2177,3 +2177,9 @@ decision = gate.verify(feature, fields, name, space=front.INPUT)
 [独立分支](../experiments/osr/oscillator_verifier.py) · [联测](../experiments/osr/aligned_oscillator.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r183/report.md)
 
 oscillator_verifier.Bank，版本 osr-clock-posterior-v1。使用同一记录的原始受扰路径，按期 register(iq, names, ids, space=capsule) 登记本批每台五条支持。按保存的设备名和支持顺序用 Bank.load(file, names, ids, space=capsule) 重载。单包 verify(iq, name, margin, space=capsule, method="extra") 接收独立的 2×256 观测、R88 名字和基础拒识余量。该物理分支按命名候选计算条件对数比，保持提名不变。两端共用观察与物理状态，基础判决分别按上游版本加载。研究主版 locked_clock_extra 仅作已曝光诊断，不替换默认规则。四期状态文件总计 60388 字节。
+
+## R184　已登记设备的载波竞争
+
+[独立分支](../experiments/osr/carrier_verifier.py) · [联测](../experiments/osr/aligned_carrier.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r184/report.md)
+
+carrier_verifier.Bank，版本 osr-carrier-competition-v1。登记、保存、按版本与支持顺序加载同 R183。单包 verify(iq, name, margin, space=capsule, method="bounded") 保留载波冲突，按当前库相对权重缩小载波的正向确认。主版 locked_frequency_bounded 仅作已曝光开发诊断。状态保存已登记观测的时钟估计与协方差，四期文件共 60452 字节。扩库后用当前支持重估噪声和竞争关系。原始受扰分支两端共用，基础余量与上游版本匹配。
