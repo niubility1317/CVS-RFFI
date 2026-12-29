@@ -22,6 +22,7 @@ SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r139"
 READOUT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r140"
 ALTERNATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r141"
 AGGREGATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r142"
+DIFFICULTY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r143"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -467,6 +468,12 @@ def aggregate_audit(n,y,days,frames,arms,rule,modes,out):
         out["invariants"].append(dict(n=n,arm=name,decisions=a.size,accepted=int((a>=0).sum()),
                 changed=int((a!=before).sum()),flips=int(((a>=0)!=(before>=0)).sum()),
                 max_error=float(np.max(abs(residual))),mean_error=float(np.max(abs(expected-restore("mean_other"))))))
+    keys=("mean_other","uniform","median","trim_peak","dispersion","peak","within",
+          "background","ratio_pool","paired","locked_conditional","locked_mean_other","rank_mean")
+    composition(n,y,days,arms,actual,p,keys,out)
+
+
+def composition(n,y,days,arms,actual,p,keys,out):
     for label,ix in (("all",np.stack(days)),("first",np.stack(days[:1])),("second",np.stack(days[1:]))):
         k=ix[:,:n]
         u=ix[:,n:].ravel()
@@ -474,8 +481,7 @@ def aggregate_audit(n,y,days,frames,arms,rule,modes,out):
         count=miss.sum(-1)
         if not count.sum():
             continue
-        for key in ("mean_other","uniform","median","trim_peak","dispersion","peak","within",
-                    "background","ratio_pool","paired","locked_conditional","locked_mean_other","rank_mean"):
+        for key in keys:
             s=actual[:,arms.index(key)]
             neg=np.sort(s[u])
             # Conditional AUC is a mean of per-query percentiles against the same unknowns.
@@ -534,27 +540,7 @@ def alternative_audit(n,y,days,frames,arms,pairs,out):
             out["alternatives"].append(dict(n=n,days=key,arm=arm,misses=len(rows),
                  top=float(correct.mean()),rank=float(1+(scores>truth[:,None]).sum(1).mean()),
                  opened=int(opened.sum()),opened_correct=float(correct[opened].sum())))
-        # Each TX keeps its number of misses, including zero, during paired resampling.
-        counts=missed.sum(1)
-        a=rng.multinomial(n,np.full(n,1./n),5000)
-        b=rng.multinomial(36-n,np.full(36-n,1./(36-n)),5000)/(36-n)
-        mass=a@counts
-        def matrix(name):
-            s=actual[:,arms.index(name)]
-            diff=s[rows,None,None]-s[ix[n:]][None,:,:]
-            ranks=((diff>0)+.5*(diff==0)).mean(2)
-            accum=np.zeros((n,36-n))
-            np.add.at(accum,y[rows],ranks)
-            return accum
-        matrices={k:matrix(k) for pair in pairs for k in pair}
-        for left,right in pairs:
-            v,w=matrices[left],matrices[right]
-            delta=((a@(v-w))*b).sum(1)
-            lo,hi=np.quantile(delta[mass>0]/mass[mass>0],[.025,.975])
-            to_auc=lambda g:float(g.sum(0).mean()/len(rows))
-            out["miss_pairs"].append(dict(n=n,days=key,arm=left,control=right,misses=len(rows),
-                   auc=to_auc(v),reference=to_auc(w),delta=to_auc(v-w),lo=float(lo),hi=float(hi),
-                   draws=int((mass>0).sum())))
+        condition_pairs(n,y,enrolled,missed,ix,actual,arms,pairs,out["miss_pairs"],rng,key)
     # Attribute changes in tie-aware ordering to pairs with and without new admissions.
     def pairwise(s):
         d=s[y<n,None]-s[y>=n][None,:]
@@ -572,6 +558,74 @@ def alternative_audit(n,y,days,frames,arms,pairs,out):
                     out["rank_shift"].append(dict(n=n,arm=key,kind=kind,added_known=left,
                        added_unknown=right,comparisons=int(changes.size),net=float(changes.sum()),
                        contribution=float(changes.sum()/diff.size)))
+
+
+def condition_pairs(n,y,enrolled,missed,ix,actual,arms,pairs,result,rng,key):
+    rows=enrolled[missed]
+    # Each TX keeps its number of misses, including zero, during paired resampling.
+    counts=missed.sum(1)
+    a=rng.multinomial(n,np.full(n,1./n),5000)
+    b=rng.multinomial(36-n,np.full(36-n,1./(36-n)),5000)/(36-n)
+    mass=a@counts
+    def matrix(name):
+        s=actual[:,arms.index(name)]
+        diff=s[rows,None,None]-s[ix[n:]][None,:,:]
+        ranks=((diff>0)+.5*(diff==0)).mean(2)
+        accum=np.zeros((n,36-n))
+        np.add.at(accum,y[rows],ranks)
+        return accum
+    matrices={k:matrix(k) for pair in pairs for k in pair}
+    for left,right in pairs:
+        v,w=matrices[left],matrices[right]
+        delta=((a@(v-w))*b).sum(1)
+        lo,hi=np.quantile(delta[mass>0]/mass[mass>0],[.025,.975])
+        to_auc=lambda g:float(g.sum(0).mean()/len(rows))
+        result.append(dict(n=n,days=key,arm=left,control=right,misses=len(rows),
+               auc=to_auc(v),reference=to_auc(w),delta=to_auc(v-w),lo=float(lo),hi=float(hi),
+               draws=int((mass>0).sum())))
+
+
+def difficulty_audit(n,y,days,frames,arms,rule,record,pairs,out):
+    """Separate composition, device-day quality and held nominee performance."""
+    table,actual,_,p=frames[n]
+    keys=("mean_other","quality","raw_quality","restored_quality","residual","raw_residual",
+          "restored_residual","reverse_residual","conditional","adjusted","locked_conditional",
+          "locked_mean_other","locked_correct_both","locked_residual","locked_restored_residual")
+    composition(n,y,days,arms,actual,p,keys,out)
+    aux=record["aux_modes"]
+    intercept,sd=rule[-2*(len(aux)+3):].reshape(2,-1)
+    def raw(key):
+        j=3+aux.index(key)
+        return table[:,:,arms.index(key)]*sd[j]+intercept[j]
+    b=table[:,:,arms.index("mean_other")]*rule[24]+rule[13]
+    assert abs(record["aux_shift"][3]-record["mean_shift"][1])<1.e-9
+    for head in ("","raw_","restored_"):
+        q=raw(head+"quality")
+        assert np.ptp(q,axis=1).max()<1.e-10 and np.allclose(b-q,raw(head+"residual"),atol=1.e-9)
+        i=np.arange(len(y))
+        score=b[i,p]
+        estimate=q[:,0]
+        for label,ix in (("all",np.stack(days)),("first",np.stack(days[:1])),("second",np.stack(days[1:]))):
+            for group,sel in (("known",ix[:,:n]),("unknown",ix[:,n:])):
+                def center(x):
+                    z=x[sel]
+                    return (z-z.mean(2,keepdims=True)).ravel()
+                a,t=center(score),center(estimate)
+                v,e=a@a,t@t
+                out["difficulty"].append(dict(n=n,arm=head+"quality",days=label,group=group,
+                    correlation=float((a@t)/np.sqrt(v*e)) if v*e>0 else None,
+                    group_var=float(a.var()),estimate_var=float(t.var()),residual_var=float((a-t).var()),
+                    reduction=float(1-(a-t).var()/a.var()) if v>0 else None))
+    rng=np.random.default_rng(143+n)
+    for key,ix in (("all",np.concatenate(days,axis=1)),("first",days[0]),("second",days[1])):
+        enrolled=ix[:n]
+        miss=p[enrolled]!=y[enrolled]
+        for topic,sel in (("miss_pairs",miss),("hit_pairs",~miss)):
+            if sel.any():
+                condition_pairs(n,y,enrolled,sel,ix,actual,arms,pairs,out[topic],rng,key)
+    for row in out["hit_pairs"]:
+        if row["n"]==n:
+            row["hits"]=row.pop("misses")
 
 
 def main(run=RUN):
@@ -691,6 +745,16 @@ def main(run=RUN):
                ("locked_mean_other","locked_trim_peak"),("locked_mean_other","current_mean"),
                ("rank_mean","locked_conditional"),("rank_uniform","locked_conditional"),
                ("locked_mean_other","rank_mean"))
+    if run==DIFFICULTY:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],difficulty=[])
+        pairs=(("mean_other","quality"),("mean_other","residual"),("mean_other","reverse_residual"),
+               ("raw_quality","restored_quality"),("residual","raw_residual"),
+               ("residual","restored_residual"),("residual","between_residual"),("adjusted","conditional"),
+               ("locked_adjusted","locked_conditional"),("locked_correct_both","locked_mean_other"),
+               ("locked_correct_both","locked_conditional"),("locked_correct_both","locked_residual"),
+               ("locked_correct_both","locked_adjusted_mean"),("locked_residual","locked_mean_other"),
+               ("locked_restored_residual","locked_mean_other"),("locked_quality","locked_mean_other"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -771,7 +835,14 @@ def main(run=RUN):
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,
                                         baseline=original_contrast(n,ids,names,nominated)))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE):
+        if run==DIFFICULTY:
+            with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
+                assert f["names"].tolist()==names
+                record=status["costs"]["osr"]["records"][SIZES.index(n)]
+                difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -781,5 +852,5 @@ if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
-           ("r142",):AGGREGATE}
+           ("r142",):AGGREGATE,("r143",):DIFFICULTY}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
