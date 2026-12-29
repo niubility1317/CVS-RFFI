@@ -10,7 +10,20 @@ STAGES=(6,11,16,26)
 ROWS={200:["locked_clipped","locked_relation_member"],201:["locked_episode_matched"],
       202:["locked_assoc_matched"],203:["locked_within_alignment"],
       204:["locked_protect_current","locked_protect_guarded","locked_protect_guarded_positive"],
-      205:["locked_birthx_conditional"],206:["locked_newlr_schur"],207:["locked_qgate_birth","locked_qgate_ten"]}
+      205:["locked_birthx_conditional"],206:["locked_newlr_schur"],207:["locked_qgate_birth","locked_qgate_ten"],
+      208:["locked_firsthead_consensus"],
+      209:["locked_oldspace_ratio"],
+      210:["locked_sspan_corrected"],
+      211:["locked_crossview_transfer","locked_crossview_confidence"],
+      212:["locked_delete_mixture"],
+      213:["locked_exposure_robust"],
+      214:["locked_matchedsel_conditioned","locked_matchedsel_protected"],
+      215:["locked_history_paired","locked_history_now"],
+      216:["locked_entry_conditional"],
+      217:["locked_revision_stable"],
+      218:["locked_sphere_mixture"],
+      219:["locked_tangent_tangent","locked_tangent_whitened"],
+      221:["locked_withinpair_residual","locked_withinpair_protected","locked_withinpair_veto","locked_withinpair_unadjusted","locked_withinpair_marginal"]}
 
 
 def load(rows=ROWS):
@@ -129,7 +142,13 @@ def main():
                 ix=use&(birth==j)
                 cohorts.append(registration(yes[ix],p[ix],y[ix],j))
                 roc.append(auc(score[use,j],y[use]<n))
-            rows.append(dict(version=ver,arm=arm,subset=tag,fixed=trail,cohorts=cohorts,auc=roc))
+            nominated="dura_" if arm.startswith("dura_") else ""
+            base=np.stack(methods[215,nominated+"locked_history_paired"],axis=1)>=0
+            subset=use&(y>=6)&(y<26)
+            change=decomposition(base[subset],yes[subset],p[subset]==y[subset,None],
+                                 y[subset,None]<np.asarray(STAGES))
+            assert change["current"]==sum(q["clean_stable"] for q in cohorts[1:])
+            rows.append(dict(version=ver,arm=arm,subset=tag,fixed=trail,cohorts=cohorts,auc=roc,change=change))
     return rows
 
 
