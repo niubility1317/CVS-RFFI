@@ -2129,3 +2129,11 @@ disjoint_verifier.Bank 版本 osr-disjoint-votes-v1，研究主版 review_direct
 scatter_verifier.Bank 版本 osr-paired-scatter-v1。研究主版 review_direct_pattern。在上一期冻结 R88 上获取本批支持的旧名索引，初始六台 proposals=None。按期调用 bind_support(ref) 和 register(K, names, ids, space=..., proposals=...)，对登记内留出的设备和支持计算两条平均协方差及线性条件增量。单条验证只使用本包、登记状态及冻结提名，按设备的五条支持计算散布矩阵，禁止跨查询估计。
 
 单包入口为 aligned_scatter.load(file, ref) 和 aligned_scatter.verify(bank, ref, feature, fields, name, space=...)。PAGR 的 state-{n}.npz 配 R160，DURA 的 dura-state-{n}.npz 配 R159/R127，按相同期次和版本加载。切换版本要按合法支持重建。PAGR 末轮附加文件 39872 字节，两侧四期八个附加文件合计 199976 字节。64 次合成单包核验通过。默认仍为 locked_clipped。
+
+## R179　去除提名后的组间与组内差异
+
+[核心](../experiments/osr/repeatability_verifier.py) · [登记前旧名](../experiments/osr/r88_enrollment.py) · [联测入口](../experiments/osr/aligned_repeatability.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r179/report.md)
+
+repeatability_verifier.Bank 版本 osr-rival-repeatability-v1，研究主版 review_direct_member。旧库先为本批支持提名，初始 proposals=None，按期 bind_support(ref) 和 register(K, names, ids, space=..., proposals=...)。拟合时仅用本期合法支持构造错名和留机模拟。单包验证对每个候选排除该设备全部支持，重新计算剩余设备的中心、组间及组内方差。原 R88 提名保持不变。
+
+调用 aligned_repeatability.load(file, ref) 和 aligned_repeatability.verify(bank, ref, feature, fields, name, space=...)。当前侧 state-{n}.npz 与 R160 同期文件配对，历史侧 dura-state-{n}.npz 配 R159/R127。切换版本需以登记支持重建，禁止拼接历史状态。PAGR 末轮附加文件 23572 字节，两侧四期附加文件合计 118536 字节。64 个单包核验通过。研究候选只作诊断，默认保持 locked_clipped。
