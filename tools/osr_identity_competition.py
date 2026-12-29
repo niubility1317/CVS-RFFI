@@ -72,6 +72,7 @@ INITIAL_HEAD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r208"
 OLD_SPACE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r209"
 SUPPORT_SPAN = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r210"
 CROSS_VIEW = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r211"
+DELETION_LIKELIHOOD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r212"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5038,6 +5039,61 @@ def cross_view_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def deletion_likelihood_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("delete_"+k for k in ["guarded","absolute","relative","named","peak","mean","latest","survival","veto","admit"])
+    data,x,e=physical_evaluation(DELETION_LIKELIHOOD,frames,arms,y,day,scene,records,"locked_delete_mixture",212,
+                "delete_",rivals,tuple(map(tuple,[["delete_raw","delete_raw_abs"],["delete_raw","delete_raw_rel"],["delete_raw","delete_raw_named"]])))
+    cols=["delete_raw","delete_raw_abs","delete_raw_rel","delete_raw_named","locked_delete_mixture","locked_delete_guarded","locked_delete_absolute","locked_clipped","dura_locked_delete_mixture","dura_locked_delete_guarded","dura_locked_delete_absolute","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2121)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2122)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_delete_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_delete_","dura_locked_delete_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    from scipy.special import logsumexp
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(DELETION_LIKELIHOOD/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,logs,training,groups=[],[],[],[]
+    old=0
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        info=rec["calibration"]["omissions"]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3]) and info[:-1]==logs
+        logs=info
+        q=info[-1]
+        assert q["positive"]==5*n*(n-1) and q["negative"]==5*n
+        d=np.array(q["covariance"])
+        training.append(dict(n=n,known_A=q["known"][0],known_C=q["known"][1],
+                       unknown_A=q["unknown"][0],unknown_C=q["unknown"][1],wa=q["weights"][0][0],
+                       wc=q["weights"][1][0],correlation=d[0,1]/np.sqrt(d[0,0]*d[1,1]),
+                       joint=q["separation"][0],absolute=q["separation"][1],relative=q["separation"][2]))
+        def field(k):
+            return t[:,:,arms.index("delete_"+k)]
+        r=field("raw")
+        latest=field("plain")[:,0]
+        frozen=abs(r[:,:old]-previous).max() if old else 0.
+        # Assemble previously registered names with this stage's score applied to each hypothesis.
+        err=abs(r[:,old:]-latest[:,None]).max()
+        assert abs(field("mixture")-field("guarded")-r).max()<1.e-9
+        controls=[]
+        for pre in ("","dura_"):
+            controls.append(float(abs(t[:,:,arms.index(pre+"locked_delete_guarded")]-
+                                      prior[n][0][:,:,keys.index(pre+"locked_protect_guarded")]).max()))
+        checks.append(dict(n=n,count=r.size,previous=float(frozen),birth=float(err),control=max(controls),
+                       initial=float(abs(logsumexp(field("raw_named"),axis=1)-np.log(n)-latest).max()) if not old else None))
+        for role,use in (("hit",y==p),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+            groups.append(dict(n=n,role=role,count=int(use.sum()),current=float(latest[use].mean()),
+                       frozen=float(s[use,arms.index("delete_raw")].mean()),abs_score=float(s[use,arms.index("delete_raw_abs")].mean()),
+                       rel_score=float(s[use,arms.index("delete_raw_rel")].mean()),
+                       added=float((s[use,arms.index("delete_raw")]>0.).mean())))
+        previous=r
+        old=n
+    data.update(omission_training=training,omission_checks=checks,omission_roles=groups)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5075,6 +5131,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==DELETION_LIKELIHOOD:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return deletion_likelihood_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==CROSS_VIEW:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return cross_view_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5632,7 +5691,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r211"]:
+    if sys.argv[1:]==["r212"]:
+        print(json.dumps(main(DELETION_LIKELIHOOD),allow_nan=False))
+    elif sys.argv[1:]==["r211"]:
         print(json.dumps(main(CROSS_VIEW),allow_nan=False))
     elif sys.argv[1:]==["r210"]:
         print(json.dumps(main(SUPPORT_SPAN),allow_nan=False))
