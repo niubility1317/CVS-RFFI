@@ -46,6 +46,7 @@ TRANSIENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r181"
 OSCILLATOR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r183"
 CARRIER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r184"
 TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r185"
+COHERENCE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r186"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3423,6 +3424,86 @@ def tilt_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def device_alignment(x,q,weights):
+    """Channel-wise standard units from enrolled within-device variation; center under each draw."""
+    s=np.maximum(x.var(1,ddof=1).mean(0),1.e-10)**.5
+    a,b=x.mean(1)/s,q/s
+    a=a-a.mean(0)
+    b=b-b.mean(0)
+    ma,mb=weights@a,weights@b
+    dot=weights@(a*b).sum(1)-(ma*mb).sum(1)
+    va=weights@(a*a).sum(1)-(ma*ma).sum(1)
+    vb=weights@(b*b).sum(1)-(mb*mb).sum(1)
+    value=dot/np.sqrt(np.maximum(va*vb,1.e-25))
+    lo,hi=np.quantile(value[1:],[.025,.975])
+    return dict(correlation=float(value[0]),lo=float(lo),hi=float(hi),dims=x.shape[2])
+
+
+def coherence_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.stats import t
+    main="locked_coherence_phase"
+    raw=tuple(k for k in arms if k.startswith("coherence_"))
+    extras=tuple("locked_"+k for k in raw if "locked_"+k!=main)
+    chosen=("locked_clipped","birth_uniform",main,"locked_coherence_signed_phase","locked_coherence_quality")
+    pairs=[("coherence_phase","coherence_"+k) for k in ("amplitude","quality","signed_phase","raw_phase","contrast")]
+    for pre in ("","dura_"):
+        pairs.extend((pre+main,pre+"locked_coherence_"+k) for k in ("raw_phase","amplitude","quality","signed_phase"))
+        pairs.extend((pre+a,pre+b) for a,b in (("review_coherence_phase","review_direct_out"),
+                     ("transient_coherence_phase","review_direct_snapshot_selected")))
+    data=paired_evidence(frames,arms,y,day,scene,main,186,extras,chosen,raw,pairs)
+    folder=COHERENCE/"osr"
+    with np.load(folder/"observations.npz",allow_pickle=False) as f, np.load(folder/"choices-26.npz",allow_pickle=False) as ref:
+        assert np.array_equal(f["ids"],ref["ids"])
+        x,e=f["x"],f["error"]
+    np.testing.assert_allclose(x[:,4:6],x[:,:2]-x[:,2:4],atol=1.e-10)
+    rng=np.random.default_rng(186)
+    centers,auc,changes=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(folder/f"state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z,r=f["values"],f["errors"]
+        info=rec["calibration"]
+        assert rec["classes"]==n
+        for k in raw:
+            assert np.array_equal(table[:,:,arms.index(k)],table[:,:,arms.index("dura_"+k)])
+        coef=np.array(info["coefficients"])
+        samples=z-r@coef
+        probes=x-e@coef
+        # Independently recompute the primary using the standardized Student distributions.
+        mu=samples[:,:,:2].mean(1)
+        w=samples[:,:,:2].var(1,ddof=1).mean(0).clip(1.e-10)
+        between=(mu.var(0,ddof=1)-w/5.).clip(0.)
+        g=between/(between+w/5.)
+        q=probes[:,None,:2]
+        post=t.logpdf(q,4,loc=g*mu+(1.-g)*mu.mean(0),scale=(.5*w*(1.+g/5.))**.5)
+        null=t.logpdf(q,4,loc=mu.mean(0),scale=(.5*(w+between))**.5)
+        np.testing.assert_allclose((post-null).mean(2),table[:,:,arms.index("coherence_phase")],atol=1.e-9)
+        for tag,use in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            weights=np.vstack((np.ones(n),rng.multinomial(n,np.ones(n)/n,5000)))/n
+            for label,reg,obs in (("raw",z,x),("adjusted",samples,probes),("quality",r,e)):
+                panel=np.array([obs[(y==j)&use].mean(0) for j in range(n)])
+                cuts=(("quality",0,2),) if label=="quality" else (("phase",0,2),("amplitude",2,4),
+                       ("contrast",4,6),("signed_phase",6,12),("signed_amplitude",12,18))
+                for key,i,j in cuts:
+                    frac=info[label+"_fraction"][i:j]
+                    centers.append(dict(n=n,subset=tag,mode=label,group=key,fraction=float(np.mean(frac)),
+                        **device_alignment(reg[:,:,i:j],panel[:,i:j],weights)))
+            for role,keep in (("all",y>=0),("hit",(p==y)|(y>=n))):
+                mask=use&keep
+                for k in raw:
+                    a=panel_auc(y[mask],n,s[mask,arms.index(k)])
+                    auc.append(dict(n=n,subset=tag,role=role,arm=k,auc=float(a.mean()),**bootstrap(a-.5,rng)))
+        for pre in ("","dura_"):
+            after=s[:,arms.index(pre+main)]>=0
+            before=s[:,arms.index(pre+"locked_clipped")]>=0
+            for role,mask in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                changes.append(dict(n=n,role=role,arm=pre+main,gained=int((mask&after&~before).sum()),
+                                lost=int((mask&~after&before).sum()),unchanged=int((mask&(after==before)).sum())))
+    data.update(coherence_center=centers,coherence_auc=auc,coherence_events=changes)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3460,6 +3541,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==COHERENCE:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return coherence_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==TILT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return tilt_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3939,7 +4023,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r185"]:
+    if sys.argv[1:]==["r186"]:
+        print(json.dumps(main(COHERENCE),allow_nan=False))
+    elif sys.argv[1:]==["r185"]:
         print(json.dumps(main(TILT),allow_nan=False))
     elif sys.argv[1:]==["r184"]:
         print(json.dumps(main(CARRIER),allow_nan=False))
