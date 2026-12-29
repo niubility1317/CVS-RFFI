@@ -1396,6 +1396,37 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
     return out
 
 
+def admission_strata(frames,arms,y):
+    """Exact all-record AUROC contributions. Equal records per physical device."""
+    out=[]
+    for n in SIZES[1:]:
+        old=SIZES[SIZES.index(n)-1]
+        _,scores,_,p=frames[n]
+        known=y<n
+        denom=known.sum()*(~known).sum()
+        def cohorts(v):
+            return np.where(v<6,"initial",np.where(v<old,"history","batch"))
+        for side,prefix in (("current",""),("historical","dura_")):
+            new,base=(scores[:,arms.index(prefix+k)] for k in ("birth_uniform","locked_clipped"))
+            def counts(key):
+                delta=key[known,None]-key[None,~known]
+                return (delta>0)+.5*(delta==0)
+            a,b=counts(new),counts(base)
+            labels=np.stack((cohorts(y[known]),cohorts(p[known]),
+                             np.where(p[known]==y[known],"hit","miss")),axis=1)
+            neg=cohorts(p[~known])
+            for v in np.unique(labels,axis=0):
+                pos=(labels==v).all(1)
+                for rival in np.unique(neg):
+                    idx=np.ix_(pos,neg==rival)
+                    old_stat,now=b[idx],a[idx]
+                    out.append(dict(n=n,frontend=side,actual=v[0],proposal=v[1],hit=v[2],unknown_proposal=rival,
+                             positives=int(pos.sum()),negatives=int((neg==rival).sum()),mass=now.size/denom,
+                             original=float(old_stat.mean()),current=float(now.mean()),
+                             delta=float((now-old_stat).sum()/denom)))
+    return {"strata":out}
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1431,6 +1462,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),161)
     if run==ASSIGNMENT:
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
+    if run==NOMINATION and flow:
+        return admission_strata(frames,arms,y)
     if run==NOMINATION:
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),163)
     if run==PAGR:
@@ -1826,7 +1859,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r163"]:
+    if sys.argv[1:]==["r163","strata"]:
+        print(json.dumps(main(NOMINATION,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r163"]:
         print(json.dumps(main(NOMINATION),allow_nan=False))
     elif sys.argv[1:]==["r162"]:
         print(json.dumps(main(ASSIGNMENT),allow_nan=False))
