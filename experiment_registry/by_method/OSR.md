@@ -198,3 +198,4 @@
 |R184 载波拥挤与冲突证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r184/report.md)|
 |R185　旧库提名中的载波选择偏差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r185/report.md)|
 |R186　去除载波漂移后的公共相位波动 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r186/report.md)|
+|R187　两段标准激励下的包络记忆验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r187/report.md)|

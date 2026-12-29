@@ -2195,3 +2195,9 @@ tilt_verifier.Bank，版本 osr-carrier-nomination-v1。初始六台 register(iq
 [特征与验证器](../experiments/osr/coherence_verifier.py) · [联测](../experiments/osr/aligned_coherence.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r186/report.md)
 
 coherence_verifier.Bank 版本 osr-stf-common-residual-v1。按 R183 的接口登记或重载，每台保留五组 18 维残差摘要与 2 维相对噪声。扩库更新设备内质量回归与预测分布。单条 verify(iq, name, margin, space=capsule, method="phase") 只判给定提名。附加四期状态共 93492 字节。实验主版 locked_coherence_phase 未通过单包区分度判据，保留为研究对照。
+
+## R187　标准激励下的包络响应
+
+[独立分支](../experiments/osr/envelope_memory_verifier.py) · [联测](../experiments/osr/aligned_envelope_memory.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r187/report.md)
+
+envelope_memory_verifier.Bank，版本 osr-short-long-memory-v1。按 R183 接口扩库、保存并按原支持顺序加载。每条登记记录保留 11 个复系数及测量方差，四期文件共 124140 字节。verify(iq, name, margin, space=capsule, method="lag") 只验证给定的 R88 候选。主版 locked_gmp_lag 为研发消融，未晋级。

@@ -1,0 +1,6 @@
+{"at": "2026-12-29T17:23:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T17:26:01+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1375401/1375411，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:26:01+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。8928 行独立评分。末轮 PAGR / DURA AUROC 71.04% / 71.52%。滞后方向未超过提前方向，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:26:01+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8928 行独立评分。末轮 PAGR / DURA AUROC 71.04% / 71.52%。滞后方向未超过提前方向，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T17:26:01+00:00", "status": "ANALYZED", "note": "VERIFIED。8928 行独立评分。末轮 PAGR / DURA AUROC 71.04% / 71.52%。滞后方向未超过提前方向，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T17:26:01+00:00", "status": "ANALYZED", "note": "VERIFIED。8928 行独立评分。末轮 PAGR / DURA AUROC 71.04% / 71.52%。滞后方向未超过提前方向，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
