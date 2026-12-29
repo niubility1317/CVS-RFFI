@@ -39,6 +39,7 @@ ENROLLMENT_SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r174"
 CONDITIONAL_CHOICE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r175"
 EXCLUDED_CLAIM = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r176"
 DISJOINT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r177"
+SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r178"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2856,6 +2857,76 @@ def disjoint_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def paired_evidence(frames,arms,y,day,scene,main,seed,extras,chosen,raw_checks,comparisons):
+    """Post-score contrasts. The two frontends use the same unmodified nominations."""
+    data=renewal_diagnostics(frames,arms,y,day,scene,main=main,seed=seed,extra=extras)
+    data.update(frontend_stability(frames,arms,y,day,scene,chosen,raw_checks))
+    auc_rows=[]
+    rng=np.random.default_rng(seed)
+    for n in SIZES:
+        _,s,_,p=frames[n]
+        hit,foreign=p==y,y>=n
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,group in (("hit",foreign|hit),("miss",~hit),("all",y>=0)):
+                mask=region&group
+                if not (mask&~foreign).any():
+                    continue
+                tables={}
+                for a,b in comparisons:
+                    for k in (a,b):
+                        if k not in tables:
+                            tables[k]=panel_auc(y[mask],n,s[mask,arms.index(k)])
+                    left,right=tables[a],tables[b]
+                    auc_rows.append(dict(n=n,role=role,subset=tag,arm=a,control=b,auc=float(left.mean()),
+                                         reference=float(right.mean()),**bootstrap(left-right,rng)))
+    data.update(evidence_auc=auc_rows)
+    return data
+
+
+def scatter_diagnostics(frames,arms,y,day,scene,records):
+    main="review_direct_pattern"
+    extras=("review_direct_out","review_direct_arrival","review_direct_delta","review_direct_diagonal",
+            "review_direct_full","review_direct_optimized","review_direct_permuted","review_direct_level_mix",
+            "review_direct_full_mix","review_difference_pattern","review_difference_out",
+            "live_direct_pattern","floor_direct_pattern")
+    chosen=("locked_clipped","birth_uniform","review_direct_out",main,"review_direct_arrival",
+            "review_direct_full_mix","review_difference_pattern")
+    raw=("shot_full","shot_diagonal","shot_delta","shot_permuted","shot_block","shot_mapped","shot_native",
+         "shot_pattern","shot_out","shot_optimized","scatter_level","scatter_cross","scatter_between")
+    pairs=[("shot_full","shot_"+k) for k in ("diagonal","permuted","block","mapped","native")]
+    pairs+=[("shot_optimized","shot_diagonal"),("shot_pattern","shot_out"),("shot_delta","shot_out")]
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"review_direct_out"),(main,"locked_clipped"),
+                    ("review_direct_arrival","review_direct_out"),("review_difference_pattern","review_difference_out"),
+                    ("review_direct_full_mix","review_direct_level_mix")))
+    report=paired_evidence(frames,arms,y,day,scene,main,178,extras,chosen,raw,pairs)
+    groups=[]
+    old=0
+    for n,rec in zip(SIZES,records,strict=True):
+        assert rec["classes"]==n and rec["scatter"]==rec["historical"]["scatter"]
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        for k in raw:
+            assert np.array_equal(full[:,:,arms.index(k)],full[:,:,arms.index("dura_"+k)])
+        for a,b in (("shot_pattern","shot_out"),("shot_optimized","shot_diagonal")):
+            np.testing.assert_allclose(col(a)-col(b),col("shot_delta"),atol=1.e-9)
+        np.testing.assert_allclose(col("shot_arrival")-col("shot_out"),
+                                   ((p>=old)&(old>0))*col("shot_delta"),atol=1.e-9)
+        hit,foreign=p==y,y>=n
+        for role,mask in (("hit",hit),("wrong",~hit&~foreign),("foreign",foreign),
+                          ("new_hit",hit&(p>=old)&(old>0)),("new_fixed",(y>=26)&(p>=old)&(old>0))):
+            if not mask.any():
+                continue
+            for k in raw:
+                x=col(k)[mask]
+                groups.append(dict(n=n,role=role,arm=k,count=len(x),mean=float(x.mean()),sd=float(x.std()),
+                                   median=float(np.median(x)),positive=int((x>=0).sum())))
+        old=n
+    report.update(evidence_groups=groups)
+    return report
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2893,6 +2964,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SCATTER:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return scatter_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==DISJOINT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return disjoint_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3349,7 +3423,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r177"]:
+    if sys.argv[1:]==["r178"]:
+        print(json.dumps(main(SCATTER),allow_nan=False))
+    elif sys.argv[1:]==["r177"]:
         print(json.dumps(main(DISJOINT),allow_nan=False))
     elif sys.argv[1:]==["r176"]:
         print(json.dumps(main(EXCLUDED_CLAIM),allow_nan=False))
