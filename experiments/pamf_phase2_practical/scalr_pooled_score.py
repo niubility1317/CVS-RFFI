@@ -36,6 +36,10 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
+    single=cfg.get('solver')=='view_contrast'
+    budgets=(1,) if single else (1,5,10,20)
+    target='view_metric' if single else 'pooled'
+    direct='view_direct' if single else 'pooled_direct'
     out=root/'results'
     out.mkdir()
     tables={k:[] for k in ('units','devices','retained','pairs','slices','costs','coherence')}
@@ -43,11 +47,11 @@ def score(cfg,rt,root):
     for u in cfg['units']:
         groups[u['pool'],u['episode'],u['rx']][u['k']]=u
     for (pool,episode,rx),bank in groups.items():
-        require(set(bank)=={1,5,10,20},'Missing budget')
+        require(set(bank)==set(budgets),'Missing budget')
         with np.load(Path(rt['data_root'])/'score_only'/pool/episode/(rx+'.npz'),allow_pickle=False) as z:
             labels,days,scenes=[z[k] for k in ('labels','days','scene_indices')]
         common={}
-        for n in SESSIONS:
+        for n in (() if single else SESSIONS):
             for k,u in bank.items():
                 with np.load(leaf(root,u)/f'pred-{n}.npz',allow_pickle=False) as z:
                     ids=z['ids']
@@ -64,9 +68,9 @@ def score(cfg,rt,root):
                 tables['costs'].append(dict(meta,**row,peak_mib=done['peak_mib'],query_s=done['query_s']))
                 with np.load(folder/f'pred-{n}.npz',allow_pickle=False) as z:
                     ids,names,rho=z['ids'],z['names'],z['coherence']
-                    pred={arm:z[arm] for arm in methods(k)}
-                    old={arm:z['old_'+arm] for arm in methods(k)}
-                    new={arm:z['new_'+arm] for arm in methods(k)} if n else {}
+                    pred={arm:z[arm] for arm in methods(k,cfg)}
+                    old={arm:z['old_'+arm] for arm in methods(k,cfg)}
+                    new={arm:z['new_'+arm] for arm in methods(k,cfg)} if n else {}
                 y=labels[ids]
                 require(np.array_equal(np.unique(y),np.arange(size)),'Unregistered class or missing queries')
                 if n:
@@ -80,10 +84,12 @@ def score(cfg,rt,root):
                     roles.update(new=y>=6,batch=y>=cut)
                 if cut>6:
                     roles['history']=(y>=6)&(y<cut)
-                same=np.isin(ids,common[n])
+                panels=[('natural',roles['all'])]
+                if not single:
+                    panels.append(('common',np.isin(ids,common[n])))
                 for arm,p in pred.items():
                     tag=dict(meta,arm=arm)
-                    for panel,mask in [('natural',roles['all']),('common',same)]:
+                    for panel,mask in panels:
                         t,v=y[mask],p[mask]
                         r=rates(t,v,size)
                         if not n:
@@ -111,18 +117,18 @@ def score(cfg,rt,root):
                             tables['slices'].append(dict(tag,axis=axis,value=str(value),
                                 **rates(y[subset],p[subset],size)))
                     for group,keep in roles.items():
-                        tables['pairs'].append(dict(tag,group=group,**compare(y,p,pred['pooled'],keep)))
+                        tables['pairs'].append(dict(tag,group=group,**compare(y,p,pred[target],keep)))
                 for idx,band in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
                     inside=np.digitize(rho,[.7,.9,.99])==idx
                     for role,mask in roles.items():
                         tables['coherence'].append(dict(meta,group=role,band=band,
-                            **compare(y,pred['pooled_direct'],pred['pooled'],mask&inside)))
+                            **compare(y,pred[direct],pred[target],mask&inside)))
                 cut,last,past=size,ids,pred
     tables['summary']=list(totals(tables['units']))
-    expected=len(groups)*sum(len(methods(k)) for k in (1,5,10,20))*len(SESSIONS)
-    require(len(tables['units'])==2*expected and len(tables['costs'])==len(cfg['units'])*len(SESSIONS),
+    expected=len(groups)*sum(len(methods(k,cfg)) for k in budgets)*len(SESSIONS)
+    require(len(tables['units'])==(1 if single else 2)*expected and len(tables['costs'])==len(cfg['units'])*len(SESSIONS),
             'Incomplete results')
     for name,records in tables.items():
         csv_file(out,name+'.csv',records)
-    write(out/'verdict.json',dict(status='SCORED',rows=expected,common_rows=expected,
-          panels=len(groups),budgets=4,stages=len(SESSIONS),candidate=cfg['primary'],gate=cfg['gate']))
+    write(out/'verdict.json',dict(status='SCORED',rows=expected,common_rows=0 if single else expected,
+          panels=len(groups),budgets=len(budgets),stages=len(SESSIONS),candidate=cfg['primary'],gate=cfg['gate']))

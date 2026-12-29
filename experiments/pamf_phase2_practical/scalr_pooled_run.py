@@ -12,6 +12,7 @@ from .milkr.prior_fusion import head_columns
 from .milkr.scalr_shared_budget import ARMS, SESSIONS, SharedBudget, subset
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
+from .milkr.scalr_view_contrast import EXTRA,OneShot
 from .scalr_shared_run import context
 from .scalr_transfer_run import fit_r42
 from . import scalr_dual as dual
@@ -27,6 +28,17 @@ PANELS = {
 
 
 def check(cfg):
+    if cfg.get('solver')=='view_contrast':
+        parent=read(Path(__file__).parents[2]/'configs'/(
+            'pamf_phase2_scalr_pooled_budget_20261230.json' if cfg['seed']==2026092701
+            else 'pamf_phase2_scalr_cross_budget_20261230.json'))
+        require(parent['solver']=='shared_budget','Need frozen K1 source')
+        check(parent)
+        units=[u for u in parent['units'] if u['k']==1]
+        require(cfg['run_id']!=parent['run_id'] and cfg==dict(parent,run_id=cfg['run_id'],
+                units=units,solver='view_contrast',arms=list((*ARMS,*EXTRA)),
+                primary='view_metric',budget_parent=parent['run_id']),'Changed one-shot scope')
+        return
     require(cfg['seed'] in PANELS, 'Wrong frozen reader')
     prior, source = PANELS[cfg['seed']]
     plan = read(Path(__file__).parents[2]/'configs'/prior)
@@ -49,7 +61,10 @@ def leaf(root,u):
     return root/u['pool']/u['rx']/f"K{u['k']}"
 
 
-def methods(k):
+def methods(k,cfg=None):
+    if cfg and cfg.get('solver')=='view_contrast':
+        require(k==1,'One-shot contrast requires one observation')
+        return (*ARMS,*EXTRA,'R42')
     return (*ARMS,'R42','R13') if k==5 else (*ARMS,'R42')
 
 
@@ -141,6 +156,15 @@ def predict(cfg,rt,root,u):
     dest=leaf(root,u)
     dest.mkdir(parents=True,exist_ok=False)
     states=enroll(cfg,rt,u,cap,old,dest,device,rule)
+    single=cfg['solver']=='view_contrast'
+    if single:
+        wrapped=[]
+        for state,ref,spec,row in states:
+            t=perf_counter()
+            fitted=OneShot.prepare(state)
+            row['view_fit_s']=perf_counter()-t
+            wrapped.append((fitted,ref,spec,row))
+        states=wrapped
     # All states are now frozen. Compute the two stateless features of each
     # registered packet once, read only its own rows for a given prefix.
     tick=perf_counter()
@@ -151,7 +175,8 @@ def predict(cfg,rt,root,u):
     lookup={v:i for i,v in enumerate(last)}
     print('FEATURES',u['rx'],u['k'],len(last),flush=True)
     for state,ref,spec,row in states:
-        n,names=row['n'],state.names
+        n=row['n']
+        names=state.registration.names if single else state.names
         ids=query(old,spec)
         pos=np.array([lookup[v] for v in ids])
         predictions=[]
@@ -170,11 +195,12 @@ def predict(cfg,rt,root,u):
                 t=perf_counter()
                 result=state.predict_one(*one)
                 row['one_s']=perf_counter()-t
-                for key,arm in [('scores','pooled'),('direct','pooled_direct'),('raw','raw'),('restored','pagr')]:
+                match='view_direct' if single else 'pooled_direct'
+                for key,arm in [('scores',cfg['primary']),('direct',match),('raw','raw'),('restored','pagr')]:
                     require(np.allclose(result[key],scores[arm][0],rtol=1.e-7,atol=1.e-7),
                             'Single-packet inference differs')
             part={}
-            for arm in methods(u['k']):
+            for arm in methods(u['k'],cfg):
                 v=scores[arm]
                 part[arm],part['old_'+arm]=_decisions(v,names)
                 if n:
@@ -209,7 +235,7 @@ def verify(cfg,rt,root):
                 require(str(f['sid'])==row['sid']==spec['split_id'] and n==row['n'] and
                         np.array_equal(q,f['ids']) and np.array_equal(f['names'],names)
                         and len(q)==row['count'], 'Wrong order or prefix')
-                for key in methods(u['k']):
+                for key in methods(u['k'],cfg):
                     for label,lo,hi in [('',0,n+6),('old_',0,6)]+([('new_',6,n+6)] if n else []):
                         a=f[label+key]
                         require(a.shape==q.shape and ((a>=lo)&(a<hi)).all(),'Bad nomination')
@@ -229,7 +255,7 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify)
+        launch(args.config,module=MODULE,verify_rows=verify,native_queue=cfg['solver']=='view_contrast')
     elif args.op=='predict':
         require(0<=args.index<len(cfg['units']) and args.path=='BUDGET','Unknown row')
         predict(cfg,rt,root,cfg['units'][args.index])

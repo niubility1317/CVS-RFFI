@@ -56,9 +56,11 @@ def test_score_requires_complete_freeze(tmp_path):
         score({}, {}, tmp_path)
 
 
-def test_natural_and_common_complements_have_their_own_denominators(tmp_path):
+@pytest.mark.parametrize('single',[True,False])
+def test_natural_and_common_complements_have_their_own_denominators(tmp_path,single):
     import csv
-    cfg=panel()
+    path=Path(__file__).parents[1]/'configs/pamf_phase2_scalr_one_view_20261230.json'
+    cfg=json.loads(path.read_text()) if single else panel()
     units=[u for u in cfg['units'] if u['rx']=='1-1']
     cfg['units']=units
     truth=tmp_path/'score_only'/'P01'/'MIX03'
@@ -75,7 +77,7 @@ def test_natural_and_common_complements_have_their_own_denominators(tmp_path):
             ix=np.arange((n+6)*24).reshape(n+6,24)[:,k:].ravel()
             y=labels[ix]
             d={}
-            for name in run.methods(k):
+            for name in run.methods(k,cfg):
                 d[name]=y
                 d['old_'+name]=np.minimum(5,y)
                 if n:
@@ -88,7 +90,9 @@ def test_natural_and_common_complements_have_their_own_denominators(tmp_path):
     score(cfg,dict(data_root=str(tmp_path)),root)
     with (root/'results'/'summary.csv').open(encoding='utf8') as f:
         rows=[r for r in csv.DictReader(f) if r['arm']=='pooled' and r['classes']=='26']
-    assert len(rows)==8
+    assert len(rows)==(1 if single else 8)
+    if single:
+        assert rows[0]['panel']=='natural' and int(rows[0]['k'])==1
     for r in rows:
         count=26*(4 if r['panel']=='common' else 24-int(r['k']))
         assert int(r['count'])==int(r['correct'])==count
