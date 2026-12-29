@@ -1612,7 +1612,7 @@ def verify_difficulty(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191432 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27193718 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R144　同一包的质量与证据交互
 
@@ -1633,7 +1633,7 @@ def verify_reliability(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191442 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27199090 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R145　复投影方向的观测可靠度
 
@@ -1654,7 +1654,7 @@ def verify_precision(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191452 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27192498 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R146　逐候选排除的散度验证
 
@@ -1675,7 +1675,7 @@ def verify_tangent(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191462 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27192746 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R147　按同一名字的公共轴变化更新边界
 
@@ -1696,7 +1696,7 @@ def verify_axis_update(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191472 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27192486 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R148　按已登记设备数平滑分数更新
 
@@ -1717,7 +1717,7 @@ def verify_components(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191482 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27192542 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R149　同机与异机的频谱预测
 
@@ -1738,7 +1738,7 @@ def verify_random_effects(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191492 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27192754 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
 
 ## R150　消去观测长度的方向似然
 
@@ -1759,4 +1759,25 @@ def verify_angular(model, feature, raw, restored, name):
     return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
 ```
 
-增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191502 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27193182 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R151　整机留出与候选分数偏差
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r151/report.md) · [实现](../experiments/osr/aligned_offsets.py)。用其他登记设备模拟未注册身份，估计每个候选对不同设备的分数偏差。从 R150 的方向分数减去可靠度收缩后的候选偏差，叠加原平面后取该名字自初次注册以来的历史最小值。R150 的盲表只用于复现实验，部署仅需当前的两个文件。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_offsets import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r151" / "osr"
+
+def load_offsets(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_offsets(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27203406 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
