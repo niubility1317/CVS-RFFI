@@ -58,7 +58,7 @@ def claim(path,preferred):
     while True:
         cards,_ = devices()
         order = [preferred,1-preferred]
-        if not COMPENSATED or CONFIG in ('configs/rffi_ground.json','configs/rffi_clean158.json'):
+        if not COMPENSATED or CONFIG in ('configs/rffi_ground.json','configs/rffi_clean158.json','configs/rffi_fixed5.json'):
             order += sorted(range(2,8),key=lambda i:-cards[i][1])
         for gpu in order:
             if cards[gpu][1] < PEAK[path]+MARGIN:

@@ -46,12 +46,14 @@ def run_row(row,preferred):
 
 
 if __name__=='__main__':
-    require(CONFIG=='configs/rffi_ground.json' and Path.cwd().name==RUN+'-release'
+    require(CONFIG in ('configs/rffi_ground.json','configs/rffi_fixed5.json') and Path.cwd().name==RUN+'-release'
             and ROOT.is_dir() and not QUEUE.exists(),'Wrong fresh root')
+    os.environ['RFFI_EXPERIMENT_CONFIG']=CONFIG
+    audit=[] if CFG.get('fixed_support') else ['audit']
     write(ROOT/'started.json',dict(pid=os.getpid(),cwd=str(Path.cwd()),run=RUN))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        tasks=[pool.submit(run_row,r,i%2) for i,r in enumerate(CFG['methods']+['audit'])]
+        tasks=[pool.submit(run_row,r,i%2) for i,r in enumerate(CFG['methods']+audit)]
         for future in tasks:
             future.result()
-    write(ROOT/'status.json',dict(complete=True,methods=CFG['methods'],matched_audit=True))
+    write(ROOT/'status.json',dict(complete=True,methods=CFG['methods'],matched_audit=bool(audit)))
     print('MATRIX_COMPLETE',RUN,flush=True)

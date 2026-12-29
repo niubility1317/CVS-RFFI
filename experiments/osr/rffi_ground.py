@@ -14,7 +14,7 @@ from .rffi_ho import HoRFFI,svib,knn
 
 def context():
     import experiments
-    cfg = read('configs/rffi_ground.json')
+    cfg = read(os.environ.get('RFFI_EXPERIMENT_CONFIG','configs/rffi_ground.json'))
     project = Path.cwd().parents[1]
     for key in ['ground_release','ground_parent']:
         experiments.__path__.append(str(project/'releases'/(cfg[key]+'-release')/'experiments'))
@@ -168,6 +168,11 @@ def jr_pairs(sia,spectra,db,pred,y,margin):
     return torch.where(name==y,d,F.relu(margin-d))
 
 
+def fixed_indices(cfg):
+    _,group=next(draw_batches(cfg['seed'],cfg['cpar'],cfg['train']['pl_start_step']))
+    return group[0][0]
+
+
 def pseudo_loss(row,nets,x,prototype,threshold,db=None):
     def logits():
         if row=='cpar':
@@ -217,6 +222,9 @@ def train(row,cfg,x,sat,slots,unlabeled,out,v,yv):
     exposure = torch.zeros(6,device=x.device,dtype=torch.long)
     y = torch.arange(6,device=x.device).repeat_interleave(len(x)//6)
     seen = np.zeros(56700,bool)
+    fixed = fixed_indices(cfg) if cfg.get('fixed_support') else None
+    if fixed is not None:
+        require(row=='cpar' and len(np.unique(fixed))==30,'Wrong fixed training support')
     for epoch,groups in draw_batches(cfg['seed'],c,plan['pl_start_step']):
         for net in nets:
             net.train()
@@ -224,7 +232,7 @@ def train(row,cfg,x,sat,slots,unlabeled,out,v,yv):
         accepted = torch.zeros(6,device=x.device,dtype=torch.long)
         noise = clusters = count = useen = 0
         for indices,ui in groups:
-            idx = to_tensor(indices,x.device,np.int64)
+            idx = to_tensor(fixed if fixed is not None else indices,x.device,np.int64)
             batch = len(idx)
             target = y[idx]
             scenes = slots[idx]
@@ -289,7 +297,7 @@ def train(row,cfg,x,sat,slots,unlabeled,out,v,yv):
         if row!='cpar' and stale>=c['patience']:
             break
     require(sum(t['u_seen'] for t in history)>0 and int(exposure.sum())==sum(t['labeled'] for t in history)
-            and int(exposure.min())>0,'Missing satellite or U training')
+            and (fixed is not None or int(exposure.min())>0),'Missing satellite or U training')
     if row=='cpar':
         require(steps==800,'Wrong CPAR duration')
         chosen = epoch
@@ -330,15 +338,21 @@ def ground_eval(row,cfg,project,contract,files,out,nets,x,v,order,vr,vd,info):
     if row=='cpar':
         torch.manual_seed(cfg['seed']+1)
         weak = torch.cat([nets[0](augment(t,8,False)) for t in x.split(32)])
-        centers,scale = prototypes(weak.view(6,1050,8,-1),2)
+        centers,scale = prototypes(weak.view(6,len(x)//6,8,-1),2)
     z,p = post_fit(row,nets,x,centers,scale)
     if row=='ho':
         # Balanced sample from the original labelled source gallery, never used in Phase2.
         pick = np.random.default_rng(cfg['seed']).choice(1050,500,replace=False)
         gallery = z.view(6,1050,-1)[:,to_tensor(pick,z.device,np.int64)]
-    grid = array(z).reshape(6,15,70,-1).transpose(1,0,2,3)
-    info['train_accuracy'] = float((p==torch.arange(6,device=x.device).repeat_interleave(1050)).float().mean())
-    info['proxy_threshold'] = threshold(grid)
+    info['train_accuracy'] = float((p==torch.arange(6,device=x.device).repeat_interleave(len(x)//6)).float().mean())
+    if cfg.get('fixed_support'):
+        # LOO true-class cosine takes the place of the unavailable 15-domain L gallery.
+        f = z.view(6,5,-1)
+        ref = F.normalize(f.sum(1,keepdim=True)-f,dim=-1)
+        info['proxy_threshold'] = float(torch.quantile((f*ref).sum(-1),.05))
+    else:
+        grid = array(z).reshape(6,15,70,-1).transpose(1,0,2,3)
+        info['proxy_threshold'] = threshold(grid)
     info['no_target_fit'] = True
     info['seed'] = cfg['seed']
     info['peak_fit_mib'] = torch.cuda.max_memory_reserved()/2**20
@@ -416,6 +430,10 @@ def run(row):
     with torch.no_grad():
         require(torch.isfinite(features(row,nets,x[:2])[0]).all(),'Frozen student probe failed')
     info.update(training_s=perf_counter()-t,setup_s=t-start)
+    if cfg.get('fixed_support'):
+        fixed=fixed_indices(cfg)
+        info['fixed_source_indices']=idx[fixed].tolist()
+        x=x[to_tensor(fixed,x.device,np.int64)]
     ground_eval(row,cfg,project,contract,files,out,nets,x,v,order,vr,vd,info)
     from .rffi_transfer import transfer
     transfer(row,cfg,project,out,nets)
