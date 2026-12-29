@@ -84,6 +84,10 @@ def study_features(records,y,ids):
 
 @dataclass(frozen=True)
 class ArrivalOnly:
+    primary='cold_paired'
+    direct_key='cold_direct'
+    version='arrival_only'
+
     names: tuple
     ids: tuple
     sid: str
@@ -153,13 +157,13 @@ class ArrivalOnly:
         if any(len(v['observed_iq'])!=1 for v in (a,b)):
             raise ValueError('Expected a single received observation')
         z=self.evaluate(a,b)
-        s=z['cold_paired'][0]
+        s=z[self.primary][0]
         order=tuple(sorted(range(len(s)),key=lambda i:(-float(s[i]),self.names[i])))
         return dict(classes=self.names,winner=self.names[order[0]],candidate_order=order,
-                    scores=s,direct=z['cold_direct'][0],old_support=0,
+                    scores=s,direct=z[self.direct_key][0],old_support=0,
                     margin=float(s[order[0]]-s[order[1]]),
                     group_margin=float(s[:6].max()-s[6:].max()),
-                    coordinate_version='aligned/arrival_only/'+self.sid,rejection_enabled=False)
+                    coordinate_version='aligned/'+self.version+'/'+self.sid,rejection_enabled=False)
 
     def save(self,path):
         with Path(path).open('xb') as stream:

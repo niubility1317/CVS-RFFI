@@ -8,6 +8,7 @@ import numpy as np
 from .io import read,write,require
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_arrival_only import ArrivalOnly,ARMS,STAGES,original_only
+from .milkr.scalr_class_holdout import HeldOut,PANEL,initial
 from .milkr.scalr_cohort import subset
 from .r42_suite_worker import _decisions
 from .scalr_cold_run import increment
@@ -20,7 +21,12 @@ from . import scalr_dual as dual
 MODULE='experiments.pamf_phase2_practical.scalr_arrival_run'
 
 
+MODES={'arrival_only':(ArrivalOnly,ARMS,original_only),'class_holdout':(HeldOut,PANEL,initial)}
+
+
 def check(cfg):
+    require(cfg.get('solver') in MODES,'Unknown C0 procedure')
+    cls,arms,_=MODES[cfg['solver']]
     panels={2026092701:'originals',2026092702:'cross_originals'}
     require(cfg['seed'] in panels,'Unexpected reader')
     filename='pamf_phase2_scalr_'+panels[cfg['seed']]+'_20261230.json'
@@ -29,8 +35,8 @@ def check(cfg):
            'shots','sessions','alignment','reserve_mib','reference')}
     units=[dict(u,k=5) for u in reference['units'] if u['scope']=='closed']
     require(cfg['run_id']!=reference['run_id'] and cfg==dict(fixed,run_id=cfg['run_id'],
-           solver='arrival_only',paths=['ARRIVAL'],units=units,expected_peak_mib=[1700],
-           old_support=0,gate='disabled',primary='cold_paired',arms=list(ARMS))
+           solver=cfg['solver'],paths=['ARRIVAL'],units=units,expected_peak_mib=[1700],
+           old_support=0,gate='disabled',primary=cls.primary,arms=list(arms))
            and fixed['aligned']==dual.E_RUN and tuple(fixed['sessions'])==STAGES and fixed['shots']==5,
            'Wrong C0 protocol, enrollment order, budget or reference')
 
@@ -65,7 +71,7 @@ def novel_rows(cap,stage,previous_count,bank,identifiers):
     return bank[selected],identifiers[selected],y
 
 
-def enroll(device,cap,plans,out):
+def enroll(device,cap,plans,out,cls):
     state=None
     states=[]
     bank=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)
@@ -80,7 +86,7 @@ def enroll(device,cap,plans,out):
             pair=dual.mapped(*device,iq,5)
             row['feature_s']=perf_counter()-tick
             tick=perf_counter()
-            state=ArrivalOnly.append(state,spec['registered_classes'],ids,sid,y,*pair)
+            state=cls.append(state,spec['registered_classes'],ids,sid,y,*pair)
             row['fit_s']=perf_counter()-tick
             require(len(state.ids)==5*n and tuple(state.names[:6])==tuple(plans[0]['registered_classes']),
                     'Wrong number of new-only supports')
@@ -107,7 +113,8 @@ def predict(cfg,rt,root,u):
     require(specs[0]['registered_classes']==rt['old_classes'],'Wrong six-way head columns')
     out=leaf(root,u)
     out.mkdir(parents=True,exist_ok=False)
-    states=enroll(device,cap,specs,out)
+    cls,arms,head=MODES[cfg['solver']]
+    states=enroll(device,cap,specs,out,cls)
     tic=perf_counter()
     final=query(cap,specs[-1])
     x=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[final]
@@ -124,17 +131,17 @@ def predict(cfg,rt,root,u):
         tick=perf_counter()
         for i in range(0,len(ids),256):
             a,b=(subset(pack,pos[i:i+256]) for pack in observed)
-            scores=(original_only(a['teacher_probs'],b['teacher_probs']) if state is None
+            scores=(head(a['teacher_probs'],b['teacher_probs']) if state is None
                     else state.evaluate(a,b))
             if not i and state is not None:
                 t=perf_counter()
                 single=state.predict_one(subset(a,slice(1)),subset(b,slice(1)))
                 row['one_s']=perf_counter()-t
-                require(np.allclose(single['scores'],scores['cold_paired'][0],rtol=1.e-7,atol=1.e-7)
-                        and np.allclose(single['direct'],scores['cold_direct'][0],rtol=1.e-7,atol=1.e-7),
+                require(np.allclose(single['scores'],scores[cls.primary][0],rtol=1.e-7,atol=1.e-7)
+                        and np.allclose(single['direct'],scores[cls.direct_key][0],rtol=1.e-7,atol=1.e-7),
                         'Single-record and independent batch scores differ')
             part={}
-            for arm in ARMS:
+            for arm in arms:
                 part[arm],part['old_'+arm]=_decisions(scores[arm],names)
                 if n:
                     part['new_'+arm]=_decisions(scores[arm][:,6:],names[6:])[0]+6
@@ -165,7 +172,7 @@ def verify(cfg,rt,root):
             with np.load(out/f'pred-{n}.npz',allow_pickle=False) as f:
                 require(np.array_equal(f['ids'],ids) and list(f['names'])==spec['registered_classes']
                         and str(f['sid'])==spec['split_id']==row['sid'],'Different C0 output roster')
-                for arm in ARMS:
+                for arm in cfg['arms']:
                     for pre,lo,hi in [('',0,n+6),('old_',0,6)]+([('new_',6,n+6)] if n else []):
                         v=f[pre+arm]
                         require(v.shape==ids.shape and ((v>=lo)&(v<hi)).all(),'Invalid prediction')
