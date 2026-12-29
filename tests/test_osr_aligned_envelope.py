@@ -102,3 +102,23 @@ def test_archive_and_live_scoring_agree(tmp_path):
         m.Bank.load(tmp_path/"rule-11.npz",tmp_path/"bank-6.npz")
     with pytest.raises(ValueError):
         verifier.verify_claim(q[0],fields[-3],"a",space="old")
+
+
+def test_postscore_decode_distinguishes_controls_from_calibration_columns():
+    from tools.osr_identity_competition import activation
+    w=np.array([[8.,5.,2.,2.,2.,2.],[1.,1.,4.,3.,3.,3.]])
+    g=np.array([[7.,1.,4.,3.,3.,3.],[1.,5.,2.,2.,2.,2.]])
+    bounds=np.array([4.,2.,1.,1.])
+    cut=np.zeros(len(m.MODES))
+    scale=np.ones_like(cut)
+    cut[m.MODES.index("absolute")]=-1.
+    scale[m.MODES.index("absolute")]=.6
+    z=(m.values(w,w,g,bounds)-cut)/scale
+    scores=m.update(None,np.zeros_like(w),z)
+    rules=np.r_[bounds,cut,scale]
+    rows=list(activation(6,np.array([0,6]),np.zeros(2,int),{6:(scores,)},m.ARMS,m.MODES,rules))
+    seen=[v for v in rows if v["count"]]
+    assert [v["median_w"] for v in seen]==pytest.approx([8.,1.])
+    assert [v["median_g"] for v in seen]==pytest.approx([7.,1.])
+    assert [v["upper_current"] for v in seen]==[1,0]
+    assert [v["lower_current"] for v in seen]==[0,1]

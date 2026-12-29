@@ -258,7 +258,7 @@ def dominance(n,y,p,frames,arms):
             yield dict(n=n,features="+".join(cols),scope=scope,**necessary_errors(graph,hit))
 
 
-def activation(n,y,p,frames,arms,rules):
+def activation(n,y,p,frames,arms,modes,rules):
     """Group exposure under the frozen R134 control. Bounds are recovered from supports only."""
     ii=arms.index
     upper_any=np.zeros(len(y),bool)
@@ -276,8 +276,11 @@ def activation(n,y,p,frames,arms,rules):
         upper_any[rows] |= debit>0
         lower_any[rows] |= credit>0
     cut,scale=rules[4:].reshape(2,-1)
-    w=np.exp(-a[:,ii("absolute")]*scale[ii("absolute")]-cut[ii("absolute")])
-    g=np.exp(ref*scale[ii("conditional")]+cut[ii("conditional")])*w
+    # The rule vector does not include the two leading plane controls.
+    ia,ic=modes.index("absolute"),modes.index("conditional")
+    assert len(modes)==len(cut)
+    w=np.exp(-a[:,ii("absolute")]*scale[ia]-cut[ia])
+    g=np.exp(ref*scale[ic]+cut[ic])*w
     assert np.array_equal(w>rules[0],debit>0) and np.array_equal(g<rules[1],credit>0)
     accepted=lambda key:a[:,ii("locked_"+key)]>=0
     old=accepted("conditional")
@@ -392,7 +395,8 @@ def main(run=RUN):
             with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
                 assert f["names"].tolist()==names
                 rule=f["rules"][-1]
-            outcome["activation"].extend(activation(n,y,nominated,frames,arms,rule))
+            modes=status["costs"]["osr"]["modes"]
+            outcome["activation"].extend(activation(n,y,nominated,frames,arms,modes,rule))
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
