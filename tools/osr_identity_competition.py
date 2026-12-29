@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+OFFSETS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r151"
 ANGULAR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r150"
 RANDOM_EFFECTS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r149"
 COMPONENTS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r148"
@@ -820,6 +821,39 @@ def predictive_terms(n,y,p,table,arms,rule,day,*,angular=False):
     return rows
 
 
+def comparison_path(table,nominees,first,fixed):
+    """Exact permutation means for the unknown side, without drawing random candidate names."""
+    n=table.shape[-1]
+    stop,start=(6,26) if fixed else (n,n)
+    A=table[:stop].reshape(-1,n)
+    B=table[start:].reshape(-1,n)
+    labels=np.repeat(np.arange(stop),table.shape[1])
+    p,r=nominees[:stop].ravel(),nominees[start:].ravel()
+    pi,ri=first[:stop].ravel(),first[start:].ravel()
+    i,j=np.arange(len(A)),np.arange(len(B))
+    truth=A[i,labels]
+    def win(x,b):
+        ordered=np.sort(b)
+        return (ordered.searchsorted(x,"left")+ordered.searchsorted(x,"right"))/(2.*len(b))
+    def auc(x,b):
+        return float(win(x,b).mean())
+    by_name=np.column_stack([win(truth,col) for col in B.T])
+    same=by_name[i,labels].mean()
+    uniform6=by_name[:,:6].mean()
+    uniform=by_name.mean()
+    independent=by_name.mean(0)@(np.bincount(r,minlength=n)/len(r))
+    selected=auc(truth,B[j,r])
+    actual=auc(A[i,p],B[j,r])
+    return dict(panel="fixed" if fixed else "stage",positives=len(A),negatives=len(B),
+            same=float(same),uniform6=float(uniform6),uniform=float(uniform),
+            independent=float(independent),selected=selected,actual=actual,
+            between6=float(uniform6-same),growth=float(uniform-uniform6),
+            frequency=float(independent-uniform),coupling=float(selected-independent),
+            missed=float(actual-selected),first_nominees=auc(A[i,pi],B[j,ri]),
+            max6=auc(A[:,:6].max(1),B[:,:6].max(1)),max_all=auc(A.max(1),B.max(1)),
+            changed_pos=float((p!=pi).mean()),changed_neg=float((r!=ri).mean()))
+
+
 def rejection_shares(past,delta):
     """Exact Shapley values of the indicator that the named margin crosses below zero."""
     from math import comb
@@ -919,6 +953,10 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
                "cosine","angular_plain","angular_separate","angular_displaced","angular_sham",
                "angular_local","local_cosine","locked_tangent","locked_conditional","locked_predictive",
                "locked_angular","locked_angular_union","locked_tangent_union","locked_mean_other")
+    if "locked_offset_angular" in arms:
+        names=("angular","offset_angular","full_angular","rotated_angular","znorm_angular","center_angular",
+               "tangent","offset_tangent","conditional","offset_conditional","locked_angular",
+               "locked_tangent","locked_tangent_union","locked_offset_angular","locked_offset_angular_union")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -1122,6 +1160,15 @@ def main(run=RUN):
                     "angular_sham","angular_local","local_cosine"))+(
                     ("locked_angular","locked_tangent"),("locked_angular","locked_predictive"),
                     ("locked_angular_union","locked_tangent_union"))
+    if run==OFFSETS:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],comparison_path=[])
+        pairs=tuple(("offset_angular",k) for k in ("angular","rotated_angular","znorm_angular",
+                    "center_angular","full_angular","tangent"))+(
+                    ("offset_tangent","tangent"),("offset_conditional","conditional"),
+                    ("offset_angular_plain","angular_plain"),("locked_offset_angular","locked_angular"),
+                    ("locked_offset_angular","locked_tangent"),("locked_offset_angular_union","locked_angular_union"),
+                    ("locked_offset_tangent_union","locked_tangent_union"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1143,6 +1190,13 @@ def main(run=RUN):
                 a=table[ix,: ,j]
                 stats,matrices[arm]=summarize(a,actual[ix,j])
                 outcome["identity"].append(dict(n=n,arm=arm,subset=str(label),**stats))
+                if run==OFFSETS:
+                    for fixed in (True,False):
+                        path=comparison_path(a,nominated[ix],frames[6][3][ix],fixed)
+                        if not fixed:
+                            assert np.allclose([path["same"],path["max_all"],path["actual"]],
+                                [stats["named_auc"],stats["max_auc"],stats["nominated_auc"]],atol=1.e-11,rtol=0.)
+                        outcome["comparison_path"].append(dict(n=n,arm=arm,subset=str(label),**path))
                 if n==26:
                     for k,p in crowding(a):
                         outcome["competition"].append(dict(arm=arm,subset=str(label),
@@ -1209,7 +1263,7 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
             if run in (RANDOM_EFFECTS,ANGULAR):
                 with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
@@ -1232,7 +1286,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1243,5 +1297,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
