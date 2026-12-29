@@ -98,5 +98,5 @@ class Background(Guarded):
         for key in ('initial','before0','after0','before1','after1'):
             a,b,_ = z(key)
             scores['bg_initial' if key=='initial' else key] = combine(a,b)
-        aux.update(subband_z=local,paired_z=joint,direct_z=raw)
+        aux.update(subband_z=local,paired_z=joint,direct_z=raw,guarded_scores=scores['guarded'])
         return scores,aux

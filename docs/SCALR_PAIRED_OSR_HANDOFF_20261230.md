@@ -79,3 +79,17 @@ joint = api.verified_nomination(item, verifier_scores, classes=verifier_classes,
 - 保留成员判定时，原始 R88 的首选通过才允许接收。若新旧名称都通过，输出新的闭集首选。若仅原名称通过，保留它。此时接收的物理包集合逐条不变，成员分数和 AUROC 也保持原值。正确接收的变化只来自已接收包内的换名。
 - 双名核验时取 R88 首选和当前首选的较小验证分数。两项都通过才接收，身份采用当前首选。两者同名时只需验证该名称一次。此方式和保留成员判定互斥。
 - 被拒时 `identity` 为 `None`。`membership_score` 是成员判定分数，`identity_score` 是实际提名对应的分数。两者在保留成员判定的模式中可能不同。改变门限时应重新执行提名交接，固定门限下的换名结果仅描述该工作点。
+
+## 两个提名之间选择身份
+
+R111 的单包接口基于 R109 状态，同时使用同包的 R107 与 R109 候选。使用包含下列接口的发布版本加载 R109 原状态即可，无需重做注册。现有验证器为当前在册名称提供同一观测的分数，调用方检查物理记录与列顺序，阈值保持为 0。
+
+```python
+from experiments.pamf_phase2_practical.scalr_verified_choice import handoff
+
+joint = handoff(item, verifier_scores, classes=verifier_classes, split_id=sid)
+```
+
+`item` 来自上面的单包接口。`guarded_scores` 是同包 R107 得分，`scores` 是 R109 得分。R107 提名的验证分数决定是否接收。只有 R109 提名的验证分数严格更高，且其名称也是原始子带或联合校准的首选，才用 R109 的提名。两者同名或验证同分沿用 R107。返回的 `membership_score` 逐包等于 R107 验证分数，`identity_score` 始终大于或等于它。任何共同门限下，接收集合和未知误收都与 R107 一致。拒绝时 `identity` 是 `None`，`candidate` 仅作分析。
+
+参数 `mode="both"` 要求两种校准证据都同意 R109，`mode="score"` 只比较验证分数，默认 `mode="either"` 要求至少一种校准证据同意。这里的两种证据是子带与联合匹配。前一节 `both_required=True` 则要求两个候选名称都被接收，直接改变成员判断。各项对照分开报告。

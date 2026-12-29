@@ -1,0 +1,72 @@
+import copy
+import json
+from pathlib import Path
+import numpy as np
+import pytest
+
+from experiments.pamf_phase2_practical import scalr_handoff_panel as panel
+from experiments.pamf_phase2_practical.scalr_verified_choice import choose,handoff
+
+
+def test_verified_switch_preserves_acceptance_at_all_thresholds():
+    support=np.array([[0,1,0],[0,1,0],[0,0,1],[0,0,1],[0,1,0]])
+    joint=support.copy()
+    joint[2]=[0,1,0]
+    scores=np.array([[0,1,.1], [.8,.4,.1],[-.2,.4,.1],[.1,.3,.1],[.5,.5,.1]])
+    prior,novel=np.zeros(5,int),np.ones(5,int)
+    name,member=choose(prior,novel,support,joint,scores)
+    assert name.tolist()==[1,0,1,0,0]
+    assert choose(prior,novel,support,joint,scores,mode='both')[0].tolist()==[1,0,0,0,0]
+    for t in (-2.,-.1,0.,.1,.5,.8,1.):
+        assert np.array_equal(member>=t,scores[:,0]>=t)
+        assert np.all(scores[np.arange(5),name][member>=t]>=t)
+    template=dict(coordinate_version='aligned/S0Q0/trainV/guarded107/background109',
+                  classes=['X','Q','Z'],guarded_scores=[.6,.1,.2],scores=[.1,.7,.6])
+    for i in range(len(scores)):
+        decision=dict(template,subband_z=support[i],paired_z=joint[i])
+        actual=handoff(decision,scores[i],classes=template['classes'],split_id='trainV')
+        assert actual['candidate']==template['classes'][name[i]]
+        assert actual['accepted']==(member[i]>=0)
+        assert not actual['accepted'] or actual['identity_score']>=actual['membership_score']
+    with pytest.raises(ValueError):
+        handoff(decision,scores[0],classes=template['classes'],split_id='other')
+    with pytest.raises(ValueError):
+        choose(prior,novel,support,joint,scores*float('nan'))
+
+
+def test_bind_exact_field_per_name_and_order():
+    ids=np.array(['p1','p2'])
+    names=np.array(['T1','T2','T3'])
+    f=dict(ids=ids,names=names,split='s',arms=['different','fixed'],space='version',
+           scores=np.arange(12).reshape(2,3,2))
+    def read(v):
+        return panel.matrix(v,names,ids,'s','fixed','version')
+    np.testing.assert_array_equal(read(f),f['scores'][:,:,1])
+    for key,val in [('space','other'),('ids',ids[::-1]),('names',names[::-1]),
+                    ('split','other'),('arms',['fixed','fixed'])]:
+        with pytest.raises(ValueError):
+            read(dict(f,**{key:val}))
+
+
+def test_only_declared_pagr_verifiers_and_one_exact_roster():
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_handoff_panel_20261230.json').read_text())
+    panel.check(cfg)
+    for key in ('arm','space','run_id'):
+        other=copy.deepcopy(cfg)
+        other['verifiers']['R214'][key]='other'
+        with pytest.raises(ValueError):
+            panel.check(other)
+    with pytest.raises(ValueError):
+        panel.check(dict(cfg,units=[]))
+
+
+def test_intersection_and_authorized_switch_have_no_new_accepts():
+    rng=np.random.default_rng(271)
+    named={k:rng.integers(0,11,72) for k in panel.NOMINATIONS}
+    a,b,t=rng.normal(size=(3,72,11))
+    result=panel.policies(named,a,b,t)
+    assert list(result)==list(panel.POLICIES)
+    for arm in ('guarded_background','choose_score','choose_both','choose_either','strict_choice'):
+        assert np.all(result[arm][1]<=result['guarded'][1])
+    for arm in ('raw_guarded','raw_background','strict_choice'):
+        assert np.all(result[arm][1]<=result['raw'][1])

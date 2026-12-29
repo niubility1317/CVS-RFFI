@@ -1,0 +1,111 @@
+{
+  "run_id": "20261230-phase2-scalr-handoff-panel-wisig-s2026092701-r111",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "solver": "handoff_panel",
+  "paths": [
+    "CPU"
+  ],
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "aligned": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "open_source": "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  },
+  "expected_peak_mib": [
+    0
+  ],
+  "reserve_mib": 3072,
+  "units": [
+    {
+      "rx": "1-20",
+      "mode": "aligned",
+      "scope": "open",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+      "splits": [
+        "osr-crop24-r97-k5-c6",
+        "osr-crop24-r97-k5-c11",
+        "osr-crop24-r97-k5-c16",
+        "osr-crop24-r97-k5-c26"
+      ],
+      "parent_splits": [
+        "osr-dev-20261226-k5-c6",
+        "osr-dev-20261226-k5-c11",
+        "osr-dev-20261226-k5-c16",
+        "osr-dev-20261226-k5-c26"
+      ]
+    }
+  ],
+  "reference": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "osr": "20261230-phase2-osr-aligned-wisig-s2026092701-r182",
+  "gate": "locked_clipped",
+  "arms": [
+    "raw",
+    "mem_direct",
+    "memory",
+    "guard_direct",
+    "guarded",
+    "bg_direct",
+    "background",
+    "raw_guarded",
+    "raw_background",
+    "guarded_background",
+    "choose_score",
+    "choose_both",
+    "choose_either",
+    "strict_choice"
+  ],
+  "cached": "20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99",
+  "primary": "choose_either",
+  "prior": "20261230-phase2-scalr-steer-wisig-s2026092701-r100",
+  "links": [],
+  "source_pair": "20261230-phase2-scalr-continuity-wisig-s2026092701-r101",
+  "prior_weight": "20261230-phase2-scalr-trust-wisig-s2026092701-r102",
+  "calibration": "20261230-phase2-scalr-stack-wisig-s2026092701-r103",
+  "memory_source": "20261230-phase2-scalr-memory-wisig-s2026092701-r104",
+  "source": "20261230-phase2-scalr-background-wisig-s2026092701-r109",
+  "verifiers": {
+    "R182": {
+      "arm": "locked_clipped",
+      "space": "aligned-prepared-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r182"
+    },
+    "R204": {
+      "arm": "locked_protect_guarded",
+      "space": "aligned-protected-cohort-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r204"
+    },
+    "R213": {
+      "arm": "locked_exposure_robust",
+      "space": "aligned-arrival-errors-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r213"
+    },
+    "R214": {
+      "arm": "locked_matchedsel_conditioned",
+      "space": "aligned-matched-selection-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r214"
+    }
+  }
+}
