@@ -1,0 +1,7 @@
+{"at": "2026-12-29T10:55:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T10:55:40+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T10:59:34+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1072877/1072947，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T10:59:35+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。7560 行。末轮 AUROC 为 71.18% 和 69.32%。候选方向分增强，去提名方向分未能区分错名已知和未知。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T10:59:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。7560 行。末轮 AUROC 为 71.18% 和 69.32%。候选方向分增强，去提名方向分未能区分错名已知和未知。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T10:59:35+00:00", "status": "ANALYZED", "note": "VERIFIED。7560 行。末轮 AUROC 为 71.18% 和 69.32%。候选方向分增强，去提名方向分未能区分错名已知和未知。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T10:59:35+00:00", "status": "ANALYZED", "note": "VERIFIED。7560 行。末轮 AUROC 为 71.18% 和 69.32%。候选方向分增强，去提名方向分未能区分错名已知和未知。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}

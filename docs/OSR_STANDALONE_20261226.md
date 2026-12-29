@@ -2067,3 +2067,9 @@ renewal_verifier.Bank 使用版本 osr-gallery-renewal-v1，研究规则 renew_p
 [通用核心](../experiments/osr/coupled_verifier.py) · [联测入口](../experiments/osr/aligned_coupled.py) · [结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r169/report.md)
 
 coupled_verifier.Bank 的版本为 osr-coupled-nomination-v1，研究规则 select_matched。当前侧 R169 的 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。R161 注册与单包接口保持，换前端按新空间重建。重开要求当前原成员、条件增量、去提名的新增与旧库相对证据同时非负。首次出现直接使用当期边界。通过 64 次重载验证。末轮当前侧附加状态 20304 字节，保留默认 locked_clipped。
+
+## R170　方向证据与两路重开
+
+[核心](../experiments/osr/projected_verifier.py) · [实验入口](../experiments/osr/aligned_projected.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r170/report.md)
+
+projected_verifier.Bank 使用 osr-projected-gallery-v1，研究规则 either_radial。当前侧 R170 文件 state-{n}.npz 配 R160，历史对照使用 dura-state-{n}.npz 配 R159/R127。注册与单包接口和 R161 相同，换前端重建。以完整库的提名方向和去提名后新增设备的方向分别判断重开。单包重载 64 次通过。末轮附加文件 19916 字节。默认仍为 locked_clipped。
