@@ -2237,3 +2237,9 @@ orbit_covariance_verifier.Bank，版本 osr-c8-equivariant-whitening-2701-v1。�
 [匹配试验](../experiments/osr/matched_trials_verifier.py) · [联测入口](../experiments/osr/aligned_matched_trials.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r193/report.md)
 
 matched_trials_verifier.Bank，版本 osr-c8-matched-trials-v1，登记与加载按 R192 接口。实际 R88 在旧库五条状态上提供新支持的提名，拒识匹配暂留四条，部署恢复为五条。verify(observation, name, margin, space=capsule, method="balanced") 校正既有提名。四期状态 20782700 字节，含 7×2 校准系数。主版仅作研究对照。
+
+## R194　按时间位置建模的协方差核验
+
+[逆 Wishart 模型](../experiments/osr/temporal_spd_verifier.py) · [联测](../experiments/osr/aligned_temporal_spd.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r194/report.md)
+
+temporal_spd_verifier.Bank，版本 osr-c8-temporal-covariance-f0-2701-v1。经 encode 得到 4×34×34 的矩阵，按 R190 方式输入。verify(observation, name, margin, space=capsule, method="joint") 保留 R88 名字。四期附加状态 10968548 字节。对照与主版只作诊断，主版存在严重误收。

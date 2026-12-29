@@ -205,3 +205,4 @@
 |R191　五条登记的完整相位联合积分 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r191/report.md)|
 |R192　相位公共协方差与真实提名校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r192/report.md)|
 |R193　历史登记库与支持数量配对校准 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r193/report.md)|
+|R194　前导时间协方差的贝叶斯核验 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r194/report.md)|
