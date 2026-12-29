@@ -1,0 +1,6 @@
+{"at": "2026-12-29T22:42:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:42:46+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:43:15+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1757037，进程 1757120、1757616、1757759 分别位于 GPU 2、3、4，核实时 390、390、386 MiB。已核对 PID、运行目录、命令、日志增长。三行均通过真实权重无查询检查，已各自完成四期登记。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:45:48+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实三个接收机共十二期支持、预测和盲态完成标识，无查询拟合、无提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:45:48+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 240 行配对统计和 80 行开集核验、逐批保持、设备、场景和纠错结果，60 项参考列无变化。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:46:12+00:00", "status": "ANALYZED", "note": "VERIFIED。R125 未通过扩大复验的条件，保留 R117 双路。两台闭集 P0 均通过，末轮 H 为 83.08%，比 R117 低 0.09 个百分点，累计新增从 79.05% 降到 78.89%。相对 R125 同法直通，双路 H 高 0.37 个百分点，但累计新增低 0.19 个百分点。", "evidence": ["report.md"], "row_id": null}
