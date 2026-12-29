@@ -36,7 +36,7 @@ def fuse(control,raw):
     return np.concatenate((control,raw,*terms),axis=2)
 
 
-def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS):
+def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS,enrollment=None):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .aligned_predict import check_config
@@ -63,7 +63,9 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
         with np.load(cap/(sid+".npz"),allow_pickle=False) as z:
             ids,tx,iq=take(z,c,sid,len(bank.names),n,bank.ids)
         tic=perf_counter()
-        stats=bank.register(iq,tx,ids,space=c["capsule"])
+        extra={} if enrollment is None else dict(proposals=enrollment(
+            config,len(bank.names),n,bank.names+tuple(tx),bank.ids+tuple(ids)))
+        stats=bank.register(iq,tx,ids,space=c["capsule"],**extra)
         fit=perf_counter()-tic
         state=f"state-{n}.npz"
         file=dst/state

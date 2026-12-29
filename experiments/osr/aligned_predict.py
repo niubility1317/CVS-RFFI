@@ -10,6 +10,8 @@ R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
 
 
 def check_config(c):
+    if c["verifier"]=="aligned_tilt" and c.get("score_ref")!="20261230-phase2-osr-aligned-wisig-s2026092701-r181":
+        raise ValueError("Expected R181 unbound references")
     if c["verifier"]=="aligned_carrier" and c.get("score_ref")!="20261230-phase2-osr-aligned-wisig-s2026092701-r181":
         raise ValueError("Expected R181 unbound references")
     if c["verifier"]=="aligned_oscillator" and c.get("score_ref")!="20261230-phase2-osr-aligned-wisig-s2026092701-r181":
@@ -18,10 +20,10 @@ def check_config(c):
         raise ValueError("Expected R181 frozen baseline")
     if c["verifier"]=="aligned_transient" and c.get("score_ref")!="20261230-phase2-osr-aligned-wisig-s2026092701-r180":
         raise ValueError("Expected frozen R180 registration and unbound table")
-    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier'):
+    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt'):
         from .aligned_pagr import check_pagr
         check_pagr(c)
-        if c['verifier'] in ('aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier') and (
+        if c['verifier'] in ('aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt') and (
                 c.get('pagr_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r160'
                 or c.get('dura_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r159'
                 or c.get('dura_plane')!='20261229-phase2-osr-aligned-wisig-s2026092701-r127'):
@@ -34,7 +36,7 @@ def check_config(c):
         raise ValueError('Expected aligned R150 input')
     if c['verifier']=='aligned_components' and c.get('component_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r147':
         raise ValueError('Expected aligned R147 input')
-    usable = c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier') or (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
+    usable = c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt') or (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
         (c['verifier'] in ('aligned_transfer','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout','aligned_alternate','aligned_aggregate','aligned_difficulty','aligned_reliability','aligned_precision','aligned_tangent','aligned_axis_update','aligned_components','aligned_random_effects','aligned_angular','aligned_offsets','aligned_rank','aligned_membership','aligned_hard_pairs','aligned_monotone','aligned_influence','aligned_ramp','aligned_forward','aligned_factorized') or (c['verifier']=='aligned_sequence'
          and c.get('paired_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r128'))
         and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
