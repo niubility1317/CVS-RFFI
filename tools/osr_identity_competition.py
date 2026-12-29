@@ -41,6 +41,7 @@ EXCLUDED_CLAIM = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r176"
 DISJOINT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r177"
 SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r178"
 REPEATABILITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r179"
+ERROR_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r180"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3001,6 +3002,72 @@ def repeatability_diagnostics(frames,arms,y,day,scene,records):
     return report
 
 
+def error_selection_diagnostics(frames,arms,y,day,scene,records):
+    main="review_direct_selected"
+    extras=("review_direct_out","review_direct_arrival","review_direct_natural","review_direct_forced",
+            "review_direct_forced_temp","review_direct_member","review_direct_hard","review_direct_both",
+            "review_direct_separate","review_difference_selected","review_difference_out",
+            "live_direct_selected","floor_direct_selected")
+    chosen=("locked_clipped","birth_uniform","review_direct_out",main,"review_direct_arrival",
+            "review_direct_member","review_direct_separate")
+    raw=("shot_natural","shot_forced_temp","shot_forced","shot_weighted","shot_hard","shot_both",
+         "shot_out","shot_selected","shot_member","peer_ratio","peer_between","peer_within")
+    pairs=[("shot_natural","shot_"+k) for k in ("forced","forced_temp","weighted","hard","both","within_only",
+                                               "between_only","location_only","out")]
+    pairs.extend([("shot_selected","shot_out"),("shot_selected","shot_member"),("shot_separate","shot_out")])
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"review_direct_out"),(main,"locked_clipped"),
+                    (main,"review_direct_member"),("review_difference_selected","review_difference_out"),
+                    ("review_direct_separate",main),("review_direct_arrival","review_direct_out")))
+    report=paired_evidence(frames,arms,y,day,scene,main,180,extras,chosen,raw,pairs)
+    calibration,changes=[],[]
+    rng=np.random.default_rng(180)
+    old=0
+    for n,rec in zip(SIZES,records,strict=True):
+        info=rec["error_selection"]
+        assert rec["classes"]==n and info==rec["historical"]["error_selection"]
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        for k in raw:
+            assert np.array_equal(full[:,:,arms.index(k)],full[:,:,arms.index("dura_"+k)])
+        np.testing.assert_allclose(col("shot_selected"),col("shot_out")+col("shot_natural"),atol=1.e-9)
+        np.testing.assert_allclose(col("shot_member"),col("shot_out")+col("shot_forced"),atol=1.e-9)
+        np.testing.assert_allclose(col("shot_arrival")-col("shot_out"),((p>=old)&(old>0))*col("shot_natural"),atol=1.e-9)
+        hit,foreign=p==y,y>=n
+        wrong=~hit&~foreign
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            mask=region&~hit
+            if not (mask&wrong).any():
+                continue
+            auc=panel_auc(y[mask],n,col("shot_natural")[mask])
+            report["evidence_auc"].append(dict(n=n,role="miss",subset=tag,arm="shot_natural",
+                control="chance",auc=float(auc.mean()),reference=.5,**bootstrap(auc-.5,rng)))
+            actual=np.array([col(k)[region&wrong].mean()-col(k)[region&foreign].mean()
+                             for k in ("peer_between","peer_within","peer_ratio")])
+            for key in ("forced","weighted","forced_temp","natural","hard"):
+                stat=info[key]
+                if not stat["available"]:
+                    continue
+                fit=np.array(stat["gap"][:3])
+                np.testing.assert_allclose((col("peer_ratio")-stat["center"])*stat["slope"],
+                                           col("shot_"+key),atol=1.e-9)
+                calibration.append(dict(n=n,subset=tag,model=key,beta=info["beta"],mass=stat["mass"],
+                    effective=stat["effective_rows"],slope=stat["slope"],fit_between=fit[0],
+                    fit_within=fit[1],fit_ratio=fit[2],observed_between=actual[0],observed_within=actual[1],
+                    observed_ratio=actual[2],absolute_error=abs(fit[2]-actual[2])))
+        for pre in ("","dura_"):
+            for control in ("review_direct_out","review_direct_member"):
+                before,after=col(pre+control)>=0,col(pre+main)>=0
+                for label,mask in (("hit",hit),("wrong",wrong),("foreign",foreign),
+                                   ("new_hit",hit&(old>0)&(p>=old)),("new_fixed",(y>=26)&(p>=old)&(old>0))):
+                    changes.append(dict(n=n,arm=pre+main,control=pre+control,role=label,count=int(mask.sum()),
+                              added=int((mask&~before&after).sum()),denied=int((mask&before&~after).sum())))
+        old=n
+    report.update(selection_fit=calibration,selection_changes=changes)
+    return report
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3038,6 +3105,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ERROR_SELECTION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return error_selection_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==REPEATABILITY:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return repeatability_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3500,7 +3570,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r179"]:
+    if sys.argv[1:]==["r180"]:
+        print(json.dumps(main(ERROR_SELECTION),allow_nan=False))
+    elif sys.argv[1:]==["r179"]:
         print(json.dumps(main(REPEATABILITY),allow_nan=False))
     elif sys.argv[1:]==["r178"]:
         print(json.dumps(main(SCATTER),allow_nan=False))
