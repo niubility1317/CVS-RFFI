@@ -2309,3 +2309,9 @@ protected_cohort_verifier.Bank，版本 osr-protected-cohort-c8-v1。沿用 R202
 [单名条件分](../experiments/osr/birth_witness_verifier.py) · [联测入口](../experiments/osr/aligned_birth_witness.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r205/report.md)
 
 birth_witness_verifier.Bank，版本 osr-conditional-birth-raw-c8-v1。R200 的 encode，R185 的旧库提名接口。register 新增支持时同时提交旧库在该批的 proposals。verify(observation, name, margin, space=capsule, method="conditional") 使用 R204 的前缀保护基础和该名字首次出现时的条件证据。四期状态共 6095060 字节。未替换默认。
+
+## R206　条件似然的首次登记规则
+
+[条件估计](../experiments/osr/conditional_birth_verifier.py) · [联测入口](../experiments/osr/aligned_conditional_birth.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r206/report.md)
+
+conditional_birth_verifier.Bank，版本 osr-birth-schur-c8-v1，输入与 R205 一致。verify(observation, name, margin, space=capsule, method="schur") 以首次登记时旧库的实际提名估计条件似然，原始六台无单名调整，库级保护沿用 R204。四期状态 6094900 字节，不更换默认。
