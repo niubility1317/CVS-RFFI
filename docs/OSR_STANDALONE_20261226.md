@@ -2517,3 +2517,9 @@ prequential_mix_verifier.Bank，版本 osr-prequential-experts-c8-v1。按已批
 [实现](../experiments/osr/two_scatter_verifier.py) · [联测入口](../experiments/osr/aligned_two_scatter.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/report.md)
 
 two_scatter_verifier.Bank，版本 osr-two-scatter-predictive-c8-v1。先按八组真实宽度去补零，以 OAS 分开估计类内和均值协方差。主规则 full 比较条件高斯和库外边际。末轮附加文件 2683502 字节。
+
+## R234　单包精度提高登记前拒绝，也误拒已经登记的设备
+
+[实现](../experiments/osr/packet_precision_verifier.py) · [联测入口](../experiments/osr/aligned_packet_precision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r234/report.md)
+
+packet_precision_verifier.Bank，版本 osr-packet-precision-c8-v1。在 R233 广义特征方向上积分同包 Gamma 精度。主规则 null 只用支持张成内公共噪声，ambient 将其余方向作为尺度观测。末轮附加文件 2683478 字节。
