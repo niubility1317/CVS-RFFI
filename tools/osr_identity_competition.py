@@ -37,6 +37,7 @@ VIEW_CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r172"
 SHOT_SPREAD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r173"
 ENROLLMENT_SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r174"
 CONDITIONAL_CHOICE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r175"
+EXCLUDED_CLAIM = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r176"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2619,6 +2620,91 @@ def frontend_stability(frames,arms,y,day,scene,policies,raw_checks=()):
     return dict(frontend_rank=scores,frontend_decisions=decisions,frontend_transitions=changes)
 
 
+def excluded_diagnostics(frames,arms,y,day,scene,records):
+    """Decompose selection shifts and distinguish current guards from carried decisions."""
+    main="review_direct_out"
+    extras=("review_direct_calibrated","review_direct_soft","review_direct_full","review_direct_one",
+            "review_direct_in_both","review_direct_out_soft","review_direct_out_mixed","review_direct_new_guard",
+            "review_direct_guard_all","review_difference_out_mixed","review_difference_none",
+            "live_direct_out","floor_direct_out")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main=main,seed=176,extra=extras)
+    chosen=("locked_clipped","birth_uniform","review_direct_calibrated","review_direct_soft",
+            main,"review_direct_new_guard","review_difference_out_mixed")
+    data.update(frontend_stability(frames,arms,y,day,scene,chosen,("shot_out","shot_one","shot_in_both")))
+    auc_rows,groups,guards=[],[],[]
+    rng=np.random.default_rng(176)
+    old=0
+    for n,rec in zip(SIZES,records,strict=True):
+        assert rec["classes"]==n and rec["excluded"]["old"]==old
+        assert rec["excluded"]==rec["historical"]["excluded"]
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        hit,foreign=p==y,y>=n
+        constant=rec["selection"]["offsets"][0]
+        theta=np.array(rec["shots"]["log_scales"])[:,0]
+        for key in ("shot_out","shot_out_soft","shot_in_both","shot_one","shot_tail",
+                    "out_shift","out_shift_soft"):
+            assert np.array_equal(full[:,:,arms.index(key)],full[:,:,arms.index("dura_"+key)])
+        # Independent log-F evaluation on each nomination using the recorded scales.
+        def density(loc):
+            u=col("shot_log_ratio")-loc-np.log(n-1.)
+            return 2.*u-2.*n*np.logaddexp(0.,u)
+        shift=col("out_shift")
+        for name,common,rival in (("out",shift,shift),("one",0.,shift),("calibrated",0.,0.),
+                                  ("out_soft",col("out_shift_soft"),col("out_shift_soft"))):
+            np.testing.assert_allclose(density(theta[0]+common)-density(theta[1]+constant+rival),
+                                       col("shot_"+name),atol=1.e-9)
+        for role,mask in (("hit",hit),("wrong",~foreign&~hit),("foreign",foreign)):
+            groups.append(dict(n=n,role=role,count=int(mask.sum()),gap=float(theta[0]-theta[1]-constant),
+                shift=float(shift[mask].mean()),sd=float(shift[mask].std()),
+                one_reverse=int(((theta[0]<theta[1]+constant+shift)&mask).sum()),
+                **{k:int((col("shot_"+k)[mask]>=0).sum()) for k in ("out","calibrated","one","in_both","full","tail")}))
+        for role,group in (("hit",foreign|hit),("miss",~hit),("all",y>=0)):
+            for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+                mask=region&group
+                if not (mask&~foreign).any():
+                    continue
+                checks=[("shot_out","shot_"+k) for k in ("full","calibrated","one","in_both","out_soft")]
+                if role=="all":
+                    for pre in ("","dura_"):
+                        checks.extend((pre+a,pre+b) for a,b in (
+                            (main,"review_direct_soft"),(main,"review_direct_calibrated"),
+                            (main,"locked_clipped"),("review_direct_new_guard",main),
+                            ("review_difference_out_mixed","review_difference_none"),
+                            ("review_difference_out_mixed","locked_clipped")))
+                for a,b in checks:
+                    left,right=[panel_auc(y[mask],n,col(k)[mask]) for k in (a,b)]
+                    auc_rows.append(dict(n=n,role=role,subset=tag,arm=a,control=b,auc=float(left.mean()),
+                                         reference=float(right.mean()),**bootstrap(left-right,rng)))
+        for pre in ("","dura_"):
+            left=col(pre+main)>=0
+            right=col(pre+"review_direct_new_guard")>=0
+            assert not (right&~left).any()
+            if old:
+                prior=frames[old][1]
+                a=prior[:,arms.index(pre+main)]>=0
+                b=prior[:,arms.index(pre+"review_direct_new_guard")]>=0
+                fixed=y>=26
+                fresh=(y>=old)&(y<n)
+                for event,where,eligible in (("false_admit",fixed,np.ones_like(fixed)),
+                                             ("gain",fixed,~a),("joint",fresh&hit,~a),
+                                             ("correct",hit,np.ones_like(hit)),
+                                             ("wrong",~hit&~foreign,np.ones_like(hit))):
+                    before=left&eligible&where
+                    after=right&where&(~b if event in ("gain","joint") else eligible)
+                    current=before&~right&(p>=old)
+                    carried=before&~right&(p<old)
+                    changed=after&~before
+                    assert before.sum()-current.sum()-carried.sum()+changed.sum()==after.sum()
+                    guards.append(dict(n=n,arm=pre+main,event=event,before=int(before.sum()),
+                                       denied_new=int(current.sum()),denied_old=int(carried.sum()),
+                                       newly_eligible=int(changed.sum()),after=int(after.sum())))
+        old=n
+    data.update(excluded_auc=auc_rows,excluded_groups=groups,guard_effect=guards)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2656,6 +2742,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==EXCLUDED_CLAIM:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return excluded_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==CONDITIONAL_CHOICE:
         if flow:
             return frontend_stability(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),
@@ -3106,7 +3195,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r175","stability"]:
+    if sys.argv[1:]==["r176"]:
+        print(json.dumps(main(EXCLUDED_CLAIM),allow_nan=False))
+    elif sys.argv[1:]==["r175","stability"]:
         print(json.dumps(main(CONDITIONAL_CHOICE,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r175"]:
         print(json.dumps(main(CONDITIONAL_CHOICE),allow_nan=False))
