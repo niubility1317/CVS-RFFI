@@ -211,3 +211,4 @@
 |R197　共用与设备专属的复高斯过程 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r197/report.md)|
 |R198　长段输出误差的时间协方差与积分预测 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r198/report.md)|
 |R199　公共预测残差与候选专属方向 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r199/report.md)|
+|R200　多视图同异机密度比与成员识别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r200/report.md)|

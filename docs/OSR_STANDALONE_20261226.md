@@ -2273,3 +2273,9 @@ matrix_gp_verifier.Bank，版本 osr-matrix-gp-temporal-v1。按 R197 登记、�
 [方向核验](../experiments/osr/innovation_verifier.py) · [联测入口](../experiments/osr/aligned_innovation.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r199/report.md)
 
 innovation_verifier.Bank，版本 osr-field-innovation-contrast-v1。按 R185 记录到达时的旧库提名，按 R198 估算时间协方差。verify(iq, name, margin, space=capsule, method="selected") 使用留一真名和登记前实际提名的等方差 t₄ 对数密度差。初始六台保持原判。四期状态 372076 字节。未替换默认。
+
+## R200　登记支持的多视图同异机密度比
+
+[多视图成员证据](../experiments/osr/relation_verifier.py) · [联测入口](../experiments/osr/aligned_relation.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r200/report.md)
+
+relation_verifier.Bank，版本 osr-pair-relative-c8-f0-2701-crop24-v1。encode(reader, iq, device, batch) 拼接同条接收记录的冻结原生 C8 视图与接收窗口。Bank.register 在每期重新留一拟合 20 项证据的线性与二次配对关系。verify(observation, name, margin, space=capsule, method="member") 对注册库等权取平均似然比，仅决定接收。四期状态合计 6541204 字节。未替换默认。
