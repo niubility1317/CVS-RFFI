@@ -1,5 +1,6 @@
 """Separate scoring of trajectories on fully frozen WiSig predictions. Return aggregate counts only."""
 import json
+import sys
 from pathlib import Path
 import numpy as np
 
@@ -12,10 +13,10 @@ ROWS={200:["locked_clipped","locked_relation_member"],201:["locked_episode_match
       205:["locked_birthx_conditional"],206:["locked_newlr_schur"],207:["locked_qgate_birth","locked_qgate_ten"]}
 
 
-def load():
+def load(rows=ROWS):
     refs={}
     methods={}
-    for ver,keys in ROWS.items():
+    for ver,keys in rows.items():
         run=ROOT/f"20261230-phase2-osr-aligned-wisig-s2026092701-r{ver}"
         s=json.loads((run/"summary/status.json").read_text("utf8"))
         assert s["complete"] and s["predictions"]==4 and s["queries"]==1728 and s["development_only"]
@@ -132,5 +133,64 @@ def main():
     return rows
 
 
+def decomposition(before,after,correct,known):
+    """Exchange the two Boolean factors for attribution only, without deriving any threshold."""
+    def outcomes(yes):
+        return (~yes|known).all(1),((correct&yes)|~known).all(1)
+    u,v=outcomes(before)
+    a,b=outcomes(after)
+    values=np.stack((u&v,a&v,u&b,a&b),axis=1)
+    change=values[:,3].astype(int)-values[:,0].astype(int)
+    earlier=.5*(a.astype(int)-u.astype(int))*(v.astype(int)+b.astype(int))
+    later=.5*(b.astype(int)-v.astype(int))*(u.astype(int)+a.astype(int))
+    assert np.array_equal(change,earlier+later)
+    stages=[]
+    for i in range(4):
+        # Change this position in all orders; there are 1,3,3,1 predecessor subsets by size.
+        contribution=0.
+        for mask in range(16):
+            if (mask>>i)&1:
+                continue
+            use=(mask>>np.arange(4))&1
+            mixed=np.where(use[None],after,before)
+            x,y=outcomes(mixed)
+            mixed[:,i]=after[:,i]
+            x1,y1=outcomes(mixed)
+            contribution+=((x1&y1).sum()-(x&y).sum())/(4*(1,3,3,1)[int(use.sum())])
+        stages.append(float(contribution))
+    assert abs(sum(stages)-change.sum())<1.e-8
+    return dict(total=len(u),base=int(values[:,0].sum()),pre_only=int(values[:,1].sum()),
+                post_only=int(values[:,2].sum()),current=int(values[:,3].sum()),
+                gained=int((change>0).sum()),lost=int((change<0).sum()),
+                pre=float(earlier.sum()),post=float(later.sum()),**{"n"+str(n):q for n,q in zip(STAGES,stages)})
+
+
+def explain():
+    rows={215:["locked_history_paired","locked_history_guarded","locked_history_split","locked_clipped"],
+          216:["locked_entry_conditional"],217:["locked_revision_stable"],218:["locked_sphere_mixture"],
+          219:["locked_tangent_tangent","locked_tangent_whitened"],
+          221:["locked_withinpair_residual","locked_withinpair_protected","locked_withinpair_veto",
+               "locked_withinpair_unadjusted","locked_withinpair_marginal"]}
+    ids,p,methods=load(rows)
+    truth=json.loads(TRUTH.read_text("utf8"))["queries"]
+    records={v["id"]:v for v in truth}
+    assert len(records)==len(ids)==len(truth) and set(records)==set(ids)
+    y,day,scene=(np.array([records[i][k] for i in ids]) for k in ("y","day","scene"))
+    result=[]
+    for (n,arm),scores in methods.items():
+        pre="dura_" if arm.startswith("dura_") else ""
+        before=np.stack(methods[215,pre+"locked_history_paired"],axis=1)>=0
+        after=np.stack(scores,axis=1)>=0
+        for name,use in [("all",y>=0)]+[(str(v),tag==v) for tag in (day,scene) for v in np.unique(tag)]:
+            for b,t in ((6,26),(6,11),(11,16),(16,26)):
+                m=use&(y>=b)&(y<t)
+                result.append(dict(run=n,arm=arm,subset=name,cohort="all" if (b,t)==(6,26) else str(t),
+                              **decomposition(before[m],after[m],p[m]==y[m,None],y[m,None]<np.asarray(STAGES))))
+    return result
+
+
 if __name__=="__main__":
-    print(json.dumps(main(),allow_nan=False))
+    if sys.argv[1:]==["explain"]:
+        print(json.dumps(explain(),allow_nan=False))
+    else:
+        print(json.dumps(main(),allow_nan=False))
