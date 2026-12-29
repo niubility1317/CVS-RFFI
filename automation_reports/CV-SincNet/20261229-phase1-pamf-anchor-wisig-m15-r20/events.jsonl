@@ -1,0 +1,3 @@
+{"at": "2026-12-29T06:25:25+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T06:26:29+00:00", "status": "RUNNING", "note": "VERIFIED。发布包 57494 字节，单次 SHA 比对和远端编译通过。控制器 790800，15 个进程实际 GPU 依次为 3、1、0、5、2、4、7、6、0、5、1、3、2、7、4。PID、CWD、命令、显存和日志已核实。18.1 秒日志达 11069 字节，12 个新模型共 38 条轮次记录，另 3 行已独立补评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T06:29:04+00:00", "status": "ANALYZED", "note": "VERIFIED 15/15 行，84 份新预测和 21 份复用预测均已独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

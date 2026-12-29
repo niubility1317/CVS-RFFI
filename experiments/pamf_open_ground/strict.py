@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition, phasefix, calibration
+from . import virtual, gap, competition, phasefix, calibration, prefix
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -83,7 +83,7 @@ def evaluation_features(reader,batch):
         reader.train()
 
 
-def fit(reader,x,mode,row):
+def fit(reader,x,mode,row,out):
     compete = mode if mode in competition.MODES else None
     paired = mode if mode in phasefix.TRAIN_ONLY else None
     multi = mode if mode in MULTIRX else None
@@ -105,14 +105,16 @@ def fit(reader,x,mode,row):
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
     tx = torch.arange(4,device=x.device)
     history = []
+    if floor in prefix.MODES and row!=prefix.parent(row):
+        history=prefix.restore(out,reader,opt,sched,bank)
     reader.train()
-    for epoch in range(EPOCHS):
+    for epoch in range(len(history),EPOCHS):
         seen,correct = 0,0
         aux = torch.zeros(2,device=x.device)
         alignment = torch.zeros(4,device=x.device)
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
-        anchor=history[9]['episode_tau'] if floor in calibration.FIXED and epoch>=10 else None
+        anchor=history[9]['episode_tau'] if floor in calibration.FIXED+prefix.MODES and epoch>=10 else None
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -215,6 +217,8 @@ def fit(reader,x,mode,row):
         if bank is not None:
             history[-1].update(virtual_loss=float(aux[0]/36),virtual_accuracy=float(aux[1]/36),
                                virtual_records=864)
+        if floor=='samebase' and epoch==9:
+            prefix.save(out,reader,opt,sched,bank,history)
         print('STRICT_EPOCH',row,epoch+1,round(ce_mean,5),round(correct/seen,5),flush=True)
     if bank is not None:
         require(np.all(bank.draws==120),'Wrong virtual exposure')
@@ -280,7 +284,7 @@ def run(row):
     with torch.no_grad():
         require(reader.classify_features(reader.features(train[0,0,:2])).shape==(2,4),'Scratch smoke')
     print('SCRATCH_SMOKE_PASS',row,os.getpid(),flush=True)
-    history = fit(reader,train,'kinrand' if mode in phasefix.MODES else mode,row)
+    history = fit(reader,train,'kinrand' if mode in phasefix.MODES else mode,row,out)
     reader.eval().requires_grad_(False)
     file = out/'source.pt'
     with file.open('xb') as f:
@@ -298,7 +302,11 @@ def run(row):
         thresholds.update(extra)
     write(out/'freeze.json',dict(row=row,seed=SEED,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
-        init='scratch',prior_checkpoint_reads=0,observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
+        init='same_run_e10' if mode in prefix.MODES and mode!='samebase' else 'scratch',
+        prefix_row=prefix.parent(row) if mode in prefix.MODES else None,
+        prior_checkpoint_reads=int(mode in prefix.MODES and mode!='samebase'),
+        own_updates=360 if mode in prefix.MODES and mode!='samebase' else 720,
+        observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
         map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,calibration_stats=calibration_stats,
         params=sum(p.numel() for p in reader.parameters()),weight_bytes=file.stat().st_size,
         train_s=perf_counter()-start,U_reads=0,target_reads=0))

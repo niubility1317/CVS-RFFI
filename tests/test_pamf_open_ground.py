@@ -466,7 +466,7 @@ def test_training_calibration_excludes_the_probe_rx_and_date():
 
 
 def test_floor_uses_real_scores_only_and_symmetric_directions():
-    from experiments.pamf_open_ground.calibration import floor_loss, MODES, FIXED
+    from experiments.pamf_open_ground.calibration import floor_loss, MODES, FIXED, prefix
     torch.manual_seed(42)
     for n in (88,96):
         x=torch.randn(n+24,160,requires_grad=True)
@@ -474,12 +474,12 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
         proxy=x[n:].reshape(2,4,3,160)
         swapped=torch.cat([r.flip(0).reshape(-1,160) for r in (real,proxy)])
         for mode in MODES:
-            anchor=.4 if mode in FIXED else None
+            anchor=.4 if mode in FIXED+prefix.MODES else None
             a,logs=floor_loss(x,n,mode,10,anchor)
             b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
-            assert grad.isfinite().all() and grad.norm()>0
+            assert grad.isfinite().all() and (grad.norm()==0 if mode=="samebase" else grad.norm()>0)
         assert floor_loss(x,n,'floorlate',9)[0].item()==0.
         assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
         with pytest.raises(ValueError):
@@ -521,3 +521,54 @@ def test_anchor_is_fixed_and_quarter_loss_uses_same_episode():
     batch=floor_loss(x,96,'floorall',12)
     torch.testing.assert_close(floor_loss(x,96,'fixedall',12,float(batch[1][0]))[0],batch[0])
     assert not torch.isclose(batch[0],loss('fixedall'))
+
+
+def test_prefix_restore_carries_optimizer_and_family_position(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground import prefix
+    from torch.optim import AdamW
+    from torch.optim.lr_scheduler import CosineAnnealingLR
+    def worker():
+        reader=torch.nn.Linear(4,4)
+        optimizer=AdamW(reader.parameters(),lr=.0003)
+        bank=SimpleNamespace(rng=np.random.default_rng(5),draws=np.zeros(24,dtype=int),cycle=[])
+        return reader,optimizer,CosineAnnealingLR(optimizer,720),bank
+    # Exercise full serialization with a stand-in for CUDA RNG on a CPU test host.
+    monkeypatch.setattr(torch.cuda,'get_rng_state',lambda:torch.tensor([1],dtype=torch.uint8))
+    gpu_states=[]
+    monkeypatch.setattr(torch.cuda,'set_rng_state',gpu_states.append)
+    a,oa,sa,ba=worker()
+    def step(net,opt,sch):
+        opt.zero_grad()
+        net(torch.ones(4)).square().sum().backward()
+        opt.step()
+        sch.step()
+    for _ in range(360):
+        step(a,oa,sa)
+    ba.draws[:]=60
+    ba.rng.permutation(24)
+    root=tmp_path/'samebase_hold23'
+    root.mkdir()
+    assert not prefix.ready(tmp_path,'samereal_hold23')
+    prefix.save(root,a,oa,sa,ba,[{'epoch':i+1} for i in range(10)])
+    assert prefix.ready(tmp_path,'samereal_hold23') and not prefix.ready(tmp_path,'newneg_hold01')
+    b,ob,sb,bb=worker()
+    hist=prefix.restore(tmp_path/'newneg_hold23',b,ob,sb,bb)
+    assert hist[-1]['epoch']==10 and sb.last_epoch==360 and len(gpu_states)==1
+    np.testing.assert_equal(ba.rng.permutation(24),bb.rng.permutation(24))
+    np.testing.assert_equal(ba.draws,bb.draws)
+    step(a,oa,sa)
+    step(b,ob,sb)
+    torch.testing.assert_close(a.weight,b.weight,rtol=0,atol=0)
+
+
+def test_known_or_virtual_negative_selection():
+    from experiments.pamf_open_ground.calibration import floor_loss
+    torch.manual_seed(12)
+    x=torch.randn(120,160,requires_grad=True)
+    def loss(m):return floor_loss(x,96,m,12,.4)[0]
+    torch.testing.assert_close(loss('samereal'),loss('fixedreal'))
+    torch.testing.assert_close(loss('splitneg'),(loss('oldneg')+loss('newneg'))/2)
+    assert loss('samebase')==0 and loss('samereal')>=loss('splitneg')
+    assert torch.autograd.grad(loss('oldneg'),x)[0][96:].norm()==0
+    assert torch.autograd.grad(loss('newneg'),x)[0][96:].norm()>0

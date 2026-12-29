@@ -8,12 +8,13 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from . import prefix
 from .metrics import threshold, unit, three_references
 from .source import SEED, require, read, write, source_rows, ground_context
 
 PARENTS = {"kinrand":"20261229-phase1-pamf-kin-wisig-m9-r12","proxyrx":"20261229-phase1-pamf-multirx-wisig-m12-r18"}
 FIXED = ('fixedall','fixedreal','fixedproxy','fixedlight')
-MODES = ('floorreal','floorproxy','floorall','floorlate')+FIXED
+MODES = ('floorreal','floorproxy','floorall','floorlate')+FIXED+prefix.MODES
 
 
 def guarded_cutoff(g,correct,old,proposal):
@@ -67,20 +68,25 @@ def floor_loss(x,n,mode,epoch,anchor=None):
         s=block.flip(0).flatten(1,2)@ref.transpose(1,2)
         label=torch.arange(4,device=z.device).repeat_interleave(block.shape[2])+offset
         g=s.gather(2,label[None,:,None].expand(2,-1,1)).squeeze(2)
-        b=s.masked_fill((label[:,None]==torch.arange(8,device=z.device))[None],-torch.inf).amax(-1)
-        return g,b
-    a,b=scores(real,0)
-    c,d=scores(proxy,4)
+        others=s.masked_fill((label[:,None]==torch.arange(8,device=z.device))[None],-torch.inf)
+        return g,others.amax(-1),others
+    a,b,real_others=scores(real,0)
+    c,d,_=scores(proxy,4)
     current=a.detach().flatten().sort().values[n//20]
     t=current
-    if mode in FIXED and epoch>=10:
+    if mode in FIXED+prefix.MODES and epoch>=10:
         if anchor is None or not -1.<=anchor<=1.:
             raise ValueError('Missing frozen tenth-epoch anchor')
         t=current.new_tensor(anchor)
     def penalty(g,other):
         return .5*(F.softplus(12*(t-g))+F.softplus(12*(other-t))).mean()
     r,p=penalty(a,b),penalty(c,d)
-    if mode in FIXED:
+    if mode in prefix.MODES:
+        old=penalty(a,real_others[:,:,:4].amax(-1))
+        new=penalty(a,real_others[:,:,4:].amax(-1))
+        extra={'samebase':(r+p)*0.,'samereal':r,'oldneg':old,'newneg':new,
+               'splitneg':.5*(old+new)}[mode] if epoch>=10 else (r+p)*0.
+    elif mode in FIXED:
         extra={'fixedall':.5*(r+p),'fixedreal':r,'fixedproxy':p,'fixedlight':.125*(r+p)}[mode]
         if epoch<10:
             extra=(r+p)*0.

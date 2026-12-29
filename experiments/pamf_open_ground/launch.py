@@ -60,7 +60,8 @@ def main():
     multirx = Path(sys.argv[1]).name=='pamf_transfer_18.json'
     anchored = Path(sys.argv[1]).name=='pamf_transfer_20.json'
     calibrate = anchored or Path(sys.argv[1]).name=='pamf_transfer_19.json'
-    kin = calibrate or multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
+    forked = Path(sys.argv[1]).name=='pamf_transfer_21.json'
+    kin = forked or calibrate or multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
@@ -96,6 +97,12 @@ def main():
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('phasefix','slopefix','bothfix')]
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
+        if forked:
+            from . import prefix
+            expected=[m+'_'+f for m in prefix.MODES for f in ('hold01','hold23','hold45')]
+            require(cfg['proxy']=='kinrand' and cfg['ref_budget']==5 and
+                    (cfg['quantile'],cfg['cutoff_weight'],cfg['split_epoch'],cfg['guard'],
+                     cfg['shared_warmup'])==(.05,.125,10,.01,360),'Wrong shared warmup')
         if calibrate:
             parents={'kinrand':'20261229-phase1-pamf-kin-wisig-m9-r12',
                      'proxyrx':'20261229-phase1-pamf-multirx-wisig-m12-r18'}
@@ -224,7 +231,10 @@ def main():
                             if job.get('gpu')==gpu and job.get('status','RUNNING') in ('STARTING','RESERVED','RUNNING'):
                                 pending += outstanding(job,uid,apps)
                     if free-pending >= peak+cfg['reserve_mib']:
-                        start(waiting.pop(0),gpu,uid,free,pending)
+                        index=next((i for i,r in enumerate(waiting) if not forked or prefix.ready(run,r)),None)
+                        if index is None:
+                            break
+                        start(waiting.pop(index),gpu,uid,free,pending)
         if workers or scores or waiting:
             time.sleep(3 if workers else 8)
     write(run/'status.json',dict(failed=failed,scored=scored,complete=set(scored)==set(expected)))

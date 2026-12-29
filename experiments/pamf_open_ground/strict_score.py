@@ -20,6 +20,12 @@ def run(row, comparison=None):
         out=out.parent.parent/comparison/row
         require(read(out.parent/'status.json')['complete'],'Missing original predictions')
     done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    continued=model.get('init')=='same_run_e10'
+    if continued:
+        from . import prefix
+        require(row.split('_')[0] in prefix.MODES[1:] and model['prefix_row']==prefix.parent(row)
+                and model['prior_checkpoint_reads']==1 and model['updates']==720 and
+                model['own_updates']==360,'Incorrect R21 fold')
     replay=model.get('init')=='calibration_only'
     if replay:
         from .calibration import PARENTS
@@ -40,7 +46,7 @@ def run(row, comparison=None):
     if centered:
         require(model['source_run']=='20261229-phase1-pamf-scratch-wisig-m6-r04' and model['prior_checkpoint_reads']==1,
                 'Missing paired source')
-    require(done['row']==model['row']==row and len(done['views'])==7 and (replay or pairedphase or subspaces or centered or (model['init']=='scratch'
+    require(done['row']==model['row']==row and len(done['views'])==7 and (continued or replay or pairedphase or subspaces or centered or (model['init']=='scratch'
             and model['prior_checkpoint_reads']==0)) and model['rx_held']==8,'Incomplete scratch predictions')
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
