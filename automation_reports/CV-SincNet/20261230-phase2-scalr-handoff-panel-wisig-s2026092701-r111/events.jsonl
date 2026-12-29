@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:40:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:41:07+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:41:40+00:00", "status": "RUNNING", "note": "VERIFIED。N607 独立控制器 1609490 和 CPU 预测进程 1609621 已核实工作目录、命令、空 CUDA 配置与增长日志。四期实际前缀状态均通过检查，全部 16 个回放文件完成后再启动独立评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:41:42+00:00", "status": "PREDICTIONS_COMPLETE", "note": "16 份冻结回放通过，预测端无真值、无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:41:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "224 项同条件验证结果、错名与误收改判及阶段变化已回收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:44:14+00:00", "status": "ANALYZED", "note": "VERIFIED。在 26 类工作点，R107 的 OSCR 在四套冻结验证器下均超过 R88。交接主方法逐条保持 R107 的成员判断，却使已知正确接收分别少了 3、2、1、3 条。原有 R107 提名仍值得保留。", "evidence": ["report.md"], "row_id": null}
