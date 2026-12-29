@@ -34,3 +34,5 @@
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r24|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-extrapolate-wisig-m18-r24/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r23|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-odds-wisig-m18-r23/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r25|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-relations-wisig-m18-r25/report.md)|
+|PAMF 从零留两台发射机及 RX8 的严格地面验证 r27|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-direction-wisig-m18-r27/report.md)|
+|PAMF 原版 E50 八种子地面代理开集与目标域基线 r28|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-original-e50-wisig-m8-r28/report.md)|

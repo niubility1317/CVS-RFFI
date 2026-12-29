@@ -1,0 +1,3 @@
+{"at": "2026-12-29T07:15:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T07:16:16+00:00", "status": "RUNNING", "note": "VERIFIED。64607 字节归档 SHA 单次一致，远端编译通过。控制器 850441。3 个起始进程 PID 850463、850468、850473，在 GPU 5、4、7。已核实实际命令、CWD、显存、日志增长。13.2 秒日志 1915 字节，三折各 3 轮。15 行续训在各自同折 E10 轨迹产生后按显存调度。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T07:23:00+00:00", "status": "ANALYZED", "note": "VERIFIED 18/18 行，126 份新预测均已独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}
