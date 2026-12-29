@@ -41,7 +41,9 @@ def render(folder, dest):
             if osr.get('query_features_s'):
                 note += f"本次查询特征提取共 {osr['query_features_s']:.3f} 秒。"
             if 'score_ref' in osr:
-                if osr.get('query_features_s'):
+                if 'clock_version' in osr:
+                    note += '本轮复用 R181 冻结的身份分数，只为新增信号分支重新处理同一条已接收记录。支持处理计入注册。'
+                elif osr.get('query_features_s'):
                     note += '本轮复用登记状态，并重新编码当前前端查询核对加速路径。original_ 表示原计算。下表为默认规则，状态 KiB 只含所依赖的两个前置文件，内存预计算另见报告。'
                 else:
                     note += '本轮复用已冻结的登记状态和全名盲表，未重新提取查询特征。提取和注册按新增耗时计零，另列状态加载与读回耗时。'
