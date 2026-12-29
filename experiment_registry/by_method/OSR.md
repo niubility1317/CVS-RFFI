@@ -203,3 +203,4 @@
 |R189　真实登记前提名与物理证据联合验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r189/report.md)|
 |R190　冻结 PAMF 相位响应的双谱验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r190/report.md)|
 |R191　五条登记的完整相位联合积分 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r191/report.md)|
+|R192　相位公共协方差与真实提名校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r192/report.md)|
