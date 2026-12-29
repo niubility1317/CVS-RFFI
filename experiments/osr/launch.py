@@ -22,7 +22,7 @@ ROOT = PROJECT/'runs'/RUN
 GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
 ALIGNED = CFG.get('verifier')=='aligned_fields'
-TRANSFER = CFG.get('verifier')=='aligned_transfer'
+TRANSFER = CFG.get('verifier') in ('aligned_transfer','aligned_sequence')
 COMPENSATED = 'aligned_run' in CFG
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
@@ -107,7 +107,7 @@ def worker(path,preferred):
         if ALIGNED:
             module = 'aligned_predict' if path=='osr' else 'clean_r88'
         if TRANSFER:
-            module = 'aligned_transfer'
+            module = CFG['verifier']
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]

@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_sequence':
+        from . import aligned_sequence
+        return aligned_sequence
     if c['verifier']=='aligned_transfer':
         from . import aligned_transfer
         return aligned_transfer
