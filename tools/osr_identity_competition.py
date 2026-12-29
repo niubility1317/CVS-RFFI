@@ -88,6 +88,7 @@ PROJECTED_ROSTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r224"
 IMPOSTOR_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r225"
 ROSTER_SIGNATURE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r226"
 EDGE_COUPLING = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r227"
+NESTED_TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r229"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5805,6 +5806,50 @@ def edge_coupling_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def nested_tilt_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("ntilt_"+k for k in ["paired","guarded","original","recenter","linear","sparse","isotropic","veto","admit","latest","initial"])
+    data,x,e=physical_evaluation(NESTED_TILT,frames,arms,y,day,scene,records,"locked_ntilt_tilted",229,
+                "ntilt_",rivals,tuple(map(tuple,[["ntilt_raw","ntilt_raw_original"],["ntilt_raw","ntilt_raw_sparse"],["ntilt_raw","ntilt_raw_iso"]])))
+    cols=["ntilt_raw","ntilt_raw_original","ntilt_raw_sparse","ntilt_raw_iso","locked_ntilt_tilted","locked_ntilt_paired","locked_ntilt_guarded","locked_clipped","dura_locked_ntilt_tilted","dura_locked_ntilt_paired","dura_locked_ntilt_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2291)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2292)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_ntilt_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_ntilt_","dura_locked_ntilt_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["ntilt_"+k for k in ["raw","raw_original","raw_sparse","raw_iso"]],"locked_ntilt_paired")
+    prior,keys,ids=frozen_frames(ROSTER_SIGNATURE)
+    with np.load(NESTED_TILT/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_ntilt_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_pattern_"+z)]).max()
+                  for pre in ("","dura_") for k,z in (("paired","paired"),("guarded","guarded"),("original","pattern")))
+        def col(k):
+            return t[:,:,arms.index("ntilt_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        h=rec["calibration"]["nested"]
+        assert h[:len(history)]==history
+        history=h
+        row=h[-1]
+        prev=row["previous"]
+        for i,label in enumerate(("template","sparse","isotropic")):
+            stats.append(dict(n=n,mode=label,outer=row["outer"],
+                        **{k:row[k][i] for k in ("positive","negative","scale","slope","normalizer","initial","normalized","positive_fit")},
+                        arrivals=prev["count"] if prev else None,raw_positive=prev["plain"][i] if prev else None,
+                        tilted_positive=prev["tilted"][i] if prev else None))
+    data.update(ntilt_checks=checks,ntilt_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5842,6 +5887,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==NESTED_TILT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return nested_tilt_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==EDGE_COUPLING:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return edge_coupling_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6447,7 +6495,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r227"]:
+    if sys.argv[1:]==["r229"]:
+        print(json.dumps(main(NESTED_TILT),allow_nan=False))
+    elif sys.argv[1:]==["r227"]:
         print(json.dumps(main(EDGE_COUPLING),allow_nan=False))
     elif sys.argv[1:]==["r226"]:
         print(json.dumps(main(ROSTER_SIGNATURE),allow_nan=False))
