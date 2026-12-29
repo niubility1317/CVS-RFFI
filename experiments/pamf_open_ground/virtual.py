@@ -127,7 +127,7 @@ class Bank:
         self.cycle=[]
 
     @torch.no_grad()
-    def batch(self,d,e):
+    def batch(self,d,e,partners=None):
         if d//3==e//3 or d%3==e%3:
             raise ValueError('Need different training receivers and dates')
         if not self.cycle:
@@ -136,10 +136,16 @@ class Bank:
         self.draws[who]+=1
         identities=torch.tensor(who.tolist(),device=self.delta.device)
         samples=[]
-        for domain in (d,e):
+        for side,domain in enumerate((d,e)):
             donors=torch.tensor(self.rng.choice(280,(4,3),replace=False).tolist(),device=self.delta.device)
-            noise=self.residual[domain,donors]
-            values=normalize(self.domain[domain]+self.delta[domain,identities,None,:]+noise)
+            if partners is None:
+                noise=self.residual[domain,donors]
+                values=normalize(self.domain[domain]+self.delta[domain,identities,None,:]+noise)
+            else:
+                src=torch.tensor([int(domain),int(partners[side]),int(domain)],
+                                 dtype=torch.long,device=self.delta.device)
+                noise=self.residual[src[None,:],donors]
+                values=normalize(self.domain[src]+self.delta[src[None,:],identities[:,None]]+noise)
             samples.append(torch.stack([values.real,values.imag],dim=2))
         return torch.stack(samples).reshape(24,2,256)
 

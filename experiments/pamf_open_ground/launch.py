@@ -57,7 +57,8 @@ def main():
     phasefix = Path(sys.argv[1]).name=='pamf_transfer_14.json'
     pairs = Path(sys.argv[1]).name=='pamf_transfer_16.json'
     grouped = Path(sys.argv[1]).name=='pamf_transfer_17.json'
-    kin = grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
+    multirx = Path(sys.argv[1]).name=='pamf_transfer_18.json'
+    kin = multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
@@ -93,6 +94,11 @@ def main():
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('phasefix','slopefix','bothfix')]
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
+        if multirx:
+            expected = [m+'_'+f for f in ('hold01','hold23','hold45')
+                        for m in ('realrx','proxyrx','jointrx','laterx')]
+            require(cfg['ref_budget']==5 and cfg['split_epoch']==10 and cfg['proxy']=='kinrand' and
+                    cfg['reuse_source_scores']=='20261229-phase1-pamf-kin-wisig-m9-r12','Wrong mixed RX design')
         if grouped:
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('spread','siblings','spreadhalf','sibhalf')]
@@ -143,9 +149,9 @@ def main():
         publish()
         print('START',row,p.pid,gpu,flush=True)
     publish()
-    if comparison or grouped:
+    if comparison or grouped or multirx:
         for fold in ('hold01','hold23','hold45'):
-            for m in (('kinrand',) if grouped else ('ce','pair')):
+            for m in (('kinrand',) if grouped or multirx else ('ce','pair')):
                 subprocess.run([sys.executable,'-u','-m',score_module,m+'_'+fold,cfg['reuse_source_scores']],
                                env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),check=True)
     live=set()

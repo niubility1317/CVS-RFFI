@@ -7,10 +7,28 @@ def unit(a):
     return a / np.linalg.norm(a, axis=-1, keepdims=True).clip(min=1e-12)
 
 
-def paired_scores(z, *, held_rx=False):
+def mixed_references(e):
+    # Five distinct cells, all four seen RXs, two non-probe days. Eight rotations
+    # use every (cell, physical support index) once, as in the single-domain design.
+    if not 12<=e<15:
+        raise ValueError('Expected RX8 probe domain')
+    eligible=[d for d in range(12) if d%3!=e%3]
+    ring=[eligible[j] for j in (0,3,4,7,1,2,5,6)]
+    return [(ring+ring)[i:i+5] for i in range(8)]
+
+
+def paired_scores(z, *, held_rx=False, mixed=False):
     if z.ndim != 4 or z.shape[0] not in (12,15) or z.shape[2] <= 5 or not np.isfinite(z).all():
         raise ValueError("Invalid source grid")
     z = unit(z.astype(np.float64))
+    if mixed:
+        if not held_rx or len(z)!=15:
+            raise ValueError('Mixed references require the held receiver')
+        for e in range(12,15):
+            for i,domains in enumerate(mixed_references(e)):
+                ref=unit(z[domains,:,np.arange(5),:].mean(0))
+                yield i,e,z[e,:,5:] @ ref.T
+        return
     center = unit(z[:,:,:5].mean(2))
     for d in range(12 if held_rx else len(z)):
         for e in range(12 if held_rx else 0,len(z)):
@@ -33,7 +51,7 @@ def ranking(k,u,hit):
     return float(wins.mean()), float((wins*hit).mean()), float(((k>cut)*hit).mean())
 
 
-def evaluate(z,tau,held,*,held_rx=False):
+def evaluate(z,tau,held,*,held_rx=False,mixed=False):
     if (z.shape[:2] != (15,6) and (held_rx or z.shape[:2] != (12,6))) or not np.isfinite(tau):
         raise ValueError("Expected six validation devices and frozen threshold")
     pairs = [tuple(held)] if held else list(combinations(range(6),2))
@@ -47,7 +65,7 @@ def evaluate(z,tau,held,*,held_rx=False):
         per_probe = np.zeros((3,2,z.shape[2]-5),dtype=np.uint8)
         probes = 0
     domain = np.zeros((len(z),6,4))
-    for d,e,s in paired_scores(z,held_rx=held_rx):
+    for d,e,s in paired_scores(z,held_rx=held_rx,mixed=mixed):
         true = s[tx,:,tx]
         other = np.where(np.eye(6,dtype=bool)[:,None,:],-np.inf,s).max(-1)
         unique = (true>=tau) & (other<tau)

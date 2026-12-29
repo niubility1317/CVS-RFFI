@@ -400,3 +400,44 @@ def test_reference_robustness_counts_once_per_query():
     assert sum(r['S_hist'])==18 and r['S_hist'][4]==3 and r['S_hist'][8]==9
     assert r['S_any']==1 and r['S_all']==.5 and r['S_majority']==pytest.approx(15/18)
     assert np.dot(r['S_hist'],np.arange(9))/(18*8)==pytest.approx(r['S'])
+
+
+def test_two_receivers_preserve_epoch_and_side_isolation():
+    from experiments.pamf_open_ground.strict import mixed_plan
+    for epoch in range(20):
+        seen=np.zeros((12,4,70),dtype=int)
+        for d,e,(a,b),(left,i),(right,j) in mixed_plan(epoch,True):
+            assert set(left)=={d,a} and set(right)=={e,b}
+            assert len({d//3,e//3,a//3,b//3})==4 and d%3==a%3!=b%3==e%3
+            for domain,ids in [(left,i),(right,j)]:
+                np.add.at(seen,(domain,np.arange(4)[:,None],ids),1)
+        assert (seen==1).all()
+
+
+def test_mixed_references_reuse_fixed_physical_supports():
+    rng=np.random.default_rng(252)
+    z=rng.normal(size=(15,6,9,12))
+    u=metrics.unit(z)
+    for e in range(12,15):
+        refs=metrics.mixed_references(e)
+        selected=[(r,k) for group in refs for k,r in enumerate(group)]
+        assert len(selected)==40 and set(selected)=={(r,k) for r in range(12) if r%3!=e%3 for k in range(5)}
+        assert all(len({d//3 for d in group})==4 and len(set(group))==5 for group in refs)
+    for i,e,s in metrics.paired_scores(z,held_rx=True,mixed=True):
+        ref=metrics.unit(np.mean([u[d,:,j,:] for j,d in enumerate(metrics.mixed_references(e)[i])],axis=0))
+        np.testing.assert_allclose(s,u[e,:,5:]@ref.T)
+    with pytest.raises(ValueError):
+        metrics.evaluate(z,.8,[0,1],mixed=True)
+
+
+def test_virtual_mixed_receiver_uses_own_signal_and_donor():
+    from experiments.pamf_open_ground import virtual
+    x=torch.randn(12,4,70,2,256)
+    bank=virtual.Bank(x,'kinrand')
+    compare=virtual.Bank(x,'kinrand')
+    orig=bank.batch(1,5).reshape(2,4,3,2,256)
+    mix=compare.batch(np.int64(1),np.int64(5),(7,11)).reshape_as(orig)
+    torch.testing.assert_close(orig[:,:,[0,2]],mix[:,:,[0,2]])
+    assert (orig[:,:,1]-mix[:,:,1]).norm()>0
+    ref=virtual.Bank(x,'kinrand').batch(7,11).reshape_as(orig)
+    torch.testing.assert_close(ref[:,:,1],mix[:,:,1])

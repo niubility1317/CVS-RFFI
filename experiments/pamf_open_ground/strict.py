@@ -30,6 +30,24 @@ def plan(epoch):
             yield d,e,order[d,:,i:j],order[e,:,35+i:35+j]
 
 
+MULTIRX = ('realrx','proxyrx','jointrx','laterx')
+
+
+def mixed_plan(epoch,real_mix):
+    # The opposite half of a pair has disjoint RXs, even for a shift of two.
+    tasks=list(plan(epoch))
+    lookup={(d,step%3):(e,i,j) for step,(d,e,i,j) in enumerate(tasks)}
+    for step,(d,e,i,j) in enumerate(tasks):
+        xor=1 if (d//3-e//3)%4==2 else 2
+        twin=(d//3^xor)*3+d%3
+        other,u,v=lookup[twin,step%3]
+        require(len({d//3,e//3,twin//3,other//3})==4 and e%3==other%3,'RX pairing')
+        def switch(domain,partner,left,right):
+            keep=np.arange(left.shape[-1])%2==0 if real_mix else np.ones(left.shape[-1],dtype=bool)
+            return np.where(keep,domain,partner),np.where(keep,left,right)
+        yield d,e,(twin,other),switch(d,twin,i,u),switch(e,other,j,v)
+
+
 def fold_ids(order,held):
     require(tuple(held) in ((0,1),(2,3),(4,5)) and order.shape==(15,6,70),'Wrong scratch fold')
     train = [i for i in range(6) if i not in held]
@@ -68,7 +86,8 @@ def evaluation_features(reader,batch):
 def fit(reader,x,mode,row):
     compete = mode if mode in competition.MODES else None
     paired = mode if mode in phasefix.TRAIN_ONLY else None
-    family = 'kinrand' if compete or paired else mode if mode in virtual.FAMILY else None
+    multi = mode if mode in MULTIRX else None
+    family = 'kinrand' if compete or paired or multi else mode if mode in virtual.FAMILY else None
     if family:
         mode = 'detce'
     dual = mode if mode in gap.DUAL else None
@@ -94,13 +113,18 @@ def fit(reader,x,mode,row):
         paired_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
-        for d,e,i,j in plan(epoch):
-            a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
+        mix_real=multi in ('realrx','jointrx') or (multi=='laterx' and epoch>=10)
+        mix_proxy=multi in ('proxyrx','jointrx') or (multi=='laterx' and epoch>=10)
+        batches=mixed_plan(epoch,mix_real) if multi else (
+            (d,e,None,(d,i),(e,j)) for d,e,i,j in plan(epoch))
+        for d,e,partners,(left,i),(right,j) in batches:
+            a=x[tensor(left) if multi else left,tx[:,None],tensor(i)]
+            b=x[tensor(right) if multi else right,tx[:,None],tensor(j)]
             batch = torch.stack((a,b)).reshape(-1,2,256)
             y = tx.repeat_interleave(i.shape[-1]).repeat(2)
             opt.zero_grad(set_to_none=True)
             if bank is not None:
-                inputs = torch.cat([batch,bank.batch(d,e)])
+                inputs = torch.cat([batch,bank.batch(d,e,partners if mix_proxy else None)])
                 combined = reader.features(inputs)
                 z = combined[:len(batch)]
                 aux_loss,aux_acc = virtual.identity_loss(combined[len(batch):])
@@ -166,6 +190,8 @@ def fit(reader,x,mode,row):
                                          (paired_stats/36).tolist())))
             history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
                                virtual_records=0,virtual_accuracy=None,virtual_loss=None)
+        if multi:
+            history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
         if paired:
             history[-1].update(dict(zip(('view_distance','pair_distance','match_loss'),
                                          (view_stats/36).tolist())))
@@ -223,7 +249,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES+phasefix.TRAIN_ONLY and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES+phasefix.TRAIN_ONLY+MULTIRX and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

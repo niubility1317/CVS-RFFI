@@ -62,6 +62,10 @@ def run(row, comparison=None):
                     else:
                         measured.update(transitions(base,first_tau,grid,model['thresholds'][key],model['held']))
                 result[scene][key] = measured
+                if key=='native' and (comparison=='20261229-phase1-pamf-kin-wisig-m9-r12' or
+                                      row.split('_')[0] in ('realrx','proxyrx','jointrx','laterx')):
+                    result[scene]['mixed']=evaluate(grid,model['thresholds'][key],model['held'],
+                                                     held_rx=True,mixed=True)
     write(dest,dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result))
     print('SCORED',row,result['clean']['balanced' if pairedphase else 'white_joint' if subspaces else 'learned' if centered else 'contract']['S'],flush=True)
 
