@@ -50,7 +50,8 @@ def main():
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
     centered = Path(sys.argv[1]).name=='pamf_transfer_06.json'
-    virtual = Path(sys.argv[1]).name=='pamf_transfer_07.json'
+    gap = Path(sys.argv[1]).name=='pamf_transfer_08.json'
+    virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
     strict = virtual or centered or comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
     if strict:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
@@ -61,6 +62,10 @@ def main():
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('mix','random','physics')]
         require(cfg['virtual_seed']==2026122907 and cfg['identities']==24 and cfg['aux_weight']==.25,
                 'Wrong virtual identity design')
+    if gap:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45')
+                    for m in ('realband','vband','crossce','crossband')]
+        require((cfg['positive'],cfg['negative'],cfg['band_weight'])==(.8,.65,.125),'Wrong gap training')
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     if centered:
         train_module = 'experiments.pamf_open_ground.centered'

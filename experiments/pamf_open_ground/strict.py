@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual
+from . import virtual, gap
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -54,7 +54,8 @@ def augment(x, mode, generator):
 
 
 def fit(reader,x,mode,row):
-    bank = virtual.Bank(x,mode) if mode in virtual.MODES else None
+    kind = 'physics' if mode in gap.MODES and mode!='realband' else mode
+    bank = virtual.Bank(x,kind) if kind in virtual.MODES else None
     generator = torch.Generator(device=x.device).manual_seed(SEED+200)
     opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
@@ -64,6 +65,7 @@ def fit(reader,x,mode,row):
     for epoch in range(EPOCHS):
         seen,correct = 0,0
         aux = torch.zeros(2,device=x.device)
+        alignment = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
         for d,e,i,j in plan(epoch):
             a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
@@ -85,7 +87,11 @@ def fit(reader,x,mode,row):
                 return F.cross_entropy(12*scores.flatten(0,1),tx.repeat_interleave(q.shape[1]))
             pair = .5*(match(ref,probe)+match(probe,ref))
             loss = ce+.5*pair if mode=='pair' else ce
-            if bank is not None and mode!='mix':
+            if mode in gap.MODES:
+                extra,summary = gap.penalty(z,combined[len(batch):] if bank is not None else None,mode)
+                loss = loss+extra
+                alignment += summary
+            elif bank is not None and mode!='mix':
                 loss = loss+.25*aux_loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
@@ -97,6 +103,9 @@ def fit(reader,x,mode,row):
         require(seen==3360,'Incomplete epoch')
         total,ce_mean,pair_mean = (sums/seen).tolist()
         history.append(dict(epoch=epoch+1,accuracy=correct/seen,loss=total,ce=ce_mean,pair=pair_mean))
+        if mode in gap.MODES:
+            history[-1].update(dict(zip(('extra','genuine','impostor','unique'),(alignment/36).tolist())))
+            history[-1].update(virtual_records=0,virtual_accuracy=None,virtual_loss=None)
         if bank is not None:
             history[-1].update(virtual_loss=float(aux[0]/36),virtual_accuracy=float(aux[1]/36),
                                virtual_records=864)
@@ -145,7 +154,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

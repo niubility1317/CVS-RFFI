@@ -194,3 +194,22 @@ def test_virtual_identity_proxies_are_training_conditioned_and_matched():
     assert identity_loss(same)[1].item()==1.
     same[12:]=same[12:].roll(3,0)
     assert identity_loss(same)[1].item()==0.
+
+
+def test_joint_physical_competitors_and_common_cut():
+    from experiments.pamf_open_ground import gap
+    real=torch.eye(160)[:4].repeat_interleave(12,0).repeat(2,1)
+    proxy=torch.eye(160)[4:8].repeat_interleave(3,0).repeat(2,1)
+    copied=real.reshape(2,4,12,160)[:,:,:3].reshape(24,160)
+    good,stats=gap.penalty(real,proxy,'crossband')
+    conflict,bad=gap.penalty(real,copied,'crossband')
+    assert stats[3]==1 and bad[3]==0 and conflict>good
+    torch.testing.assert_close(gap.penalty(real,copied,'vband')[0],good,atol=1e-5,rtol=.001)
+    with pytest.raises(ValueError):
+        gap.penalty(real,None,'crossband')
+    for mode in gap.MODES:
+        a=torch.randn(88,160,requires_grad=True)
+        b=torch.randn(24,160,requires_grad=True) if mode!='realband' else None
+        loss,_=gap.penalty(a,b,mode)
+        loss.backward()
+        assert all(x.grad.isfinite().all() and x.grad.norm()>0 for x in (a,b) if x is not None)
