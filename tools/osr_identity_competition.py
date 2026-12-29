@@ -177,9 +177,17 @@ def matched_counts(matrices,n,label,prior,rng):
     return row,diff
 
 
-def repeated_errors(n,y,days,p,scores,arms,reference="locked_contrast"):
+def original_contrast(n,ids,names,nominated):
+    """A later experiment may omit the R133 column. Use its frozen predictions."""
+    with np.load(BANDS/f"osr/pred-{n}.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids) and np.array_equal(f["y"],nominated)
+        assert f["names"].tolist()==names and str(f["split"])==f"osr-crop24-r97-k5-c{n}"
+        return f["score"][:,f["arms"].tolist().index("locked_contrast")]
+
+
+def repeated_errors(n,y,days,p,scores,arms,reference="locked_contrast",*,baseline=None):
     """Freeze baseline cross-day false-accept pairs. Condition on the same R88 names."""
-    ref=scores[:,arms.index(reference)]>=0
+    ref=(scores[:,arms.index(reference)] if baseline is None else baseline)>=0
     unknown=y>=n
     both=[]
     for ix in days:
@@ -590,7 +598,8 @@ def main(run=RUN):
                 assert f["names"].tolist()==names
                 outcome["proxy"].extend(proxy_diagnostics(n,days,table,arms,f["rules"][-1],y,nominated))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
-            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,
+                                        baseline=original_contrast(n,ids,names,nominated)))
         if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
