@@ -136,7 +136,7 @@ def choices(seq,features,fields):
         yield n,history,z,perf_counter()-tic
 
 
-def frontend(c,rt,*,include_views=False):
+def frontend(c,rt,*,include_views=False,raw_adapter=None):
     from experiments.pamf_phase2_practical.scalr_pilot import _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import head_columns
     reader,bridge,_=_freeze(c,rt)
@@ -154,6 +154,15 @@ def frontend(c,rt,*,include_views=False):
     feature,fields=extract(probe)
     require(np.isfinite(feature).all() and np.isfinite(fields).all(),"Invalid PAGR pair")
     print("PAGR_E_SMOKE_PASS",E_RUN,559019,flush=True)
+    if raw_adapter is not None:
+        def observations(iq):
+            return raw_adapter(reader,iq,"cuda:0",c["batch"])
+        batch=observations(probe)
+        single=observations(probe[:1])
+        ratio=np.linalg.norm(single-batch[:1])/max(float(np.linalg.norm(single)),1.e-9)
+        require(np.isfinite(batch).all() and ratio<.002,"Unstable single-packet readout")
+        print("FROZEN_READER_SMOKE_PASS",float(ratio),flush=True)
+        return extract,probe[:1],observations
     if include_views:
         from .gallery import views
         def raw_views(iq):

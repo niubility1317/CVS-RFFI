@@ -36,7 +36,7 @@ def fuse(control,raw):
     return np.concatenate((control,raw,*terms),axis=2)
 
 
-def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS,enrollment=None):
+def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS,enrollment=None,adapter=None):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .aligned_predict import check_config
@@ -56,7 +56,12 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
             and [v["split"] for v in meta["records"]]==c["splits"],"Wrong score source")
     dst=root/path
     dst.mkdir()
-    extract,probe=paired.current.frontend(c,rt)
+    if adapter is None:
+        extract,probe=paired.current.frontend(c,rt)
+        def observe(x):
+            return x
+    else:
+        extract,probe,observe=paired.current.frontend(c,rt,raw_adapter=adapter)
     rows=[]
     bank=method.Bank()
     for n,sid in zip(c["stages"],c["splits"],strict=True):
@@ -65,7 +70,9 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
         tic=perf_counter()
         extra={} if enrollment is None else dict(proposals=enrollment(
             config,len(bank.names),n,bank.names+tuple(tx),bank.ids+tuple(ids)))
-        stats=bank.register(iq,tx,ids,space=c["capsule"],**extra)
+        observed=observe(iq)
+        support_feature_s=perf_counter()-tic if adapter else 0.
+        stats=bank.register(observed,tx,ids,space=c["capsule"],**extra)
         fit=perf_counter()-tic
         state=f"state-{n}.npz"
         file=dst/state
@@ -83,12 +90,12 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
             margin=gate.verify(feature[0],fields[0],bank.names[0],space=paired.INPUT)["margin"]
             torch.cuda.synchronize()
             middle=perf_counter()
-            bank.verify(probe[0],bank.names[0],margin,space=c["capsule"])
+            bank.verify(observe(probe)[0],bank.names[0],margin,space=c["capsule"])
             end=perf_counter()
             times.append((end-start)*1000)
             added.append((end-middle)*1000)
         total=file.stat().st_size+(a/state).stat().st_size+(a/f"plane-{n}.npz").stat().st_size
-        rows.append(dict(classes=n,split=sid,added=len(tx),support_feature_s=0.,fit_s=fit,load_s=load_s,
+        rows.append(dict(classes=n,split=sid,added=len(tx),support_feature_s=support_feature_s,fit_s=fit,load_s=load_s,
                     b1_median_ms=float(np.median(times[1:])),b1_p95_ms=float(np.quantile(times[1:],.95)),
                     extra_ms=float(np.median(added[1:])),state_bytes=total,incremental_state_bytes=file.stat().st_size,
                     calibration=stats))
@@ -98,7 +105,7 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
         qid=data["ids"]
         require(len(set(qid))==len(qid)==1728 and not set(qid).intersection(bank.ids),"Wrong query IDs")
         tic=perf_counter()
-        x,err=method.measure(data["iq"])
+        x,err=method.measure(observe(data["iq"]))
         extract_s=perf_counter()-tic
     for row in rows:
         n=row["classes"]
