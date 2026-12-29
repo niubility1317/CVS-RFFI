@@ -140,17 +140,17 @@ class Model(prev.Model):
         return (value-self.cut[k])/self.scale[k]
 
 
-def update(history,plane,z):
-    require(z.shape==(*plane.shape,len(MODES)) and np.isfinite(z).all() and np.isfinite(plane).all(),
+def update(history,plane,z,*,modes=MODES,direct_names=DIRECT,unions=UNIONS,routes=ROUTES,arms=ARMS):
+    require(z.shape==(*plane.shape,len(modes)) and np.isfinite(z).all() and np.isfinite(plane).all(),
             "Invalid random effects scores")
-    direct=plane[...,None]+np.tanh(.5*z[:,:,:len(DIRECT)])
-    other=np.tanh(.5*z[:,:,len(DIRECT):len(DIRECT)+1])
-    local=np.concatenate((direct,np.maximum(direct[:,:,[DIRECT.index(a) for a in UNIONS]],other)),axis=2)
+    direct=plane[...,None]+np.tanh(.5*z[:,:,:len(direct_names)])
+    other=np.tanh(.5*z[:,:,len(direct_names):len(direct_names)+1])
+    local=np.concatenate((direct,np.maximum(direct[:,:,[direct_names.index(a) for a in unions]],other)),axis=2)
     locked=np.concatenate((plane[:,:,None],local),axis=2)
     if history is not None:
         n=history.shape[1]
-        require(history.shape==(len(z),n,len(ARMS)) and n<plane.shape[1],"Wrong prefix")
-        cols=[ARMS.index("locked_"+name) for name in ("plane",*ROUTES)]
+        require(history.shape==(len(z),n,len(arms)) and n<plane.shape[1],"Wrong prefix")
+        cols=[arms.index("locked_"+name) for name in ("plane",*routes)]
         locked[:,:n]=np.minimum(locked[:,:n],history[:,:,cols])
     return np.concatenate((plane[:,:,None],locked[:,:,:1],z,local,locked[:,:,1:]),axis=2)
 
