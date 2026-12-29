@@ -19,6 +19,7 @@ DIRECTIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r136"
 COHORT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r137"
 BIVARIATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r138"
 SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r139"
+READOUT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r140"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -404,7 +405,7 @@ def selected_moments(n,days,table,arms,modes,rule,y,p):
         yield describe(label,"within",len(centered),a.reshape(-1,2).mean(0),np.cov(centered.T,ddof=0))
 
 
-def proxy_diagnostics(n,days,table,arms,rule,y,p):
+def proxy_diagnostics(n,days,table,arms,rule,y,p,proposal="proxy_pair"):
     """Compare proxy nominations to R88 only after the actual claims were scored."""
     old_modes=("contrast","conditional","absolute","centered","innovation","matched",
                "single","pooled","diagonal","joint_qda","reversed","given_other")
@@ -417,13 +418,13 @@ def proxy_diagnostics(n,days,table,arms,rule,y,p):
     other=np.broadcast_to(v.max(1,keepdims=True),v.shape).copy()
     other[np.arange(len(y)),best]=np.partition(v,-2,axis=1)[:,-2]
     x=np.stack((v,v-raw("innovation"),other),axis=-1)
-    pair=table[:,:,arms.index("proxy_pair")]+1./n
+    pair=table[:,:,arms.index(proposal)]+1./n
     assert pair.min()>-1.e-10 and np.allclose(pair.sum(1),1.)
     def top(key):
         s=table[:,:,arms.index(key)]
         win=s==s.max(1,keepdims=True)
         return win/win.sum(1,keepdims=True)
-    soft=top("proxy_pair")
+    soft=top(proposal)
     hard=top("proxy_center")
     for day,ix in (("both",np.stack(days)),("first",np.stack(days[:1])),("second",np.stack(days[1:]))):
         k=ix[:,:n].ravel()
@@ -534,6 +535,14 @@ def main(run=RUN):
                ("utility","two_dim"),("utility","shared"),("locked_utility","locked_conditional"),
                ("locked_utility","locked_joint_qda"),("locked_utility","locked_flat"),
                ("locked_utility","locked_two_dim"),("locked_utility","locked_selected_hit"))
+    if run==READOUT:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],proxy=[],votes=[])
+        pairs=(("readout_qda","utility"),("linear","utility"),("linear","conditional"),
+               ("linear","linear_pair"),("linear","linear_hit"),("linear","linear_member"),
+               ("linear","linear_three"),("linear","linear_raw"),("linear","linear_restored"),
+               ("locked_linear","locked_conditional"),("locked_linear","locked_utility"),
+               ("locked_linear","locked_linear_pair"),("locked_linear","locked_linear_three"),
+               ("locked_linear","locked_linear_restored"),("locked_readout_qda","locked_utility"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -593,14 +602,21 @@ def main(run=RUN):
                 outcome["moments"].extend(selected_moments(n,days,table,arms,modes,f["rules"][-1],y,nominated))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run==SELECTION:
+        if run in (SELECTION,READOUT):
             with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
                 assert f["names"].tolist()==names
                 outcome["proxy"].extend(proxy_diagnostics(n,days,table,arms,f["rules"][-1],y,nominated))
+                if run==READOUT:
+                    for key in ("proxy_raw","proxy_restored"):
+                        for row in proxy_diagnostics(n,days,table,arms,f["rules"][-1],y,nominated,key):
+                            row["proposal"]=key
+                            row["agree_vote"]=row.pop("agree_pair")
+                            row["correct_vote"]=row.pop("correct_pair")
+                            outcome["votes"].append(row)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,
                                         baseline=original_contrast(n,ids,names,nominated)))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -609,5 +625,5 @@ def main(run=RUN):
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
-           ("r138",):BIVARIATE,("r139",):SELECTION}
+           ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
