@@ -90,3 +90,40 @@ def test_spectral_transfer_needs_the_identical_record_source():
     for key in ('reference','scores_from','units','alignment','gate','arms'):
         with pytest.raises(ValueError):
             job.check(dict(cfg,**{key:'other'}))
+
+
+def test_only_disputed_current_packets_need_features_and_frozen_source(monkeypatch):
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_cross_prefix_20261230.json').read_text())
+    job.check(cfg)
+    for k in ('scores_from','prefix_source','reference','arms','units'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{k:'other'}))
+    base=np.zeros((4,16))
+    base[:,2]=1.
+    base[:,12]=2.
+    base[0,2]=1.9
+    base[1,7]=1.8
+    base[2,5]=3.
+    iq=np.arange(4)
+    matched=np.zeros((4,16))
+    matched[0,2]=1.
+    z=np.zeros_like(matched)
+    z[1,7]=2.
+    ref=dict(s_spectral_domain=base,s_sd_direct=base,paired_z=z,whitened_z=z,direct_z=z)
+    model=SimpleNamespace(support=(None,),previous=SimpleNamespace(cut=11,pair=None))
+    monkeypatch.setattr(job,'project',lambda iq:iq)
+    monkeypatch.setattr(job,'gram',lambda x,r:[matched[x]])
+    def decide(pair,a,b,length,q,t):
+        v=np.full(len(a),-1,int)
+        v[q]=2 if length==1 else 7
+        return v,v
+    monkeypatch.setattr(job,'decisions',decide)
+    received=[]
+    def load(items):
+        received.extend(items.tolist())
+        return items,items
+    preds,first,last,count=job.sparse_review(model,iq,ref,load)
+    assert received==[0,1] and count==2
+    np.testing.assert_array_equal(preds['prefix_evidence'].argmax(1),[2,7,5,12])
+    np.testing.assert_array_equal(first,[2,-1,-1,-1])
+    np.testing.assert_array_equal(last,[-1,7,-1,-1])

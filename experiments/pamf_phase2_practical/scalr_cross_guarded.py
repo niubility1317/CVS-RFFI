@@ -8,6 +8,9 @@ from . import scalr_cross_pool as prior, scalr_dual as dual, scalr_transfer_run 
 from .milkr.scalr_corroboration import Guarded, witnesses, rerank, preserve
 from .milkr.scalr_background import Background
 from .milkr.scalr_spectral_domain import SpectralDomain
+from .milkr.scalr_subband import gram
+from .milkr.scalr_wave import project
+from .milkr.scalr_prefix_evidence import PrefixEvidence,review_cases,restore,decisions
 from .milkr.scalr_paired_metric import views
 from .milkr.scalr_pool_steer import add_evidence
 from .milkr.scalr_stacking import apply
@@ -32,7 +35,19 @@ SPECTRAL = ('sd_direct','sd_initial','sd_calibration','sd_order','sd_guard','sd_
 SCORE_SOURCE = '20261230-phase2-scalr-cross-background-wisig-s2026092702-r110'
 
 
+REVIEW = ('pe_direct','pe_initial','pe_history','pe_no_prior','pe_narrow','pe_wide','prefix_evidence')
+PREFIX_SOURCE = '20261230-phase2-scalr-cross-spectral-wisig-s2026092702-r113'
+
+
 def check(cfg):
+    if cfg['solver']=='cross_prefix_evidence':
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_spectral_20261230.json')
+        check(prev)
+        require(cfg['primary']=='prefix_evidence' and cfg['prefix_source']==PREFIX_SOURCE==prev['run_id']
+                and cfg['arms']==list((*ALL,*MORE,*SPECTRAL,*REVIEW)) and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','primary','arms')),
+                'Wrong historical evidence transfer')
+        return
     if cfg['solver']=='cross_spectral_domain':
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_background_20261230.json')
         check(prev)
@@ -75,7 +90,8 @@ def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
         seen,names = list(h.ids), list(h.names)
         elapsed = perf_counter()-start
         start = perf_counter()
-        kind = {'background':Background,'spectral_domain':SpectralDomain,'guarded':Guarded}[cfg['primary']]
+        kind = {'background':Background,'spectral_domain':SpectralDomain,'guarded':Guarded,
+                'prefix_evidence':PrefixEvidence}[cfg['primary']]
         obj = kind.fit(model)
         extra = perf_counter()-start
         dst = dest/f'{obj.primary}-{n}.npz'
@@ -188,6 +204,97 @@ def replay(obj,a,b,previous,names):
     return out,int(need.sum())
 
 
+def sparse_review(model,iq,reference,mapper):
+    """Re-evaluate earlier rosters on only those current packets that can change."""
+    scores=reference['s_spectral_domain']
+    native=reference['s_sd_direct']
+    local=np.concatenate([gram(project(iq[j:j+256]),model.support[0])[0].reshape(
+                           len(iq[j:j+256]),scores.shape[1],-1).max(2) for j in range(0,len(iq),256)])
+    x,y=[review_cases(v,local,reference['whitened_z'],reference[k],model.previous.cut)
+         for v,k in ((scores,'paired_z'),(native,'direct_z'))]
+    active=x[2]|x[3]|y[2]|(y[3]&(y[4]<.5))
+    first,old,d0,d1=[np.full(len(iq),-1,int) for _ in range(4)]
+    if active.any():
+        a,b=mapper(iq[active])
+        first[active],d0[active]=decisions(model.previous.pair,a,b,1,x[2][active],y[2][active])
+        old[active],d1[active]=decisions(model.previous.pair,a,b,-1,x[3][active],(y[3]&(y[4]<.5))[active])
+    out=dict(prefix_evidence=restore(scores,x,first,old),pe_direct=restore(native,y,d0,d1),
+             pe_initial=restore(scores,x,first,old,width=0.),pe_history=restore(scores,x,first,old,enable_old=False),
+             pe_no_prior=restore(scores,x,first,old,unverified=True),pe_narrow=restore(scores,x,first,old,width=.25),
+             pe_wide=restore(scores,x,first,old,width=.75))
+    return out,first,old,int(active.sum())
+
+
+def review_frozen(cfg,rt,root,u,cap,dest,states,reader,bridge,net,before):
+    import torch
+    source=root.parent/cfg['prefix_source']
+    require(read(source/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
+            'Snapshot not frozen')
+    cache=prior.leaf(source,u)
+    info=read(cache/'complete.json')
+    require(info['seed']==cfg['seed'] and info['model']==cfg['aligned'] and
+            info['capsule_id']==u['capsule_id'] and not info['query_fit'] and not info['truth_read'],
+            'Mismatched frozen prefix')
+    raw=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)
+    cols=head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    def mapper(iq):
+        return dual.mapped(reader,bridge,net,cols,iq,rt['batch_size'])
+    rows=[]
+    for row,model in states:
+        n,sid=row['n'],row['sid']
+        names=model.previous.pair.raw.methods[-1].names
+        ids=src.query_ids(cap,u,sid)
+        start=perf_counter()
+        with np.load(cache/f'pred-{n}.npz',allow_pickle=False) as z:
+            require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
+                    np.array_equal(z['ids'],ids),'Wrong R113 packet')
+            reference={k:z[k] for k in ('s_spectral_domain','s_sd_direct','whitened_z','paired_z','direct_z')}
+            arr={t+k:z[t+k] for t in (('','old_','new_') if n else ('','old_')) for k in (*ALL,*MORE,*SPECTRAL)}
+            rho=z['coherence']
+        for key in ('spectral_domain','sd_direct'):
+            require(np.array_equal(_decisions(reference['s_'+key],names)[0],arr[key]),
+                    'R113 scores do not reproduce the R113 name')
+        iq=raw[ids]
+        outcome,v0,v1,used=sparse_review(model,iq,reference,mapper)
+        for tag,score in outcome.items():
+            arr[tag],arr['old_'+tag]=_decisions(score,names)
+            if n:
+                arr['new_'+tag]=_decisions(score[:,6:],names[6:])[0]+6
+            prev=arr['sd_direct' if tag=='pe_direct' else 'spectral_domain']
+            require(np.array_equal(arr[tag][prev<6],prev[prev<6]),'Protected originals changed')
+        changed=arr['prefix_evidence']!=arr['spectral_domain']
+        reviewed=(v0>=0)|(v1>=0)
+        require(not (changed&~reviewed).any(),'Changed a non-reviewed packet')
+        row.update(rescored=used,review_old=int((v0>=0).sum()),review_history=int((v1>=0).sum()),
+                   switched_prior=int(changed.sum()),switches=int((arr['prefix_evidence']!=arr['memory']).sum()),
+                   returned=int(((arr['guarded']>=6)&(arr['prefix_evidence']<6)).sum()),
+                   count=len(ids),decision_s=perf_counter()-start)
+        pick=next((int(np.flatnonzero(v)[0]) for v in (changed,reviewed) if v.any()),0)
+        one=mapper(iq[pick:pick+1])
+        tick=perf_counter()
+        result=model.predict_one(*one)
+        row['one_s']=perf_counter()-tick
+        for key,tag in [('scores','prefix_evidence'),('direct','pe_direct')]:
+            score=result[key][None]
+            require(_decisions(score,names)[0][0]==arr[tag][pick],'Single packet final mismatch')
+            if n:
+                require(_decisions(score[:,6:],names[6:])[0][0]+6==arr['new_'+tag][pick],
+                        'Single packet arrival mismatch')
+        require(result['initial_vote']==v0[pick] and result['prior_vote']==v1[pick],
+                'Earlier roster prediction mismatch')
+        with (dest/f'pred-{n}.npz').open('xb') as f:
+            np.savez_compressed(f,ids=ids,sid=sid,names=names,coherence=rho,
+                                s_prefix_evidence=outcome['prefix_evidence'],s_pe_direct=outcome['pe_direct'],
+                                initial_vote=v0,prior_vote=v1,**arr)
+        rows.append(row)
+        print('PREDICTED',u['pool'],u['rx'],n,len(ids),used,int(changed.sum()),flush=True)
+    for model,frozen in zip((reader,net),before,strict=True):
+        require(all(torch.equal(a,b) for a,b in zip(model.state_dict().values(),frozen,strict=True)),
+                'Frozen front end changed')
+    write(dest/'complete.json',dict(rows=rows,query_s=0.,capsule_id=u['capsule_id'],model=cfg['aligned'],
+          seed=cfg['seed'],truth_read=False,query_fit=False,peak_mib=torch.cuda.max_memory_reserved()/2**20))
+
+
 def predict(cfg,rt,root,u):
     import torch
     reader,bridge,rule = dual._freeze(cfg,rt)
@@ -209,6 +316,8 @@ def predict(cfg,rt,root,u):
     dest = prior.leaf(root,u)
     dest.mkdir(exist_ok=False,parents=True)
     states = registration(cfg,rt,root,u,cap,srcdir,dest,rule)
+    if cfg['primary']=='prefix_evidence':
+        return review_frozen(cfg,rt,root,u,cap,dest,states,reader,bridge,net,before)
     if cfg['primary']=='spectral_domain':
         scoredir = root.parent/cfg['scores_from']
         require(read(scoredir/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
@@ -309,7 +418,7 @@ def verify(cfg,rt,root):
                         and np.array_equal(z['names'],orig['names']) and np.array_equal(orig['ids'],q),
                         'Wrong stage or order')
                 for arm in cfg['arms'][len(prior.ARMS):]:
-                    first = 'mem_direct' if arm in ('guard_direct','bg_direct','sd_direct') else 'memory'
+                    first = 'mem_direct' if arm in ('guard_direct','bg_direct','sd_direct','pe_direct') else 'memory'
                     base = orig[first]
                     final = z[arm]
                     require(final.shape==q.shape and ((final>=0)&(final<n+6)).all() and
