@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_offsets':
+        from . import aligned_offsets
+        return aligned_offsets
     if c['verifier']=='aligned_angular':
         from . import aligned_angular
         return aligned_angular
