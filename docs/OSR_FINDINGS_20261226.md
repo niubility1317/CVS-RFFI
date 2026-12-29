@@ -1911,3 +1911,9 @@ R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R2
 [实测和核对](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/report.md) · [逐项对照](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/results/shared_matches.csv) · [各组件耗时](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/results/shared_latency.csv) · [单包调用](OSR_STANDALONE_20261226.md#osr-r230)
 
 同包重新生成 6912 个 R88 提名与 509760 个 PAGR 分数，提名变化、分数差和判决翻转均为零。与 R220 的 540 行汇总逐字段相同。26 台的合成单包中位耗时从 1389.18 降至 1097.92 ms，减少 20.97%，包括真实 R88。四期 AUROC 为 83.56%、79.89%、76.30%、75.12%，历史 DURA 同规则为 80.27%、76.80%、73.71%、75.95%。工程复核通过，科学目标未达。
+
+## R231　直接训练球面成员判别产生过拟合迹象
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/compare.html) · [训练损失](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/results/angmem_training.csv) · [判反样本](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/results/opposing.csv)
+
+主版 PAGR 四期 AUROC 为 82.90%、79.01%、76.89%、74.23%，历史 DURA 为 79.74%、75.73%、74.61%、74.72%。末轮内部成员损失由只估浓度的 0.6819 降至 0.6232，附加分 AUROC 却从 65.70% 降至 56.36%。全程合格数为 184、172 条，低于 R215 的 216、202 条。

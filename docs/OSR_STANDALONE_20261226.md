@@ -2499,3 +2499,9 @@ def decide(received):
 R88 neighbor 使用 S0Q0 的原始接收映射和同一条原始星上观测，输出单个登记名字。OSR 使用共享的原始路、恢复路和冻结的支持统计，按该名字返回有符号余量。通过时 output 等于提名，拒绝时为 None。示例复现 R215 的同期保护，科研默认 locked_clipped 对照仍保留。例程单次推理只读取当前包与加载的状态，联测时才读取整批查询作效率与一致性检查。
 
 **配套文件。** 运行目录的上一级项目中保留 R88 的原发布包、PAMF、PAGR 和聚合表，分别加载 `runs/20261229-phase2-osr-aligned-wisig-s2026092701-r126/practical` 中的 R88 登记前缀和 `runs/20261230-phase2-osr-aligned-wisig-s2026092701-r220/osr` 的三个 OSR 对应版本文件。26 台包括 18 个 R88 文件及三个 OSR 文件，共 48794897 字节，另有 OSR 核预计算 32714240 字节。文件大小未计网络、解释器及运行内存。登记或切换前核对 ID、名字、版本和读出空间。只更换提名模块时，若输入仍兼容，可调用 R220 的独立验证接口。特征读出改变时须从同一合法支持集建立对应状态，沿用拒识算法。地面原始样本、地面逐条特征、历史评测提名和测试真值均不属于单包推理输入。
+
+## R231　直接训练球面成员判别产生过拟合迹象
+
+[实现](../experiments/osr/angular_member_verifier.py) · [联测入口](../experiments/osr/aligned_angular_member.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/report.md)
+
+angular_member_verifier.Bank，版本 osr-angular-membership-c8-v1。每个登记时点临时删去一台，仅用支持样本学习方向与成员浓度。主规则 joint 取首次登记时的整库分并叠加同期保护。末轮附加文件为 2683486 字节。
