@@ -13,9 +13,9 @@
 <section style="margin-top:16px"><h2>按接收机检查稳定性</h2><div id="units" class="scroll"></div><p class="note">本阶段 H 差和净正确数相对所选参照。最低保持率与旧损按完整五期计算。达到稳定条件需初始最低保持 95%，历史新增最低保持 90%，旧损不超过 8 个百分点。</p></section>
 <footer><div class="foot"><a href="report.md">实验记录</a><a href="results/summary.csv">汇总</a><a href="stability.csv">全部保持率</a><a href="results/devices.csv">分设备</a><a href="results/pairs.csv">改判</a><a href="results/costs.csv">开销</a></div></footer>
 </main><script>
-const d=__DATA__, $=id=>document.getElementById(id), keys=Object.keys(d.labels).filter(k=>!['blocks','block_direct'].includes(k)),stages=[6,8,11,16,26];
+const d=__DATA__, $=id=>document.getElementById(id), keys=Object.keys(d.labels).filter(k=>!['blocks','block_direct'].includes(k)),stages=d.stages;
 function selector(k,all,initial,get){$(k).innerHTML=all.map(v=>'<option value="'+v+'">'+get(v)+'</option>').join('');$(k).value=initial;$(k).addEventListener('change',render)}
-selector('arm',keys,d.method,k=>d.labels[k]);selector('ref',keys,'pooled',k=>d.labels[k]);selector('stage',stages,26,k=>k+' 类');
+selector('arm',keys,d.method,k=>d.labels[k]);selector('ref',keys,d.control,k=>d.labels[k]);selector('stage',stages,26,k=>k+' 类');
 selector('rx',['all',...d.panels.map(x=>x.join('/'))],'all',k=>k==='all'?'全部单元等权':k);
 const num=x=>x===null?'—':x.toFixed(2),delta=(x,y,digits=2)=>x===null||y===null?'—':(x>y?'+':'')+(x-y).toFixed(digits);
 const group=r=>r.pool+'/'+r.rx;

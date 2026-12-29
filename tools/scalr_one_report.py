@@ -1,4 +1,4 @@
-"""Same-budget analysis of one physical support per identity. Aggregated inputs only."""
+"""Paired analysis for one-shot and no-old-support registration. Aggregates only."""
 import json
 from pathlib import Path
 from statistics import mean
@@ -24,31 +24,46 @@ PRECISION=dict(BASE,precision_direct='R131 同法直通',precision_six='仅原�
                precision_within='仅调整组内',precision='按包校准相位')
 
 
+ARRIVALS=dict(identity='原始恒等度量',joint='原始联合白化',contrast='原始方向保护',recovered='恢复方向保护',
+              cold_direct='双处直通',cold_prior='只恢复原六类头',cold_features='只加新增恢复特征',
+              cold_mean='原六类双路均值',cold_equal='两组等权',cold_plain='不用残差度量',
+              cold_unadjusted='不校准旧头背景',cold_paired='原六类恢复与新增双路')
+
+
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
+    cold=key=='cold_paired'
+    stages=(6,11,16,26) if cold else STAGES
     if key=='view_metric':
         labels,direct=VIEWS,'view_direct'
     elif key=='response':
         labels,direct=RESPONSES,'response_direct'
     elif key=='precision':
         labels,direct=PRECISION,'precision_direct'
+    elif cold:
+        labels,direct=ARRIVALS,'cold_direct'
+        costs=read(path,'costs')
+        if not all(r['old_support']==0 and r['support']==5*(r['classes']-6) for r in costs):
+            raise ValueError('Nonzero old enrollment or incorrect new enrollment')
     else:
-        raise ValueError('Unexpected one-shot method')
+        raise ValueError('Unexpected registration method')
     summary,units,retention,pairs=[read(path,key) for key in ('summary','units','retained','pairs')]
     panels=sorted(set((r['pool'],r['rx']) for r in units))
     if (len(panels) not in (2,10) or status['status']!='SCORED'
             or status['gate']!='disabled' or status['budgets']!=1 or status['common_rows']!=0
-            or len(summary)!=len(STAGES)*len(labels) or
+            or len(summary)!=len(stages)*len(labels) or
             len(units)!=status['rows'] or len(units)!=len(summary)*len(panels)):
         raise ValueError('Incomplete one-shot experiment')
-    if not all(r['k']==1 and r['panel']=='natural' for r in summary+units):
+    if cold and len(costs)!=len(stages)*len(panels):
+        raise ValueError('Missing C0 costs')
+    if not all(r['k']==(5 if cold else 1) and r['panel']=='natural' for r in summary+units):
         raise ValueError('Wrong enrollment budget')
     index={(r['pool'],r['rx'],r['classes'],r['arm']):r for r in units}
     lookup={(r['classes'],r['arm']):r for r in summary}
     if len(index)!=len(units) or len(lookup)!=len(summary):
         raise ValueError('Duplicate stage')
-    for n in STAGES:
+    for n in stages:
         for arm in labels:
             avg=lookup[n,arm]
             group=[index[p,r,n,arm] for p,r in panels]
@@ -78,12 +93,17 @@ def audit(path):
             if diff!=v['net'] or diff!=v['wins']-v['losses']:
                 raise ValueError('Unpaired corrections')
     delta=lambda k,ref:lookup[26,key][k]-lookup[26,ref][k]
-    decision=dict(H=delta('H','pooled'),new=delta('new','pooled'),old=delta('old','pooled'),
+    control='contrast' if cold else 'pooled'
+    decision=dict(H=delta('H',control),new=delta('new',control),old=delta('old',control),
                   H_direct=delta('H',direct),loss=lookup[26,key]['loss'])
-    plastic=(decision['new']>=.5 if key=='view_metric' else
-             decision['new']>=.25 and decision['old']>=0)
-    passed=decision['H']>=.5 and plastic and decision['H_direct']>0 and decision['loss']<=8
+    if cold:
+        passed=(decision['H']>=1 and decision['new']>0 and decision['old']>=-.5 and decision['H_direct']>0)
+    else:
+        plastic=(decision['new']>=.5 if key=='view_metric' else
+                 decision['new']>=.25 and decision['old']>=0)
+        passed=decision['H']>=.5 and plastic and decision['H_direct']>0 and decision['loss']<=8
     return dict(method=key,labels=labels,units=units,summary=summary,checks=rows,panels=panels,
+                stages=stages,control=control,
                 decision=dict(decision,passed=passed)),lookup
 
 
@@ -105,16 +125,30 @@ def markdown(data,lookup):
         methods.append([name,*[val(u[z]) for z in statistics],
                         f"{int(u['correct']):,}",f"{int(last['correct']-u['correct']):+,}"])
     path=[]
-    for n in STAGES:
+    for n in data['stages']:
         u=lookup[n,key]
         path.append([n,*[val(u[z]) for z in statistics],
                      val(u['internal']),val(u['displacement']),int(u['count'])])
     checks=[r for r in data['checks'] if r['arm']==key]
-    return '\n\n'.join(['## 一条物理支持下的连续注册',
-        '每个表格对每个池的每台接收机分别按身份取宏召回、计算 H，再对单元等权。旧损、内部损失和新增挤出均以百分点计。末轮最后一列为主方法相对该行多认对的条数。分块法只有一个块，与 R120 同法结果一致，原表保留。',
+    cold=key=='cold_paired'
+    extras=[]
+    if cold:
+        changes=[]
+        for n in data['stages'][1:]:
+            for metric in ('old','new','H'):
+                a,b,c,d=(lookup[n,m][metric] for m in ('cold_direct','cold_prior','cold_features','cold_paired'))
+                changes.append([n,{'old':'原六类','new':'新增','H':'H'}[metric],
+                                *[f'{v:+.2f}' for v in (b-a,c-a,d-b-c+a,d-a)]])
+        extras=['### PAGR 在原六类和新增类分别改变多少',
+                table(['类别数','指标','只恢复旧头','只加新增恢复特征','交互项','联合变化'],changes),
+                '变化相对同法直通，单位为百分点。交互项为联合变化减去两项单独变化。旧头包括相应的新增背景估计。三个分量相加得到联合变化。']
+    note=('原六类无目标支持，初始分数来自冻结头。稳定性指标只作参照。' if cold else
+          '分块法只有一个块，与 R120 同法结果一致，原表保留。')
+    return '\n\n'.join(['## 仅新增设备提供支持的连续注册' if cold else '## 一条物理支持下的连续注册',
+        '每个表格对每个池的每台接收机分别按身份取宏召回、计算 H，再对单元等权。旧损、内部损失和新增挤出均以百分点计。末轮最后一列为主方法相对该行多认对的条数。'+note,
         table(['在册数',*header,'内部损失','新增挤出','总数'],path),
         table(['26 类对照',*header,'认对条数','净纠正'],methods),
-        '### 各单元稳定性',
+        *extras,'### 各单元稳定性',
         table(['物理池','接收机','H %','旧损','初始最低保持 %','历史最低保持 %','稳定条件'],
               [[r['pool'],r['rx'],*[val(r[z]) for z in ('H','loss','old_min','history_min')],
                 '通过' if r['stable'] else '未通过'] for r in checks]),
@@ -125,6 +159,12 @@ def markdown(data,lookup):
 def build(path):
     data,lookup=audit(path)
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
+    if data['method']=='cold_paired':
+        html=(html.replace('SCALR · 单样本连续注册','SCALR · 原六类零支持').replace('单样本　/','C0　/')
+            .replace('只有一条登记录波时，哪些证据有用？','旧设备没有目标支持时，新类登记能带来什么？')
+            .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类 0 条，新类每类 5 条。原六类从冻结头出发，依次增加 5、5、10 个新设备。')
+            .replace('分块与联合在单样本下等价。','不同方案的初始召回由对应原始或恢复头决定。')
+            .replace('按完整五期计算。','按完整四期计算。下列稳定条件仅供参照。'))
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)
     with (path/'comparison.html').open('x',encoding='utf8') as f:
         f.write(html.replace('__DATA__',payload))
