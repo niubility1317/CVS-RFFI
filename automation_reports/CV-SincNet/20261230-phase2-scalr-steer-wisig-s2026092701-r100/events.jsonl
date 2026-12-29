@@ -1,0 +1,7 @@
+{"at": "2026-12-29T18:55:38+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T18:55:54+00:00", "status": "LOCAL_VERIFIED", "note": "5 项测试通过，支持留出复算一致，独立审查通过，Git 上游一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:55:56+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:56:15+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1460999，三行 worker 1461029、1461112、1461258 分别在物理 GPU 2、3、4。工作目录、配置、启动命令及显存对应，已见真实权重探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:56:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:56:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 204 行闭集身份与 68 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:57:20+00:00", "status": "ANALYZED", "note": "VERIFIED。R100 末轮双路 H 为 82.22%，较 R88 高 1.36 个百分点，较同模型直通高 0.20 个百分点。相对 R99 旧类召回提高 0.28 个百分点，新增降低 0.26 个百分点，H 降低 0.03 个百分点，按样本合计多认对 39 条。", "evidence": ["report.md"], "row_id": null}
