@@ -50,12 +50,17 @@ def main():
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
     centered = Path(sys.argv[1]).name=='pamf_transfer_06.json'
-    strict = centered or comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
+    virtual = Path(sys.argv[1]).name=='pamf_transfer_07.json'
+    strict = virtual or centered or comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
     if strict:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
         require(cfg['epochs']==(0 if centered else 20) and cfg['held_rx']==8,'Incorrect scratch fold')
     if comparison:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('phase','noise','both')]
+    if virtual:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('mix','random','physics')]
+        require(cfg['virtual_seed']==2026122907 and cfg['identities']==24 and cfg['aux_weight']==.25,
+                'Wrong virtual identity design')
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     if centered:
         train_module = 'experiments.pamf_open_ground.centered'
@@ -136,7 +141,7 @@ def main():
             for gpu in sorted(cards,key=lambda g:-cards[g][1]):
                 if not waiting:
                     break
-                if any(j['gpu']==gpu for j in claims.values()):
+                if sum(j['gpu']==gpu for j in claims.values()) >= (2 if virtual else 1):
                     continue
                 with (shared/f'gpu-{gpu}.lock').open('a') as lock:
                     fcntl.flock(lock,fcntl.LOCK_EX)

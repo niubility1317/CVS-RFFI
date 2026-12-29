@@ -166,3 +166,31 @@ def test_centered_training_domain_and_no_batch_state():
     for field,bad in [('held',[2,3]),('rx_train',[1,3,4,8]),('U_reads',1),('prior_checkpoint_reads',1)]:
         with pytest.raises(ValueError):
             check_parent(dict(info,**{field:bad}),'ce_hold01',(0,1),[2,3,4,5])
+
+
+def test_virtual_identity_proxies_are_training_conditioned_and_matched():
+    from experiments.pamf_open_ground.virtual import Bank, identity_loss, profiles
+    train=torch.randn(12,4,70,2,256,generator=torch.Generator().manual_seed(44))
+    with pytest.raises(ValueError):
+        Bank(train[:10],'physics')
+    p=Bank(train,'physics')
+    m=Bank(train,'mix')
+    r=Bank(train,'random')
+    assert not torch.equal(p.delta,r.delta)
+    torch.testing.assert_close(p.delta.abs().square().mean(-1),r.delta.abs().square().mean(-1))
+    assert not p.delta[...,200:].abs().any()
+    with pytest.raises(ValueError):
+        p.batch(1,2)
+    with pytest.raises(ValueError):
+        p.batch(1,4)
+    for _ in range(6):
+        a,b=p.batch(1,5),m.batch(1,5)
+        assert torch.equal(a,b) and a.shape==(24,2,256)
+        torch.testing.assert_close(a.square().sum(1).mean(1),torch.ones(24))
+    assert (p.draws==1).all()
+    v=profiles('physics')[1]
+    np.testing.assert_allclose(v.mean(1),0,atol=1e-14)
+    same=torch.eye(160)[:4].repeat_interleave(3,dim=0).repeat(2,1)
+    assert identity_loss(same)[1].item()==1.
+    same[12:]=same[12:].roll(3,0)
+    assert identity_loss(same)[1].item()==0.

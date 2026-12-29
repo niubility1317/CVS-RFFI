@@ -8,6 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from . import virtual
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -53,6 +54,7 @@ def augment(x, mode, generator):
 
 
 def fit(reader,x,mode,row):
+    bank = virtual.Bank(x,mode) if mode in virtual.MODES else None
     generator = torch.Generator(device=x.device).manual_seed(SEED+200)
     opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
@@ -61,13 +63,20 @@ def fit(reader,x,mode,row):
     reader.train()
     for epoch in range(EPOCHS):
         seen,correct = 0,0
+        aux = torch.zeros(2,device=x.device)
         sums = torch.zeros(3,device=x.device)
         for d,e,i,j in plan(epoch):
             a,b = x[d,tx[:,None],tensor(i)],x[e,tx[:,None],tensor(j)]
             batch = torch.stack((a,b)).reshape(-1,2,256)
             y = tx.repeat_interleave(i.shape[-1]).repeat(2)
             opt.zero_grad(set_to_none=True)
-            z = reader.features(augment(batch,mode,generator))
+            if bank is not None:
+                combined = reader.features(torch.cat([batch,bank.batch(d,e)]))
+                z = combined[:len(batch)]
+                aux_loss,aux_acc = virtual.identity_loss(combined[len(batch):])
+                aux += torch.stack([aux_loss.detach(),aux_acc.detach()])
+            else:
+                z = reader.features(augment(batch,mode,generator))
             logits = reader.classify_features(z)
             ce = F.cross_entropy(logits,y)
             ref,probe = F.normalize(z,dim=-1).reshape(2,4,-1,160)
@@ -76,6 +85,8 @@ def fit(reader,x,mode,row):
                 return F.cross_entropy(12*scores.flatten(0,1),tx.repeat_interleave(q.shape[1]))
             pair = .5*(match(ref,probe)+match(probe,ref))
             loss = ce+.5*pair if mode=='pair' else ce
+            if bank is not None and mode!='mix':
+                loss = loss+.25*aux_loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
             opt.step()
@@ -86,7 +97,13 @@ def fit(reader,x,mode,row):
         require(seen==3360,'Incomplete epoch')
         total,ce_mean,pair_mean = (sums/seen).tolist()
         history.append(dict(epoch=epoch+1,accuracy=correct/seen,loss=total,ce=ce_mean,pair=pair_mean))
+        if bank is not None:
+            history[-1].update(virtual_loss=float(aux[0]/36),virtual_accuracy=float(aux[1]/36),
+                               virtual_records=864)
         print('STRICT_EPOCH',row,epoch+1,round(ce_mean,5),round(correct/seen,5),flush=True)
+    if bank is not None:
+        require(np.all(bank.draws==120),'Wrong virtual exposure')
+        history[-1].update(virtual_stats=dict(bank.stats,episodes_per_device=120))
     return history
 
 
@@ -128,7 +145,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both') and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

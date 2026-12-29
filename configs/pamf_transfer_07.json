@@ -1,0 +1,24 @@
+{
+  "run_id": "20261229-phase1-pamf-virtual-wisig-m9-r07",
+  "rows": [
+    "mix_hold01",
+    "random_hold01",
+    "physics_hold01",
+    "mix_hold23",
+    "random_hold23",
+    "physics_hold23",
+    "mix_hold45",
+    "random_hold45",
+    "physics_hold45"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 20,
+  "steps": 720,
+  "peak_mib": 6144,
+  "reserve_mib": 3072,
+  "held_rx": 8,
+  "reuse_source_scores": "20261229-phase1-pamf-scratch-wisig-m6-r04",
+  "virtual_seed": 2026122907,
+  "identities": 24,
+  "aux_weight": 0.25
+}
