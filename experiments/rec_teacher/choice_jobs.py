@@ -1,5 +1,5 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import MODAL, SIDE, BASE, CYCLE, VIEWS
+from common import MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
@@ -11,7 +11,7 @@ def matrix():
         yield "cache",SIDE,str(visit),smoke,root/f"v{visit}"/"complete.json"
     deps=[f"cache-{SIDE}-{j}" for j in range(6)]
     if MODAL:
-        arms=("IQ","SENSE","SWAP","NOTX","NORX","BOTH")
+        arms=MODAL_ARMS
         for a in arms:
             yield "fit",SIDE,a,deps,root/a/"frozen.json"
         yield "validate",SIDE,"GATES",[f"fit-{SIDE}-{a}" for a in arms],root/"selected.json"

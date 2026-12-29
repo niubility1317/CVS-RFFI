@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from common import BATCHES,CYCLE,K,RUN,SEED,SIDE,SEEDS,check,read,reader_api,save,source
+from common import BATCHES,CYCLE,CARRIER,K,RUN,SEED,SIDE,SEEDS,check,read,reader_api,save,source
 from choice_fit import BLOCK,COUNT,MICRO,dump,peak
 from inherited import foundation,PARENTS
 from modal import ARMS,DIM,ROOT,Frame,Portfolio,Teacher,load_teacher,outputs
@@ -25,6 +25,9 @@ def extract(port,y,clean):
     z=ctx[0].detach().requires_grad_(True)
     loss=(1-F.cosine_similarity(guide(z)[1],anchor)).sum()
     g,=torch.autograd.grad(loss,z)
+    if CARRIER:
+        from carrier import physical_target
+        return x,physical_target(frame,ctx,clean),frame.response(ctx,g)
     return x,frame.target(ctx,clean),frame.response(ctx,g)
 
 
@@ -67,7 +70,7 @@ def smoke():
     port=build(api)
     rows,_=encode(port,cpu)
     check(rows[0].shape==(160,DIM) and all(torch.isfinite(t).all() for t in rows),"source encoding")
-    net,opt=new_model("BOTH")
+    net,opt=new_model(ARMS[-1])
     sample=cpu[0][:MICRO].cuda()
     x,ctx=port[0].encode(sample)
     with torch.no_grad():
@@ -77,15 +80,15 @@ def smoke():
     losses=optimize(net,opt,[u.cuda() for u in rows[:6]])
     check(torch.isfinite(losses).all(),"training loss")
     with torch.no_grad():
-        heads={a:(net if a=="BOTH" else Teacher(a).cuda().eval()) for a in ARMS}
+        heads={a:(net if a==ARMS[-1] else Teacher(a).cuda().eval()) for a in ARMS}
         full=Portfolio(api,heads)
         models=list(api.paper.readers(SIDE))
         check(tuple(m[0] for m in models)==SEEDS,"readouts")
         pred,_=shared_batch(api,models,full,outputs(),sample)
-        single=full.single("BOTH",sample[:1])
+        single=full.single(ARMS[-1],sample[:1])
         check(pred.shape==(len(sample),7,3) and torch.isfinite(single).all(),"inference")
     save(ROOT/"smoke.json",dict(side=SIDE,run=RUN,query_reads=0,peak_mib=peak(),
-                                gradient_weight=float(rows[2].mean()),losses=losses.tolist()))
+                                gradient_weight=float(rows[2][:,:128].mean()),losses=losses.tolist()))
     print("SMOKE PASS",SIDE,peak(),flush=True)
 
 
@@ -167,11 +170,15 @@ def probes(heads):
             return torch.cholesky_solve(h.T@z,torch.linalg.cholesky(gram)).float()
         # Diagnose on a separate training block, never query. Hold the packet residual fixed.
         x=first[0][:,1::4].reshape(-1,DIM)
-        target=first[1][:,1::4].reshape(-1,128)
+        target=first[1][:,1::4].flatten(0,1)
+        if CARRIER:
+            from carrier import target_for
+            # Diagnostic errors use each model's actual training coordinates.
+            target=target_for(a,target)
         c=net.context(x[:,128:])
         donor=c.view(-1,4,64).roll(2,1).reshape(-1,64)
         other=c.view(-1,4,64)[wrong].reshape(-1,64)
-        err=[float(F.smooth_l1_loss(net.residual(net.stem(x),t),target,beta=.12))
+        err=[float(F.smooth_l1_loss(net.residual(net.stem(x),t,x),target,beta=.12))
              for t in (c,donor,other,torch.zeros_like(c))]
         result[a]=(solve(tx,K[SIDE]),solve(rx,5),err)
     return result

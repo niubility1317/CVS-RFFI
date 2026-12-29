@@ -3,7 +3,7 @@ import sys
 from types import SimpleNamespace
 import numpy as np
 import torch
-from common import CYCLE,SIDE,K,N,source
+from common import CARRIER,CYCLE,SIDE,K,N,source
 from modal import ARMS,DIM,Frame,Teacher,rectangle,outputs
 from modal_fit import extract,optimize
 from inherited import rms
@@ -20,7 +20,7 @@ def test(folder,weight):
     from btl1_adaptive import packet
     import stable_echo
     stable_echo.bind()
-    assert CYCLE==5 and "cycle5" in str(source(SIDE,"ALL"))
+    assert CYCLE==(6 if CARRIER else 5) and f"cycle{CYCLE}" in str(source(SIDE,"ALL"))
     reject(lambda:source("lora" if SIDE=="wisig" else "wisig","ALL"))
     jobs=list(matrix())
     assert len(jobs)==29 and {j[2] for j in jobs if j[0]=="fit"}==set(ARMS)
@@ -57,10 +57,26 @@ def test(folder,weight):
     one=port.encode(z[:1])[0]
     torch.testing.assert_close(x[:1],one,atol=.003,rtol=.003)
     f,ref,w=extract((port,guide),z,clean)
-    assert w.mean()>0 and torch.isfinite(w).all() and torch.isfinite(ref).all()
+    assert w[:,:128].mean()>0 and torch.isfinite(w).all() and torch.isfinite(ref).all()
     goal=port.target(ctx,clean*(.1+.3j))
-    torch.testing.assert_close(ref,goal,rtol=.001,atol=.001)
-    limit=port.render(ctx,torch.randn_like(ref)*10)
+    torch.testing.assert_close(ref[:,:128],goal,rtol=.001,atol=.001)
+    if CARRIER:
+        from carrier import gain_only,reference_rotation,regularizer
+        turns=torch.tensor([-.82,-.25,.15,1.3,.4,.7,-1.23,0.])
+        t=torch.arange(n)[None]/n
+        a=torch.exp(2j*torch.pi*turns[:,None]*t)
+        z0=torch.ones_like(a)
+        aligned=a*reference_rotation(z0,a).conj()
+        assert float((aligned-aligned[:,:1]).abs().mean())<.001
+        delta=gain_only(torch.randn(8,128),x).reshape(8,64,2)
+        raw=x[:,:128].reshape_as(delta)
+        assert (raw[:,:,0]*delta[:,:,1]-raw[:,:,1]*delta[:,:,0]).abs().max()<1.e-5
+        assert (delta.norm(dim=-1)<=raw.norm(dim=-1)*.25+1.e-6).all()
+        code=torch.zeros(40,3,64)
+        assert regularizer("SPREAD",code,delta,None)>0
+        assert regularizer("GUARD",code,x,-x)==0 and regularizer("GUARD",code,x,x)>0
+        assert ref.shape==w.shape==(8,256)
+    limit=port.render(ctx,torch.randn_like(ref[:,:128])*10)
     assert (rms(limit-ctx[0])<=.04001*ctx[2]).all()
     for arm,select in outputs().items():
         model=Teacher(arm,64)
@@ -70,7 +86,7 @@ def test(folder,weight):
         loss=optimize(model,torch.optim.AdamW(model.parameters()),data)
         assert torch.isfinite(loss).all() and model(x).abs().max()>0
         assert (loss[4]==0)==(arm in ("IQ","SENSE"))
-    print("PASS",SIDE,DIM,len(jobs),sum(p.numel() for p in Teacher("IQ").parameters()))
+    print("PASS",SIDE,DIM,len(jobs),sum(p.numel() for p in Teacher(ARMS[0]).parameters()))
 
 
 if __name__=="__main__":

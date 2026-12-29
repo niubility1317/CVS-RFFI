@@ -3,10 +3,10 @@ import math
 import torch
 from torch import nn
 from torch.nn import functional as F
-from common import BASE,BATCHES,CYCLE,MODAL,N,RUN,SIDE,check,read
+from common import BASE,BATCHES,CYCLE,CARRIER,MODAL_ARMS,MODAL,N,RUN,SIDE,check,read
 from inherited import foundation,PARENTS,rms
 
-ARMS=("IQ","SENSE","SWAP","NOTX","NORX","BOTH")
+ARMS=MODAL_ARMS
 ACTIONS=("PGT2","raw","TC1","unit",*ARMS)
 A=len(ACTIONS)
 ROOT=BASE/SIDE
@@ -46,6 +46,10 @@ class Frame:
         phase=unit_phase(coeff[:,0,:1])
         std=coeff*phase[:,None].conj()/self.sigma
         feats=torch.cat((real_pair(std[:,:1]),real_pair(std[:,1:]-std[:,:1]),q),1).clamp(-8.,8.)
+        if CARRIER:
+            # Preserve the phase also when clipping an unusually large mode.
+            a=std[:,0]
+            feats[:,:128]=real_pair(a*(8/a.abs().clamp_min(8)))
         return feats,(pg,rot*phase,norm,tc,out)
 
     def target(self,ctx,clean):
@@ -59,7 +63,10 @@ class Frame:
         _,rot,norm,_,_=ctx
         g=self.basis.analysis(gradient*rot.conj()*norm)*self.scale
         weight=g.abs()
-        return (weight/weight.mean(1,keepdim=True).clamp_min(1.e-9)).clamp_max(6.).repeat_interleave(2,1)
+        w=(weight/weight.mean(1,keepdim=True).clamp_min(1.e-9)).clamp_max(6.).repeat_interleave(2,1)
+        if CARRIER:
+            return torch.cat((w,F.normalize(real_pair(g),dim=1,eps=1.e-9)),1)
+        return w
 
     def render(self,ctx,pred):
         pg,rot,norm,_,_=ctx
@@ -93,19 +100,27 @@ class Teacher(nn.Module):
         nn.init.zeros_(self.output.weight)
         nn.init.zeros_(self.output.bias)
 
-    def residual(self,hidden,code):
+    def residual(self,hidden,code,x):
         gain,bias=self.modulate(code).chunk(2,1)
         value=hidden*(1.+.25*gain.tanh())+.25*bias
-        return .35*self.output(self.body(value)).tanh()
+        out=.35*self.output(self.body(value)).tanh()
+        if self.arm=="GAIN":
+            from carrier import gain_only
+            out=gain_only(out,x)
+        return out
 
     def forward(self,x):
-        return self.residual(self.stem(x),self.context(x[:,128:]))
+        return self.residual(self.stem(x),self.context(x[:,128:]),x)
 
     def objective(self,x,target,weight,tx,rx,phy):
         # One logical batch, 40 packets x (clean, shared, independent, third).
         h=self.stem(x)
         c=self.context(x[:,128:])
-        out=self.residual(h,c)
+        out=self.residual(h,c,x)
+        if CARRIER:
+            from carrier import target_for,regularizer
+            target=target_for(self.arm,target)
+            weight,gradient=weight.chunk(2,1)
         adj=1. if self.arm=="IQ" else .5+.5*weight
         cost=F.smooth_l1_loss(out,target,beta=.12,reduction="none")
         fit=(adj*cost).mean()
@@ -116,15 +131,17 @@ class Teacher(nn.Module):
         if self.arm not in ("IQ","SENSE"):
             shared=code[:,0]
             other=shared.reshape(10,4,-1).roll(2,1).reshape(40,-1)
-            alt=self.residual(h[1::4],other)
+            alt=self.residual(h[1::4],other,x[1::4])
             swap=(F.smooth_l1_loss(alt,target[1::4],beta=.12,reduction="none")*adj[1::4]).mean()
             # The four labelled corner codes alone share channel and session at view 0.
             # TX invariance is measured at equal RX, RX invariance at equal TX.
             tx_gap,rx_gap=rectangle(shared,tx,rx)
-        anti_tx=tx_gap if self.arm in ("NOTX","BOTH") else 0.
-        anti_rx=rx_gap if self.arm in ("NORX","BOTH") else 0.
+        anti_tx=tx_gap if self.arm in ("NOTX","BOTH","DUAL","SPREAD") else 0.
+        anti_rx=rx_gap if self.arm in ("NORX","BOTH","DUAL","SPREAD") else 0.
         loss=fit+.35*keep+.03*signal+.25*swap+.02*(anti_tx+anti_rx)
-        return loss,torch.stack((loss,fit,keep,signal,swap,tx_gap,rx_gap)).detach()
+        extra=regularizer(self.arm,code,out,gradient) if CARRIER else fit.new_zeros(())
+        loss=loss+extra
+        return loss,torch.stack((loss,fit,keep,signal,swap,tx_gap,rx_gap,extra)).detach()
 
 
 def rectangle(shared,tx,rx):
