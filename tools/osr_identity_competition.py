@@ -70,6 +70,7 @@ CONDITIONAL_BIRTH = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r206"
 RANK_GATE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r207"
 INITIAL_HEAD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r208"
 OLD_SPACE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r209"
+SUPPORT_SPAN = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r210"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4947,6 +4948,50 @@ def old_space_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def support_span_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("sspan_"+k for k in ["guarded","plain","weight","signed","residual","cosine","joint","joint_plain","joint_weight","hard"])
+    data,x,e=physical_evaluation(SUPPORT_SPAN,frames,arms,y,day,scene,records,"locked_sspan_corrected",210,
+                "sspan_",rivals,tuple(map(tuple,[["sspan_joint","sspan_joint_plain"]])))
+    cols=["sspan_corrected","sspan_plain","sspan_joint","sspan_joint_plain","locked_sspan_corrected","locked_sspan_guarded","locked_sspan_plain","locked_clipped","dura_locked_sspan_corrected","dura_locked_sspan_guarded","dura_locked_sspan_plain","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2101)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2102)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_sspan_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_sspan_","dura_locked_sspan_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    prior,keys,ids=frozen_frames(OLD_SPACE)
+    with np.load(SUPPORT_SPAN/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    training,checks=[],[]
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]["folds"]
+        if previous is None:
+            for fold in info:
+                for tag in ("one","many"):
+                    v=fold[tag]
+                    assert abs(v["observed"]-v["correction"]-v["trace"])<1.e-9
+                    training.append(dict(slot=fold["slot"],block=tag,**v))
+        else:
+            assert previous==info
+        previous=info
+        for pre in ("","dura_"):
+            def diff(k,r):
+                return float(abs(t[:,:,arms.index(pre+"locked_sspan_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_oldspace_"+r)]).max())
+            a=t[:,:,arms.index(pre+"locked_sspan_corrected")]
+            g=t[:,:,arms.index(pre+"locked_sspan_guarded")]
+            r=t[:,:,arms.index("sspan_corrected")]
+            checks.append(dict(n=n,front=pre or "pagr",size=a.size,
+                unchanged=float(abs(a[:,6:]-g[:,6:]).max(initial=0.)),upper=float((a-g).max()),
+                baseline=diff("guarded","guarded"),plain=diff("plain","support_ratio"),
+                rank=float(abs(r[:,:6]-frames[6][0][:,:,arms.index("sspan_corrected")]).max())))
+    data.update(span_checks=checks,span_geometry=training)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4984,6 +5029,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SUPPORT_SPAN:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return support_span_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==OLD_SPACE:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return old_space_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5535,7 +5583,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r209"]:
+    if sys.argv[1:]==["r210"]:
+        print(json.dumps(main(SUPPORT_SPAN),allow_nan=False))
+    elif sys.argv[1:]==["r209"]:
         print(json.dumps(main(OLD_SPACE),allow_nan=False))
     elif sys.argv[1:]==["r208"]:
         print(json.dumps(main(INITIAL_HEAD),allow_nan=False))
