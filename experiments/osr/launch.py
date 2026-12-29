@@ -58,7 +58,7 @@ def claim(path,preferred):
     while True:
         cards,_ = devices()
         order = [preferred,1-preferred]
-        if not COMPENSATED or CONFIG=='configs/rffi_ground.json':
+        if not COMPENSATED or CONFIG in ('configs/rffi_ground.json','configs/rffi_clean158.json'):
             order += sorted(range(2,8),key=lambda i:-cards[i][1])
         for gpu in order:
             if cards[gpu][1] < PEAK[path]+MARGIN:
@@ -106,7 +106,7 @@ def worker(path,preferred):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
         if ALIGNED:
             module = 'aligned_predict' if path=='osr' else 'clean_r88'
-        if TRANSFER or CFG.get('verifier')=='rffi_compare':
+        if TRANSFER or CFG.get('verifier') in ('rffi_compare','rffi_clean158'):
             module = CFG['verifier']
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
@@ -164,7 +164,7 @@ def main():
             from .aligned_predict import check_config
             check_config(CFG)
             ready = ['osr','practical']
-        if TRANSFER or CFG.get('verifier')=='rffi_compare':
+        if TRANSFER or CFG.get('verifier') in ('rffi_compare','rffi_clean158'):
             ready = ['osr']
         if paired:
             ready = ['osr','clean','practical']
@@ -179,6 +179,8 @@ def main():
         scorer = ['experiments.osr.aligned_score']
     if CFG.get('verifier')=='rffi_compare':
         scorer = ['experiments.osr.rffi_score']
+    if CFG.get('verifier')=='rffi_clean158':
+        scorer = ['experiments.osr.rffi_clean158','score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
