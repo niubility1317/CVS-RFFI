@@ -1,0 +1,108 @@
+"""Validate all aligned predictions, bind frozen R88 names, then join scoring truth."""
+import sys
+import numpy as np
+from experiments.pamf_phase2_practical.io import read, write, require
+from .aligned_fields import ARMS, PRIMARY, SPACE
+from .aligned_predict import check_config
+from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS, weights
+
+
+def bind(root,c):
+    check_config(c)
+    costs={}
+    for path,mod in [('practical','R88/neighbor'),('osr',SPACE)]:
+        done=read(root/path/'complete.json')
+        require(done['module']==mod and done['path']==path and not done['truth_read']
+                and not done['query_fit'] and done['parent']==c['parent'] and done['model_seed']==c['seed']
+                and [(r['classes'],r['split'],r['query_count']) for r in done['records']]==
+                [(n,s,1728) for n,s in zip(c['stages'],c['splits'])],'Missing prediction records')
+        costs[path]=done
+    require(costs['practical']['input_path']=='S0Q0','Wrong candidate path')
+    ids=None
+    results={}
+    prefix=[]
+    for n,sid in zip(c['stages'],c['splits'],strict=True):
+        with np.load(root/'practical'/f'pred-{n}.npz',allow_pickle=False) as a, \
+             np.load(root/'osr'/f'choices-{n}.npz',allow_pickle=False) as b:
+            if ids is None:
+                ids=a['ids']
+            names=a['names'].tolist()
+            require(len(set(ids))==len(ids)==1728 and np.array_equal(ids,a['ids'])
+                    and np.array_equal(ids,b['ids']) and str(a['split'])==str(b['split'])==sid
+                    and str(a['arm'])=='neighbor' and tuple(b['arms'])==ARMS and str(b['space'])==SPACE
+                    and len(set(names))==len(names)==n and names==b['names'].tolist()
+                    and names[:len(prefix)]==prefix,'Wrong R88/OSR pairing')
+            prefix=names
+            pred,table=a['y'],b['scores']
+            require(pred.shape==(len(ids),) and pred.dtype.kind in 'iu' and ((pred>=0)&(pred<n)).all()
+                    and table.shape==(len(ids),n,len(ARMS)) and np.isfinite(table).all(),'Invalid table')
+            selected=table[np.arange(len(ids)),pred]
+            results[n]=(pred,selected)
+            with (root/'osr'/f'pred-{n}.npz').open('xb') as f:
+                np.savez(f,ids=ids,names=names,split=sid,y=pred,score=selected,arms=ARMS)
+    print('ALIGNED_BOUND',len(results),len(ids),flush=True)
+    return ids,results,costs,prefix
+
+
+def low_far(y,n,hit,s):
+    ix=np.argsort(-s,kind='stable')
+    ends=np.r_[np.diff(s[ix])!=0,True]
+    far=weights(y,y>=n)[ix].cumsum()[ends]
+    a=(weights(y,y<n)*hit)[ix].cumsum()[ends]
+    return float(a[far<=.1+1e-12].max(initial=0))
+
+
+def run(config):
+    from experiments.pamf_phase2_practical.scalr_pilot import runtime
+    c,_,root=runtime(config)
+    ids,results,costs,names=bind(root,c)
+    truth=read(root.parent/c['reference_run']/'private/truth.json')
+    idx={v['id']:v for v in truth['queries']}
+    require(len(truth['queries'])==len(ids) and set(idx)==set(ids)
+            and names==truth['roster'][:26],'Scorer mapping mismatch')
+    y,day,scene=[np.array([idx[x][key] for x in ids]) for key in ('y','day','scene')]
+    require(np.array_equal(np.bincount(y),np.full(36,48)) and set(scene)==set(P0_SUBSETS[1:]),
+            'Missing device or scene')
+    subsets={'all':np.ones(len(ids),bool)}
+    for g in (day,scene):
+        subsets.update({str(v):g==v for v in np.unique(g)})
+    rows,devices,pairs,conditional=[],[],[],[]
+    previous={}
+    last=0
+    for n,(p,s) in results.items():
+        known,hit=y<n,p==y
+        same=dict(path='practical',n=n)
+        for j,arm in enumerate(ARMS):
+            accept=s[:,j]>=0
+            conditional.append(dict(**same,arm=arm,**triage(y,n,p,s[:,j])))
+            for label,m in subsets.items():
+                o=metrics(y[m],n,p[m],s[m,j],truth['near'][str(n)],last,previous.get((arm,label)),26)
+                if label=='all':
+                    o['correct_at_far10']=low_far(y,n,hit,s[:,j])
+                rows.append(dict(**same,arm=arm,subset=label,**o))
+                previous[arm,label]=accept[m],hit[m]
+            for k,name in enumerate(truth['roster']):
+                m=y==k
+                role='old' if k<6 else 'history' if k<last else 'batch' if k<n else 'future' if k<26 else 'permanent'
+                devices.append(dict(**same,arm=arm,tx=name,role=role,count=int(m.sum()),
+                    B=float(hit[m].mean()) if k<n else None,A=float((hit&accept)[m].mean()) if k<n else None,
+                    C=float(accept[m].mean()),R=float((~accept)[m].mean()) if k>=n else None))
+            if arm!=PRIMARY:
+                a=s[:,ARMS.index(PRIMARY)]>=0
+                pairs.append(dict(**same,arm=PRIMARY,control=arm,corrected_accept=int((known&hit&a&~accept).sum()),
+                    lost_accept=int((known&hit&accept&~a).sum()),prevented_wrong=int((known&~hit&~a&accept).sum()),
+                    added_wrong=int((known&~hit&a&~accept).sum()),**unknown_changes(known,a,accept)))
+        last=n
+    out=root/'summary'
+    for key,value in [('metrics',rows),('devices',devices),('triage',conditional),('pairs',pairs)]:
+        write(out/(key+'.json'),value)
+    passed=development_p0(rows,PRIMARY,c['paths'],c['stages'])
+    write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
+          candidate_conditioned=True,joint_verifier=False,P0_development=passed,P0_subsets=P0_SUBSETS,
+          independent_confirmation=False,queries=len(ids),predictions=len(results),costs=costs,
+          capsule=c['capsule'],split_ids=c['splits'],arms=ARMS))
+    print('SCORED',len(ids),len(rows),passed,flush=True)
+
+
+if __name__=='__main__':
+    run(sys.argv[1])

@@ -24,9 +24,14 @@ def predict(view, config):
     require(Path(r88.__file__).resolve().is_relative_to(release.resolve()),'R88 release unavailable')
     cfg,rt,root = runtime(config)
     clean = view=='clean'
-    cap = (root if clean else root.parent/cfg['practical_run'])/'capsule'
-    spec = cfg if clean else dict(cfg,paired_clean=False,capsule=cfg['practical_capsule'],
-                                  splits=cfg['practical_splits'])
+    if cfg.get('verifier')=='aligned_fields':
+        require(not clean,'Only the compensated practical panel is eligible')
+        cap = root.parent/cfg['aligned_run']/'open_capsule'
+        spec = cfg
+    else:
+        cap = (root if clean else root.parent/cfg['practical_run'])/'capsule'
+        spec = cfg if clean else dict(cfg,paired_clean=False,capsule=cfg['practical_capsule'],
+                                      splits=cfg['practical_splits'])
     check(read(cap/'manifest.json'),spec)
     out = root/view
     out.mkdir()

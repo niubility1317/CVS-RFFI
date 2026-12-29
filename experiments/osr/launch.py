@@ -21,7 +21,8 @@ RUN = CFG['run_id']
 ROOT = PROJECT/'runs'/RUN
 GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
-if GROUND_TASKS:
+ALIGNED = CFG.get('verifier')=='aligned_fields'
+if GROUND_TASKS or ALIGNED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
 JOBS = {}
@@ -54,7 +55,9 @@ def claim(path,preferred):
     status(path,'READY')
     while True:
         cards,_ = devices()
-        order = [preferred,1-preferred]+sorted(range(2,8),key=lambda i:-cards[i][1])
+        order = [preferred,1-preferred]
+        if not ALIGNED:
+            order += sorted(range(2,8),key=lambda i:-cards[i][1])
         for gpu in order:
             if cards[gpu][1] < PEAK[path]+MARGIN:
                 continue
@@ -62,7 +65,7 @@ def claim(path,preferred):
                 fcntl.flock(guard,fcntl.LOCK_EX)
                 cards,apps = devices()
                 uid,free = cards[gpu]
-                if GROUND_TASKS and any(j.get('gpu')==gpu for j in list(JOBS.values())):
+                if (GROUND_TASKS or ALIGNED) and any(j.get('gpu')==gpu for j in list(JOBS.values())):
                     continue
                 pending = 0
                 for f in SHARED.glob('*.json'):
@@ -99,6 +102,8 @@ def worker(path,preferred):
             module = 'source_pairs'
         if CFG.get('paired_clean'):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
+        if ALIGNED:
+            module = 'aligned_predict' if path=='osr' else 'clean_r88'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
@@ -151,6 +156,10 @@ def main():
             ready = ['osr']
         if standalone:
             ready = ['osr','raw','dura']
+        if ALIGNED:
+            from .aligned_predict import check_config
+            check_config(CFG)
+            ready = ['osr','practical']
         if paired:
             ready = ['osr','clean','practical']
         jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
@@ -160,6 +169,8 @@ def main():
         from .device_predictive import resolve
         resolve(CFG).bind_run(ROOT,CFG)
     scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
+    if ALIGNED:
+        scorer = ['experiments.osr.aligned_score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 

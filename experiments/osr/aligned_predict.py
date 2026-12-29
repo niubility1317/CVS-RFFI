@@ -1,0 +1,123 @@
+"""Aligned, no-query-fit OSR. No classifier decisions or private roles here."""
+import os
+import sys
+from time import perf_counter
+import numpy as np
+
+from .aligned_fields import Bank, BLOCKS, WIDTH, ARMS, SPACE
+
+R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
+
+
+def check_config(c):
+    if not (c['aligned_run']==R97 and c['reference_run']=='20261226-phase2-osr-continual-wisig-s2026092701-r02'
+            and c['verifier']=='aligned_fields' and not c.get('paired_clean')
+            and c['paths']==['practical'] and c['input_path']=='S0Q0' and c['seed']==2026092701
+            and c['receiver']=='1-20' and c['capsule']==R97+':RX1-20' and c['shots']==5
+            and c['stages']==[6,11,16,26]
+            and c['splits']==[f'osr-crop24-r97-k5-c{n}' for n in c['stages']]):
+        raise ValueError('Wrong compensated OSR task')
+
+
+def features(reader, engine, iq, batch):
+    from experiments.pamf_phase2_practical.phase_orbit import extract, ensemble_moments
+    from experiments.pamf_phase2_practical.r42_suite_worker import _restore
+    from experiments.pamf_phase2_practical.fast_transfer import to_numpy
+    import torch
+
+    def side(x):
+        refs=[]
+        def assemble(phases):
+            if len(refs)!=8:
+                raise ValueError('Incomplete C8 PAMF reference')
+            stack=torch.stack(refs)
+            refs.clear()
+            ref=torch.cat((stack.mean(0),stack.std(0,unbiased=False)),1)
+            return dict(ensemble_moments(phases),reference=to_numpy(ref,np.float32))
+        hook=reader.response_projection.register_forward_hook(lambda m,i,o:refs.append(o))
+        try:
+            f,_=extract(reader,x,'cuda:0',None,batch,aggregate=assemble,
+                        phase_eighths=True,fast_transfer=True)
+        finally:
+            hook.remove()
+        return np.column_stack([f[b] for b in BLOCKS])
+
+    a=side(iq)
+    b=side(_restore(engine,iq,'cuda:0',batch,True))
+    result=np.column_stack([a,b])
+    if result.shape!=(len(iq),WIDTH) or not np.isfinite(result).all():
+        raise ValueError('Wrong paired PAMF descriptor')
+    return result
+
+
+def run(path, config):
+    from experiments.pamf_phase2_practical.scalr_pilot import runtime, _freeze
+    from experiments.pamf_phase2_practical.io import read, write, require
+    from experiments.pamf_phase2_practical.features import load_G
+    from .predict import check, take
+    import torch
+
+    c,rt,root=runtime(config)
+    check_config(c)
+    require(path=='osr','Independent verifier required')
+    dest=root/path
+    dest.mkdir()
+    reader,_,_=_freeze(c,rt)
+    engine=load_G(rt,'cuda:0')
+    probe=np.random.default_rng(90).normal(size=(2,2,256)).astype('f')
+    features(reader,engine,probe,c['batch'])
+    print('ALIGNED_BOTH_SMOKE_PASS',flush=True)
+    cap=root.parent/c['aligned_run']/'open_capsule'
+    check(read(cap/'manifest.json'),c)
+    names,ids,records,states=[],[],[],[]
+    state=None
+    for n,sid in zip(c['stages'],c['splits'],strict=True):
+        with np.load(cap/(sid+'.npz'),allow_pickle=False) as data:
+            added,tx,iq=take(data,c,sid,len(names),n,ids)
+        ids.extend(added)
+        names.extend(tx)
+        require(names[:6]==rt['old_classes'] and len(set(names))==n,'Bad prefix')
+        start=perf_counter()
+        x=features(reader,engine,iq,c['batch'])
+        mid=perf_counter()
+        state=Bank.register(tx,x.reshape(-1,5,WIDTH),state)
+        elapsed=perf_counter()-mid
+        file=dest/f'state-{n}.npz'
+        state.save(file)
+        state=Bank.load(file)
+        states.append(state)
+        costs=[]
+        for _ in range(6):
+            tic=perf_counter()
+            z=features(reader,engine,probe[:1],1)
+            state.verify(z[0],names[0],space=SPACE)
+            torch.cuda.synchronize()
+            costs.append(1000*(perf_counter()-tic))
+        records.append(dict(classes=n,split=sid,added=len(added),support_feature_s=mid-start,
+            fit_s=elapsed,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(costs[1:])),
+            b1_p95_ms=float(np.quantile(costs[1:],.95))))
+        print('ALIGNED_FROZEN',n,records[-1],flush=True)
+
+    with np.load(cap/'query.npz',allow_pickle=False) as f:
+        require(set(f)=={'iq','ids'} and f['iq'].shape==(1728,2,256),'Wrong public query')
+        qids=f['ids']
+        require(len(set(qids))==len(qids)==1728 and not set(qids)&set(ids),'Bad query IDs')
+        tic=perf_counter()
+        q=features(reader,engine,f['iq'],c['batch'])
+        extract_s=perf_counter()-tic
+    for state,row in zip(states,records,strict=True):
+        n=row['classes']
+        tic=perf_counter()
+        table=state.margins(q)
+        require(np.allclose(table[:1],state.margins(q[:1]),rtol=0,atol=1e-8),'Dependent queries')
+        row.update(decision_s=perf_counter()-tic,query_count=len(qids))
+        with (dest/f'choices-{n}.npz').open('xb') as f:
+            np.savez(f,ids=qids,names=state.names,split=row['split'],space=SPACE,arms=ARMS,scores=table)
+        print('ALIGNED_CHOICES',n,len(q),flush=True)
+    write(dest/'complete.json',dict(module=SPACE,path=path,records=records,truth_read=False,
+          query_fit=False,model_seed=c['seed'],parent=c['parent'],query_features_s=extract_s,
+          gpu=os.environ['CUDA_VISIBLE_DEVICES'],peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])
