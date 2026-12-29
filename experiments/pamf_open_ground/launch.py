@@ -162,11 +162,11 @@ def main():
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
-    continuation=Path(sys.argv[1]).name=='pamf_transfer_35.json'
+    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json')
     if continuation:
         from . import reinforce
         reinforce.validate(cfg)
-        expected=reinforce.ROWS
+        expected=reinforce.DELTA_ROWS if Path(sys.argv[1]).name=='pamf_transfer_36.json' else reinforce.ROWS
         train_module='experiments.pamf_open_ground.reinforce'
     recovery_run=Path(sys.argv[1]).name=='pamf_transfer_33.json'
     if recovery_run:

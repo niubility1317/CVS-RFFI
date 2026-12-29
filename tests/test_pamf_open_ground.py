@@ -958,3 +958,58 @@ def test_paired_rows_keep_seed_through_prediction_and_scoring(monkeypatch,tmp_pa
     assert tail.method('repl02')=='repl' and tail.method('weakpull03')=='weakpull'
     with pytest.raises(ValueError):
         tail.method('repl01')
+
+
+def test_difference_loss_uses_hardware_direction_and_probe_sign():
+    from experiments.pamf_open_ground.synthetic import difference_loss
+    profiles=torch.eye(160)[:12]
+    left=profiles.repeat_interleave(5,0)
+    loss,stats=difference_loss(torch.cat((left,profiles)))
+    assert loss.abs()<1.e-6 and stats[3]==1
+    right=profiles.clone()
+    right[:3]=profiles[6:9]
+    right[6:9]=profiles[:3]
+    flip,_=difference_loss(torch.cat((left,right)))
+    torch.testing.assert_close(flip,torch.tensor(1.))
+    x=torch.randn(72,160,requires_grad=True)
+    grad,=torch.autograd.grad(difference_loss(x)[0],x)
+    assert grad.isfinite().all() and all(t.norm()>0 for t in (grad[:30],grad[30:60],grad[60:66],grad[66:]))
+
+
+def test_direction_matching_is_only_within_training_families(monkeypatch):
+    from experiments.pamf_open_ground import synthetic as synth
+    from pathlib import Path
+    import sys
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1]/'code'))
+    with pytest.raises(ValueError):
+        synth.synthesize(synth.HELD,'blend',False,paired=True)
+    def check(x,env):
+        for t in env[1:]:
+            np.testing.assert_array_equal(t[:198],t[198:])
+        assert not np.array_equal(x[:198],x[198:])
+        raise RuntimeError('matched only within each pair')
+    monkeypatch.setattr(synth,'channel',check)
+    with pytest.raises(RuntimeError,match='matched only'):
+        synth.synthesize(synth.TRAIN,'blend',True,paired=True)
+
+
+def test_delta_arms_are_seed_one_and_swap_queries_only():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import synthetic as s,reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_36.json').read_text())
+    r.validate(cfg)
+    assert all(r.method(row)==row and r.ROW_SEEDS[row]==2026092701 for row in cfg['rows'])
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,virtual_weight=.05))
+    bank=s.DifferenceEpisodes.__new__(s.DifferenceEpisodes)
+    bank.plan=s.schedule(s.TRAIN,1)
+    bank.samples=torch.arange(6*36*11).reshape(6,36,11,1,1).expand(6,36,11,2,256)
+    bank.flip=False
+    ref=bank.batch(0)
+    bank.flip=True
+    bank.swap=[np.array([0,3,4])]
+    swapped=bank.batch(0)
+    torch.testing.assert_close(ref[:60],swapped[:60])
+    assert (ref[:,0,0]!=swapped[:,0,0]).sum()==6
+    torch.testing.assert_close(ref[60],swapped[66])

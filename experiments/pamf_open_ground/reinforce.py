@@ -15,15 +15,20 @@ from .worker import SCENES, array
 
 from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_features
 
+from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
+
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
 VIRTUAL=ROWS[4:]
 REAL=['weakpull',*VIRTUAL]
+DELTA_WEIGHT=.005
+SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
+ROW_SEEDS.update(SEEDS36)
 
 
 def method(row):
     require(row in ROW_SEEDS,'Unregistered E50 continuation')
-    return row if row in VIRTUAL else row[:-2]
+    return row if row in VIRTUAL or row in DELTA_ROWS else row[:-2]
 
 
 def parent_name(row):
@@ -39,12 +44,15 @@ SCALE=24.
 
 
 def validate(cfg):
-    require(cfg['source_run']==SOURCE_RUN and cfg['rows']==ROWS and cfg['model_seed']==SEED and
-            cfg['row_seeds']==ROW_SEEDS and cfg['distance_floor']==1.e-5 and
+    delta=cfg['rows']==DELTA_ROWS
+    expected=DELTA_ROWS if delta else ROWS
+    require(cfg['source_run']==SOURCE_RUN and cfg['rows']==expected and cfg['model_seed']==SEED and
+            cfg['row_seeds']=={r:ROW_SEEDS[r] for r in expected} and
+            (cfg['direction_epsilon']==1.e-4 if delta else cfg['distance_floor']==1.e-5) and
             (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
-            and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
+            and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,0. if delta else WEIGHT,SCALE) and
             (cfg['virtual_weight'],cfg['virtual_seed'],cfg['virtual_test_seed'],cfg['virtual_devices'])==
-            (VIRTUAL_WEIGHT,TRAIN,HELD,N) and cfg['secondary']=='fixed_parent_tau' and
+            (DELTA_WEIGHT if delta else VIRTUAL_WEIGHT,TRAIN,HELD,N) and cfg['secondary']=='fixed_parent_tau' and
             cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Invalid E50 extension')
 
 
@@ -115,6 +123,17 @@ def extension(mode,bank,tau,stats,episodes):
         return a
 
     def hook(self,**kw):
+        if mode in DELTA_ROWS:
+            value,metrics=old_hook(self,**kw)
+            reader=self.id_backbone.encoder
+            reader.eval()
+            try:
+                delta,summary=difference_loss(reader.features(episodes.batch(len(stats))))
+            finally:
+                reader.train()
+            extra=DELTA_WEIGHT*delta
+            stats.append(torch.cat([summary,extra.detach().reshape(1)]))
+            return value+extra,metrics
         # Reuse exactly the supervised As half already simulated by the original T1 hook.
         calls=[]
         simulator=self._cd_practical
@@ -179,9 +198,12 @@ def fit(out,row,parent,reference,tau):
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
                epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
-               virtual_weight=VIRTUAL_WEIGHT if row in VIRTUAL else 0,virtual_seed=TRAIN,
-               virtual_episodes=STEPS if row in VIRTUAL else 0)
-    episodes=Episodes('vshuffle' if row.endswith('shuffle') else 'vblend') if row in VIRTUAL else None
+               virtual_weight=DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0,virtual_seed=TRAIN,
+               virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS else 0)
+    if row in DELTA_ROWS:
+        episodes=DifferenceEpisodes(row)
+    else:
+        episodes=Episodes('vshuffle' if row.endswith('shuffle') else 'vblend') if row in VIRTUAL else None
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
@@ -211,7 +233,11 @@ def fit(out,row,parent,reference,tau):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if stats:
+    if row in DELTA_ROWS:
+        log=torch.stack(stats).reshape(EPOCHS,222,6).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=['support_norm','query_norm','cosine','positive',
+              'direction_loss','weighted_loss'],real=False,virtual=True,epochs=log))
+    elif stats:
         log=torch.stack(stats).reshape(EPOCHS,222,13).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['as_g','as_b','as_unique','as_pull','as_repel',
             'virtual_g','virtual_b','virtual_u','known_rank','sibling_rank','wrong','outside','weighted_loss'],
@@ -232,7 +258,7 @@ def fit(out,row,parent,reference,tau):
 
 
 def run(row):
-    require(row in ROWS,'Unknown E50 tail')
+    require(row in ROW_SEEDS,'Unknown E50 tail')
     root=Path.cwd()
     project=root.parents[1]
     out=project/'runs'/root.name.removesuffix('-release')/row
@@ -352,7 +378,7 @@ def score(row):
     project=root.parents[1]
     out=project/'runs'/root.name.removesuffix('-release')/row
     freeze=read(out/'freeze.json')
-    require(row in ROWS and freeze['row']==row and freeze['seed']==ROW_SEEDS[row] and freeze['epoch']==50+EPOCHS and
+    require(row in ROW_SEEDS and freeze['row']==row and freeze['seed']==ROW_SEEDS[row] and freeze['epoch']==50+EPOCHS and
             freeze['updates']==11100+STEPS and freeze['base']==SOURCE_RUN and
             len(read(out/'predicted.json')['views'])==7,'Incomplete frozen outputs')
     rt,_,_=ground_context(project)

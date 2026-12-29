@@ -123,14 +123,19 @@ def hardware(rng,kind):
     return np.r_[base+diff,base-diff]
 
 
-def synthesize(seed,kind,practical):
+def synthesize(seed,kind,practical,*,paired=False):
     from leo_practical.channel import Config,receiver_for_session,stable_seed,normalize_input
     from leo_practical.residual import ResidualChannel
+    require(not paired or seed==TRAIN,'Matched nuisances are training-only')
     rng=np.random.default_rng(seed)
     radios=X+hardware(rng,kind)@BASIS
     blocks=[]
     for j in range(6):
         env=environment(rng,N*11,rx(rng))
+        if paired:
+            # Match the partner to the first member, without changing the random draw stream.
+            receiver,*draws=env
+            env=(receiver,*(np.concatenate([x[:len(x)//2]]*2) for x in draws))
         z=equalize(channel(radios.repeat(11,axis=0),env)).reshape(N,11,256)
         # Five clean supports per radio. Six different query packets per receiver.
         if practical:
@@ -140,7 +145,7 @@ def synthesize(seed,kind,practical):
                 receiver=receiver_for_session(cfg,seed,f'virtual-rx{j}')
                 for tx in range(N):
                     x,_=normalize_input(z[tx,5+k])
-                    z[tx,5+k],_=ResidualChannel(cfg,stable_seed(seed,'virtual',j,tx,scene),receiver).process(x)
+                    z[tx,5+k],_=ResidualChannel(cfg,stable_seed(seed,'virtual',j,tx%18 if paired else tx,scene),receiver).process(x)
         blocks.append(np.stack((z.real,z.imag),axis=2))
     a=np.array(blocks,dtype=np.float32)
     require(a.shape==(6,N,11,2,256) and np.isfinite(a).all(),'Invalid virtual IQ')
@@ -227,3 +232,45 @@ def score_features(z,tau):
                         (known.diagonal()>neg).mean()])
     keys=['auc','oscr','ccr10','closed6','R','A','sibling_rank']
     return dict(zip(keys,np.mean(results,axis=0).tolist()),episodes=len(results),radios=N)
+
+
+# Directional tasks use nuisance matching only in training. score_features always
+# receives independently generated packets, including the two members of a family.
+DELTA_ROWS=[m+ctrl for m in ('dclean','dcross','dfree','dmirror') for ctrl in ('','flip')]
+
+
+class DifferenceEpisodes:
+    def __init__(self,mode):
+        require(mode in DELTA_ROWS,'Invalid direction experiment')
+        self.plan=schedule(TRAIN,111)
+        a=synthesize(TRAIN,'mirror' if mode.startswith('dmirror') else 'blend',
+                     not mode.startswith('dclean'),paired=not mode.startswith('dfree'))
+        self.samples=torch.utils.dlpack.from_dlpack(a).cuda()
+        self.flip=mode.endswith('flip')
+        rng=np.random.default_rng(TRAIN+855)
+        self.swap=[rng.permutation(6)[:3] for _ in self.plan] if self.flip else None
+
+    def batch(self,i):
+        a,b,s,first,second=self.plan[i]
+        left=np.r_[first,second]
+        right=left.copy()
+        if self.flip:
+            ix=self.swap[i]
+            right[ix]=second[ix]
+            right[ix+6]=first[ix]
+        ref=self.samples[int(a),left.tolist(),:5].reshape(60,2,256)
+        query=self.samples[int(b),right.tolist(),5+int(s)]
+        return torch.cat([ref,query])
+
+
+def difference_loss(z):
+    require(z.shape==(72,160),'Expected 12 x 5 supports and 12 independent-RX probes')
+    z=F.normalize(z,dim=-1)
+    ref=F.normalize(z[:60].reshape(12,5,160).mean(1),dim=-1)
+    delta_a=ref[:6]-ref[6:]
+    delta_b=z[60:66]-z[66:]
+    signed=F.cosine_similarity(delta_a,delta_b,dim=1,eps=1.e-4)
+    loss=1.-signed.mean()
+    stats=torch.stack([delta_a.norm(dim=1).mean(),delta_b.norm(dim=1).mean(),
+                       signed.mean(),(signed>0).float().mean(),loss])
+    return loss,stats.detach()
