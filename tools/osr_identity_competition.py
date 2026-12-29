@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+INFLUENCE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r156"
 MONOTONE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r155"
 HARD_PAIRS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r154"
 MEMBERSHIP = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r153"
@@ -825,6 +826,41 @@ def predictive_terms(n,y,p,table,arms,rule,day,*,angular=False):
     return rows
 
 
+def deletion_effect(n,y,p,actual,arms,day,out):
+    """Measure the removed contribution and the actual decision changes on the same packets."""
+    def value(k):
+        return actual[:,arms.index(k)]
+    a,b=value("all_views"),value("nonleading")
+    assert np.allclose(a,.5*(value("all_conditional")+value("flat")))
+    assert np.allclose(b,.5*(value("drop_conditional")+value("drop_tangent")))
+    assert np.array_equal(value("clipped"),np.minimum(a,b))
+    assert np.array_equal(value("boost"),np.maximum(a,b))
+    limit=np.log(n/(n-1))
+    delta=np.stack([value("drop_conditional")-value("all_conditional"),value("drop_tangent")-value("flat")],1)
+    assert (delta<=limit+1.e-10).all()
+    mass=1.-np.exp(delta-limit)
+    assert np.all((mass>=-1.e-10)&(mass<=1.))
+    full=value("locked_all_views")>=0
+    drop=value("locked_nonleading")>=0
+    clipped=value("locked_clipped")>=0
+    assert np.array_equal(clipped,full&drop)
+    for label in ["all",*sorted(set(day))]:
+        keep=np.ones(len(y),bool) if label=="all" else day==label
+        for group,role in (("known",y<n),("hit",y==p),("miss",(y<n)&(y!=p)),
+                           ("unknown",y>=n),("permanent",y>=26)):
+            for scope,test in (("all",keep),("rejected",keep&(value("locked_tangent")<0))):
+                m=role&test
+                if not m.any():
+                    continue
+                out.append(dict(n=n,role=group,subset=str(label),scope=scope,count=int(m.sum()),
+                    raised=int((m&(b>a)).sum()),lowered=int((m&(b<a)).sum()),upper_bound=float(limit),
+                    delta=float((b-a)[m].mean()),median=float(np.median((b-a)[m])),
+                    mass_conditional=float(mass[m,0].mean()),mass_tangent=float(mass[m,1].mean()),
+                    opened=int((m&(a<0)&(b>=0)).sum()),closed=int((m&(a>=0)&(b<0)).sum()),
+                    full=int((full&m).sum()),drop=int((drop&m).sum()),both=int((clipped&m).sum()),
+                    only_full=int((m&full&~drop).sum()),only_drop=int((m&~full&drop).sum())))
+
+
 def rejected_pairs(n,y,p,actual,arms,day,pairs,out,seed):
     """On packets rejected by the frozen reference, resample identities on both sides."""
     rng=np.random.default_rng(seed+n)
@@ -1108,6 +1144,11 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
         names=("pool","flat","monotone","same_probe","ordinary","signed","equal","nonleading","top",
                "locked_monotone","locked_tangent","locked_tangent_union","locked_flat","current_monotone",
                "locked_nonleading","locked_equal","locked_same_probe")
+    if "locked_clipped" in arms:
+        names=("flat","all_views","nonleading","clipped","drop_second","drop_last","drop_tangent",
+               "all_conditional","drop_conditional","all_common","drop_common","locked_nonleading",
+               "locked_all_views","locked_tangent","locked_tangent_union","locked_flat","locked_clipped",
+               "locked_drop_tangent","locked_drop_claim")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -1355,6 +1396,18 @@ def main(run=RUN):
                     ("locked_nonleading","locked_tangent"))+tuple(("locked_monotone",k) for k in
                     ("locked_tangent","locked_tangent_union","locked_flat","locked_nonleading","locked_signed",
                      "locked_same_probe","current_monotone"))
+    if run==INFLUENCE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],comparison_path=[],member_rescue=[],
+                       rejected_pairs=[],deletion_effect=[])
+        pairs=(("nonleading","all_views"),("nonleading","drop_second"),("nonleading","drop_last"),
+               ("nonleading","flat"),("drop_tangent","flat"),("drop_conditional","all_conditional"),
+               ("drop_common","all_common"),("clipped","nonleading"),("clipped","all_views"),
+               ("nonleading","jackknife"),("nonleading","drop_claim"),("nonleading","vote_delete"),
+               ("locked_nonleading","locked_all_views"),("locked_drop_conditional","locked_all_conditional"),
+               ("locked_drop_tangent","locked_flat"),("locked_drop_tangent","locked_clipped"))+tuple(
+               ("locked_clipped",k) for k in ("locked_nonleading","locked_all_views","locked_tangent_union",
+               "locked_tangent","locked_flat","locked_boost","locked_drop_second","locked_drop_claim"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1376,7 +1429,7 @@ def main(run=RUN):
                 a=table[ix,: ,j]
                 stats,matrices[arm]=summarize(a,actual[ix,j])
                 outcome["identity"].append(dict(n=n,arm=arm,subset=str(label),**stats))
-                if run in (OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
+                if run in (OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE,INFLUENCE):
                     for fixed in (True,False):
                         path=comparison_path(a,nominated[ix],frames[6][3][ix],fixed)
                         if not fixed:
@@ -1449,7 +1502,7 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE,INFLUENCE):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
             if run in (RANDOM_EFFECTS,ANGULAR):
                 with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
@@ -1457,13 +1510,16 @@ def main(run=RUN):
                     outcome["predictive_terms"].extend(predictive_terms(*args))
                     if run==ANGULAR:
                         outcome["angular_terms"].extend(predictive_terms(*args,angular=True))
+            if run==INFLUENCE:
+                deletion_effect(n,y,nominated,actual,arms,day,outcome["deletion_effect"])
+                rejected_pairs(n,y,nominated,actual,arms,day,pairs[:12],outcome["rejected_pairs"],156)
             if run in (HARD_PAIRS,MONOTONE):
                 with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
                     proxy_rejections(n,y,nominated,actual,arms,day,f["proxy_margin"],f["proxy_name"],
                                      outcome["proxy_rejections"])
                 count,seed=(11,155) if run==MONOTONE else (9,154)
                 rejected_pairs(n,y,nominated,actual,arms,day,pairs[:count],outcome["rejected_pairs"],seed)
-            if run in (MEMBERSHIP,HARD_PAIRS,MONOTONE):
+            if run in (MEMBERSHIP,HARD_PAIRS,MONOTONE,INFLUENCE):
                 with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
                     outcome["member_rescue"].extend(member_audit(n,y,nominated,f["proxy"],actual,arms,record,day))
             if run==RANK:
@@ -1484,7 +1540,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK,MEMBERSHIP,HARD_PAIRS,MONOTONE,INFLUENCE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1495,5 +1551,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
