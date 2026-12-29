@@ -179,6 +179,9 @@ class Bank(prev.Bank):
             seq.cuts=list(a)
         return seq
 
+    def claim_value(self,n,edge,j,k):
+        return self.score(self.ramps[:n],edge)[0,j,k]
+
     def verify_claim(self,feature,fields,name,*,space,arm=None):
         arm=self.primary if arm is None else arm
         require(space==parent.SPACE and feature.shape==(parent.DEPTH,320) and arm.startswith("locked_")
@@ -197,8 +200,9 @@ class Bank(prev.Bank):
             signal=model.fit.score(cross,y)
             t=(signal[0,j,1]-model.cut[1])/model.scale[1]
             rescue=prev.scores(signal,z[:,:6],model.extra)[0,j,prev.DELETIONS.index("clipped")]
-            v=(self.score(self.ramps[:n],edge)[0,j]-cut[0])/cut[1]
-            score=plane+np.tanh(.5*t)+np.tanh(.5*v[self.modes.index(arm[7:])])
+            k=self.modes.index(arm[7:])
+            v=(self.claim_value(n,edge,j,k)-cut[0,k])/cut[1,k]
+            score=plane+np.tanh(.5*t)+np.tanh(.5*v)
             values.append(float(np.maximum(score,np.tanh(.5*rescue))))
         require(np.isfinite(values).all(),"Invalid dynamic score")
         value=min(values)
