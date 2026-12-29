@@ -74,6 +74,7 @@ SUPPORT_SPAN = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r210"
 CROSS_VIEW = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r211"
 DELETION_LIKELIHOOD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r212"
 ARRIVAL_ERRORS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r213"
+MATCHED_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r214"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5180,6 +5181,52 @@ def arrival_errors_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def matched_selection_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("matchedsel_"+k for k in ["guarded","privileged","marginal","joint","shared","full_choice","veto","admit","protected"])
+    data,x,e=physical_evaluation(MATCHED_SELECTION,frames,arms,y,day,scene,records,"locked_matchedsel_conditioned",214,
+                "matchedsel_",rivals,tuple(map(tuple,[["matchedsel_raw","matchedsel_raw_privileged"],["matchedsel_raw","matchedsel_raw_marginal"],["matchedsel_raw","matchedsel_raw_shared"]])))
+    cols=["matchedsel_raw","matchedsel_raw_privileged","matchedsel_raw_marginal","matchedsel_raw_shared","locked_matchedsel_conditioned","locked_matchedsel_guarded","locked_matchedsel_privileged","locked_clipped","dura_locked_matchedsel_conditioned","dura_locked_matchedsel_guarded","dura_locked_matchedsel_privileged","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2141)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2142)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_matchedsel_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_matchedsel_","dura_locked_matchedsel_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["matchedsel_"+k for k in ("raw","raw_privileged","raw_marginal","raw_joint","raw_shared")],"locked_matchedsel_guarded")
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(MATCHED_SELECTION/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,trial=[],[],[]
+    last=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        logs=rec["calibration"]["history"]
+        assert logs[:len(history)]==history
+        history=logs
+        if logs:
+            current=logs[-1]
+            for i,key in enumerate(("conditioned","marginal","joint","shared","privileged","full_choice")):
+                ref,index=("matched",i) if i<4 else (("privileged","full")[i-4],0)
+                pre=current["before"]
+                trial.append(dict(n=n,old=current["old"],method=key,separation=current[ref]["separation"][index],
+                            selection=current["selection"],known=pre["known"][i] if pre else None,
+                            incoming=pre["foreign"][i] if pre else None))
+        def col(k):
+            return t[:,:,arms.index("matchedsel_"+k)]
+        r=col("raw")
+        diff=r+col("raw_shared")-col("raw_joint")
+        fixed=abs(r[:,:last.shape[1]]-last).max() if last is not None else abs(r).max()
+        controls=[abs(t[:,:,arms.index(pre+"locked_matchedsel_guarded")]-
+                      prior[n][0][:,:,keys.index(pre+"locked_protect_guarded")]).max() for pre in ("","dura_")]
+        checks.append(dict(n=n,count=r.size,conditional=float(abs(diff).max()),fixed=float(fixed),
+                           guarded=float(max(controls)),early=float(abs(r[:,:6]).max())))
+        last=r
+    data.update(matched_checks=checks,matched_training=trial)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5217,6 +5264,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==MATCHED_SELECTION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return matched_selection_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ARRIVAL_ERRORS:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return arrival_errors_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5780,7 +5830,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r213"]:
+    if sys.argv[1:]==["r214"]:
+        print(json.dumps(main(MATCHED_SELECTION),allow_nan=False))
+    elif sys.argv[1:]==["r213"]:
         print(json.dumps(main(ARRIVAL_ERRORS),allow_nan=False))
     elif sys.argv[1:]==["r212"]:
         print(json.dumps(main(DELETION_LIKELIHOOD),allow_nan=False))
