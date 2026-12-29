@@ -44,9 +44,13 @@ def variants(full,direct,local,paired,native):
 class Originals(PrefixEvidence):
     primary,direct_key,policy='originals','orig_direct','originals117'
 
-    def evaluate(self,a,b,full,native):
-        scores,aux=super().evaluate(a,b,full,native)
+    def evaluate(self,a,b,full,native,*,prefixes=None):
+        scores,aux=super().evaluate(a,b,full,native,prefixes=prefixes)
         s,v=scores['prefix_evidence'],scores['pe_direct']
-        scores.update(variants(s,v,aux['subband_peak'],aux['paired_match'],aux['direct_match']))
+        if prefixes is None:
+            scores.update(variants(s,v,aux['subband_peak'],aux['paired_match'],aux['direct_match']))
+        else:
+            scores.update(originals=refine_originals(s,aux['subband_peak'],aux['paired_match']),
+                          orig_direct=refine_originals(v,aux['subband_peak'],aux['direct_match']))
         aux.update(prefix_scores=s,prefix_direct=v)
         return scores,aux

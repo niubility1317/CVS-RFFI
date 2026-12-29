@@ -168,3 +168,43 @@ result = confirmed_handoff(item, verifier_scores, classes=verifier_classes,
 - `hold_selective` 沿用 R116 分歧时加验 R88 的成员判定，允许换为核验通过的 R117 共识名称。
 
 每个方案固定原接收集合。只在两个名称都通过时换名。被拒包返回 `identity=None`。该接口的 `identity_score` 可以低于 `membership_score`，接收时两者都通过。多门限分析必须在每个门限重新决定换名。若门限为 h，原分和建议分分别为 s、t，接收条件为 s≥h，换名条件为 min(s,t)≥h。整条 OSCR 曲线由 s 处的原正确量和 min(s,t) 处的正确量差合并得到，分数相同的事件一起处理。
+
+## R123 从单条接收 IQ 到身份或拒绝
+
+此入口使用已注册的 RX1-20 四期快照、对应的 PGT2-E 和 R220 发布接口。只需同一条已补偿时延的接收记录，保留原 IQ 物理分支。原始、恢复两路各调用一次 PAMF 的相位集合提取。分类两路采用 R97 的原映射，恢复侧拒识特征另按 R220 的规则映射。原始 C8 方向在转换比较张量精度前取出。
+
+在 R123 的 N607 发布目录使用 CVS-RFFI。将已冻结 R220 发布目录和其下的 `code` 加入该进程的 `PYTHONPATH`。完整路径和命令在本轮运行报告中。使用包中的 `configs/pamf_phase2_scalr_live_handoff_20261230.json`。
+
+```python
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_single_packet import Frontend, Snapshot
+
+cfg, rt, root = context("configs/pamf_phase2_scalr_live_handoff_20261230.json")
+frontend = Frontend.load(cfg, rt)
+state = Snapshot.load(frontend, cfg, root.parent, 20)
+decision = state.predict_one(received, method="hold_consensus", gate="R220")
+identity = decision["identity"]
+```
+
+`received` 是形状 (2, 256) 的 float32 数组。最后一个加载参数是累计新增类别数，取 0、5、10、20。新一批注册完成后更换快照。前端仅加载一次，不跨包缓存观测。加载时检查分类侧和拒识侧类表及支持 ID。提名和判定只看当期状态。
+
+- 默认 `hold_consensus` 保持 R88 的成员分数，并采用 R122 的双名通过规则。可选 `route_selective`、`route_strict`、`route_agreement`，也可直接使用 `raw`、`originals` 或 `orig_direct` 的名称。
+- `gate="R220"` 使用 R215 同期保护项的共用读出实现。选择 `"R182"` 使用同一套基础状态的 `locked_clipped`。每包同时计算两个工作点，调用方显式选择其一。结果中的 `margin` 为所选规则的成员分，达到 0 则接收。`raw` 和 `closed` 始终分别保留 R88 原始首选与 R117 双路闭集首选。
+- 已有 R114 或 R117 分类状态可以单独调用 `api.prepare(state)`，再调用原来的 `api.candidates` 或 `api.observed_candidates`。快速读出合并同包物理计算、保存当前包在登记前缀上的中间分数、跳过实验消融。追加支持后，对更新后的状态重新调用 `prepare`。
+
+部署只读取上游登记和模型文件。独立验证驱动程序另在预测冻结之后比较历史批处理结果，对比表不参与 `Snapshot.predict_one`。
+
+## R120 多预算闭集注册
+
+在本轮预算发布目录中使用 `SharedBudget`。K1、K5、K10、K20 的支持互不混用。每个阶段只传新登记的类别、标签和物理记录，按 6→8→11→16→26 变化。初始 `previous=None`，后续 `labels` 在累计类表上从前期类数开始编号。同一物理包的两路都携带原始 `observed_iq`。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_shared_budget import SharedBudget
+
+state = SharedBudget.extend(previous, k, new_names, (a, b), labels, ids, rule, split_id)
+state.save_delta(folder / f"support-{n}.npz", a, b)
+restored = SharedBudget.load(folder, n, split_ids)
+out = restored.predict_one(raw_query, paired_query)
+```
+
+`n` 表示累计新增数，取 0、2、5、10、20。`split_ids` 为该预算同接收机的有序划分。单记录只返回闭集候选，不绑定 K5 四阶段的拒识状态。R120 在 8 类登记后再注册到 11 类，旧的 6→11 快照使用各自版本。

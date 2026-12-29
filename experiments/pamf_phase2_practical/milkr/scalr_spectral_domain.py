@@ -98,7 +98,7 @@ class SpectralDomain(Background):
             bank['sd_after'+str(i)]=Bands.fit(w,y,retained|~keep)
         return cls(previous,ref.support,ref.stats,bank)
 
-    def evaluate(self,a,b,full,native):
+    def evaluate(self,a,b,full,native,*,controls=True):
         scores,aux=super().evaluate(a,b,full,native)
         q=next(windows(project(a['observed_iq'])))
         cut=self.previous.cut
@@ -112,14 +112,15 @@ class SpectralDomain(Background):
         main=refine(current,peak)
         scores.update(spectral_domain=main,sd_direct=refine(raw,peak),sd_calibration=current,
                       sd_order=refine(scores['background'],peak),sd_guard=preserve(current,main,cut))
-        mu,sd=moments(kernel(base.data,base.data).mean(0),self.previous.pair.raw.methods[-1].y)
-        eq=grams.mean(0)
-        pool=lambda t:t.reshape(len(t),base.groups,-1).max(2)
-        scores['sd_uniform']=refine(calibrated(pool((eq-mu)/sd)),pool(eq))
-        for name,op in self.filters.items():
-            if name=='full':
-                continue
-            top,standard,_=op.match(q)
-            scores['sd_initial' if name=='initial' else name]=refine(calibrated(standard),top)
+        if controls:
+            mu,sd=moments(kernel(base.data,base.data).mean(0),self.previous.pair.raw.methods[-1].y)
+            eq=grams.mean(0)
+            pool=lambda t:t.reshape(len(t),base.groups,-1).max(2)
+            scores['sd_uniform']=refine(calibrated(pool((eq-mu)/sd)),pool(eq))
+            for name,op in self.filters.items():
+                if name=='full':
+                    continue
+                top,standard,_=op.match(q)
+                scores['sd_initial' if name=='initial' else name]=refine(calibrated(standard),top)
         aux.update(whitened_peak=peak,whitened_z=z,background_scores=scores['background'])
         return scores,aux

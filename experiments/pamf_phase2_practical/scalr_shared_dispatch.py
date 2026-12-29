@@ -38,12 +38,12 @@ def ended_paused_job(queue, entry):
     return stat.rsplit(') ',1)[-1].startswith('Z ')
 
 
-def capacity(shared, gpu, own):
+def capacity(shared, gpu, own, *, own_file='SCALR.json'):
     cards, apps = devices()
     key, free = cards[gpu]
     reserve = 0
     for state in shared.glob('*.json'):
-        if state.name == 'SCALR.json':
+        if state.name == own_file:
             continue
         data = read(state)
         jobs = data.get('jobs', [])
@@ -65,13 +65,13 @@ def capacity(shared, gpu, own):
     return free-reserve
 
 
-def launch(config, *, module=MODULE, verify_rows=verify):
+def launch(config, *, module=MODULE, verify_rows=verify, live_queue=False):
     import fcntl
     cfg, rt, root = context(config)
     root.mkdir(exist_ok=False)
     shared = Path(rt['project'])/'runtime'/'phase2_gpu'
     shared.mkdir(parents=True, exist_ok=True)
-    queue = shared/'SCALR.json'
+    queue = shared/('SCALR-live.json' if live_queue else 'SCALR.json')
     if queue.exists():
         old = read(queue)
         require(not old['reservations'] and not old['ready'], 'Outstanding SCALR queue')
@@ -118,7 +118,7 @@ def launch(config, *, module=MODULE, verify_rows=verify):
                         continue
                     with (shared/f'gpu-{gpu}.lock').open('a') as lock:
                         fcntl.flock(lock, fcntl.LOCK_EX)
-                        available = capacity(shared, gpu, owned)
+                        available = capacity(shared, gpu, owned, own_file=queue.name)
                         if available < peak+cfg['reserve_mib']:
                             continue
                         job = waiting.pop(0)

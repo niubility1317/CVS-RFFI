@@ -53,7 +53,7 @@ class Memory:
     def append(self,names,a,b,y,ids,version):
         return Memory(self.previous.append(names,a,b,y,ids,version))
 
-    def evaluate(self,a,b,stack,direct,paired,native):
+    def evaluate(self,a,b,stack,direct,paired,native,*,previous_pair=None):
         base = dict(memory=stack,mem_direct=direct,mem_both=stack,mem_wide=stack)
         if self.cut<=6:
             return base,0
@@ -66,8 +66,11 @@ class Memory:
         if count:
             def take(z):
                 return {k:v[active] for k,v in z.items()}
-            v = previous_scores(self.pair.raw,take(a))
-            w = previous_scores(self.pair.restored,take(b))
+            if previous_pair is None:
+                v = previous_scores(self.pair.raw,take(a))
+                w = previous_scores(self.pair.restored,take(b))
+            else:
+                v,w = (s[active] for s in previous_pair)
             rule = tuple(vv[active] for vv in first)
             aux = tuple(vv[active] for vv in control)
             updates = dict(memory=reclaim(stack[active],rule,v,w),

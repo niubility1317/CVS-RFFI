@@ -35,14 +35,17 @@ def score(cfg,root):
     out=root/'results'
     out.mkdir()
     scores,roles,deltas,trace,slices=[],[],[],[],[]
-    controls=['raw','guarded','background','bg_direct']
-    if 'prefix_evidence' in cfg['arms']:
-        controls.extend(['prefix_evidence','pe_direct','spectral_domain'])
-    if 'originals' in cfg['arms']:
-        controls.extend(['originals','orig_direct','route_selective','route_strict','route_agreement',
-                         'roster_prefix','roster_raw_direct'])
-    if 'hold_consensus' in cfg['arms']:
-        controls.extend(['latest_agreement','latest_selective','latest_strict','hold_consensus'])
+    if cfg['solver']=='live_handoff':
+        controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
+    else:
+        controls=['raw','guarded','background','bg_direct']
+        if 'prefix_evidence' in cfg['arms']:
+            controls.extend(['prefix_evidence','pe_direct','spectral_domain'])
+        if 'originals' in cfg['arms']:
+            controls.extend(['originals','orig_direct','route_selective','route_strict','route_agreement',
+                             'roster_prefix','roster_raw_direct'])
+        if 'hold_consensus' in cfg['arms']:
+            controls.extend(['latest_agreement','latest_selective','latest_strict','hold_consensus'])
     for tag in cfg['verifiers']:
         prior={}
         for n in cfg['sessions']:
@@ -112,3 +115,31 @@ def score(cfg,root):
     write(out/'verdict.json',dict(status='SCORED',rows=len(scores),stages=len(cfg['sessions']),
           verifiers=len(cfg['verifiers']),queries=len(refs),policies=len(cfg['arms']),threshold=0,
           membership_mismatches=0))
+
+
+def compare_offline(cfg,root):
+    """Read the batch reference only after all B1 decisions have been made immutable."""
+    require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
+            'Live predictions must be frozen')
+    prior=root.parent/cfg['backcheck']
+    require(read(prior/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
+            'Missing frozen reference')
+    rows=[]
+    for tag in cfg['verifiers']:
+        for n in cfg['sessions']:
+            f=f'{tag}-{n+6}.npz'
+            with np.load(root/'replay'/f,allow_pickle=False) as a,np.load(prior/'replay'/f,allow_pickle=False) as b:
+                require(all(np.array_equal(a[k],b[k]) for k in ('names','ids','sid')),'Unpaired comparison')
+                first,other=list(a['policies']),list(b['policies'])
+                current,baseline=a['winners'],b['winners']
+                scores,ref=a['scores'],b['scores']
+            for method in first:
+                i,j=first.index(method),other.index(method)
+                u,v=current[i],baseline[j]
+                s,t=scores[i],ref[j]
+                equal=u==v
+                rows.append(dict(verifier=tag,classes=n+6,arm=str(method),count=len(u),
+                        name_changes=int((~equal).sum()),accept_changes=int(((s>=0)!=(t>=0)).sum()),
+                        accepted_name_changes=int((~equal&(s>=0)&(t>=0)).sum()),
+                        same_name_max_difference=float(np.abs(s[equal]-t[equal]).max(initial=0.))))
+    csv_file(root/'results','batch_check.csv',rows)

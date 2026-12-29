@@ -71,9 +71,9 @@ class Metric:
     reference: ridge.State
     coefficients: dict
 
-    def evaluate(self, features):
+    def evaluate(self, features, *, normalized=None):
         ref = self.reference
-        views = ridge._views(features,[e.spec for e in ref.experts])
+        views = ridge._views(features,[e.spec for e in ref.experts]) if normalized is None else normalized
         prior = ridge._prior(features['teacher_probs'],ref.gate,ref.count)
         z = np.zeros_like(prior)
         innovation = np.zeros_like(prior)

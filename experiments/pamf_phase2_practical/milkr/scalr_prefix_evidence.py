@@ -49,14 +49,15 @@ def earlier_scores(bank,x,length,mask):
     return infer(chain,states,view,only='neighbor',primary='neighbor')[0]['neighbor']
 
 
-def decisions(pair,a,b,length,use,use_direct):
+def decisions(pair,a,b,length,use,use_direct,*,prefixes=None):
     active=use|use_direct
     paired,direct=[np.full(len(use),-1,int) for _ in range(2)]
     if active.any():
-        r=earlier_scores(pair.raw,a,length,active)
+        pos=0 if length==1 else -2
+        r=earlier_scores(pair.raw,a,length,active) if prefixes is None else prefixes[0][pos][active]
         direct[active]=r.argmax(1)
         if use.any():
-            p=earlier_scores(pair.restored,b,length,use)
+            p=earlier_scores(pair.restored,b,length,use) if prefixes is None else prefixes[1][pos][use]
             paired[use]=(normalize(r[use[active]])+normalize(p)).argmax(1)
     return paired,direct
 
@@ -64,14 +65,14 @@ def decisions(pair,a,b,length,use,use_direct):
 class PrefixEvidence(SpectralDomain):
     primary,direct_key,policy='prefix_evidence','pe_direct','prefix114'
 
-    def evaluate(self,a,b,full,native):
-        scores,aux=super().evaluate(a,b,full,native)
+    def evaluate(self,a,b,full,native,*,prefixes=None):
+        scores,aux=super().evaluate(a,b,full,native,controls=prefixes is None)
         cut=self.previous.cut
         paired,direct=scores['spectral_domain'],scores['sd_direct']
         x,y=[review_cases(z,aux['subband_peak'],aux['whitened_z'],aux[key],cut)
              for z,key in ((paired,'paired_z'),(direct,'direct_z'))]
-        first,d0=decisions(self.previous.pair,a,b,1,x[2],y[2])
-        old,d1=decisions(self.previous.pair,a,b,-1,x[3],y[3]&(y[4]<.5))
+        first,d0=decisions(self.previous.pair,a,b,1,x[2],y[2],prefixes=prefixes)
+        old,d1=decisions(self.previous.pair,a,b,-1,x[3],y[3]&(y[4]<.5),prefixes=prefixes)
         scores.update(prefix_evidence=restore(paired,x,first,old),
                       pe_direct=restore(direct,y,d0,d1),
                       pe_initial=restore(paired,x,first,old,width=0.),

@@ -206,10 +206,10 @@ class Step:
         return cls(names,ids,f,a['y'],path,version,fixed,anchor,banks,a['coef'],a['scales'],a['held_coef'])
 
 
-def point(h,f,v):
+def point(h,f,v,*,anchor_scores=None):
     evidence,distance = h.banks['joint'].predict(v)
     local = evidence@h.coef
-    base = h.anchor.evaluate(f,f['z_id'],f['teacher_probs'])
+    base = h.anchor.evaluate(f,f['z_id'],f['teacher_probs']) if anchor_scores is None else anchor_scores
     if len(h.names)==OLD:
         return {name:base['B_R'] for name in ARMS}, distance, local
     scores = base['parallel']
