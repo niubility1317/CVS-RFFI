@@ -1466,3 +1466,24 @@ def verify_directional(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27198802 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R137　同一包多个名字的验证器
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r137/report.md) · [实现](../experiments/osr/aligned_cohort.py)。批量和单包均先求本条观测的所有登记名字响应。模型加载时从每个登记前缀的支持重建中心与回归系数，推理只核验外部提名，前缀最低边界非负时接受。异名校正没有满足预设改善要求，保留 R134 为研究参照。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_cohort import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r137" / "osr"
+
+def load_cohort(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_cohort(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191038 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。

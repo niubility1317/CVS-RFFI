@@ -148,3 +148,4 @@
 |R134 利用设备内变化和设备间差异预测同包频谱 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r134/report.md)|
 |R135 同包条件预测的残差尺度约束 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r135/report.md)|
 |R136 逐频段球面预测与动态注册 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r136/report.md)|
+|R137 同一包的异名响应校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r137/report.md)|
