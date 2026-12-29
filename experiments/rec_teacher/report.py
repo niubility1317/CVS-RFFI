@@ -32,9 +32,11 @@ def summary(side, data, dest):
         assert obj["predicted"]["packets"]==(1176000 if side=="wisig" else 210000)
         cost=obj["frozen"]
         pr=obj["predicted"]
+        start=obj.get("start_step",0)
         resources.append(dict(arm=arm,parameters=cost["params"],bytes=obj["state_bytes"],steps=cost["step"],
+            start_step=start,segment_steps=cost["step"]-start,fit_run=obj.get("fit_run"),trainable=obj.get("trainable"),
             train_s=cost["seconds"],train_peak_mib=cost["peak_mib"],
-            observations_s=cost["step"]*120/cost["seconds"],validation_s=obj["validation"]["seconds"],
+            observations_s=(cost["step"]-start)*120/cost["seconds"],validation_s=obj["validation"]["seconds"],
             predict_s=pr["seconds"],predict_peak_mib=pr["peak_mib"],packets_s=pr["packets"]/pr["seconds"],
             b1_median_ms=pr["b1_median_ms"],b1_p95_ms=pr["b1_p95_ms"],
             **dict(zip(("decode_s","wait_s","h2d_s","gpu_train_s"),cost["decode_wait_h2d_train_s"]))))
@@ -117,7 +119,7 @@ td:first-child,th:first-child{text-align:left}th{background:#edf4f4;font-size:13
 <section><h2 id="base"></h2><div id="scores"></div>
 <small>差值单位为百分点。标准差按读出计算。纠回与误伤相对直接识别，按所有选中场景和读出累计。再丢失指原始识别错误、对照纠回、本版再次判错的次数。最弱 TX 采用本侧类别索引。</small></section>
 <section><h2>源验证与部署成本</h2><div id="more"></div>
-<small>源验证六景与目标测试分开。预取等待与 GPU 运算可重叠。单包时延在共享 GPU 上用 50 个合成包测量，仅含恢复器。</small></section>
+<small>源验证六景与目标测试分开。训练时间与吞吐按本次保存的训练段计算，起始步表示已继承的进度。预取等待与 GPU 运算可重叠。单包时延在共享 GPU 上用 50 个合成包测量，仅含恢复器。</small></section>
 <p>下载 <a href="metrics.csv">场景汇总</a> · <a href="paired.csv">逐读出改判</a> · <a href="strata.csv">设备分组</a> · <a href="source.csv">源诊断</a> · <a href="cost.csv">运行成本</a></p>
 <script>
 const rows=__ROWS__,cost=__COST__,src=__SRC__,names=__LABELS__;
@@ -128,7 +130,7 @@ let ord=el('order').value;if(ord!=='matrix')data.sort((a,b)=>ord==='acc'?b.acc-a
 let b=data[0];el('base').textContent='直接识别 '+f(b.raw)+'%　__REF__ '+f(b.reference)+'%';
 table('scores',['版本','准确率 %','读出标准差','宏 F1 %','较直接','较 __REF__','纠回','误伤','再丢失','最弱 RX / %','最弱 TX / %'],data.map(r=>[
 r.arm+' · '+names[r.arm],'<span class="bar"><b style="width:'+r.acc+'%"></b></span>'+f(r.acc),f(r.reader_sd),f(r.macro_f1),sign(r.delta_raw),sign(r.delta_ref),r.fix,r.harm,r.lost_reference_fixes,r.weak_rx+' / '+f(r.weak_rx_acc),r.weak_tx+' / '+f(r.weak_tx_acc)]));
-table('more',['版本','源六景 %','源 clean 变化','训练 min','训练峰值 MiB','受扰包/秒','预测 min','单包中位数 ms','P95 ms'],data.map(r=>{let c=cost.find(x=>x.arm===r.arm);return [r.arm,f(src[r.arm][0]),sign(src[r.arm][1]),f(c.train_s/60),c.train_peak_mib,f(c.observations_s),f(c.predict_s/60),f(c.b1_median_ms),f(c.b1_p95_ms)]}))}
+table('more',['版本','源六景 %','源 clean 变化','起始步','本段训练 min','训练峰值 MiB','受扰包/秒','预测 min','单包中位数 ms','P95 ms'],data.map(r=>{let c=cost.find(x=>x.arm===r.arm);return [r.arm,f(src[r.arm][0]),sign(src[r.arm][1]),c.start_step,f(c.train_s/60),c.train_peak_mib,f(c.observations_s),f(c.predict_s/60),f(c.b1_median_ms),f(c.b1_p95_ms)]}))}
 document.querySelectorAll('select').forEach(x=>x.onchange=show);show()
 </script></html>"""
     for key,val in dict(TITLE=title,N="126,000" if side=="wisig" else "30,000",SPLIT=split,OPTIONS=options,
