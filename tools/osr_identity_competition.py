@@ -52,6 +52,7 @@ INTEGRAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r188"
 POOL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r189"
 BISPECTRUM = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r190"
 HAAR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r191"
+ORBITCOV = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r192"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3858,6 +3859,52 @@ def haar_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def orbit_covariance_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.special import log_softmax
+    rivals=tuple("orbitcov_"+k for k in ("plain","whitened","original","relative","nominal","genuine"))
+    data,x,e=physical_evaluation(ORBITCOV,frames,arms,y,day,scene,records,"locked_orbitcov_selected",192,
+            "orbitcov_",rivals,(("orbitcov_whitened","orbitcov_original"),
+                 ("orbitcov_relative","orbitcov_relative_raw"),("orbitcov_mean","orbitcov_plain")))
+    columns=["orbitcov_selected","orbitcov_plain","orbitcov_whitened","orbitcov_original","orbitcov_relative",
+             "locked_clipped","locked_orbitcov_selected","dura_locked_clipped","dura_locked_orbitcov_selected"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,columns)
+    old,keys,ids=frozen_frames(HAAR)
+    with np.load(ORBITCOV/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    stats,score_rows,checks=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        prior=old[n]
+        assert prior[2]==names and np.array_equal(prior[3],p)
+        def u(k):
+            return table[:,:,arms.index("orbitcov_"+k)]
+        def col(k):
+            return s[:,arms.index(k)]
+        with np.load(ORBITCOV/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            temp=f["temperatures"]
+            np.testing.assert_array_equal(temp,np.stack((info["true"],info["foreign"])))
+        for i,(label,key,out) in enumerate((("raw","original","plain"),("white","whitened","selected"))):
+            a,b=temp[:,i]
+            value=u(key)
+            expected=log_softmax(a*value,axis=1)-log_softmax(b*value,axis=1)
+            np.testing.assert_allclose(expected,u(out),atol=1.e-9)
+            stats.append(dict(n=n,mode=label,**info[label],gamma=info["gamma"],
+                              a=float(a),b=float(b),gap=float(a-b)))
+        diff=u("original")-prior[0][:,:,keys.index("haar_posterior")]
+        checks.append(dict(n=n,count=diff.size,max_abs=float(abs(diff).max()),mean_abs=float(abs(diff).mean())))
+        if n==6:
+            np.testing.assert_array_equal(u("selected"),np.zeros((len(y),6)))
+        for group,mask in (("hit",p==y),("miss",(p!=y)&(y<n)),("unknown",y>=n)):
+            for k in ("original","whitened","relative","selected","plain"):
+                z=col("orbitcov_"+k)[mask]
+                score_rows.append(dict(n=n,role=group,arm=k,count=len(z),positive=int((z>0).sum()),
+                    avg=float(z.mean()),median=float(np.median(z)),low=float(np.quantile(z,.1)),high=float(np.quantile(z,.9))))
+    data.update(orbitcov_registration=stats,orbitcov_original=checks,orbitcov_roles=score_rows)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3895,6 +3942,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ORBITCOV:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return orbit_covariance_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==HAAR:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return haar_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4392,7 +4442,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r191"]:
+    if sys.argv[1:]==["r192"]:
+        print(json.dumps(main(ORBITCOV),allow_nan=False))
+    elif sys.argv[1:]==["r191"]:
         print(json.dumps(main(HAAR),allow_nan=False))
     elif sys.argv[1:]==["r190"]:
         print(json.dumps(main(BISPECTRUM),allow_nan=False))
