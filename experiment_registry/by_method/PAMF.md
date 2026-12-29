@@ -42,3 +42,6 @@
 |PAMF 原版 E50 续训三轮的拉近强度与特征保持对照 r32|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-retention-wisig-m6-r32/report.md)|
 |PAMF 原版 E50 虚拟身份开集强化与星地六景对照 r34|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-open-wisig-m7-r34/report.md)|
 |PAMF 原版 E50 接入 PGT2 地面代理开集配对诊断 r33|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-pgt2-paired-wisig-m3-r33/report.md)|
+|PAMF 原版 E50 同机波动与近邻差异的比值训练 r37|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-contrast-wisig-m8-r37/report.md)|
+|PAMF 原版 E50 虚拟设备同族差分跨接收机训练 r36|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-delta-wisig-m8-r36/report.md)|
+|PAMF 原版 E50 三种子复核与虚拟身份距离比对照 r35|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-ratio-wisig-m8-r35/report.md)|
