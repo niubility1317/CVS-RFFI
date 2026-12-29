@@ -53,7 +53,7 @@ def auxiliary(b,shift):
     return np.stack((full+0*b,raw+0*b,restored+0*b,b-full,b-raw,b-restored,b-between,b+full),axis=-1)
 
 
-def calibrate(K,fields,features):
+def fit_trials(K,fields,features):
     n=len(fields)
     old,stats,x,p=previous.fit_trials(K,fields,features)
     q=quality(fields.reshape(-1,*SHAPE)).reshape(n,5,6)
@@ -86,7 +86,12 @@ def calibrate(K,fields,features):
     stats.update(quality_coefficients=coefs.tolist(),aux_modes=AUX,
                  aux_false=(w@(au>=cuts)).tolist(),aux_recovery=(w@(am>=cuts)).tolist(),
                  aux_shift=(w@(am-au)).tolist())
-    return np.r_[old,mu,coefs.ravel(),center,cuts,scale,spreads],stats
+    return np.r_[old,mu,coefs.ravel(),center,cuts,scale,spreads],stats,x,p
+
+
+def calibrate(K,fields,features):
+    rule,stats,_,_=fit_trials(K,fields,features)
+    return rule,stats
 
 
 class Model(previous.Model):

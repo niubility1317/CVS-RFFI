@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_reliability':
+        from . import aligned_reliability
+        return aligned_reliability
     if c['verifier']=='aligned_difficulty':
         from . import aligned_difficulty
         return aligned_difficulty
