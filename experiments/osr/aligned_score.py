@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_three_state':
+        from . import aligned_three_state
+        return aligned_three_state
     if c['verifier']=='aligned_complement':
         from . import aligned_complement
         return aligned_complement
@@ -138,7 +141,7 @@ def bind(root,c):
                 [(n,s,1728) for n,s in zip(c['stages'],c['splits'])],'Missing prediction records')
         costs[path]=done
     require(costs['practical']['input_path']=='S0Q0','Wrong candidate path')
-    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement'):
+    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state'):
         require(all(costs['osr'][k]==c[k] for k in ('recovery','recovery_run','scope')),
                 'Wrong PAGR diagnostic')
     ids=None
