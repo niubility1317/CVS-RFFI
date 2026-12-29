@@ -2255,3 +2255,9 @@ pilot_ratio_verifier.Bank，版本 osr-pilot-response-posterior-v1。沿用 R183
 [有限响应](../experiments/osr/finite_field_verifier.py) · [联测](../experiments/osr/aligned_finite_field.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r196/report.md)
 
 finite_field_verifier.Bank，版本 osr-finite-field-contrast-v1。沿用 R195 的星上登记与加载接口，用 20 抽头和 56 点后段进行推理。verify(iq, name, margin, space=capsule, method="full") 保持 R88 提名。支持摘要含 12 个短段频率和 56 个长段复观测及噪声，四期文件共 369644 字节。未替换默认。
+
+## R197　短段到长段的复高斯过程
+
+[高斯过程](../experiments/osr/field_gp_verifier.py) · [联测入口](../experiments/osr/aligned_field_gp.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r197/report.md)
+
+field_gp_verifier.Bank，版本 osr-complex-field-gp-v1。输入同 R196。register 用合法登记支持拟合共享和设备相关协方差，verify(iq, name, margin, space=capsule, method="hierarchy") 比较给定名字与全新设备的预测证据。四期状态共 369564 字节。注册时更新全库模型，无查询状态。研究主版仅作开发诊断。
