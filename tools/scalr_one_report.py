@@ -30,10 +30,16 @@ ARRIVALS=dict(identity='原始恒等度量',joint='原始联合白化',contrast=
               cold_unadjusted='不校准旧头背景',cold_paired='原六类恢复与新增双路')
 
 
+RISKS=dict(ARRIVALS,risk_direct='留出校准直通',risk_prior='校准后只恢复旧头',
+           risk_features='校准后只加新增恢复特征',risk_peak='只校准最高分',
+           risk_strict='旧头胜率设为 1',risk_tail='整设备留出尾部分位',
+           risk_unadjusted='校准后去掉背景修正',risk_paired='整设备留出双路')
+
+
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
-    cold=key=='cold_paired'
+    cold=key in ('cold_paired','risk_paired')
     stages=(6,11,16,26) if cold else STAGES
     if key=='view_metric':
         labels,direct=VIEWS,'view_direct'
@@ -42,7 +48,7 @@ def audit(path):
     elif key=='precision':
         labels,direct=PRECISION,'precision_direct'
     elif cold:
-        labels,direct=ARRIVALS,'cold_direct'
+        labels,direct=(RISKS,'risk_direct') if key=='risk_paired' else (ARRIVALS,'cold_direct')
         costs=read(path,'costs')
         if not all(r['old_support']==0 and r['support']==5*(r['classes']-6) for r in costs):
             raise ValueError('Nonzero old enrollment or incorrect new enrollment')
@@ -93,10 +99,20 @@ def audit(path):
             if diff!=v['net'] or diff!=v['wins']-v['losses']:
                 raise ValueError('Unpaired corrections')
     delta=lambda k,ref:lookup[26,key][k]-lookup[26,ref][k]
-    control='contrast' if cold else 'pooled'
+    control='cold_paired' if key=='risk_paired' else 'contrast' if cold else 'pooled'
     decision=dict(H=delta('H',control),new=delta('new',control),old=delta('old',control),
                   H_direct=delta('H',direct),loss=lookup[26,key]['loss'])
-    if cold:
+    if key=='risk_paired':
+        decision.update(H_equal=delta('H','cold_equal'),old_contrast=delta('old','contrast'),
+                        new_contrast=delta('new','contrast'))
+        passed=(decision['H']>=.5 and decision['H_equal']>=.5 and decision['H_direct']>0
+                and decision['old_contrast']>=-.5 and decision['new_contrast']>0)
+        for n in stages[1:]:
+            for a,b in [('cold_paired','risk_paired'),('cold_direct','risk_direct')]:
+                for field in ('old_only','new_only'):
+                    if abs(lookup[n,a][field]-lookup[n,b][field])>1.e-8:
+                        raise ValueError('The group shift changed within-group recall')
+    elif cold:
         passed=(decision['H']>=1 and decision['new']>0 and decision['old']>=-.5 and decision['H_direct']>0)
     else:
         plastic=(decision['new']>=.5 if key=='view_metric' else
@@ -130,13 +146,14 @@ def markdown(data,lookup):
         path.append([n,*[val(u[z]) for z in statistics],
                      val(u['internal']),val(u['displacement']),int(u['count'])])
     checks=[r for r in data['checks'] if r['arm']==key]
-    cold=key=='cold_paired'
+    cold=key in ('cold_paired','risk_paired')
     extras=[]
     if cold:
         changes=[]
         for n in data['stages'][1:]:
             for metric in ('old','new','H'):
-                a,b,c,d=(lookup[n,m][metric] for m in ('cold_direct','cold_prior','cold_features','cold_paired'))
+                stem='risk_' if key=='risk_paired' else 'cold_'
+                a,b,c,d=(lookup[n,stem+m][metric] for m in ('direct','prior','features','paired'))
                 changes.append([n,{'old':'原六类','new':'新增','H':'H'}[metric],
                                 *[f'{v:+.2f}' for v in (b-a,c-a,d-b-c+a,d-a)]])
         extras=['### PAGR 在原六类和新增类分别改变多少',
@@ -159,7 +176,7 @@ def markdown(data,lookup):
 def build(path):
     data,lookup=audit(path)
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    if data['method']=='cold_paired':
+    if data['method'] in ('cold_paired','risk_paired'):
         html=(html.replace('SCALR · 单样本连续注册','SCALR · 原六类零支持').replace('单样本　/','C0　/')
             .replace('只有一条登记录波时，哪些证据有用？','旧设备没有目标支持时，新类登记能带来什么？')
             .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类 0 条，新类每类 5 条。原六类从冻结头出发，依次增加 5、5、10 个新设备。')
