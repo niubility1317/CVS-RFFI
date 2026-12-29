@@ -2465,3 +2465,9 @@ impostor_precision_verifier.Bank，版本 osr-impostor-precision-c8-v1。沿用 
 [实现](../experiments/osr/roster_signature_verifier.py) · [联测入口](../experiments/osr/aligned_roster_signature.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r226/report.md)
 
 roster_signature_verifier.Bank，版本 osr-roster-signature-c8-v1。复用 R200 读出。verify(observation, name, margin, space=space, method="pattern") 使用该名字首次登记时的各设备完整响应模板和相关背景。四期附加状态共 6092612 字节。未更换默认。
+
+## R227　短训练字段的非导频六点
+
+[实现](../experiments/osr/edge_coupling_verifier.py) · [联测入口](../experiments/osr/aligned_edge_coupling.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/report.md)
+
+edge_coupling_verifier.Bank，版本 osr-stf-edge-coupling-c8-v1。在原 C8 读出的同一条 IQ 上计算频偏补偿后的短训练字段，verify(observation, name, margin, space=space, method="cubic") 使用六个非导频的三阶耦合相位。四期附加状态共 6205908 字节。不读取额外带宽。未替换默认。

@@ -1885,3 +1885,11 @@ PAGR 四期 AUROC 为 83.57%、79.54%、76.74%、75.60%，DURA 为 80.83%、76.5
 登记内真名与模板的末轮余弦从保留自身的 0.650 到删本行的 0.431。独立完整方向的 AUROC 为 62.40%，低于 R224 原始方向的 65.42%。PAGR 末轮 C 为 92.79%，R 只有 24.38%，固定未知至少误收一次达 428/480 条。
 
 PAGR 四期 AUROC 为 83.51%、77.76%、73.02%、71.43%，DURA 为 80.38%、74.34%、69.94%、72.05%。P0、P1 未达成。评分端共用设备重采样、排序计胜，N607 同规模汇总从 50.69 s 到 14.22 s。
+
+## R227　短训练字段的非导频六点
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/compare.html) · [重复相干统计](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/results/spur_checks.csv) · [支持标定](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/results/spur_training.csv)
+
+八个短周期的非对角乘积估计，在 26 台登记支持上仅 +7 的中位数高于零。三阶相位、变权相位、相干能量和噪声独立证据的末轮 AUROC 为 46.13%、44.45%、54.85%、44.65%。相位不会在两天都优于匹配对照。可用频带有限，真实接收链中的非线性来源仍未分离。
+
+主版 PAGR 四期 AUROC 为 83.42%、79.94%、76.32%、74.88%，DURA 为 80.04%、76.80%、73.70%、75.56%。全程合格较 R215 低 18、15 条。P0、P1 未过。
