@@ -1,0 +1,6 @@
+{"at": "2026-12-29T22:53:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:53:21+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:53:49+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1776749，物理 GPU 4、7 分别为 1776890、1776978，检查时各为 394 MiB。已核对工作目录、命令与日志增长，两行均通过真实权重无查询检查并开始登记。主预算与单包队列保留，开集优先。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:04:13+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 份单样本支持状态和同包预测均已冻结，无查询拟合和提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:04:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 17 个单样本方案共 170 项及按类、场景、保持、配对和成本汇总。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:04:41+00:00", "status": "ANALYZED", "note": "VERIFIED。R126 增加了累计新增召回和正确总数，H 改善很小，旧损超出预设 8 点上限。K=1 仍用 R120 双路。按预登记不扩大 R126，不选取同批消融作为替代主方法。", "evidence": ["report.md"], "row_id": null}
