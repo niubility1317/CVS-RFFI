@@ -1369,3 +1369,11 @@ R166 支持统计完全不变，以 t₄ 密度替换三类高斯。PAGR-E 四�
 [推导与核对](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/report.md) · [216 行界限](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/results/gate_bounds.csv) · [误收来源](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/results/gate_routes.csv)
 
 给所有获准调整处的候选分分别加、减 1，再经过原成员补充和历史最小值，就得到任意有界修正的乐观端点。只在新增名入库时调整，PAGR-E 末轮 C 最高 84.29%、R 最高 78.33%、正确损失至少 6.65 个百分点。DURA 为 67.07%、87.92%、17.31 个百分点。放开幅度也无法消除时间和成员放行约束。两侧 24 个阶段场景组合全部被这组界限排除。固定 R88、当前零门限和对应历史规则才有这些界限。后续先改变更新范围与成员补充的决策方式，继续用两前端共用规则验证。
+
+## R168　全库更新与独立成员补充的代价
+
+[配对报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/report.md) · [交互比较](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/compare.html) · [注册变动](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/results/admission.csv) · [分路证据](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/results/renewal_paths.csv)
+
+从初始库起分开建模候选正确和错名在库，按新增设备数加权历史证据。PAGR-E 四阶段 AUROC 为 80.93%、73.71%、73.91%、67.55%。DURA 为 78.80%、72.40%、71.61%、64.87%。相对各自 locked_clipped，末轮低 4.24 和 7.74 个百分点，设备配对区间均低于零。未通过 P0 和完整 P1。
+
+相对同一局部分数的历史最低分，加权使两侧多接对 40、21 条，也各多误收 36 条未知。前拒后认从 155、140 条降至 142、131 条。仅当下库中排除提名后对其他身份的单名密度比取平均，会让 406 条错名已知的成员分全部变为负数。下一步直接用支持模拟候选已被选中的条件，分开测量成员证据能否补回错名，以及历史放宽能否保护尚未注册的设备。

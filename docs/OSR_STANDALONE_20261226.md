@@ -2055,3 +2055,9 @@ N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当�
 [通用判据](../experiments/osr/predictive_tail_verifier.py) · [实验入口](../experiments/osr/aligned_predictive_tail.py) · [配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/report.md)
 
 predictive_tail_verifier.Bank 的版本为 osr-predictive-tail-v1。研究规则 birth_student 使用五维登记统计、固定自由度 4、原协方差作尺度，注册和单条验证沿用 R161 接口。独立已知对数比为 student，已知条件下的命中对数比为 student_right。部署判决还依赖成员补充与之前各期约束，使用 verify 返回的 margin 和 accepted。按当前前端使用 R167 的 state-{n}.npz 配 R160，历史对照使用 dura-state-{n}.npz 配 R159/R127。换前端需重建对应状态。8 套登记统计与 R166 一致，64 次单包回放通过。当前末轮新增状态 28228 字节。通用默认保持 locked_clipped。
+
+## R168　候选与其他身份的动态更新
+
+[通用核心](../experiments/osr/renewal_verifier.py) · [联测入口](../experiments/osr/aligned_renewal.py) · [结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/report.md)
+
+renewal_verifier.Bank 使用版本 osr-gallery-renewal-v1，研究规则 renew_pooled。注册、加载和单条验证沿用 R161 接口。扩库后，当前提名在每个已有该名字的历史版本上都用同一个名字回放，按新增注册数合并。首次出现直接取当前值。当前侧 R168 的 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127，跨空间重建。当前侧末轮附加状态 19812 字节。单包回放 64 次通过。保持默认 locked_clipped。

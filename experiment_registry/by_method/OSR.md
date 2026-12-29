@@ -179,3 +179,4 @@
 |R165 去除提名后的解释量与响应分解 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r165/report.md)|
 |R166 正确提名、已知错名与未知的混合判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r166/report.md)|
 |R167 厚尾预测与共同背景 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/report.md)|
+|R168 全库双路与可修正的历史边界 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/report.md)|
