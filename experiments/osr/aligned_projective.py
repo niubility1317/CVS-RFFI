@@ -212,7 +212,7 @@ class Bank:
         return dict(candidate=name,margin=score,accepted=score>=0,output=name if score>=0 else None)
 
 
-def run(path, config, *, bank_type=Bank, frozen=None):
+def run(path, config, *, bank_type=Bank, frozen=None, descriptor=paired):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime, _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import _restore, head_columns
@@ -240,7 +240,7 @@ def run(path, config, *, bank_type=Bank, frozen=None):
 
     def extract(a,live=False):
         restored=_restore(engine,a,"cuda:0",c["batch"],True)
-        z=paired(a,restored)
+        z=descriptor(a,restored)
         return (parent.extract(a,restored,encode),z) if live else z
 
     probe=np.random.default_rng(90).normal(size=(1,2,256)).astype("f")
