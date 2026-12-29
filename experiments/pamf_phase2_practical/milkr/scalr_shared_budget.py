@@ -57,11 +57,11 @@ class Gallery:
         banks = tuple((estimate(ref, y, m), fit(freq, y, m[y])) for m in masks)
         return cls(support, banks, k)
 
-    def predict(self, observed, source, cut, vote):
-        record = products(self.support, observed)
+    def predict(self, observed, source, cut, vote, *, matched=None):
+        record = products(self.support, observed) if matched is None else matched[0]
         local, joint, native = maxima(record, self.k)
         n = local.shape[1]
-        w = next(windows(observed[0]))
+        w = next(windows(observed[0])) if matched is None else matched[1]
         out = {}
         for index, (stats, filters) in enumerate(self.profiles):
             peak, white, _ = filters.match(w)
@@ -193,7 +193,9 @@ class SharedBudget:
     def predict_one(self, a, b):
         if len(a['observed_iq']) != 1:
             raise ValueError('Expected one received record')
-        rows = self.evaluate(a, b)
+        return self.packet_result(self.evaluate(a,b))
+
+    def packet_result(self, rows):
         scores = rows['pooled'][0]
         names = self.names
         order = tuple(sorted(range(len(names)), key=lambda i: (-float(scores[i]), names[i])))
@@ -235,3 +237,52 @@ class SharedBudget:
                                    json.loads(meta['rule'].item()), str(meta['sid']))
             if count == n:
                 return state
+
+
+@dataclass(frozen=True)
+class PreparedBudget:
+    """One physical query, all calibrated support blocks, no diagnostic re-fits."""
+
+    state: SharedBudget
+    blocks: tuple
+    gallery: Gallery
+
+    @classmethod
+    def prepare(cls,state):
+        from .scalr_originals import Originals
+        from .scalr_runtime import Prepared
+        if state.k not in (5,10,20) or len(state.members)*5!=state.k:
+            raise ValueError('The cached readout uses disjoint five-shot blocks')
+        gallery=Gallery(state.combined.support,state.combined.profiles[:1],state.k)
+        blocks=tuple(Prepared.prepare(Originals.fit(m),cached=True) for m in state.members)
+        return cls(state,blocks,gallery)
+
+    @property
+    def projection_bytes(self):
+        return sum(v.projections.nbytes for v in self.blocks)
+
+    def predict_one(self,a,b):
+        # Every member supplies the same packet in its own frozen prefix coordinates.
+        values=[v.prefix_scores(a,b) for v in self.blocks]
+        def mean(which,key):
+            return np.mean([v[which][key] for v in values],axis=0)
+        source=dict(paired=mean(2,'memory'),direct=mean(2,'mem_direct'),
+                    raw=mean(0,-1),pagr=mean(1,-1))
+        def vote(length, mask, direct):
+            if not mask.any():
+                return np.full(len(mask),-1,int)
+            index=0 if length==1 else -2
+            pre=mean(0,index)
+            if not direct:
+                pre=normalize(pre)+normalize(mean(1,index))
+            return pre.argmax(1)
+
+        # Concatenate contiguous K5 slots *within each name*. Joining entire
+        # flattened blocks would assign scores from another identity.
+        count=len(self.state.names)
+        records=tuple(np.concatenate([v[3][0][i].reshape(1,count,5) for v in values],
+                                     axis=2).reshape(1,-1) for i in range(3))
+        cut=len(self.state.previous.names) if self.state.previous else 0
+        scores=self.gallery.predict(None,source,cut,vote,matched=(records,values[0][3][1]))
+        scores.update(raw=source['raw'],pagr=source['pagr'])
+        return self.state.packet_result(scores)

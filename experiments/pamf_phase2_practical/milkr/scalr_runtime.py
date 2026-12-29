@@ -134,6 +134,15 @@ class Prepared:
         return cls(model)
 
     def predict_one(self, a, b):
+        return self._evaluate(a,b,prefixes_only=False)
+
+    def prefix_scores(self,a,b):
+        """Stop before the final gallery, which can span multiple registered blocks."""
+        if self.projections is None:
+            raise ValueError('Prepare fixed projections before pooling block scores')
+        return self._evaluate(a,b,prefixes_only=True)
+
+    def _evaluate(self,a,b,*,prefixes_only):
         if len(a['observed_iq'])!=1 or len(b['observed_iq'])!=1:
             raise ValueError('Expected a single physical packet')
         model = self.registration
@@ -169,6 +178,8 @@ class Prepared:
         native = apply(direct,stack.direct,s)
         prior = (raw[-2],rec[-2]) if len(raw)>1 else None
         memory,count = old.evaluate(a,b,stacked,native,paired,direct,previous_pair=prior)
+        if prefixes_only:
+            return raw,rec,memory,matched
         if cache is None:
             decisions,info = model.evaluate(a,b,memory['memory'],memory['mem_direct'],prefixes=(raw,rec))
         else:
