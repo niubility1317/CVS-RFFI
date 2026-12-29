@@ -59,3 +59,18 @@ def test_device_pair_orientation_and_ties():
     expected = np.ones((26,10))
     expected[0] = .5
     np.testing.assert_array_equal(auc_cells(y,26,s),expected)
+
+
+def test_recovery_rejects_missing_stage_and_no_satellite():
+    from experiments.osr.rffi_recover import verify_inventory
+    rows = []
+    for n,sid in zip(CFG['stages'],CFG['splits']):
+        for tag in ['cpar','jr']:
+            count = 800*(n*5 if tag=='cpar' else 32)
+            rows.append(dict(classes=n,split=sid,method=tag,sat_exposure=[1]*5+[count-5]))
+    verify_inventory(CFG,rows)
+    with pytest.raises(ValueError,match='Incomplete'):
+        verify_inventory(CFG,rows[:-1])
+    rows[0]['sat_exposure'][0] = 0
+    with pytest.raises(ValueError,match='satellite'):
+        verify_inventory(CFG,rows)
