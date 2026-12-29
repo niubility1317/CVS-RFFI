@@ -479,7 +479,7 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
             b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
-            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead")+prefix.ODDS+prefix.DRIFT else grad.norm()>0)
+            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead")+prefix.ODDS+prefix.DRIFT+prefix.LAYERS else grad.norm()>0)
         assert floor_loss(x,n,'floorlate',9)[0].item()==0.
         assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
         with pytest.raises(ValueError):
@@ -662,3 +662,41 @@ def test_extrapolated_known_and_uniform_proxy_losses_are_separate():
         torch.testing.assert_close(loss(m+'flat'),loss(m)+loss('driftflat'))
         grad=torch.autograd.grad(loss(m),raw)[0]
         assert grad[:96].norm()>0 and grad[96:].norm()==0
+
+
+def test_layer_relations_stop_side_gradients_and_separate_cross_pairs():
+    from experiments.pamf_open_ground import relations
+    torch.manual_seed(16)
+    z=torch.randn(112,160,requires_grad=True)
+    s=torch.randn(112,336,requires_grad=True)
+    p=torch.randn(112,160,requires_grad=True)
+    def run(m):return relations.penalty(z,s,p,88,m)[0]
+    torch.testing.assert_close(run('layboth'),.5*(run('laysig')+run('laypa')))
+    dz,ds,dp=torch.autograd.grad(run('layboth'),(z,s,p),allow_unused=True)
+    assert ds is dp is None and dz.norm()>0
+    dz=torch.autograd.grad(run('layproxy'),z)[0]
+    assert dz[:88].norm()==0 and dz[88:].norm()>0
+    dz=torch.autograd.grad(run('laycross'),z)[0]
+    assert dz[:88].norm()>0 and dz[88:].norm()>0
+    for mode in ('layboth','laycross','layproxy'):
+        assert abs(relations.penalty(z,z,z,88,mode)[0].item())<1e-5
+
+
+def test_relation_readout_preserves_per_record_cost_and_scatter_weights():
+    from experiments.pamf_open_ground import relations
+    torch.manual_seed(181)
+    parts=torch.randn(3360,sum(model.WIDTHS))
+    parts[:,320]+=18.
+    z=torch.randn(3360,160)
+    state=relations.fit(parts,z)
+    weights=np.array(state['weights']['duo_mix'])
+    scatter=np.array(state['scatter'])
+    proportions=weights*scatter
+    np.testing.assert_allclose(proportions/proportions.sum(),[.75,.125,.125])
+    encoded=relations.encode(parts[:32],z[:32],state)
+    assert [a.shape[1] for a in encoded.values()]==[496,320,656,656]
+    for k,vec in encoded.items():
+        np.testing.assert_allclose(np.linalg.norm(vec,axis=1),1.,atol=2e-6)
+        np.testing.assert_allclose(relations.encode(parts[:1],z[:1],state)[k],vec[:1],atol=1e-6)
+    with pytest.raises(ValueError):
+        relations.fit(parts[:20],z[:20])

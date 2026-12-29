@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition, phasefix, calibration, prefix, head
+from . import virtual, gap, competition, phasefix, calibration, prefix, head, relations
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -143,7 +143,9 @@ def fit(reader,x,mode,row,out):
             if inference_geometry:
                 if dual:
                     training_batch = combined
-                if compete:
+                if floor in prefix.LAYERS:
+                    actual,sig,pa=relations.capture(reader,inputs,evaluation_features)
+                elif compete:
                     actual,sig = competition.capture(reader,inputs,evaluation_features)
                 else:
                     actual = evaluation_features(reader,inputs)
@@ -185,7 +187,12 @@ def fit(reader,x,mode,row,out):
                 penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch,anchor)
                 loss=loss+.125*penalty
                 floor_stats += logs
-            if floor in prefix.HEADS:
+            if floor in prefix.LAYERS:
+                extra,logs=relations.penalty(actual,sig,pa,len(y),floor)
+                if extra is not None and epoch>=10:
+                    loss=loss+.25*extra
+                head_stats+=logs
+            elif floor in prefix.HEADS:
                 reader.eval()
                 try:
                     if floor in prefix.DRIFT:
@@ -221,6 +228,8 @@ def fit(reader,x,mode,row,out):
                    ('uniform_gap','rank_cost','proxy_max_probability','real_true_logit'))
             if floor in prefix.DRIFT:
                 names=('keep_cost','uniform_gap','known_correct_p95','moved_p95','moved_correct','drift_cost')
+            if floor in prefix.LAYERS:
+                names=('sig_distance','pa_distance','proxy_distance','cross_distance')
             history[-1].update(dict(zip(names,(head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
@@ -319,8 +328,13 @@ def run(row):
     if mode in calibration.MODES:
         extra,calibration_stats=calibration.training_thresholds(array(z).reshape(12,4,70,160),thresholds['native'])
         thresholds.update(extra)
+    relation_state=None
+    if mode in prefix.LAYERS:
+        relation_state=relations.fit(parts,z)
+        thresholds.update({k:threshold(v.reshape(12,4,70,-1))
+                           for k,v in relations.encode(parts,z,relation_state).items()})
     head_state=head.fit(array(training_logits).reshape(12,4,70,4)) if mode in prefix.HEADS else None
-    write(out/'freeze.json',dict(row=row,seed=SEED,head_state=head_state,phase_mode=mode if mode in phasefix.MODES else None,
+    write(out/'freeze.json',dict(row=row,seed=SEED,head_state=head_state,relation_state=relation_state,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
         init='same_run_e10' if mode in prefix.MODES and row!=prefix.parent(row) else 'scratch',
         prefix_row=prefix.parent(row) if mode in prefix.MODES else None,
@@ -339,6 +353,8 @@ def run(row):
         iq = v[ids] if scene=='clean' else simulate(v,ids,rx,day,c['role_ids']['V'],scene)
         parts,z,logits = extract(reader,iq,True)
         fields = embeddings(maps,parts,z)
+        if relation_state is not None:
+            fields.update(relations.encode(parts,z,relation_state))
         if mode in prefix.HEADS:
             fields['head_logits']=array(logits)
         with (out/(scene+'.npz')).open('xb') as f:

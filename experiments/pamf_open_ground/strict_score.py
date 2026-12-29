@@ -71,6 +71,9 @@ def run(row, comparison=None):
                 keys = FIELDS
             if pairedphase:
                 keys=COLUMNS
+            if model.get('relation_state') is not None:
+                from .relations import FIELDS as side_fields
+                keys=keys+side_fields
             for key in keys:
                 grid = f[key].reshape(15,6,n,-1)
                 measured = evaluate(grid,model['thresholds'][key],model['held'],held_rx=True)
