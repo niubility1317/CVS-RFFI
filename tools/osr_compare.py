@@ -40,7 +40,11 @@ def render(folder, dest):
                 note += '历史 DURA 只用冻结的登记与盲表，不计入下表。'
             if osr.get('query_features_s'):
                 note += f"本次查询特征提取共 {osr['query_features_s']:.3f} 秒。"
-            if 'replay_s' in osr['records'][0]:
+            if 'score_ref' in osr:
+                note += '本轮复用已冻结的登记状态和全名盲表，未重新提取查询特征。提取和注册按新增耗时计零，另列状态加载与读回耗时。'
+                page = page.replace("'提取 ms','注册 ms'","'提取 ms','注册 ms','状态加载 ms'")
+                page = page.replace('x.fit_s*1000,x.state_bytes','x.fit_s*1000,x.load_s*1000,x.state_bytes')
+            elif 'replay_s' in osr['records'][0]:
                 note += '登记前回放按批次单独计时，两套前端共用一次。'
                 page = page.replace("'提取 ms','注册 ms'","'支持提取 ms','回放 ms','注册 ms'")
                 page = page.replace('x.support_feature_s*1000,x.fit_s','x.support_feature_s*1000,x.replay_s*1000,x.fit_s')
