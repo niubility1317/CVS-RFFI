@@ -14,7 +14,15 @@ PLANS={"r025":[0.0025,"spool"],"r100":[0.01,"spool"],"r400":[0.04,"spool"],"r100
 GUARD={'guard05': [0.01, 0.0005, 0, False], 'guard20': [0.01, 0.002, 0, False], 'guard60': [0.01, 0.006, 0, False], 'keep05': [0.01, 0.002, 0.0005, False], 'keep20': [0.01, 0.002, 0.002, False], 'flip20': [0.01, 0.002, 0.0005, True], 'lowref': [0.0025, 0.002, 0.0005, False], 'midref': [0.005, 0.002, 0.0005, False]}
 ORIGINAL_PLANS=PLANS.copy()
 ORIGINAL_ROWS=list(PLANS)
-PLANS.update({k:[v[0],'shigh'] for k,v in GUARD.items()})
+PROTECT={'p60a': [0.01, 0.006, 0, False, 0.0065], 'p60b': [0.01, 0.006, 0, False, 0.008], 'p60c': [0.01, 0.006, 0, False, 0.01], 'p45a': [0.01, 0.0045, 0, False, 0.0065], 'p45b': [0.01, 0.0045, 0, False, 0.008], 'p45c': [0.01, 0.0045, 0, False, 0.01], 's60a': [0.01, 0.006, 0.0001, False, 0.005], 's60b': [0.01, 0.006, 0.0002, False, 0.005]}
+TIMED={45:GUARD,46:PROTECT}
+ALL_GUARDS={k:v for group in TIMED.values() for k,v in group.items()}
+PLANS.update({k:[v[0],'shigh'] for k,v in ALL_GUARDS.items()})
+
+
+def real_pull(mode):
+    return PROTECT[mode][4] if mode in PROTECT else .005
+
 ROWS=list(PLANS)
 
 
@@ -48,7 +56,7 @@ def capture(reader,iq,amount,q=None):
 
 
 def guard_loss(z,tau,mode):
-    _,wo,wk,flip=GUARD[mode]
+    _,wo,wk,flip=ALL_GUARDS[mode][:4]
     scores=field_teacher.geometry(z)
     known,outsiders=scores.chunk(2)
     if flip:
@@ -77,8 +85,8 @@ class OpenEpisodes:
             return extra,torch.cat((h[:3],h[4:6],h.new_zeros(4),h[-1:]))
         iq,teacher=self.base.batch(i)
         _,z=capture(reader,iq,self.amount)
-        extra,h=field_teacher.loss(z,teacher,self.teacher,tau)
-        if self.mode in GUARD:
+        extra,h=field_teacher.loss(z,teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
+        if self.mode in ALL_GUARDS:
             term,detail=guard_loss(z[48:],tau,self.mode)
             extra=extra+term
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))

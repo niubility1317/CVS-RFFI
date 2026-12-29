@@ -33,9 +33,8 @@ ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
 LONG_PLAN={'repl_e75': 'repl', 'brepel_e75': 'brepel', 'spool_e75': 'spool', 'r025_e75': 'r025', 'r100_e75': 'r100', 'rbare_e75': 'rbare', 'rnear_e75': 'rnear', 'rstrong_e75': 'rstrong'}
 LONG_ROWS=list(LONG_PLAN)
-GUARD_PLAN={m+'_e75':m for m in reference_open.GUARD}
-GUARD_ROWS=list(GUARD_PLAN)
-LONG_PLAN.update(GUARD_PLAN)
+TIMED_ROWS={n:[m+'_e75' for m in plans] for n,plans in reference_open.TIMED.items()}
+LONG_PLAN.update({m+'_e75':m for m in reference_open.ALL_GUARDS})
 ROW_SEEDS.update(dict.fromkeys(LONG_PLAN,SEED))
 LONG_EPOCHS=25
 
@@ -64,12 +63,13 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (LONG_ROWS,GUARD_ROWS):
+    if cfg['rows']==LONG_ROWS or cfg['rows'] in TIMED_ROWS.values():
         selected={r:LONG_PLAN[r] for r in cfg['rows']}
         refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
-        guard=cfg['rows']==GUARD_ROWS
+        guard=cfg['rows']!=LONG_ROWS
         if guard:
-            require(cfg['guard']==reference_open.GUARD and cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
+            expected={m:reference_open.ALL_GUARDS[m] for m in selected.values()}
+            require(cfg['guard']==expected and cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
         require(cfg['methods']==selected and cfg['reference_plans']==refs and
                 cfg['row_seeds']==dict.fromkeys(selected,SEED) and cfg['model_seed']==SEED and
                 cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
@@ -295,8 +295,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
         cfg.update(reference_amount=amount,field_teacher=teacher,field_weight=field_teacher.WEIGHTS.get(teacher,0),
                    extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
                    virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if teacher=='none' else steps)
-        if mode in reference_open.GUARD:
-            cfg['guard']=reference_open.GUARD[mode]
+        if mode in reference_open.ALL_GUARDS:
+            cfg['guard']=reference_open.ALL_GUARDS[mode]
+            cfg['extension_weight']=reference_open.real_pull(mode)
         episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
         cfg.update(field_weight=field_teacher.WEIGHTS[mode],extension_scale=boundary.SLOPE,
@@ -361,7 +362,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     require(len(stats)==(0 if method(row)=='repl' else steps),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if mode in reference_open.GUARD:
+    if mode in reference_open.ALL_GUARDS:
         columns=field_teacher.COLUMNS[:-1]+['outside_hinge','known_hinge','eligible','intrusion','weighted_loss']
         log=torch.stack(stats).reshape(epochs,222,len(columns)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=columns,real=True,virtual=True,epochs=log))

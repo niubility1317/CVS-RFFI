@@ -1413,3 +1413,28 @@ def test_timed_guard_budget_and_original_e50_start():
         assert r.duration(row)==25 and r.method(row) in r.reference_open.GUARD and r.ROW_SEEDS[row]==r.SEED
     with pytest.raises(ValueError):
         r.validate(dict(cfg,stop_epoch_utc=0))
+
+
+def test_protect_real_weight_and_timed_continuations():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r
+    for n,rows in r.TIMED_ROWS.items():
+        cfg=json.loads((Path(__file__).parents[1]/f'configs/pamf_transfer_{n}.json').read_text())
+        r.validate(cfg)
+        assert rows==cfg['rows']
+        for row in rows:
+            m=r.method(row)
+            assert r.ROW_SEEDS[row]==r.SEED and r.duration(row)==25
+            assert cfg['guard'][m]==r.reference_open.ALL_GUARDS[m]
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,guard={}))
+    torch.manual_seed(3)
+    z=torch.randn(90,160,requires_grad=True)
+    teacher=torch.randn(12,6)
+    old,h=r.field_teacher.loss(z,teacher,'shigh',.946)
+    weight=r.reference_open.real_pull('p60b')
+    new,_=r.field_teacher.loss(z,teacher,'shigh',.946,pull_weight=weight)
+    assert (new-old).item()==pytest.approx(.003*h[3].item(),abs=1.e-6)
+    grad,=torch.autograd.grad(new-old,z)
+    assert grad[:48].abs().sum()>0 and grad[48:].abs().sum()==0

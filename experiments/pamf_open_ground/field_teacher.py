@@ -70,7 +70,7 @@ def agreement(student,teacher):
     return F.cosine_similarity(x,y,dim=1,eps=.01).mean()
 
 
-def loss(z,teacher,mode,tau):
+def loss(z,teacher,mode,tau,pull_weight=.005):
     require(z.shape==(90,160) and teacher.shape==(12,6) and not teacher.requires_grad,
             'Wrong reference task')
     g,b=boundary.scores(z[:48])
@@ -83,7 +83,7 @@ def loss(z,teacher,mode,tau):
         distill=F.kl_div(F.log_softmax(24.*score,dim=1),F.softmax(4.*teacher,dim=1),reduction='batchmean')
     else:
         distill=1.-similarity
-    total=.005*pull+.015*repel+WEIGHTS[mode]*distill
+    total=pull_weight*pull+.015*repel+WEIGHTS[mode]*distill
     classes=torch.arange(6,device=z.device)
     hit=(teacher[:6].argmax(1)==classes).float().mean()
     own=(score[:6].argmax(1)==classes).float().mean()
