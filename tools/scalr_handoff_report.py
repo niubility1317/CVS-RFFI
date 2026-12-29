@@ -30,7 +30,7 @@ def read(path):
                 for r in csv.DictReader(f)]
 
 
-def cache_sections(folder,times,labels,block):
+def cache_sections(times,block):
     headers=['类别','缓存 MiB','原分类 P50','缓存分类 P50','配对合计 P50','实际合计 P50',
              '配对合计 P95','实际合计 P95','更快的包数']
     measured=[]
@@ -45,6 +45,44 @@ def cache_sections(folder,times,labels,block):
             *[f'{t[key][stat]:.2f}' for stat,a,b in [('p50_ms','legacy','classify'),
                ('p50_ms','reference_total','total'),('p95_ms','reference_total','total')] for key in (a,b)],
             t['faster_packets']])
+    return [block('支持投影的成本与收益（ms）',headers,measured,
+          '交替运行原分类器和缓存版。配对合计把同包的原分类耗时与共用前端、核验耗时相加。实际合计使用缓存分类。每期 1,728 次，缓存只统计固定登记投影的数组大小。')]
+
+
+def phase_sections(times,block):
+    latency=[]
+    checks=[]
+    shared=times['26']['phase_batch']
+    for n in ORDER:
+        t=times[str(n)]
+        p=t['phase_batch']
+        if (p['count']!=1728 or not 0<=p['faster_packets']<=1728
+            or not all(0<=p[k]<float('inf') for k in ('max_scatter','max_verifier'))):
+            raise ValueError('Missing paired PAMF comparison')
+        for k in ('count','recovery','serial','packed','faster_packets','max_scatter','max_verifier'):
+            if p[k]!=shared[k]:
+                raise ValueError('The four stages must share the same packet extraction')
+        comparisons=[
+            (p['serial_front'],[p['serial'],p['recovery']]),
+            (t['frontend'],[p['packed'],p['recovery']]),
+            (p['serial_total'],[p['serial_front'],t['classify'],t['verify']])]
+        if any(abs(total['mean_ms']-sum(x['mean_ms'] for x in parts))>1.e-6 for total,parts in comparisons):
+            raise ValueError('Serial and merged times must use matched packets')
+        before=p['serial_total']
+        after=t['total']
+        latency.append([n,*[f"{x['p50_ms']:.2f}" for x in (p['serial_front'],t['frontend'],before,after)],
+            f"{100*(1-after['p50_ms']/before['p50_ms']):+.1f}%",
+            *[f"{x['p95_ms']:.2f}" for x in (before,after)]])
+    checks.append([shared['count'],*[f"{shared[k]['p50_ms']:.2f}" for k in ('recovery','serial','packed')],
+        shared['faster_packets'],f"{shared['max_scatter']:.3g}",f"{shared['max_verifier']:.3g}"])
+    return [
+        block('单包两路相位合并（ms）',['包数','PAGR P50','分开读出 P50','合并读出 P50','合并更快','分类特征最大偏差','核验特征最大偏差'],checks,
+          '每包恢复一次。原始与恢复各 8 个相位，分开时做两次 PAMF 前向，合并后做一次。读出包含投影和核验特征准备，单独列出共用的 PAGR 耗时。偏差按特征差的范数除以原特征范数和 1 中的较大值计算。'),
+        block('相同录波下的前端与整条链路（ms）',['类数','分开前端 P50','合并前端 P50','分开合计 P50','合并合计 P50','合计降幅','分开合计 P95','合并合计 P95'],latency,
+          '前端含 PAGR。逐包交替两种读出顺序。两种合计共用该包实测的 PAGR、缓存分类和核验耗时，只替换读出耗时。各阶段复用相同的 1,728 次前端配对。')]
+
+
+def separation_sections(folder,labels,block):
     def compare(info,tag):
         if info['count']!=sum(int(info[k]) for k in ('top1','same_group_error','cross_error')):
             raise ValueError('Wrong competition groups')
@@ -75,8 +113,6 @@ def cache_sections(folder,times,labels,block):
                 if n==26:
                     ranks.append([labels[arm],*detail])
     return [
-        block('支持投影的成本与收益（ms）',headers,measured,
-          '交替运行原分类器和缓存版。配对合计把同包的原分类耗时与共用前端、核验耗时相加。实际合计使用缓存分类。每期 1,728 次，缓存只统计固定登记投影的数组大小。'),
         block('26 类时正确名称排在哪里',['分类器','分组','条数','第一','前二','前五','组内错误','跨组错误','真类分差'],ranks,
           '在开启拒识前排序。原六类和累计新增各为一组。真类分差是正确名称与最强错误名称的分数差除以本包所有类别分数的标准差，再在组内取中位数。'),
         block('首选分差能区分哪些样本',['类别','分类器','已知中位数','未知中位数','已知对未知 AUROC %','已知正确对错误 AUROC %'],gap,
@@ -89,6 +125,9 @@ def live_report(folder,html,table,readout,gates,labels,changes):
     times=json.loads((folder/'timing.json').read_text(encoding='utf8'))
     batch=read(folder/'results/batch_check.csv')
     cached=times['26'].get('reference')=='R123'
+    packed='phase_batch' in times['26']
+    reference='R124 单包' if packed else 'R123 单包' if cached else 'R122 批处理'
+    shortcut='R124 对照' if packed else 'R123 对照' if cached else '批处理对照'
     if done['status']!='BLIND' or not done['b1'] or done['packets']!=1728 or done['truth_read'] or done['query_fit']:
         raise ValueError('Wrong single-packet evaluation')
     if len(batch)!=len(readout) or {(r['verifier'],r['classes'],r['arm']) for r in batch}!=set(readout):
@@ -130,18 +169,22 @@ def live_report(folder,html,table,readout,gates,labels,changes):
         block('相同输入的分类耗时对照',['类别','抽查数','原版 P50（ms）','共享计算 P50（ms）','中位数之比','最大数值差'],sample,
           '逐包交替对比 R123 和缓存版的全部 47 个输出字段，两者使用相同的前端特征，只计分类。' if cached else
           '每 32 条的第一条及末条各一次，核对全部 47 个输出字段。原版和共享计算使用相同的前端特征，只计分类。'),
-        block('逐条与 R123 单包结果比较' if cached else '逐条与 R122 批处理比较',['核验器','类别','决策次数','提名不同','接收不同','都接收且异名','同名分数最大差'],matched,
+        block('逐条与 '+reference+('结果比较' if packed or cached else '比较'),['核验器','类别','决策次数','提名不同','接收不同','都接收且异名','同名分数最大差'],matched,
           '每个核验器、每个阶段有 7 个方案，共用 1,728 条录波。提名不同包括最后被拒的结果。次数跨方案重复计算，不代表独立样本数。')]
     if cached:
-        blocks.extend(cache_sections(folder,times,labels,block))
-        html=html.replace('批处理对照','R123 对照').replace(
+        blocks.extend(cache_sections(times,block))
+    if packed:
+        blocks.extend(phase_sections(times,block))
+    if cached or packed:
+        blocks.extend(separation_sections(folder,labels,block))
+        html=html.replace('批处理对照',shortcut).replace(
             '<footer>','<footer><a href="results/separation.csv">类间分差与排名</a>')
-    title='SCALR R124 · 固定支持投影' if cached else 'SCALR R123 · 单包实测'
+    title='SCALR R128 · 单包相位合并' if packed else 'SCALR R124 · 固定支持投影' if cached else 'SCALR R123 · 单包实测'
     page=html.replace('SCALR R111',title).replace("gates,'R214'","gates,'R220'")
     page=page.replace('每期 1,728 条同包观测，按原阈值 0 逐名核验。各版本均使用 PAGR 主项。',
                       '每条从同一段 256 点 IQ 开始，经过 PAGR、PAMF、SCALR 和拒识。切换核验器与提名方案，比较已知和未知。')
     page=page.replace('<footer>',''.join(b[0] for b in blocks)+'<footer>').replace(
-        '<div class="foot">','<div class="foot"><a href="timing.json">计时</a><a href="results/batch_check.csv">'+('R123 对照' if cached else '批处理对照')+'</a>')
+        '<div class="foot">','<div class="foot"><a href="timing.json">计时</a><a href="results/batch_check.csv">'+shortcut+'</a>')
     parts=['## 单包联测','每阶段重复使用相同的 1,728 条、每身份 48 条。末轮已知 1,248 条、未知 480 条。双名通过换名按每个门限的实际提名计算 OSCR。所有方案在门限 0 决定是否接收。',
            table(['核验器','26 类方案','已知接对','错名接收','未知误收','接对率 %','拒识率 %','OSCR %','净接对','增误收','减误收'],
                  [[g,labels[k],*[int(r[f]) for f in ('true_accept','wrong_accept','false_accept')],
