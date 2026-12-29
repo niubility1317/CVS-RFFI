@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+RANK = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r152"
 OFFSETS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r151"
 ANGULAR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r150"
 RANDOM_EFFECTS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r149"
@@ -821,6 +822,38 @@ def predictive_terms(n,y,p,table,arms,rule,day,*,angular=False):
     return rows
 
 
+def proxy_audit(n,y,p,proxy,actual,arms,day):
+    """Check the same blind rank lookup for each nominee, then split by truth-side roles."""
+    i=np.arange(len(y))
+    above=(proxy>proxy[i,p,None]).sum(1)
+    ties=(proxy==proxy[i,p,None]).sum(1)
+    share=(above==0)/ties
+    rank=1.+above+.5*(ties-1)
+    rows=[]
+    for name in ("angular","tangent","conditional"):
+        def val(prefix):
+            return actual[:,arms.index(prefix+"_"+name)]
+        base=val("offset")
+        penalty=base-val("rank")
+        fixed=base-val("always")
+        assert np.ptp(fixed)<1.e-8 and np.allclose(base-val("first"),share*fixed,atol=1.e-8)
+        for label in ["all",*sorted(set(day))]:
+            keep=np.ones(len(y),bool) if label=="all" else day==label
+            for role,mask in (("hit",y==p),("miss",(y<n)&(y!=p)),("unknown",y>=n),
+                              ("initial_hit",(y==p)&(y<6)),("permanent",y>=26)):
+                ix=keep&mask
+                if not ix.any():
+                    continue
+                rows.append(dict(n=n,arm=name,subset=str(label),role=role,count=int(ix.sum()),
+                    top1=float(share[ix].mean()),top3=float(np.minimum(1.,np.maximum(3.-above[ix],0.)/ties[ix]).mean()),
+                    mean_rank=float(rank[ix].mean()),mean_before=float(base[ix].mean()),
+                    mean_after=float(val("rank")[ix].mean()),penalty=float(penalty[ix].mean()),
+                    penalty_sd=float(penalty[ix].std()),top_effect=float(fixed[ix].mean()),
+                    closed=int(((base>=0)&(val("rank")<0)&ix).sum()),
+                    opened=int(((base<0)&(val("rank")>=0)&ix).sum())))
+    return rows
+
+
 def comparison_path(table,nominees,first,fixed):
     """Exact permutation means for the unknown side, without drawing random candidate names."""
     n=table.shape[-1]
@@ -957,6 +990,11 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
         names=("angular","offset_angular","full_angular","rotated_angular","znorm_angular","center_angular",
                "tangent","offset_tangent","conditional","offset_conditional","locked_angular",
                "locked_tangent","locked_tangent_union","locked_offset_angular","locked_offset_angular_union")
+    if "locked_rank_angular" in arms:
+        names=("angular","offset_angular","rank_angular","solo_angular","first_angular","reverse_angular",
+               "tangent","offset_tangent","rank_tangent","conditional","offset_conditional","rank_conditional",
+               "locked_tangent","locked_tangent_union","locked_offset_angular","locked_rank_angular",
+               "locked_rank_angular_union")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -1169,6 +1207,15 @@ def main(run=RUN):
                     ("offset_angular_plain","angular_plain"),("locked_offset_angular","locked_angular"),
                     ("locked_offset_angular","locked_tangent"),("locked_offset_angular_union","locked_angular_union"),
                     ("locked_offset_tangent_union","locked_tangent_union"))
+    if run==RANK:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],comparison_path=[],proxy_rank=[])
+        pairs=tuple(("rank_angular",k) for k in ("offset_angular","angular","solo_angular","first_angular",
+                    "reverse_angular","always_angular","tangent"))+(
+                    ("rank_tangent","offset_tangent"),("rank_conditional","offset_conditional"),
+                    ("locked_rank_angular","locked_offset_angular"),("locked_rank_angular","locked_tangent"),
+                    ("locked_rank_angular_union","locked_offset_angular_union"),
+                    ("locked_rank_tangent_union","locked_tangent_union"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1190,7 +1237,7 @@ def main(run=RUN):
                 a=table[ix,: ,j]
                 stats,matrices[arm]=summarize(a,actual[ix,j])
                 outcome["identity"].append(dict(n=n,arm=arm,subset=str(label),**stats))
-                if run==OFFSETS:
+                if run in (OFFSETS,RANK):
                     for fixed in (True,False):
                         path=comparison_path(a,nominated[ix],frames[6][3][ix],fixed)
                         if not fixed:
@@ -1263,7 +1310,7 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
             if run in (RANDOM_EFFECTS,ANGULAR):
                 with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
@@ -1271,6 +1318,9 @@ def main(run=RUN):
                     outcome["predictive_terms"].extend(predictive_terms(*args))
                     if run==ANGULAR:
                         outcome["angular_terms"].extend(predictive_terms(*args,angular=True))
+            if run==RANK:
+                with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
+                    outcome["proxy_rank"].extend(proxy_audit(n,y,nominated,f["proxy"],actual,arms,day))
             if run==COMPONENTS and n!=SIZES[0]:
                 with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
                     components(n,y,frames,arms,outcome,f["parts"].tolist(),f["shifts"])
@@ -1286,7 +1336,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS,RANDOM_EFFECTS,ANGULAR,OFFSETS,RANK):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1297,5 +1347,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
