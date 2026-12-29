@@ -18,6 +18,12 @@ RESPONSES=dict(BASE,response_direct='R129 同法直通',response_flat='均匀背
                response_free='允许组间改判',response_empirical='原类也用登记响应',response='登记响应校准')
 
 
+PRECISION=dict(BASE,precision_direct='R131 同法直通',precision_six='仅原六类估计精度',
+               precision_shared='所有包共用精度',precision_support='仅支持分包估计',
+               precision_packet='仅查询分包估计',precision_free='不加收缩',
+               precision_within='仅调整组内',precision='按包校准相位')
+
+
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
@@ -25,6 +31,8 @@ def audit(path):
         labels,direct=VIEWS,'view_direct'
     elif key=='response':
         labels,direct=RESPONSES,'response_direct'
+    elif key=='precision':
+        labels,direct=PRECISION,'precision_direct'
     else:
         raise ValueError('Unexpected one-shot method')
     summary,units,retention,pairs=[read(path,key) for key in ('summary','units','retained','pairs')]
