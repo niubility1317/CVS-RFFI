@@ -113,6 +113,55 @@ def audit(path):
                 costs=costs,count=count,trigger=trigger)
 
 
+def entry_groups(path,data):
+    """Follow each new cohort on its own unchanged natural queries, from entry to the end."""
+    devices=defaultdict(dict)
+    with (path/'results/devices.csv').open(encoding='utf-8-sig') as f:
+        for v in csv.DictReader(f):
+            key=(v['pool'],v['rx'],int(v['k']),v['arm'],int(v['classes']))
+            group=devices[key]
+            if v['tx'] in group:
+                raise ValueError('Repeated identity in a stage')
+            group[v['tx']]=int(v['count']),float(v['recall'])
+    rows=[]
+    for item in data['checks']:
+        pool,rx,k,arm=[item[v] for v in ('pool','rx','k','arm')]
+        stages={n:devices[pool,rx,k,arm,n] for n in STAGES}
+        previous=set()
+        for n,start in stages.items():
+            if len(start)!=n or not previous.issubset(start):
+                raise ValueError('Earlier registrations changed')
+            new=sorted(set(start)-previous)
+            for m,last in stages.items():
+                if m<n:
+                    continue
+                if any(last[name][0]!=start[name][0] for name in new):
+                    raise ValueError('Inconsistent query counts for a registered identity')
+                first=mean(start[name][1] for name in new)
+                now=mean(last[name][1] for name in new)
+                weak=min(new,key=lambda name:last[name][1])
+                rows.append(dict(pool=pool,rx=rx,k=k,arm=arm,entry=n,classes=m,identities=len(new),
+                                 initial=first,recall=now,loss=first-now,lowest=last[weak][1],tx=weak))
+            previous=set(start)
+    return rows
+
+
+def cohort_summary(rows):
+    lines=['### 已登记批次的遗忘与最弱单类','',
+           '对各批从登记到末轮使用相同的自然查询。表内损失为登记时宏召回减去末轮宏召回，单位为百分点，负值表示改善。末轮新增的十类尚无后续批次。最低值取所有接收机和物理池中单个发射机的末轮召回，最后一列对各单元的最低召回取平均。','',
+           '| K | 原六类损失 | 第 7 至 8 类损失 | 第 9 至 11 类损失 | 第 12 至 16 类损失 | 最低召回 % | 最低召回均值 % |',
+           '|---:|---:|---:|---:|---:|---:|---:|']
+    for k in K:
+        tail=[r for r in rows if r['arm']=='pooled' and r['k']==k and r['classes']==26]
+        minima=defaultdict(list)
+        for r in tail:
+            minima[r['pool'],r['rx']].append(r['lowest'])
+        weak=[min(z) for z in minima.values()]
+        costs=[mean(r['loss'] for r in tail if r['entry']==n) for n in STAGES[:-1]]
+        lines.append('| '+str(k)+' | '+' | '.join(f'{v:.2f}' for v in costs+[min(weak),mean(weak)])+' |')
+    return '\n'.join([*lines,'','[按批次、接收机和方法展开](cohorts.csv) · [逐发射机结果](results/devices.csv)'])
+
+
 def describe(data):
     count=data['count']
     index={(r['panel'],r['k'],r['classes'],r['arm']):r for r in data['summary']}
@@ -153,13 +202,15 @@ def describe(data):
 
 def build(path):
     data=audit(path)
+    cohorts=entry_groups(path,data)
+    save(path/'cohorts.csv',cohorts)
     save(path/'checks.csv',data['checks'])
     save(path/'impacts.csv',data['impacts'])
     doc=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     payload=json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':'))
     with (path/'comparison.html').open('x',encoding='utf8') as f:
         f.write(doc.replace('__BUDGET__',payload))
-    return describe(data)
+    return describe(data)+'\n\n'+cohort_summary(cohorts)
 
 
 if __name__=='__main__':
