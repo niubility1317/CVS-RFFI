@@ -22,6 +22,7 @@ ROOT = PROJECT/'runs'/RUN
 GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
 ALIGNED = CFG.get('verifier')=='aligned_fields'
+TRANSFER = CFG.get('verifier')=='aligned_transfer'
 COMPENSATED = 'aligned_run' in CFG
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
@@ -105,6 +106,8 @@ def worker(path,preferred):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
         if ALIGNED:
             module = 'aligned_predict' if path=='osr' else 'clean_r88'
+        if TRANSFER:
+            module = 'aligned_transfer'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
@@ -161,6 +164,8 @@ def main():
             from .aligned_predict import check_config
             check_config(CFG)
             ready = ['osr','practical']
+        if TRANSFER:
+            ready = ['osr']
         if paired:
             ready = ['osr','clean','practical']
         jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
@@ -170,7 +175,7 @@ def main():
         from .device_predictive import resolve
         resolve(CFG).bind_run(ROOT,CFG)
     scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
-    if ALIGNED:
+    if ALIGNED or TRANSFER:
         scorer = ['experiments.osr.aligned_score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 

@@ -2,16 +2,25 @@
 import sys
 import numpy as np
 from experiments.pamf_phase2_practical.io import read, write, require
-from .aligned_fields import ARMS, PRIMARY, SPACE
+from . import aligned_fields
 from .aligned_predict import check_config
 from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS, weights
 
 
+def scheme(c):
+    if c['verifier']=='aligned_transfer':
+        from . import aligned_transfer
+        return aligned_transfer
+    return aligned_fields
+
+
 def bind(root,c):
     check_config(c)
+    ARMS,SPACE=scheme(c).ARMS,scheme(c).SPACE
+    head=root.parent/c['classifier_ref'] if 'classifier_ref' in c else root
     costs={}
     for path,mod in [('practical','R88/neighbor'),('osr',SPACE)]:
-        done=read(root/path/'complete.json')
+        done=read((head if path=='practical' else root)/path/'complete.json')
         require(done['module']==mod and done['path']==path and not done['truth_read']
                 and not done['query_fit'] and done['parent']==c['parent'] and done['model_seed']==c['seed']
                 and [(r['classes'],r['split'],r['query_count']) for r in done['records']]==
@@ -22,7 +31,7 @@ def bind(root,c):
     results={}
     prefix=[]
     for n,sid in zip(c['stages'],c['splits'],strict=True):
-        with np.load(root/'practical'/f'pred-{n}.npz',allow_pickle=False) as a, \
+        with np.load(head/'practical'/f'pred-{n}.npz',allow_pickle=False) as a, \
              np.load(root/'osr'/f'choices-{n}.npz',allow_pickle=False) as b:
             if ids is None:
                 ids=a['ids']
@@ -56,6 +65,7 @@ def run(config):
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     c,_,root=runtime(config)
     ids,results,costs,names=bind(root,c)
+    ARMS,PRIMARY=scheme(c).ARMS,scheme(c).PRIMARY
     truth=read(root.parent/c['reference_run']/'private/truth.json')
     idx={v['id']:v for v in truth['queries']}
     require(len(truth['queries'])==len(ids) and set(idx)==set(ids)
@@ -100,7 +110,9 @@ def run(config):
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
           candidate_conditioned=True,joint_verifier=False,P0_development=passed,P0_subsets=P0_SUBSETS,
           independent_confirmation=False,queries=len(ids),predictions=len(results),costs=costs,
-          capsule=c['capsule'],split_ids=c['splits'],arms=ARMS))
+          capsule=c['capsule'],split_ids=c['splits'],arms=ARMS,
+          classifier_ref=c.get('classifier_ref',c['run_id']),
+          builder=read(root.parent/c['aligned_run']/'open_capsule/manifest.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 
 

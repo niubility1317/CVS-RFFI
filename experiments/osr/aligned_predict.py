@@ -10,7 +10,10 @@ R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
 
 
 def check_config(c):
-    usable = c['verifier']=='aligned_fields' or (
+    usable = (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
+        c['verifier']=='aligned_transfer'
+        and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
+        and c.get('evidence_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r127') or (
         c['verifier']=='device_predictive' and c.get('predictive_model')=='named_plane'
         and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
         and c.get('named_verification') and c.get('classifier')=='R88')
