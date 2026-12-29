@@ -13,9 +13,10 @@ from .milkr.scalr_corroboration import Corroboration, Guarded
 from .milkr.scalr_background import Background
 from .milkr.scalr_spectral_domain import SpectralDomain
 from .milkr.scalr_prefix_evidence import PrefixEvidence
+from .milkr.scalr_originals import Originals
 
 
-def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None, guarded_dir=None, background_dir=None, spectral_dir=None, prefix_dir=None):
+def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None, guarded_dir=None, background_dir=None, spectral_dir=None, prefix_dir=None, originals_dir=None):
     """Directories are the receiver leaves, e.g. run/open/aligned/1-20. No query I/O."""
     if n not in (0, 5, 10, 20) or (continuity_dir is not None and steering_dir is None):
         raise ValueError("Incomplete registration prefix")
@@ -25,7 +26,7 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         raise ValueError('Missing trust prefix')
     if memory_dir is not None and stack_dir is None:
         raise ValueError('Missing stack prefix')
-    matching = sum(k is not None for k in (witness_dir,guarded_dir,background_dir,spectral_dir,prefix_dir))
+    matching = sum(k is not None for k in (witness_dir,guarded_dir,background_dir,spectral_dir,prefix_dir,originals_dir))
     if matching>1:
         raise ValueError('Select one matching policy')
     if matching and memory_dir is None:
@@ -57,6 +58,8 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         model = SpectralDomain.load(Path(spectral_dir)/f'spectral_domain-{n}.npz',model)
     if prefix_dir is not None:
         model = PrefixEvidence.load(Path(prefix_dir)/f'prefix_evidence-{n}.npz',model)
+    if originals_dir is not None:
+        model = Originals.load(Path(originals_dir)/f'originals-{n}.npz',model)
     return model
 
 

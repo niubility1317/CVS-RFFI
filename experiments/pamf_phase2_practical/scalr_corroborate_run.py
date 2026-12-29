@@ -10,6 +10,7 @@ from .milkr.scalr_corroboration import Corroboration, Guarded
 from .milkr.scalr_background import Background
 from .milkr.scalr_spectral_domain import SpectralDomain
 from .milkr.scalr_prefix_evidence import PrefixEvidence
+from .milkr.scalr_originals import Originals
 from .scalr_dual import folder,inputs
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
@@ -36,7 +37,12 @@ SPECTRAL = (*BACKGROUND,'sd_direct','sd_initial','sd_calibration','sd_order','sd
 HISTORICAL=(*SPECTRAL,'pe_direct','pe_initial','pe_history','pe_no_prior','pe_narrow','pe_wide','prefix_evidence')
 
 
+ORIGINALS=(*HISTORICAL,'orig_direct','orig_inside','orig_only','orig_wide','orig_single','orig_band','originals')
+
+
 def variant(cfg):
+    if cfg['solver']=='scalr_originals':
+        return Originals
     if cfg['solver']=='scalr_prefix_evidence':
         return PrefixEvidence
     if cfg['solver']=='scalr_spectral_domain':
@@ -47,6 +53,13 @@ def variant(cfg):
 
 
 def check(cfg):
+    if variant(cfg) is Originals:
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_prefix_evidence_20261230.json')
+        check(prev)
+        require(cfg['paths']==['ORIGINALS'] and cfg['arms']==list(ORIGINALS) and cfg['primary']=='originals'
+                and all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','arms','primary','paths')),
+                'Wrong original-group transfer')
+        return
     if variant(cfg) is PrefixEvidence:
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_spectral_domain_20261230.json')
         check(prev)
@@ -161,7 +174,15 @@ def forward(cfg,rt,root,u):
             if n:
                 arr['new_'+key] = _decisions(v[:,6:],names[6:])[0]+6
             baseline = 'mem_direct' if key in ('cor_direct','guard_direct','bg_direct','sd_direct','pe_direct') else 'memory'
-            if key in GUARDED or key=='bg_no_return':
+            if key in ORIGINALS[len(HISTORICAL):]:
+                ref = 'pe_direct' if key=='orig_direct' else 'prefix_evidence'
+                base = arr[ref]
+                require(((arr[key]<6)|(arr[key]==base)).all() and
+                        (not n or np.array_equal(arr['new_'+key],arr['new_'+ref])),
+                        'Original refinement nominated a different arrival')
+                if key=='orig_inside':
+                    require(np.array_equal(base<6,arr[key]<6),'Within-only group changed')
+            elif key in GUARDED or key=='bg_no_return':
                 require(np.array_equal(arr['old_'+key],arr['old_'+baseline]) and
                         np.array_equal(arr[key]<6,arr[baseline]<6),'Witness changed group decision')
             else:
@@ -191,6 +212,10 @@ def forward(cfg,rt,root,u):
                 require(np.array_equal(arr[key][orig],arr[base][orig]),'Changed prior original')
             row['review_old']=int((arr['initial_vote']>=0).sum())
             row['review_history']=int((arr['prior_vote']>=0).sum())
+        if isinstance(model,Originals):
+            before=arr['prefix_evidence']
+            row['renamed_original']=int(((before<6)&(before!=arr['originals'])).sum())
+            row['restored_original']=int(((before>=6)&(arr['originals']<6)).sum())
         changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
         row['switches'] = len(changed)
         # A fixed replay check on the first changed row when there is one. No label is opened.
@@ -199,6 +224,10 @@ def forward(cfg,rt,root,u):
             reviewed = np.flatnonzero((arr['initial_vote']>=0)|(arr['prior_vote']>=0))
             if len(reviewed):
                 pick = int(reviewed[0])
+        if isinstance(model,Originals):
+            altered=np.flatnonzero(arr['originals']!=arr['prefix_evidence'])
+            if len(altered):
+                pick=int(altered[0])
         i = pos[pick]
         sample = [{k:v[i:i+1] for k,v in side.items()} for side in features]
         begin = perf_counter()

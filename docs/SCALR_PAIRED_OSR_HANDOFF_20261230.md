@@ -22,6 +22,7 @@ N607 的运行目录以 `runs/<run_id>/<scope>/aligned/<rx>` 为准。开发闭�
 | R109 | `background_dir` | 从 R104 直接加载，通过其他在册设备的支持估计每条支持的匹配背景，再重建 R107 主方法及背景校正 |
 | R112 | `spectral_dir` | 从 R104 直接加载，用本接收机支持重建局部复数白化、频带权重与标准化匹配 |
 | R114 | `prefix_dir` | 从 R104 直接加载，在 R112 上对证据相冲的当前包重新执行必要的历史判断 |
+| R117 | `originals_dir` | 从 R104 直接加载，重建 R114 和原六类内部校正 |
 
 ## 预测与更新
 
@@ -45,7 +46,7 @@ item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
                                source_classes=source_classes)
 ```
 
-复现 R106 或 R107 时使用该轮配置，最后一项分别改成 `witness_dir` 或 `guarded_dir`。复现 R112 时用该轮配置并改成 `spectral_dir`。R114 改成 `prefix_dir`，每次只选一种匹配策略。R104 和更早版本按相应前缀结束，例如 R101 将 `continuity_dir` 指向自身的运行目录。
+复现 R106 或 R107 时使用该轮配置，最后一项分别改成 `witness_dir` 或 `guarded_dir`。复现 R112 时用该轮配置并改成 `spectral_dir`。R114 改成 `prefix_dir`，R117 改成 `originals_dir`。每次只选一种匹配策略。R104 和更早版本按相应前缀结束，例如 R101 将 `continuity_dir` 指向自身的运行目录。
 
 `iq` 是 (2,256) 的 float32 数组。`reader`、`bridge`、`net` 和源类表必须与对应发布的无查询检查一致。若已有同包映射，直接调用 `api.candidates(state, raw, restored)`。两路都保留同一份 `observed_iq`。支持和查询不得交换，查询统计不参与拟合。接口只接收单包。相同分数按设备名升序打破平局。
 
@@ -68,6 +69,8 @@ R109 的标准化分数描述当前记录相对于在册其他身份的匹配强
 R112 另提供 `whitened_peak`、`whitened_z` 和 `background_scores`，依次为各类白化后的最强匹配、按异类参照标准化后的最强匹配以及同一物理包的 R109 分数。白化只使用当前接收机已经注册的物理记录。R112 状态文件保存重建所需的名单和版本信息，加载时还需要 R104 的全部祖先状态。R111 的换名接口只使用 R109 的状态。
 
 R114 提供 `spectral_scores`、`initial_vote` 和 `prior_vote`，分别为同包 R112 分数、原六类前缀与上一期前缀的复核身份列号。复核值为 −1 表示该包未触发此项。每次重新使用已保存的历史登记状态处理当前包。原始与恢复 PAMF 用同一物理记录，历史提名来自当前包在较短名单上的计算。
+
+R117 的 `prefix_scores` 与 `prefix_direct` 分别提供同包的 R114 双路、直通分数。原六类内部校正同时适用于 6 类初始阶段和后续注册。若只要原 R116 的共识交接，请按上节单独加载 R114 状态。
 
 ## 固定拒识器
 
