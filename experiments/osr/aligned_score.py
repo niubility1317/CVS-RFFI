@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_envelope':
+        from . import aligned_envelope
+        return aligned_envelope
     if c['verifier']=='aligned_conditional':
         from . import aligned_conditional
         return aligned_conditional

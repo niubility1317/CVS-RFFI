@@ -87,17 +87,23 @@ class Regressors:
         return float(np.log(g[0]+1.e-10)-np.log(w[0]+1.e-10))
 
 
-def calibrate(gram,fields):
+def held_positions(gram,fields):
+    """Predict each of the five positions after removing it from every device."""
     n=len(fields)
     require(fields.shape==(n,5,*SHAPE) and gram.shape==(5*n,5*n),"Incomplete five-shot enrollment")
     ix=np.arange(n*5).reshape(n,5)
     y=witness(fields.reshape(-1,*SHAPE))
-    responses,diagnostics=[],[]
     for f in range(5):
         keep=np.delete(ix,f,axis=1).ravel()
         q=ix[:,f]
         fit=Regressors(gram[np.ix_(keep,keep)],y[keep],4)
-        values,costs=fit.score(gram[np.ix_(q,keep)],y[q])
+        yield fit.score(gram[np.ix_(q,keep)],y[q])
+
+
+def calibrate(gram,fields):
+    n=len(fields)
+    responses,diagnostics=[],[]
+    for values,costs in held_positions(gram,fields):
         responses.append(values)
         diagnostics.append(costs[:,np.arange(n),np.arange(n)])
     data=np.concatenate(responses)
