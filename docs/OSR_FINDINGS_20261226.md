@@ -1753,3 +1753,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 用冻结五组观测的其余四组预测留出视图的身份概率，初始独立 AUROC 为 63.64%，最高后验对照为 69.98%。PAGR 最高后验对照较 R204 初始少接对 2 条、少误收固定未知 14 条和未来设备 35 条，全程合格 216 增至 226。DURA 初始少接对 1 条，新增全程合格 196 增至 211。主版全程合格保持不变，未依照对照选择版本。
 
 主版 PAGR 四期 AUROC 为 83.35%、79.31%、75.80%、73.57%，DURA 为 80.08%、75.55%、72.56%、73.53%。P0、P1 未过。下一步区分最高后验与绝对匹配度，研究注册规模影响。
+
+## R212　等规模子库的绝对和相对分数
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/compare.html) · [支持分布](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/results/omission_training.csv) · [注册轨迹](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r212/results/chronology.csv)
+
+每折留出一个登记序号和一整台设备。绝对匹配、相对优势和二者联合的末轮独立 AUROC 为 51.53%、61.57%、61.23%，联合未稳定优于相对优势。PAGR 固定未知至少误收一次较 R204 从 324 降至 288，但末轮正确接收损失增加 4.33 个百分点，新增全程合格从 216 降至 215。
+
+主版 PAGR 四期 AUROC 为 83.47%、78.42%、75.63%、72.92%，DURA 为 80.05%、74.29%、72.81%、72.21%。P0、P1 未过。后续单独评估已误拒真机相对已误收未知的排序，以直接判断互补性。
