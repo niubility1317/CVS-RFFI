@@ -1214,3 +1214,47 @@ def test_virtual_counterfactual_is_saved_before_channel_processing(monkeypatch):
     np.testing.assert_array_equal(noisy[:,:,:5],clean[:,:,:5])
     np.testing.assert_array_equal(noisy[:,:,5:,0],-clean[:,:,5:,1])
     np.testing.assert_array_equal(noisy[:,:,5:,1],clean[:,:,5:,0])
+
+
+def test_short_field_gains_and_phase_are_removed():
+    from experiments.pamf_open_ground import field_teacher as f
+    rng=np.random.default_rng(42)
+    x=rng.normal(size=(3,2,256)).astype('f')
+    rotated=np.stack((-x[:,1],x[:,0]),axis=1)*2.
+    np.testing.assert_allclose(f.short_field(x),f.short_field(rotated),atol=1.e-5)
+    assert f.short_field(x).shape==(3,24)
+
+
+def test_short_field_pooling_excludes_probe_rx_and_swaps_only_the_teacher():
+    from experiments.pamf_open_ground import field_teacher as f
+    for a in range(6):
+        for b in range(6):
+            if a==b:continue
+            left,right=f.partition(a,b)
+            assert a in left and b in right and len(left)==len(right)==3
+            assert sorted(left+right)==list(range(6))
+    z=torch.randn(6,36,11,24)
+    episode=f.synthetic.schedule(f.REFERENCE_SEED,1)[0]
+    m=f.field_scores(z,episode,'spool')
+    assert m.shape==(12,6)
+    torch.testing.assert_close(f.field_scores(z,episode,'snear'),m.roll(6,0))
+    torch.testing.assert_close(f.field_scores(z,episode,'spermute'),m.reshape(2,6,6).roll(1,1).reshape(12,6))
+    assert not torch.allclose(m,f.field_scores(z,episode,'ssingle'))
+
+
+def test_short_field_query_gradients_and_negative_controls():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r,field_teacher as f
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_41.json').read_text())
+    r.validate(cfg)
+    y=torch.randn(12,6)
+    torch.testing.assert_close(f.agreement(y*2+3,y),torch.tensor(1.))
+    for m in f.ROWS:
+        x=torch.randn(90,160,requires_grad=True)
+        loss,stats=f.loss(x,y,m,.95)
+        torch.testing.assert_close(loss,.005*stats[3]+.015*stats[4]+f.WEIGHTS[m]*stats[8])
+        dx,=torch.autograd.grad(loss,x)
+        assert dx.isfinite().all() and dx[:48].norm()>0 and dx[78:84].norm()>0 and dx[84:].norm()>0
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,reference_seed=r.HELD))

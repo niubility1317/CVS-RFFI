@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry
+from . import boundary, protection, clean_geometry, field_teacher
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -26,7 +26,8 @@ REAL=['weakpull',*VIRTUAL]
 DELTA_WEIGHT=.005
 SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
 ROW_SEEDS.update(SEEDS36)
-EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS+clean_geometry.ROWS
+PAIRED_ROWS=clean_geometry.ROWS+field_teacher.ROWS
+EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS+PAIRED_ROWS
 ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
 
@@ -48,8 +49,12 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS):
-        if cfg['rows']==clean_geometry.ROWS:
+    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS):
+        if cfg['rows']==field_teacher.ROWS:
+            require(cfg['field_weights']==field_teacher.WEIGHTS and cfg['teacher']=='clean_12bin_STF'
+                    and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015],
+                    'Incorrect short-field parameters')
+        elif cfg['rows']==clean_geometry.ROWS:
             require(cfg['imitation_weights']==clean_geometry.WEIGHTS and cfg['teacher']=='original_E50_before_practical'
                     and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015],
                     'Incorrect same-packet clean teacher')
@@ -156,9 +161,10 @@ def extension(mode,bank,tau,stats,episodes):
             reader=self.id_backbone.encoder
             reader.eval()
             try:
-                if mode in protection.ROWS or mode in clean_geometry.ROWS:
+                if mode in protection.ROWS or mode in PAIRED_ROWS:
                     iq,old=episodes.batch(len(stats))
-                    criterion=clean_geometry.loss if mode in clean_geometry.ROWS else protection.loss
+                    criterion=(field_teacher.loss if mode in field_teacher.ROWS else
+                               clean_geometry.loss if mode in clean_geometry.ROWS else protection.loss)
                     extra,summary=criterion(reader.features(iq),old,mode,tau)
                     stats.append(summary)
                     return value+extra,metrics
@@ -239,7 +245,12 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
                virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
-    if row in clean_geometry.ROWS:
+    if row in field_teacher.ROWS:
+        cfg.update(field_weight=field_teacher.WEIGHTS[row],extension_scale=boundary.SLOPE,
+                   extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=STEPS)
+        episodes=field_teacher.FieldEpisodes(row,source)
+    elif row in clean_geometry.ROWS:
         cfg.update(imitation_weights=clean_geometry.WEIGHTS[row],extension_scale=boundary.SLOPE,
                    extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
                    virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if row=='treal' else STEPS)
@@ -290,7 +301,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in clean_geometry.ROWS:
+    if row in field_teacher.ROWS:
+        log=torch.stack(stats).reshape(EPOCHS,222,len(field_teacher.COLUMNS)).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=True,epochs=log))
+    elif row in clean_geometry.ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,len(clean_geometry.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=clean_geometry.COLUMNS,real=True,
               virtual=row!='treal',epochs=log))
@@ -362,7 +376,7 @@ def run(row):
     clean_iq={}
     if row in EXTRA_ROWS:
         for sd in FRESH:
-            if row in clean_geometry.ROWS:
+            if row in PAIRED_ROWS:
                 x1,x0=synthesize(sd,'blend',True,return_clean=True)
                 iq=x1.reshape(-1,2,256)
                 clean_iq[sd]=x0.reshape(-1,2,256)
@@ -394,7 +408,7 @@ def run(row):
         np.save(f,array(virtual_z).reshape(6,N,11,160))
     for sd,iq in fresh.items():
         save_fresh(out,reader,iq,sd,'student')
-        if row in clean_geometry.ROWS:
+        if row in PAIRED_ROWS:
             save_fresh(out,reader,clean_iq[sd],sd,'clean_student')
     predict(row,out,reader,contract,files,project,started)
 
@@ -497,7 +511,7 @@ def score(row):
                 z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                 tau=freeze['thresholds']['native'] if model=='student' else freeze['initial_tau']
                 group[model]=score_features(z,tau,sd)
-            if row in clean_geometry.ROWS:
+            if row in PAIRED_ROWS:
                 for model in (['clean_student','clean_parent'] if row=='tpair' else ['clean_student']):
                     z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                     tau=freeze['initial_tau'] if model=='clean_parent' else freeze['thresholds']['native']

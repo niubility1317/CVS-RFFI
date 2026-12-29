@@ -28,12 +28,12 @@ def compare(positive,negative):
     return ((positive>negative)+.5*(positive==negative)).mean(-1)
 
 
-def evaluate(x):
+def evaluate(x,seed=2026122935):
     if x.shape!=(6,36,11,160) or not np.isfinite(x).all():
         raise ValueError('Expected the frozen analytical held set')
     z=unit(x.astype(float))
     result={}
-    for a,b,s,k,u,distant in episodes():
+    for a,b,s,k,u,distant in episodes(seed):
         others=np.delete(np.arange(6),b)
         refs=z[a,k,:5].mean(1)
         mixed=z[others[:,None],k,0].mean(0)
@@ -89,6 +89,11 @@ def field_check():
     """Known nominal start, short-field residual from the project analytical model."""
     from experiments.pamf_open_ground import synthetic as synth
     rx=synth.synthesize(synth.HELD,'blend',True)
+    return list(evaluate(field_embedding(rx)))
+
+
+def field_embedding(rx):
+    from experiments.pamf_open_ground import synthetic as synth
     iq=rx[:,:,:,0]+1j*rx[:,:,:,1]
     x=iq.reshape(-1,256)[:,40:160].astype(complex)
     x=synth.rotate(x,-synth.offset(x,20),1)
@@ -97,7 +102,7 @@ def field_check():
     f=f/f.mean(1,keepdims=True)-1
     a=np.concatenate([f.real,f.imag],axis=1)
     z=np.pad(a,((0,0),(0,160-a.shape[1]))).reshape(6,36,11,160)
-    return list(evaluate(z))
+    return z
 
 
 def main():

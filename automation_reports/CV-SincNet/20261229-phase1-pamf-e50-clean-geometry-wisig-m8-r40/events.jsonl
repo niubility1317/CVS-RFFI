@@ -1,0 +1,3 @@
+{"at": "2026-12-29T10:41:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T10:42:41+00:00", "status": "RUNNING", "note": "VERIFIED。N607 调度 PID 1061393，8 个进程 1061411、1061416、1061421、1061426、1061431、1061436、1061441、1061446 对应 GPU 4、6、5、3、7、1、0、2。进程树、命令、CWD 和显存符合配置。11.9 秒至 25.7 秒日志由 3960 增至 57860 字节。原 E50 的 L 无查询标定阈值均为 0.9541154982045909。首步全部执行 REPL，U 曝光 256、接受 249、附加项调用 1。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T11:00:29+00:00", "status": "ANALYZED", "note": "VERIFIED 8/8 行，56 份地面预测、112 份目标分组预测及独立评分，队列 IDLE。", "evidence": ["results/metrics.csv"], "row_id": null}

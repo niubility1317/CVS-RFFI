@@ -62,7 +62,7 @@ class CleanEpisodes:
 
 def geometry(z):
     z=F.normalize(z,dim=-1)
-    support=F.normalize(z[:30].reshape(6,5,160).mean(1),dim=-1)
+    support=F.normalize(z[:30].reshape(6,5,z.shape[-1]).mean(1),dim=-1)
     return z[30:]@support.T
 
 
