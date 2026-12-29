@@ -212,7 +212,7 @@ class Bank:
         return dict(candidate=name,margin=score,accepted=score>=0,output=name if score>=0 else None)
 
 
-def run(path, config, *, bank_type=Bank):
+def run(path, config, *, bank_type=Bank, frozen=None):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime, _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import _restore, head_columns
@@ -247,6 +247,8 @@ def run(path, config, *, bank_type=Bank):
     feature,fields=extract(probe,True)
     require(np.isfinite(feature).all() and np.isfinite(fields).all(),"Invalid frozen frontend")
     print("PROJECTIVE_SMOKE_PASS",flush=True)
+    if frozen is not None:
+        return frozen(c,root,cap,base,dst,extract,probe)
     seq,records=bank_type(),[]
     for n,sid in zip(c["stages"],c["splits"],strict=True):
         f=base/f"state-{n}.npz"
