@@ -50,6 +50,7 @@ COHERENCE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r186"
 ENVELOPE_MEMORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r187"
 INTEGRAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r188"
 POOL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r189"
+BISPECTRUM = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r190"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3749,6 +3750,65 @@ def pool_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def bispectrum_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.spatial.distance import cdist
+    rivals=tuple("c8_"+k for k in ("power","magnitude","average","shifted","mismatch","time","pa"))
+    data,x,e=physical_evaluation(BISPECTRUM,frames,arms,y,day,scene,records,"locked_c8_coupled",190,
+            "c8_",rivals,(("c8_b11","c8_shifted"),("c8_b11","c8_mismatch")))
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,["c8_coupled","c8_power","c8_average",
+            "c8_b11","c8_b12","c8_magnitude","c8_time","c8_pa",
+            "locked_clipped","locked_c8_coupled","dura_locked_clipped","dura_locked_c8_coupled"])
+    q=x.reshape(len(x),9,136,4,2)
+    np.testing.assert_allclose(e,np.sqrt((q*q).sum((2,3,4))),atol=1.e-7)
+    np.testing.assert_allclose(q[:,8,:,:,0],np.linalg.norm(q[:,4:6],axis=-1).mean(1),atol=3.e-6)
+    def normalize(a):
+        return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1.e-10)
+    alignment,checks=[],[]
+    rng=np.random.default_rng(190)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(BISPECTRUM/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            a=f["values"].reshape(n,5,9,136,4,2)
+        info=rec["calibration"]
+        ids=np.arange(0,len(y),54)
+        terms=[]
+        weights=np.vstack((np.ones(n),rng.multinomial(n,np.ones(n)/n,5000)))/n
+        for label,slot in (("time",slice(0,72)),("pa",slice(72,136))):
+            for i,key in enumerate(info["components"]):
+                z=normalize(a[:,:,i,slot].reshape(n,5,-1))
+                probe=normalize(q[:,i,slot].reshape(len(y),-1))
+                means=z.mean(1)
+                mu=means.mean(0)
+                w=max(((z-means[:,None])**2).sum()/(4*n),1.e-10)
+                b=max(((means-mu)**2).sum()/(n-1)-w/5.,0.)
+                g=b/(b+w/5.)
+                assert abs(b/(b+w)-info[label+"_fraction"][i])<1.e-8
+                if i in (4,5):
+                    post=mu+g*(means-mu)
+                    v=w*(1.+g/5.)
+                    d=cdist(probe[ids],post,metric="sqeuclidean")
+                    d0=cdist(probe[ids],mu[None],metric="sqeuclidean")
+                    terms.append(.5*np.log((w+b)/v)+2.5*np.log((1.+d0/(2.*(w+b)))/(1.+d/(2.*v))))
+                for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+                    panel=np.array([probe[(y==j)&region].mean(0) for j in range(n)])
+                    # Use centered Gram traces; no classwise sample weights are changed.
+                    def inner(r,t):
+                        gram=r@t.T
+                        return weights@gram.diagonal()-(weights*(weights@gram)).sum(1)
+                    corr=inner(means,panel)/np.sqrt(np.maximum(inner(means,means)*inner(panel,panel),1.e-24))
+                    lo,hi=np.quantile(corr[1:],[.025,.975])
+                    alignment.append(dict(n=n,subset=tag,group=key,branch=label,
+                           support_fraction=float(b/(b+w)),correlation=float(corr[0]),lo=float(lo),hi=float(hi),
+                           support_norm=info["support_norm"][i],query_norm=float(np.median(e[region,i]))))
+        expected=np.mean(terms,axis=0)
+        got=table[ids,:,arms.index("c8_coupled")]
+        np.testing.assert_allclose(expected,got,atol=1.e-9)
+        checks.append(dict(n=n,queries=len(ids),count=got.size,max_abs=float(abs(expected-got).max())))
+    data.update(c8_alignment=alignment,c8_reconstruction=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3786,6 +3846,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==BISPECTRUM:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return bispectrum_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==POOL:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return pool_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4277,7 +4340,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r189"]:
+    if sys.argv[1:]==["r190"]:
+        print(json.dumps(main(BISPECTRUM),allow_nan=False))
+    elif sys.argv[1:]==["r189"]:
         print(json.dumps(main(POOL),allow_nan=False))
     elif sys.argv[1:]==["r188"]:
         print(json.dumps(main(INTEGRAL),allow_nan=False))
