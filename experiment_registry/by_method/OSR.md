@@ -241,3 +241,4 @@
 |R227　短训练字段非导频的三阶相位关联 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/report.md)|
 |R228　严格整机留出下的密度比标定 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r228/report.md)|
 |R229　严格整机留出标定与位移方程修复 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/report.md)|
+|R230　单包 PAGR、PAMF、R88 与拒识完整联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/report.md)|

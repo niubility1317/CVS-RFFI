@@ -1,6 +1,6 @@
 # 独立拒识模块与 R88 开集联测
 
-[共享一次原始读出的单包接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
+[R230 同包联测入口](#osr-r230) · [独立拒识接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
 
 **恢复器可替换。** 见 [通用判定接口](#osr-portable) 和 [同一算法的两种前端对照](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)。更换特征前端时按版本重新建立登记状态。
 
@@ -2477,3 +2477,25 @@ edge_coupling_verifier.Bank，版本 osr-stf-edge-coupling-c8-v1。在原 C8 读
 [实现](../experiments/osr/nested_tilt_verifier.py) · [联测入口](../experiments/osr/aligned_nested_tilt.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/report.md)
 
 nested_tilt_verifier.Bank，版本 osr-nested-null-tilt-c8-v2。版本 v2 修复四条支持的内层求解。沿用 R200 读出。verify(observation, name, margin, space=space, method="tilted") 对名字首次登记时的完整响应分作经验密度比校准。四期附加状态共 6092612 字节。未替换默认。
+
+<a id="osr-r230"></a>
+
+## R230　输入单包，返回 R88 名字或拒绝
+
+[完整入口](../experiments/osr/joint_endpoint_verifier.py) · [同包联测](../experiments/osr/aligned_joint_endpoint.py) · [实测](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/report.md) · [分开调用](#osr-r220)
+
+使用 N607 的 CVS-RFFI 环境，工作目录为项目下的 `releases/20261230-phase2-osr-aligned-wisig-s2026092701-r230-release`，设置 `PYTHONPATH=.:code`。下例直接加载 26 台状态，也支持 6、11、16。传入 WiSig 的单个 float32 数组，形状为 (2,256)，通道依次为 I、Q。practical 接收窗口已统一补偿 24 点，调用时保持原样。
+
+```python
+from experiments.osr.joint_endpoint_verifier import load
+
+model = load("configs/osr_aligned_230.json", 26)
+
+def decide(received):
+    result = model.predict_one(received, method="paired")
+    return result["candidate"], result["accepted"], result["margin"], result["output"]
+```
+
+R88 neighbor 使用 S0Q0 的原始接收映射和同一条原始星上观测，输出单个登记名字。OSR 使用共享的原始路、恢复路和冻结的支持统计，按该名字返回有符号余量。通过时 output 等于提名，拒绝时为 None。示例复现 R215 的同期保护，科研默认 locked_clipped 对照仍保留。例程单次推理只读取当前包与加载的状态，联测时才读取整批查询作效率与一致性检查。
+
+**配套文件。** 运行目录的上一级项目中保留 R88 的原发布包、PAMF、PAGR 和聚合表，分别加载 `runs/20261229-phase2-osr-aligned-wisig-s2026092701-r126/practical` 中的 R88 登记前缀和 `runs/20261230-phase2-osr-aligned-wisig-s2026092701-r220/osr` 的三个 OSR 对应版本文件。26 台包括 18 个 R88 文件及三个 OSR 文件，共 48794897 字节，另有 OSR 核预计算 32714240 字节。文件大小未计网络、解释器及运行内存。登记或切换前核对 ID、名字、版本和读出空间。只更换提名模块时，若输入仍兼容，可调用 R220 的独立验证接口。特征读出改变时须从同一合法支持集建立对应状态，沿用拒识算法。地面原始样本、地面逐条特征、历史评测提名和测试真值均不属于单包推理输入。
