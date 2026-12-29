@@ -2285,3 +2285,9 @@ relation_verifier.Bank，版本 osr-pair-relative-c8-f0-2701-crop24-v1。encode(
 [同机内配对](../experiments/osr/association_verifier.py) · [联测入口](../experiments/osr/aligned_association.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/report.md)
 
 association_verifier.Bank，版本 osr-assignment-u-c8-f0-crop24-v1，与 R200 共用 encode。保留登记的 8 组原生 C8 视图、频偏及测量方差。verify(observation, name, margin, space=capsule, method="matched") 按不同物理支持的交叉乘积构造设备对应，并用整机留出作标定。四期状态 6092708 字节。未替换默认。
+
+## R203　同机内部时钟证据与原生特征的对应
+
+[证据分解](../experiments/osr/within_clock_verifier.py) · [登记状态](../experiments/osr/frozen_registration.py) · [联测入口](../experiments/osr/aligned_within_clock.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r203/report.md)
+
+within_clock_verifier.Bank，版本 osr-packet-clock-components-c8-v1。保持 R200 的 encode 接口和 R202 的登记测量，独立版本注册与加载。verify(observation, name, margin, space=capsule, method="alignment") 计算每台发射机内部的共变关系并按重排方差标定。四期状态合计 6092724 字节。未替换默认。

@@ -1,0 +1,6 @@
+{"at": "2026-12-29T19:13:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T19:17:08+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1489401/1489411，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T19:17:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。9792 行评分，同机内部 AUROC 62.38%，主版 PAGR / DURA 72.84% / 73.34%，新增同名误收，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T19:17:08+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。9792 行评分，同机内部 AUROC 62.38%，主版 PAGR / DURA 72.84% / 73.34%，新增同名误收，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T19:17:08+00:00", "status": "ANALYZED", "note": "VERIFIED。9792 行评分，同机内部 AUROC 62.38%，主版 PAGR / DURA 72.84% / 73.34%，新增同名误收，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T19:17:08+00:00", "status": "ANALYZED", "note": "VERIFIED。9792 行评分，同机内部 AUROC 62.38%，主版 PAGR / DURA 72.84% / 73.34%，新增同名误收，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}

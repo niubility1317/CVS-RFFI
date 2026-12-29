@@ -213,3 +213,4 @@
 |R199　公共预测残差与候选专属方向 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r199/report.md)|
 |R200　多视图同异机密度比与成员识别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r200/report.md)|
 |R202　载波与多路特征的设备对应检验 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r202/report.md)|
+|R203　同机内频偏读数与测量精度的贡献 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r203/report.md)|
