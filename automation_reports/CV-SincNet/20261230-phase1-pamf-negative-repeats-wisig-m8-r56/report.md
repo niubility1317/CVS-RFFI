@@ -105,3 +105,5 @@ R52 所定义的 real 任务，左边五列同景，右边五列干净建库。�
 每个候选从同种子原始六类 E50 独立追加 5550 次更新。432 个新增反例与原 WiSig 主路径、额外 48 条真实查询和支持的曝光比为 100.14%。反例直接参与真实注册库的成对排序。对照保留原始独立模拟教师和 6 个同族库外，不加这 432 个反例。校准频率、保护与排序均与首种子方案匹配。候选相对 mix0 的变化是组合效果，数量的独立影响见 R50。
 
 [逐行门槛](results/joint_criteria.csv) · [各注册角色](results/gallery_means.csv) · [逐场景与目标分组](results/metrics.csv) · [三种子对照](results/means.csv) · [实际曝光](results/negative_exposure.csv) · [阈值](results/trajectory.csv)
+
+[开集优化 P0 至 P2 问题与同一查询换库对照](role_diagnostic.md)
