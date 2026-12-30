@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:25:17+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:25:20+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:25:53+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1885505、GPU 2 上实际预测进程 1885536，初查 394 MiB。目录、命令和日志增长已核验。6、11、16、26 类实际模型及支持加载通过。26 类无查询探针下主列与完整六通道计算的逐名分数最大误差为 2.22×10⁻¹⁶。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:37:58+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 1,728 条单包输入、两种验证器、四个登记阶段及七个方法，8 张预测表已固定，无查询拟合与提前阅真。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:37:58+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 56 项指标、逐阶段同名与接收对照、逐包时延、按组和日期场景统计。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:38:21+00:00", "status": "ANALYZED", "note": "VERIFIED。R243 单包核验通过。1,728 条录波、四个注册阶段、两个核验器、七个交接策略，共 96,768 次判断与 R138 对应回放的候选身份、接收状态和已接收身份逐条相同。同名核验分最大绝对差为 1.36×10⁻⁵。", "evidence": ["report.md"], "row_id": null}
