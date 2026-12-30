@@ -275,3 +275,6 @@
 |R261　按日期和信号质量均衡登记子库（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r261/report.md)|
 |R262　分离登记组内波动和组间漂移（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r262/report.md)|
 |R263　分离登记组内波动和组间漂移（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r263/report.md)|
+|R264　分类 20 条与核验 40 条的登记量诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r264/report.md)|
+|R265　校准容易吸引异机的名字（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r265/report.md)|
+|R266　校准容易吸引异机的名字（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r266/report.md)|

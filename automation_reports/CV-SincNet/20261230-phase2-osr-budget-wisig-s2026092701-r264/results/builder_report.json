@@ -1,0 +1,37 @@
+{
+  "status": "VALIDATED_ONCE",
+  "protocol_schema": "p2_min_v1",
+  "capsule_id": "20261230-phase2-osr-budget-wisig-s2026092701-r264:RX1-20",
+  "split_ids": [
+    "osr-24-r264-k40-c6",
+    "osr-24-r264-k40-c8",
+    "osr-24-r264-k40-c11",
+    "osr-24-r264-k40-c16",
+    "osr-24-r264-k40-c26"
+  ],
+  "rx": "1-20",
+  "dates": [
+    "2021_03_08",
+    "2021_03_01"
+  ],
+  "support": 1040,
+  "classifier_support": 520,
+  "kept": 780,
+  "extra": 260,
+  "minimum_available_after_exclusions": 175,
+  "overlap": 0,
+  "query_parent": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+  "original_queries": 1728,
+  "new_query_observations": 0,
+  "ground_payloads": 0,
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "exposure_adjusted",
+  "P0_development": false,
+  "strict_min_above_80": false,
+  "minima": {
+    "exposure_adjusted": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7937967414529863,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7643496260683715,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6938990780350344,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6680050643800634,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "no_shrink": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7940104166666615,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7644631410256365,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.693746551900774,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6685327884458743,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "mean_offset": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.786830595619653,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7586004273504229,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.693817633294637,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6585995663898039,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "full_offset": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7867521367521317,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7584869123931579,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6935928982869233,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6582625169635263,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "upper_tail": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7988999065170889,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7704727564102518,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6941472788804568,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6767877906128204,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "vote_compensation": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7912927350427299,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7643229166666621,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6938589137972541,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6640374821037224,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "positive_only": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7980134882478581,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7692708333333288,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6938422342208831,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.675022583683979,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "named": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7895332532051231,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7627403846153801,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6886456189458083,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6798311829864843,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "unadjusted": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.798776375534183,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.770686431623927,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6941472788804568,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.677913064381249,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "static": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7899706196581147,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7548010149572606,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6859886376651207,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6781488484356182,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "anchor_lr": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7937967414529863,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7643496260683715,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6938990780350344,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6680050643800634,
+        "known": 246,
+        "unknown": 93
+      }
+    }
+  },
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 5,
+  "costs": {
+    "run": "20261230-phase2-osr-budget-wisig-s2026092701-r266",
+    "space": "pamf2701-r42-raw-pgt2e-24-r148",
+    "arms": [
+      "exposure_adjusted",
+      "no_shrink",
+      "mean_offset",
+      "full_offset",
+      "upper_tail",
+      "vote_compensation",
+      "positive_only",
+      "named",
+      "unadjusted",
+      "static",
+      "anchor_lr"
+    ],
+    "primary": "exposure_adjusted",
+    "packets": 1728,
+    "stages": [
+      {
+        "n": 6,
+        "sid": "osr-24-r246-k20-c6",
+        "count": 120,
+        "detector_bytes": 33508,
+        "fit_s": 0.0026067709550261497,
+        "tau": 0.06429606588564284,
+        "shrinkage": 0.5229898711290104,
+        "max_abs": 0.015998872668075127,
+        "B1_detector_s": 0.0002981247380375862,
+        "detector_s": 0.002793721854686737
+      },
+      {
+        "n": 8,
+        "sid": "osr-24-r246-k20-c8",
+        "count": 160,
+        "detector_bytes": 43964,
+        "fit_s": 0.0023482833057641983,
+        "tau": 0.19391750012108736,
+        "shrinkage": 0.9630135482241435,
+        "max_abs": 0.22562000028343854,
+        "B1_detector_s": 0.00024170707911252975,
+        "detector_s": 0.00477625522762537
+      },
+      {
+        "n": 11,
+        "sid": "osr-24-r246-k20-c11",
+        "count": 220,
+        "detector_bytes": 59648,
+        "fit_s": 0.002775426022708416,
+        "tau": 0.1682619514837169,
+        "shrinkage": 0.9536914454486227,
+        "max_abs": 0.2310276172126651,
+        "B1_detector_s": 0.00023695454001426697,
+        "detector_s": 0.006359046325087547
+      },
+      {
+        "n": 16,
+        "sid": "osr-24-r246-k20-c16",
+        "count": 320,
+        "detector_bytes": 85776,
+        "fit_s": 0.005216199904680252,
+        "tau": 0.12779128511489732,
+        "shrinkage": 0.9538724354363827,
+        "max_abs": 0.2184324807984551,
+        "B1_detector_s": 0.0002604173496365547,
+        "detector_s": 0.009184638038277626
+      },
+      {
+        "n": 26,
+        "sid": "osr-24-r246-k20-c26",
+        "count": 520,
+        "detector_bytes": 138024,
+        "fit_s": 0.008772896602749825,
+        "tau": 0.11682221907943023,
+        "shrinkage": 0.9794502414779283,
+        "max_abs": 0.29208654485078567,
+        "B1_detector_s": 0.0006843814626336098,
+        "detector_s": 0.014129402115941048
+      }
+    ],
+    "upstream": "20261230-phase2-osr-budget-wisig-s2026092701-r246",
+    "base": "20261230-phase2-osr-budget-wisig-s2026092701-r251"
+  },
+  "capsule": "20261230-phase2-osr-budget-wisig-s2026092701-r246:RX1-20",
+  "split_ids": [
+    "osr-24-r246-k20-c6",
+    "osr-24-r246-k20-c8",
+    "osr-24-r246-k20-c11",
+    "osr-24-r246-k20-c16",
+    "osr-24-r246-k20-c26"
+  ],
+  "arms": [
+    "exposure_adjusted",
+    "no_shrink",
+    "mean_offset",
+    "full_offset",
+    "upper_tail",
+    "vote_compensation",
+    "positive_only",
+    "named",
+    "unadjusted",
+    "static",
+    "anchor_lr"
+  ],
+  "classifier": "R148",
+  "anchor": "R120",
+  "near_missing": [
+    8
+  ],
+  "classifier_shots": 20,
+  "osr_shots": 20
+}
