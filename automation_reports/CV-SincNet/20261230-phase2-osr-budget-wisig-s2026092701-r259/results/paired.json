@@ -1,0 +1,1053 @@
+{
+  "comparisons": [
+    {
+      "n": 6,
+      "arm": "one_missing",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "current_only",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "after_intersection",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "majority",
+      "delta": -0.011079764660493837,
+      "interval": [
+        -0.027833297164351876,
+        0.005613787615740698
+      ],
+      "gained": 0,
+      "lost": 3,
+      "added_false": 24,
+      "removed_false": 38
+    },
+    {
+      "n": 6,
+      "arm": "trimmed_midpoint",
+      "delta": -0.0064983603395061635,
+      "interval": [
+        -0.015680881076388896,
+        0.0017843364197530395
+      ],
+      "gained": 0,
+      "lost": 6,
+      "added_false": 0,
+      "removed_false": 114
+    },
+    {
+      "n": 6,
+      "arm": "lower_half",
+      "delta": 0.004969618055555547,
+      "interval": [
+        -0.006721342110339501,
+        0.01781467013888889
+      ],
+      "gained": 10,
+      "lost": 0,
+      "added_false": 153,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "drop_date",
+      "delta": -0.00969810956790124,
+      "interval": [
+        -0.033164785879629614,
+        0.012474561149691324
+      ],
+      "gained": 1,
+      "lost": 2,
+      "added_false": 121,
+      "removed_false": 18
+    },
+    {
+      "n": 6,
+      "arm": "paired_dropout",
+      "delta": 0.015304301697530862,
+      "interval": [
+        0.0025843942901234377,
+        0.030378689236111117
+      ],
+      "gained": 10,
+      "lost": 0,
+      "added_false": 41,
+      "removed_false": 9
+    },
+    {
+      "n": 6,
+      "arm": "student",
+      "delta": 0.005683352623456798,
+      "interval": [
+        0.0008892746913580144,
+        0.010870044849537
+      ],
+      "gained": 7,
+      "lost": 0,
+      "added_false": 26,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "multiplicity",
+      "delta": 0.012683256172839519,
+      "interval": [
+        -0.0007142168209876712,
+        0.026761911651234597
+      ],
+      "gained": 19,
+      "lost": 0,
+      "added_false": 250,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "jackknife",
+      "delta": -0.010985725308641982,
+      "interval": [
+        -0.019271918402777755,
+        -0.0025468991126543503
+      ],
+      "gained": 0,
+      "lost": 3,
+      "added_false": 1,
+      "removed_false": 37
+    },
+    {
+      "n": 6,
+      "arm": "no_discount",
+      "delta": 0.01007908950617284,
+      "interval": [
+        -0.00018422067901233117,
+        0.02139533902391975
+      ],
+      "gained": 0,
+      "lost": 5,
+      "added_false": 0,
+      "removed_false": 127
+    },
+    {
+      "n": 6,
+      "arm": "single_name",
+      "delta": 0.0075279706790123465,
+      "interval": [
+        0.000607518325617328,
+        0.017419282889660503
+      ],
+      "gained": 2,
+      "lost": 0,
+      "added_false": 9,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "previous_path",
+      "delta": 0.005683352623456798,
+      "interval": [
+        0.0008892746913580144,
+        0.010870044849537
+      ],
+      "gained": 7,
+      "lost": 0,
+      "added_false": 26,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "static",
+      "delta": 0.01782166280864197,
+      "interval": [
+        0.0035152633101851846,
+        0.035142204378858004
+      ],
+      "gained": 0,
+      "lost": 5,
+      "added_false": 0,
+      "removed_false": 117
+    },
+    {
+      "n": 6,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "one_missing",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "current_only",
+      "delta": -0.0004727802579365105,
+      "interval": [
+        -0.0014785524398561603,
+        0.00030614459325396657
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "after_intersection",
+      "delta": 0.0005560980902777809,
+      "interval": [
+        -0.0002015613374255949,
+        0.0020289345393105333
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 1,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "majority",
+      "delta": -0.005442785838293662,
+      "interval": [
+        -0.013154965355282738,
+        0.002645147414434522
+      ],
+      "gained": 0,
+      "lost": 5,
+      "added_false": 26,
+      "removed_false": 47
+    },
+    {
+      "n": 8,
+      "arm": "trimmed_midpoint",
+      "delta": -0.0075141059027777814,
+      "interval": [
+        -0.01274617513020837,
+        -0.0022272503565228165
+      ],
+      "gained": 0,
+      "lost": 11,
+      "added_false": 0,
+      "removed_false": 112
+    },
+    {
+      "n": 8,
+      "arm": "lower_half",
+      "delta": 0.006998697916666664,
+      "interval": [
+        8.128332713293626e-05,
+        0.015933518182663663
+      ],
+      "gained": 9,
+      "lost": 0,
+      "added_false": 100,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "drop_date",
+      "delta": 0.01042635478670636,
+      "interval": [
+        0.001331874302455399,
+        0.02265542650979663
+      ],
+      "gained": 5,
+      "lost": 3,
+      "added_false": 28,
+      "removed_false": 27
+    },
+    {
+      "n": 8,
+      "arm": "paired_dropout",
+      "delta": 0.003373403397817452,
+      "interval": [
+        -0.0031079489087301377,
+        0.009074183872767854
+      ],
+      "gained": 7,
+      "lost": 0,
+      "added_false": 72,
+      "removed_false": 8
+    },
+    {
+      "n": 8,
+      "arm": "student",
+      "delta": 0.003954690600198424,
+      "interval": [
+        0.001228114536830387,
+        0.007124740358382922
+      ],
+      "gained": 5,
+      "lost": 0,
+      "added_false": 24,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "multiplicity",
+      "delta": 0.017485119047619038,
+      "interval": [
+        0.004121955992683486,
+        0.03444925944010416
+      ],
+      "gained": 18,
+      "lost": 0,
+      "added_false": 189,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "jackknife",
+      "delta": -0.006405784970238103,
+      "interval": [
+        -0.010877918061755932,
+        -0.0020905025421626647
+      ],
+      "gained": 0,
+      "lost": 7,
+      "added_false": 2,
+      "removed_false": 40
+    },
+    {
+      "n": 8,
+      "arm": "no_discount",
+      "delta": -0.0006956070188492051,
+      "interval": [
+        -0.00655580550905259,
+        0.0047997853112599085
+      ],
+      "gained": 0,
+      "lost": 10,
+      "added_false": 0,
+      "removed_false": 123
+    },
+    {
+      "n": 8,
+      "arm": "single_name",
+      "delta": 0.0023270864335317464,
+      "interval": [
+        -0.011655680338541665,
+        0.01977505154079858
+      ],
+      "gained": 16,
+      "lost": 0,
+      "added_false": 172,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "previous_path",
+      "delta": 0.023352244543650785,
+      "interval": [
+        -0.002038913302951411,
+        0.05220138307601683
+      ],
+      "gained": 3,
+      "lost": 7,
+      "added_false": 11,
+      "removed_false": 124
+    },
+    {
+      "n": 8,
+      "arm": "static",
+      "delta": 0.00202287946428571,
+      "interval": [
+        -0.011354961092509937,
+        0.01830274793836802
+      ],
+      "gained": 5,
+      "lost": 7,
+      "added_false": 64,
+      "removed_false": 48
+    },
+    {
+      "n": 8,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "one_missing",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "current_only",
+      "delta": -0.0002241161616161583,
+      "interval": [
+        -0.0012218276515151354,
+        0.0006439393939393918
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "after_intersection",
+      "delta": 0.00028724747474746754,
+      "interval": [
+        -0.00032990056818183475,
+        0.0012708333333333133
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "majority",
+      "delta": 0.001008522727272734,
+      "interval": [
+        -0.005249329229797945,
+        0.0075633680555555645
+      ],
+      "gained": 5,
+      "lost": 6,
+      "added_false": 13,
+      "removed_false": 33
+    },
+    {
+      "n": 11,
+      "arm": "trimmed_midpoint",
+      "delta": -0.0002572601010101071,
+      "interval": [
+        -0.007563249684343468,
+        0.007362689393939385
+      ],
+      "gained": 0,
+      "lost": 16,
+      "added_false": 0,
+      "removed_false": 95
+    },
+    {
+      "n": 11,
+      "arm": "lower_half",
+      "delta": 0.002430555555555556,
+      "interval": [
+        -0.005315222537878779,
+        0.010962673611111069
+      ],
+      "gained": 18,
+      "lost": 0,
+      "added_false": 69,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "drop_date",
+      "delta": 0.013060290404040407,
+      "interval": [
+        0.004452414772727274,
+        0.023965869633838385
+      ],
+      "gained": 8,
+      "lost": 1,
+      "added_false": 16,
+      "removed_false": 22
+    },
+    {
+      "n": 11,
+      "arm": "paired_dropout",
+      "delta": -0.005082070707070695,
+      "interval": [
+        -0.010915680239898962,
+        -0.0006036931818181325
+      ],
+      "gained": 12,
+      "lost": 4,
+      "added_false": 56,
+      "removed_false": 1
+    },
+    {
+      "n": 11,
+      "arm": "student",
+      "delta": 0.0009375000000000016,
+      "interval": [
+        -0.0023189315025252447,
+        0.004627761994949478
+      ],
+      "gained": 9,
+      "lost": 0,
+      "added_false": 31,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "multiplicity",
+      "delta": 0.007840909090909096,
+      "interval": [
+        -0.007698271780303026,
+        0.02518978851010101
+      ],
+      "gained": 41,
+      "lost": 0,
+      "added_false": 138,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "jackknife",
+      "delta": -0.0010763888888888791,
+      "interval": [
+        -0.005363754734848441,
+        0.0031349431818181984
+      ],
+      "gained": 1,
+      "lost": 5,
+      "added_false": 5,
+      "removed_false": 32
+    },
+    {
+      "n": 11,
+      "arm": "no_discount",
+      "delta": 9.627525252525365e-05,
+      "interval": [
+        -0.006619476010101064,
+        0.007282907196969708
+      ],
+      "gained": 0,
+      "lost": 16,
+      "added_false": 0,
+      "removed_false": 92
+    },
+    {
+      "n": 11,
+      "arm": "single_name",
+      "delta": 0.00045928030303030355,
+      "interval": [
+        -0.011797743055555547,
+        0.013570351957070691
+      ],
+      "gained": 22,
+      "lost": 0,
+      "added_false": 112,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "previous_path",
+      "delta": 0.036155303030303024,
+      "interval": [
+        0.01261446496212118,
+        0.06243931502525252
+      ],
+      "gained": 6,
+      "lost": 17,
+      "added_false": 5,
+      "removed_false": 208
+    },
+    {
+      "n": 11,
+      "arm": "static",
+      "delta": 1.104797979797648e-05,
+      "interval": [
+        -0.011403566919191912,
+        0.013051688762626263
+      ],
+      "gained": 8,
+      "lost": 7,
+      "added_false": 40,
+      "removed_false": 45
+    },
+    {
+      "n": 11,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "one_missing",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "current_only",
+      "delta": 8.138020833333911e-06,
+      "interval": [
+        -0.0010077921549479247,
+        0.0009928724500868212
+      ],
+      "gained": 0,
+      "lost": 2,
+      "added_false": 0,
+      "removed_false": 2
+    },
+    {
+      "n": 16,
+      "arm": "after_intersection",
+      "delta": 5.8322482638893845e-05,
+      "interval": [
+        -0.0005357530381944381,
+        0.0007026163736979283
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "majority",
+      "delta": 5.560980902777138e-05,
+      "interval": [
+        -0.005417853461371533,
+        0.0055183919270833034
+      ],
+      "gained": 4,
+      "lost": 9,
+      "added_false": 17,
+      "removed_false": 29
+    },
+    {
+      "n": 16,
+      "arm": "trimmed_midpoint",
+      "delta": -0.0034125434027777574,
+      "interval": [
+        -0.009259134928385425,
+        0.0018830702039930943
+      ],
+      "gained": 0,
+      "lost": 34,
+      "added_false": 0,
+      "removed_false": 71
+    },
+    {
+      "n": 16,
+      "arm": "lower_half",
+      "delta": 0.005906846788194449,
+      "interval": [
+        6.19845920138878e-05,
+        0.011893242730034682
+      ],
+      "gained": 31,
+      "lost": 0,
+      "added_false": 65,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "drop_date",
+      "delta": 0.008310275607638891,
+      "interval": [
+        0.0026155598958333194,
+        0.014820793999565986
+      ],
+      "gained": 14,
+      "lost": 10,
+      "added_false": 22,
+      "removed_false": 10
+    },
+    {
+      "n": 16,
+      "arm": "paired_dropout",
+      "delta": -0.0015068901909722088,
+      "interval": [
+        -0.0073219129774305365,
+        0.004120720757378504
+      ],
+      "gained": 16,
+      "lost": 2,
+      "added_false": 45,
+      "removed_false": 2
+    },
+    {
+      "n": 16,
+      "arm": "student",
+      "delta": 0.0021131727430555637,
+      "interval": [
+        -0.0001926676432291552,
+        0.004585978190104167
+      ],
+      "gained": 10,
+      "lost": 0,
+      "added_false": 22,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "multiplicity",
+      "delta": 0.015432400173611124,
+      "interval": [
+        0.003778177897135444,
+        0.027980075412326385
+      ],
+      "gained": 78,
+      "lost": 0,
+      "added_false": 122,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "jackknife",
+      "delta": -0.0012247721354166428,
+      "interval": [
+        -0.004975823296440949,
+        0.0021059502495659878
+      ],
+      "gained": 1,
+      "lost": 13,
+      "added_false": 3,
+      "removed_false": 21
+    },
+    {
+      "n": 16,
+      "arm": "no_discount",
+      "delta": -0.002865939670138874,
+      "interval": [
+        -0.011263393825954881,
+        0.005065002441406264
+      ],
+      "gained": 0,
+      "lost": 36,
+      "added_false": 0,
+      "removed_false": 69
+    },
+    {
+      "n": 16,
+      "arm": "single_name",
+      "delta": -0.0015326605902777637,
+      "interval": [
+        -0.022595621744791707,
+        0.018483310275607675
+      ],
+      "gained": 33,
+      "lost": 0,
+      "added_false": 111,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "previous_path",
+      "delta": 0.013037109374999998,
+      "interval": [
+        -0.006921657986111087,
+        0.036046176486545144
+      ],
+      "gained": 6,
+      "lost": 23,
+      "added_false": 11,
+      "removed_false": 97
+    },
+    {
+      "n": 16,
+      "arm": "static",
+      "delta": -0.004682074652777767,
+      "interval": [
+        -0.02238030327690972,
+        0.0110693020290799
+      ],
+      "gained": 14,
+      "lost": 25,
+      "added_false": 41,
+      "removed_false": 31
+    },
+    {
+      "n": 16,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "one_missing",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "current_only",
+      "delta": 0.0026375534188034116,
+      "interval": [
+        -0.0002030331864316375,
+        0.006353832799145294
+      ],
+      "gained": 0,
+      "lost": 2,
+      "added_false": 0,
+      "removed_false": 6
+    },
+    {
+      "n": 26,
+      "arm": "after_intersection",
+      "delta": -0.00048243856837607246,
+      "interval": [
+        -0.001047008547008553,
+        -3.338675213675854e-05
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "majority",
+      "delta": 0.004662459935897422,
+      "interval": [
+        -0.0028499348958333707,
+        0.012979099893162396
+      ],
+      "gained": 14,
+      "lost": 17,
+      "added_false": 12,
+      "removed_false": 19
+    },
+    {
+      "n": 26,
+      "arm": "trimmed_midpoint",
+      "delta": 0.005964543269230767,
+      "interval": [
+        -0.003176916399572662,
+        0.01496594551282052
+      ],
+      "gained": 0,
+      "lost": 41,
+      "added_false": 0,
+      "removed_false": 46
+    },
+    {
+      "n": 26,
+      "arm": "lower_half",
+      "delta": -0.00018195779914530175,
+      "interval": [
+        -0.008598799746260627,
+        0.008197365785256398
+      ],
+      "gained": 53,
+      "lost": 0,
+      "added_false": 34,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "drop_date",
+      "delta": 0.008042868589743572,
+      "interval": [
+        0.0006924412393161952,
+        0.016378956330128272
+      ],
+      "gained": 18,
+      "lost": 6,
+      "added_false": 11,
+      "removed_false": 11
+    },
+    {
+      "n": 26,
+      "arm": "paired_dropout",
+      "delta": -0.0023571047008547003,
+      "interval": [
+        -0.009550864716880311,
+        0.0048049379006410075
+      ],
+      "gained": 29,
+      "lost": 4,
+      "added_false": 23,
+      "removed_false": 2
+    },
+    {
+      "n": 26,
+      "arm": "student",
+      "delta": -0.0010399973290598132,
+      "interval": [
+        -0.004443818442841849,
+        0.002454594017093998
+      ],
+      "gained": 16,
+      "lost": 0,
+      "added_false": 11,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "multiplicity",
+      "delta": 0.005530515491452992,
+      "interval": [
+        -0.010016276041666682,
+        0.02248217982104702
+      ],
+      "gained": 148,
+      "lost": 0,
+      "added_false": 66,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "jackknife",
+      "delta": 0.003024839743589744,
+      "interval": [
+        -0.0014410556891025913,
+        0.008209927550747884
+      ],
+      "gained": 3,
+      "lost": 14,
+      "added_false": 3,
+      "removed_false": 16
+    },
+    {
+      "n": 26,
+      "arm": "no_discount",
+      "delta": 0.0017127403846153848,
+      "interval": [
+        -0.007883572048611133,
+        0.011615501469017096
+      ],
+      "gained": 0,
+      "lost": 56,
+      "added_false": 0,
+      "removed_false": 49
+    },
+    {
+      "n": 26,
+      "arm": "single_name",
+      "delta": -0.000494123931623932,
+      "interval": [
+        -0.0261947449252137,
+        0.02430067274305556
+      ],
+      "gained": 74,
+      "lost": 0,
+      "added_false": 66,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "previous_path",
+      "delta": 0.027425547542735046,
+      "interval": [
+        -0.0009706780849359164,
+        0.06096642127403849
+      ],
+      "gained": 7,
+      "lost": 42,
+      "added_false": 4,
+      "removed_false": 63
+    },
+    {
+      "n": 26,
+      "arm": "static",
+      "delta": 0.007765758547008522,
+      "interval": [
+        -0.008916599893162444,
+        0.02530294304220082
+      ],
+      "gained": 31,
+      "lost": 32,
+      "added_false": 35,
+      "removed_false": 22
+    },
+    {
+      "n": 26,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 5,
+      "lost": 3,
+      "added_false": 0,
+      "removed_false": 0
+    }
+  ],
+  "seed": 2026123030,
+  "bootstrap_draws": 2000,
+  "units": "independent TX resampling by known/unknown role",
+  "incoming": 960,
+  "rejected_before": 356,
+  "received_correct_after": 491,
+  "both": 172,
+  "ever_false": 306,
+  "always_false": 70
+}

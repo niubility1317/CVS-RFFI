@@ -1,0 +1,195 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261230-phase2-osr-budget-wisig-s2026092701-r259",
+  "group_id": "phase2-osr-budget-wisig",
+  "display_name": "R259　屏蔽一个登记块后的持续核验（两日登记）",
+  "description": "每个登记块用 5 条独立物理支持建立，在四块的核验余量上逐次屏蔽一块，测试成员证据对局部支持缺失的敏感性。",
+  "kind": "cvs",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "WiSig",
+    "SCALR",
+    "R148",
+    "R120",
+    "PAGR",
+    "crop24",
+    "budget_stability"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261230-phase2-osr-budget-wisig-s2026092701-r246",
+    "20261230-phase2-osr-budget-wisig-s2026092701-r244",
+    "20261230-phase2-osr-budget-wisig-s2026092701-r251",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r47"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定开集优先，N607 全卡可用，优先 0、1，按共享预留保护其他运行任务。",
+  "code": {
+    "commit": "c54b57e29dc3a09f438c571de528d00544caf67f",
+    "checkout": "E:/type10-7/code/worktrees/osr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-osr-budget-wisig-s2026092701-r259-release"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "Full WiSig eq1, p2_min_v1, crop24. R97 validated query. K20 supplemental support used only after VALIDATED_ONCE.",
+    "representation": "one 25 MHz practical RX [24,280), float32 (2,256)",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md sections 4,5 + docs/goals/GOAL_OSR.md",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r246/private/{retained_ids,extra_support}.json + /home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r244/private/extra_support.json + /home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r02/private/mapping.json (builder only)",
+    "label_map_ref": "Phase1 F0 source_contract.classes. Phase2 registered prefixes only.",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_01",
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0,
+      "support": 520,
+      "query": 1728
+    },
+    "train_ratio": "K20 = first two K5 blocks retained from R244 on 03/08 + two K5 blocks on 03/01. No source records.",
+    "capsule_id": "20261230-phase2-osr-budget-wisig-s2026092701-r246:RX1-20",
+    "split_id": [
+      "osr-24-r246-k20-c6",
+      "osr-24-r246-k20-c8",
+      "osr-24-r246-k20-c11",
+      "osr-24-r246-k20-c16",
+      "osr-24-r246-k20-c26"
+    ],
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r246/open_capsule/manifest.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r246/open_capsule + /home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/query.npz",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Enrolled labels only. Single practical packet at a time. Fit before query. Score only after all predictions.",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "EXPOSED_HISTORICAL_DIAGNOSTIC_ONLY. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION"
+  },
+  "checkpoint": {
+    "initialization": "frozen",
+    "sources": [
+      "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261228-phase1-wisig-crop24-cde-m3-r01",
+      "20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148"
+    ],
+    "contract_check_ref": "report.md + R148 dual._freeze + R42 trisig_source.validate_done + dual.load_pgt2",
+    "provenance_verdict": "PAGR PGT2-E inherited a development-panel-selected readout. CHECKPOINT_TARGET_CONTAMINATED for clean generalization. Descriptive paired diagnostic only.",
+    "selection_rule": "User asks for latest strongest. Published SCALR R148 c26e2250 and R120 anchor. Frozen F0 tri-view E50, R42 C8 and user PAGR PGT2-E, diagnostic only. No upstream tuning."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "OSR-01a2b13c",
+    "gpu_policy": "physical GPU 0,1 then 2-7 on N607, one shared-lock OSR worker, peak 1536 + reserve 3072 MiB",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r259",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r259/run.log",
+    "local_artifact_root": "local_artifacts/20261230-phase2-osr-budget-wisig-s2026092701-r259",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_budget_259.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "osr/complete.json",
+    "osr/pred-*.npz",
+    "osr/osr-*.npz",
+    "summary/{metrics,devices,dates_by_scene,status,triage}.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r259/osr/pred-*.npz",
+    "scorer_ref": "experiments.osr.budget_score"
+  },
+  "rows": [
+    {
+      "row_id": "OSR-osr",
+      "method": "R259　屏蔽一个登记块后的持续核验（两日登记）",
+      "purpose": "primary",
+      "config_ref": "configs/osr_budget_259.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-osr-budget-wisig-s2026092701-r259-release/configs/osr_budget_259.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026123013,
+        "evaluation": null
+      },
+      "seed_notes": "F0 E50 2026092701. R02/R97 5, R244 5, two new 03/01 blocks: samples 2026123013 tokens 2026123014. Fixed scene and channel seeds retained.",
+      "k": 20,
+      "scenario": "six-way practical MIX",
+      "optimizer": "registration only, see report",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "每个登记块用 5 条独立物理支持建立，在四块的核验余量上逐次屏蔽一块，测试成员证据对局部支持缺失的敏感性。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r259/osr",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r259/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_budget_259.json",
+      "expected_artifacts": [
+        "osr/complete.json",
+        "osr/pred-*.npz",
+        "osr/osr-*.npz",
+        "summary/{metrics,devices,dates_by_scene,status,triage}.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-30T05:51:14+00:00"
+}

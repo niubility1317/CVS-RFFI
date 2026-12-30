@@ -267,3 +267,11 @@
 |R253　按接收质量优化最弱组排序（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r253/report.md)|
 |R254　新设备真实到达与删名校准（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r254/report.md)|
 |R255　新设备真实到达与删名校准（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r255/report.md)|
+|R256　按注册进程累积同一身份的核验余量（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r256/report.md)|
+|R257　按注册进程累积同一身份的核验余量（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r257/report.md)|
+|R258　屏蔽一个登记块后的持续核验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r258/report.md)|
+|R259　屏蔽一个登记块后的持续核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r259/report.md)|
+|R260　按日期和信号质量均衡登记子库（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r260/report.md)|
+|R261　按日期和信号质量均衡登记子库（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r261/report.md)|
+|R262　分离登记组内波动和组间漂移（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r262/report.md)|
+|R263　分离登记组内波动和组间漂移（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r263/report.md)|
