@@ -1976,3 +1976,26 @@ def test_fresh_gallery_disjoint_hardware_and_fixed_roles():
     assert not torch.allclose(d,alt)
     torch.testing.assert_close(d.norm(dim=-1),alt.norm(dim=-1))
     assert not torch.allclose(d,a.ga.displacement(t))
+
+
+def test_qualified_measured_protection_repeats_match_first_seed():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_63.json').read_text())
+    r.validate(cfg)
+    assert cfg['rows']==r.GUARD_ROWS and len(cfg['rows'])==12
+    for row in cfg['rows']:
+        base,seed=r.GUARD_REPEAT[row]
+        assert seed in (2026092702,2026092703) and r.parent_name(row).endswith(str(seed))
+        assert r.duration(row)==25 and r.method(row)==r.method(base)
+        assert r.SCENE_GUARD[row]==r.SCENE_GUARD[base]==cfg['scene_guard'][row]
+        assert r.MEMBER[row]==r.MEMBER[base]==cfg['member'][row]
+        assert r.EXPOSURE[row]==r.EXPOSURE[base]
+        assert r.RELATIVE.get(row)==r.RELATIVE.get(base)
+        assert r.TRACKED.get(row)==r.TRACKED.get(base)
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,scene_guard=dict.fromkeys(cfg['rows'],[.054,.054])))

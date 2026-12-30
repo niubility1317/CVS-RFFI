@@ -94,6 +94,15 @@ ORDERED_ROWS[61]=list(SCENE_GUARD)
 for key,values in membership.GUARDS.items():
     for table in (MEMBER,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key+'_e75']=table[values[0]+'_e75']
+GUARD_REPEAT={f'{name}_s{sd}_e75': (name+'_e75',sd)
+              for name in ('pOwn54','pBoth54','pBoth162','bOwn54','bBoth54','bBoth162')
+              for sd in (2026092702,2026092703)}
+GUARD_ROWS=list(GUARD_REPEAT)
+ORDERED_ROWS[63]=GUARD_ROWS
+for key,(parent,sd) in GUARD_REPEAT.items():
+    for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN):
+        table[key]=table[parent]
+    ROW_SEEDS[key]=sd
 LONG_EPOCHS=25
 
 
@@ -133,9 +142,9 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                if cfg['rows']==ORDERED_ROWS[61]:
-                    require(cfg['scene_guard']==SCENE_GUARD, 'Wrong measured protection')
-                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61]):
+                if cfg['rows'] in (ORDERED_ROWS[61],GUARD_ROWS):
+                    require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
+                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -154,7 +163,7 @@ def validate(cfg):
                 require(cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
         require(cfg['methods']==selected and cfg['reference_plans']==refs and
                 cfg['row_seeds']=={r:ROW_SEEDS[r] for r in selected} and
-                cfg['model_seed']==(None if cfg['rows'] in (REPEAT_ROWS,NEGATIVE_ROWS,MEMBER_ROWS) else SEED) and
+                cfg['model_seed']==(None if cfg['rows'] in (REPEAT_ROWS,NEGATIVE_ROWS,MEMBER_ROWS,GUARD_ROWS) else SEED) and
                 cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
                 cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['shigh' if guard else 'spool']
                 and cfg['real_seed']==boundary.RADIO_SEED and cfg['scale']==boundary.SLOPE
