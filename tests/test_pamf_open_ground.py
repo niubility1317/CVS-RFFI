@@ -1558,3 +1558,52 @@ def test_open_episodes_route_mixed_real_support_only(monkeypatch):
             assert torch.equal(z[:30],same[:30]-(10000 if mask[i] else 0))
             assert torch.equal(z[30:48],same[30:])
             assert z.shape==(90,1) and (z[48:]==-1).all()
+
+
+def test_outsider_volume_pairing_and_separate_mean():
+    from experiments.pamf_open_ground import outsiders as o, boundary as b
+    from experiments.pamf_open_ground import reinforce as r
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_50.json').read_text())
+    r.validate(cfg)
+    for row in cfg['rows']:
+        assert r.duration(row)==25 and r.method(row)=='p60b'
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,exposure={}))
+    plan=b.plan(5550)
+    ids,donors=o.design(plan,1728,864)
+    small,d=o.design(plan,1728,6)
+    assert np.array_equal(ids[:,:6],small) and np.array_equal(donors[:,:6],d)
+    assert len(np.unique(ids))==1728 and len(np.unique(ids[0]))==864
+    assert np.bincount(ids[0]%6).tolist()==[144]*6
+    few,fd=o.design(plan,36,432)
+    assert np.array_equal(fd,donors[:,:432]) and len(np.unique(few))==36
+    z=torch.eye(160)
+    features=torch.cat([z[:6].repeat_interleave(5,0),z[:6].repeat_interleave(3,0),z[:42],.8*z[:6]+.6*z[6:12]])
+    features.requires_grad_()
+    loss,h=o.objective(features,.75,.006,0.)
+    dense,_=o.objective(torch.cat([features[:90],features[90:].repeat(72,1)]),.75,.006,0.)
+    assert torch.allclose(dense,loss) and h[1]==1
+    loss.backward()
+    assert features.grad[:90].abs().sum()==0 and features.grad[90:].norm()>0
+    with pytest.raises(ValueError):
+        o.design(plan,1728,865)
+
+
+def test_outsider_physical_pool_and_normalization():
+    from experiments.pamf_open_ground import outsiders as o, boundary as b
+    rng=np.random.default_rng(2601)
+    x=rng.standard_normal((6300,2,256),dtype=np.float32)
+    order=np.arange(6300).reshape(15,6,70)
+    noisy=torch.randn(6,15,6,2,5,2,256)
+    plan=b.plan(5550)
+    src=(x,order,None,None,range(6300))
+    with pytest.raises(ValueError):
+        o.OutsiderBank((x,order,None,None,range(27000)),noisy,plan,36,6)
+    bank=o.OutsiderBank(src,noisy,plan,1728,432)
+    assert bank.info['exposures']==2397600 and bank.info['unique_recipes']>63000
+    for i in (0,5549):
+        y=bank.batch(i)
+        assert y.shape==(432,2,256) and torch.isfinite(y).all()
+        assert torch.allclose(y.square().sum(1).mean(1),torch.ones(432),atol=1.e-5)

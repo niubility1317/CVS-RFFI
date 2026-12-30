@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -40,6 +40,10 @@ REPEAT={f'{m}_s{sd}_e75':(m,sd) for m in ('p60b','repl','p60a','p60c') for sd in
 REPEAT_ROWS=list(REPEAT)
 LONG_PLAN.update({r:m for r,(m,_) in REPEAT.items()})
 ROW_SEEDS.update({r:sd for r,(_,sd) in REPEAT.items()})
+EXPOSURE={m+'_e75':v for m,v in outsiders.MATRIX.items()}
+EXPOSURE_ROWS=list(EXPOSURE)
+LONG_PLAN.update(dict.fromkeys(EXPOSURE_ROWS,'p60b'))
+ROW_SEEDS.update(dict.fromkeys(EXPOSURE_ROWS,SEED))
 LONG_EPOCHS=25
 
 
@@ -67,13 +71,19 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS) or cfg['rows'] in TIMED_ROWS.values():
+    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS,EXPOSURE_ROWS) or cfg['rows'] in TIMED_ROWS.values():
         selected={r:LONG_PLAN[r] for r in cfg['rows']}
         refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
         guard=cfg['rows']!=LONG_ROWS
         if guard:
             expected={m:reference_open.ALL_GUARDS[m] for m in selected.values() if m!='repl'}
-            require(cfg['guard']==expected and cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
+            require(cfg['guard']==expected,'Invalid guard weights')
+            if cfg['rows']==EXPOSURE_ROWS:
+                require(cfg['exposure']==EXPOSURE and cfg['clean_fifths']==2 and
+                        cfg['profile_seed']==outsiders.RADIO and cfg['draw_seed']==outsiders.DRAW,
+                        'Invalid outsider ratio or pool')
+            else:
+                require(cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
         require(cfg['methods']==selected and cfg['reference_plans']==refs and
                 cfg['row_seeds']=={r:ROW_SEEDS[r] for r in selected} and
                 cfg['model_seed']==(None if cfg['rows']==REPEAT_ROWS else SEED) and
@@ -303,7 +313,11 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
         if mode in reference_open.ALL_GUARDS:
             cfg['guard']=reference_open.ALL_GUARDS[mode]
             cfg['extension_weight']=reference_open.real_pull(mode)
-        episodes=reference_open.OpenEpisodes(mode,source,steps)
+        if row in EXPOSURE:
+            cfg.update(exposure=EXPOSURE[row],clean_fifths=2,profile_seed=outsiders.RADIO,draw_seed=outsiders.DRAW)
+            episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=2,exposure=EXPOSURE[row])
+        else:
+            episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
         cfg.update(field_weight=field_teacher.WEIGHTS[mode],extension_scale=boundary.SLOPE,
                    extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
@@ -369,6 +383,12 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     write(folder/'repl_state.json',state)
     if mode in reference_open.ALL_GUARDS:
         columns=field_teacher.COLUMNS[:-1]+['outside_hinge','known_hinge','eligible','intrusion','weighted_loss']
+        if row in EXPOSURE:
+            columns[-1:-1]=outsiders.COLUMNS
+            info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
+                    exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
+            write(folder/'negative_exposure.json',dict(**info,clean_support_steps=int(episodes.base.base.mask.sum()),
+                  real_aux=48*steps,virtual_sibling_unknown=6*steps,main_L=128*steps,main_U=state['seen']))
         log=torch.stack(stats).reshape(epochs,222,len(columns)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=columns,real=True,virtual=True,epochs=log))
     elif mode in field_teacher.ROWS or mode in reference_open.ROWS:

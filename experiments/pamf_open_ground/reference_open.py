@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import boundary, field_teacher
+from . import boundary, field_teacher, outsiders
 from .source import require
 from .worker import array, tensor
 from .synthetic import N, HELD, FRESH, score_features
@@ -72,7 +72,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -84,17 +84,34 @@ class OpenEpisodes:
             clean=torch.utils.dlpack.from_dlpack(clean_bank(*source[:2])).to(real.real.device)
             self.base.base=MixedReferences(real,clean,clean_fifths)
 
+        self.exposure=exposure
+        self.outsiders=None
+        if exposure is not None:
+            require(row=='p60b' and steps==5550,'Direct exposure requires E75 p60b')
+            count,n,_,_=exposure
+            if count:
+                real=self.base.base
+                self.outsiders=outsiders.OutsiderBank(source,real.real,real.plan,n,count)
+
     def step(self,reader,i,tau):
         if self.teacher=='none':
             _,z=capture(reader,self.base.batch(i),self.amount)
             extra,h=boundary.boundary_loss(z,'brepel',tau)
             return extra,torch.cat((h[:3],h[4:6],h.new_zeros(4),h[-1:]))
         iq,teacher=self.base.batch(i)
+        if self.outsiders is not None:
+            iq=torch.cat((iq,self.outsiders.batch(i)))
         _,z=capture(reader,iq,self.amount)
-        extra,h=field_teacher.loss(z,teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
+        extra,h=field_teacher.loss(z[:90],teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
         if self.mode in ALL_GUARDS:
-            term,detail=guard_loss(z[48:],tau,self.mode)
+            term,detail=guard_loss(z[48:90],tau,self.mode)
             extra=extra+term
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.exposure is not None:
+            detail=h.new_zeros(len(outsiders.COLUMNS))
+            if self.outsiders is not None:
+                loss,detail=outsiders.objective(z,tau,*self.exposure[2:])
+                extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         return extra,h
 
