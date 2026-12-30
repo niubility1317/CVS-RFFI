@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:58:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:58:39+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:59:03+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1925078，预测进程 1925097、1925172 分别在 GPU 2、3，起始各 394 MiB。命令和发布目录核实，两个真实检查点无查询探针通过，日志均新增首期旧类 30 条的登记记录。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:29:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 期状态与预测已固定，主库原六类始终只占 30 条，真实记录为 30、50、80、130、230，每期追加无重复。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:29:54+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 150 项统计和分组、精确平均、PAGR 与新旧类的全套对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:30:13+00:00", "status": "ANALYZED", "note": "VERIFIED。R144 均衡六组同时使用末级精确平均后，末轮 H 比 R136 提高 0.089 个百分点，原六类提高 0.335 点，新增下降 0.117 点。原六类旧损均值为 1.372 点，最大 1.710 点。H 和新增未达到各提高 0.25 点的条件。按约定不扩池，保留 R136 的两块结构。", "evidence": ["report.md"], "row_id": null}
