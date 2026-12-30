@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:28:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:29:38+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:30:25+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1891535，10 个独立任务 PID 1891553、1891628、1891718、1891793、1891870、1892003、1892093、1892168、1892358、1892433，物理 GPU 顺序为 2、3、4、5、6、7、0、1、2、3。初查各 394 MiB。已核对目录与命令，10 行均通过真实无查询检查。初始主状态均只保存 30 条原六类支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:50:13+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 50 期状态与预测已固定，主库原六类始终只占 30 条，真实记录为 30、50、80、130、230，每期追加无重复。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:50:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 800 项统计和新旧类、供体、分类、PAGR 作用的全套对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:50:49+00:00", "status": "ANALYZED", "note": "VERIFIED。R137 的两池五机复验通过了预设的增益和稳定性条件。初始 30 条旧类登记保持不变，新设备登记由 5 条增加为 10 条，26 类 H 从 80.89% 提高至 84.28%，原六类提高 1.58 个百分点，累计新增提高 4.80 个百分点。旧损从 3.26 点降到 1.68 点，最大 ", "evidence": ["report.md"], "row_id": null}
