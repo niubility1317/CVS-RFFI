@@ -124,10 +124,14 @@ def live_report(folder,html,table,readout,gates,labels,changes):
     done=json.loads((folder/'complete.json').read_text(encoding='utf8'))
     times=json.loads((folder/'timing.json').read_text(encoding='utf8'))
     batch=read(folder/'results/batch_check.csv')
+    delayed='R243' in gates
     cached=times['26'].get('reference')=='R123'
     packed='phase_batch' in times['26']
     reference='R124 单包' if packed else 'R123 单包' if cached else 'R122 批处理'
     shortcut='R124 对照' if packed else 'R123 对照' if cached else '批处理对照'
+    if delayed:
+        reference='R138 全量回放'
+        shortcut='R138 逐条对照'
     if done['status']!='BLIND' or not done['b1'] or done['packets']!=1728 or done['truth_read'] or done['query_fit']:
         raise ValueError('Wrong single-packet evaluation')
     if len(batch)!=len(readout) or {(r['verifier'],r['classes'],r['arm']) for r in batch}!=set(readout):
@@ -140,6 +144,16 @@ def live_report(folder,html,table,readout,gates,labels,changes):
     sample=[]
     for n in ORDER:
         t=times[str(n)]
+        if delayed:
+            fields=('frontend','classify','verify','adjust','nominate')
+            if (t['probe_error']>=1.e-7 or t['bias_bytes']!=5*(n-6)*7*8 or
+                    abs(sum(t[v]['mean_ms'] for v in fields)-t['total']['mean_ms'])>1.e-6):
+                raise ValueError('R243 packet or timing mismatch')
+            latency.append([n,*[f"{t[k]['p50_ms']:.3f}" for k in (*fields,'total')],
+                            f"{t['total']['p95_ms']:.3f}",f"{t['total']['mean_ms']:.3f}"])
+            sample.append([n,f"{t['cache_bytes']/2**20:.2f}",t['bias_bytes'],f"{t['load_s']:.2f}",
+                           f"{t['probe_error']:.3g}"])
+            continue
         if t['paired_count']!=(1728 if cached else 55) or t['fields']!=47 or min(t['early'],t['history'],t['reviewed'])<0:
             raise ValueError('Unexpected single-packet timing sample')
         if abs(sum(t[v]['mean_ms'] for v in ('frontend','classify','verify'))-t['total']['mean_ms'])>1.e-6:
@@ -171,6 +185,12 @@ def live_report(folder,html,table,readout,gates,labels,changes):
           '每 32 条的第一条及末条各一次，核对全部 47 个输出字段。原版和共享计算使用相同的前端特征，只计分类。'),
         block('逐条与 '+reference+('结果比较' if packed or cached else '比较'),['核验器','类别','决策次数','提名不同','接收不同','都接收且异名','同名分数最大差'],matched,
           '每个核验器、每个阶段有 7 个方案，共用 1,728 条录波。提名不同包括最后被拒的结果。次数跨方案重复计算，不代表独立样本数。')]
+    if delayed:
+        blocks[:2]=[
+            block('单包时延（ms）',['在册','前端 P50','分类 P50','R220 P50','追加校正 P50','交接 P50','合计 P50','合计 P95','合计均值'],latency,
+                  '每期 1,728 个单包。合计包含一次 PAGR、两路合并 PAMF、分类、R220 基础分、R243 附加校正及两个验证器的七种交接。先按包求和再取分位数。N607 同期有其他任务。'),
+            block('登记状态与无查询核对',['在册','支持投影 MiB','到达统计字节','加载秒数','对完整公式最大差'],sample,
+                  '校正项复用当前包逐期计算的原始分数。到达统计只保存新增设备获批时的校准量，不含基础模型和分类器。无查询探针按原版六项证据复算。')]
     if cached:
         blocks.extend(cache_sections(times,block))
     if packed:
@@ -180,7 +200,9 @@ def live_report(folder,html,table,readout,gates,labels,changes):
         html=html.replace('批处理对照',shortcut).replace(
             '<footer>','<footer><a href="results/separation.csv">类间分差与排名</a>')
     title='SCALR R128 · 单包相位合并' if packed else 'SCALR R124 · 固定支持投影' if cached else 'SCALR R123 · 单包实测'
-    page=html.replace('SCALR R111',title).replace("gates,'R214'","gates,'R220'")
+    if delayed:
+        title='SCALR R139 · 单包分类与增量核验'
+    page=html.replace('SCALR R111',title).replace("gates,'R214'","gates,'R243'" if delayed else "gates,'R220'")
     page=page.replace('每期 1,728 条同包观测，按原阈值 0 逐名核验。各版本均使用 PAGR 主项。',
                       '每条从同一段 256 点 IQ 开始，经过 PAGR、PAMF、SCALR 和拒识。切换核验器与提名方案，比较已知和未知。')
     page=page.replace('<footer>',''.join(b[0] for b in blocks)+'<footer>').replace(
@@ -307,7 +329,8 @@ def build(folder):
         anchors.update({"hold_consensus":"raw","hold_latest":"raw","hold_paired":"raw","hold_direct":"raw","hold_selective":"route_selective"})
     live=status['policies']==7
     if live:
-        gates=('R182','R220')
+        gates=(('R220','R243') if 'R243' in {r['verifier'] for r in read(root/'summary.csv')}
+               else ('R182','R220'))
         controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
         labels={k:{**LABELS,**NEW,**ROSTER}[k] for k in controls}
         labels['hold_consensus']='保留 R88，双名通过用 R116 共识'
