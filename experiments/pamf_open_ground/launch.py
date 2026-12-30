@@ -212,9 +212,9 @@ def main():
         branch_audit.validate(cfg)
         expected=branch_audit.ROWS
         train_module='experiments.pamf_open_ground.branch_audit'
-    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json')
+    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json')
     if population:
-        if Path(sys.argv[1]).name=='pamf_transfer_51.json':
+        if Path(sys.argv[1]).name in ('pamf_transfer_51.json','pamf_transfer_52.json'):
             from . import gallery_audit as diagnostic
         elif Path(sys.argv[1]).name=='pamf_transfer_49.json':
             from . import reference_audit as diagnostic

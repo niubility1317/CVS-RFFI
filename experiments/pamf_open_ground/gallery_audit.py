@@ -24,6 +24,7 @@ R50='20261230-phase1-pamf-wisig-negative-volume-m8-r50'
 GROUPS={'gallery_reference':['E50','repl_e75','p60b_e75','mix0_e75'],
         'gallery_count':['ex6_e75','ex108_e75','ex432_e75','ex864_e75'],
         'gallery_weight':['few432_e75','push432_e75','safe432_e75']}
+ROWS=list(GROUPS)
 PARENTS.update({m:R50+'/'+m for arms in GROUPS.values() for m in arms if m not in PARENTS})
 
 

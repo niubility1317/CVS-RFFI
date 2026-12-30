@@ -1635,6 +1635,10 @@ def test_gallery_validation_roles_and_perturbation_seed():
     import json
     cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_51.json').read_text())
     a.validate(cfg)
+    assert list(a.ROWS)==cfg['rows']
+    cfg52=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_52.json').read_text())
+    assert cfg52==dict(cfg,run_id=cfg52['run_id'])
+    a.validate(cfg52)
     with pytest.raises(ValueError):
         a.validate(dict(cfg,role='U_s'))
     with pytest.raises(ValueError):
