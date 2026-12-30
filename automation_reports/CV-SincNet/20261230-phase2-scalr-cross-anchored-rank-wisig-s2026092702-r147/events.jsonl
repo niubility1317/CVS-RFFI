@@ -1,0 +1,6 @@
+{"at": "2026-12-30T01:16:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T01:16:05+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:16:49+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1943227，10 个进程 1943319、1943394、1943526、1943658、1943734、1943929、1944007、1944082、1944271、1944349。依次使用 GPU 2、3、4、5、6、7、0、1、2、3，各行检查时 394 MiB。工作目录、命令和日志增长均已核实，10 行实际 PGT2-E 无查询检查通过，原六类各使用 30 条支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:30:23+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 50 期状态与预测已固定，主库原六类始终只占 30 条，真实记录为 30、50、80、130、230，每期追加无重复。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:30:24+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 750 项统计和组内重排、逐包原六类保持、PAGR 与同名对照的全套对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:31:05+00:00", "status": "ANALYZED", "note": "VERIFIED。R147 通过两池五机复验。保持旧类提名与新旧组选择后，相同 230 条支持下，26 类新增召回从 80.652% 提高到 80.945%，H 从 84.278% 提高到 84.436%。初始原六类召回为 89.960%，末轮 88.277%，旧类损失 1.683 个百分点，10 个单元都", "evidence": ["report.md"], "row_id": null}
