@@ -255,3 +255,5 @@
 |R241　用真实旧提名估计同批验证的选择偏差|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md)|
 |R242　按库规模换算真实提名的证据份额|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/report.md)|
 |R243　下一批批准后对旧库作一次匹配修订|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md)|
+|R244　20 条登记下的全库身份似然比|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r244/report.md)|
+|R245　用登记样本估计类内波动后验证全库成员|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r245/report.md)|
