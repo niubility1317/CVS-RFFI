@@ -12,7 +12,38 @@ from choice_jobs import matrix
 from test_rec import reject
 
 
+def check_reader_order():
+    # The archived guidance loader takes over the experiments namespace.
+    # Exercise that conflict without loading any IQ, old package or CUDA context.
+    from pathlib import Path
+    from types import ModuleType
+    from unittest.mock import patch
+    import blend_fit
+    class Loaded(Exception):
+        pass
+    def old_reader(*args):
+        package=ModuleType("experiments")
+        package.__path__=[]
+        sys.modules["experiments"]=package
+        return None,None
+    def retrieve(*args):
+        from experiments.pagr_teacher_precompute import batches
+        assert callable(batches)
+        raise Loaded()
+    with patch.dict(sys.modules),patch.object(sys,"path",[str(Path(__file__).resolve().parents[2]),*sys.path]), \
+         patch.multiple(blend_fit,reader_api=lambda side:None,new_model=lambda arm:(None,None),
+                        Portfolio=lambda *a,**k:None,guidance=old_reader,batches=retrieve):
+        sys.modules.pop("experiments.pagr_teacher_precompute",None)
+        sys.modules.pop("experiments",None)
+        try:
+            blend_fit.smoke()
+        except Loaded:
+            return
+        raise AssertionError("source reader was bypassed")
+
+
 def exercise(folder,weight):
+    check_reader_order()
     torch.set_num_threads(2)
     torch.manual_seed(931)
     assert CYCLE==13 and "physics-"+SIDE in PREVIOUS and "rxout-"+SIDE in FIELD_RUN

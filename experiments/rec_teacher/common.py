@@ -79,7 +79,7 @@ if PHYSICAL:
 if BLEND:
     STACK_ARMS=("PACKET","BAND","REAL","FID","OPEN","STABLE")
     PREVIOUS=f"20261230-phase1-pagr-physics-{SIDE}-m6-r01"
-    RUN=f"20261230-phase1-pagr-blend-{SIDE}-m6-r01"
+    RUN=f"20261230-phase1-pagr-blend-{SIDE}-m6-r02"
     CYCLE=13
 if COMMITTEE:
     STACK_ARMS=("VOTE","MAJOR","AGREE","MEDOID","MIX","SHRINK")

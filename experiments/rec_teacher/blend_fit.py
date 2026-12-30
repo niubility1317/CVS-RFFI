@@ -115,11 +115,12 @@ def update(port,net,opt,guide,cpu,step):
 def smoke():
     from choice_eval import shared_batch
     from choice_fit import MICRO as PREDICT
+    # Resolve this release’s precomputed bank before archived reader imports.
+    cpu=checked(SIDE,*next(batches(SIDE,"ALL",0)))
     api=reader_api(SIDE)
     nets={a:new_model(a)[0] for a in ARMS}
     port=Portfolio(api,nets,source=True)
     guide,_=guidance(api,SIDE)
-    cpu=checked(SIDE,*next(batches(SIDE,"ALL",0)))
     y=torch.cat((cpu[0],cpu[0]))[:PREDICT].cuda()
     with torch.no_grad():
         z=port(y)[0]
