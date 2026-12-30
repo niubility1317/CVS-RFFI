@@ -108,6 +108,8 @@ def worker(path,preferred):
             module = 'aligned_predict' if path=='osr' else 'clean_r88'
         if TRANSFER:
             module = CFG['verifier']
+        if CFG.get('verifier')=='budget_membership':
+            module = 'budget_membership'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
@@ -141,6 +143,8 @@ def main():
     print('BEGIN',RUN,os.getpid(),flush=True)
     if 'reference_run' not in CFG:
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
+    if CFG.get('verifier')=='budget_membership' and CFG['build_support']:
+        subprocess.run([sys.executable,'-u','-m','experiments.osr.budget_build',CONFIG],check=True)
     if CFG.get('verifier')=='compact_bank':
         subprocess.run([sys.executable,'-u','-m','experiments.osr.compact_summary',CONFIG],check=True)
     paired = CFG.get('paired_clean')
@@ -166,6 +170,8 @@ def main():
             ready = ['osr','practical']
         if TRANSFER:
             ready = ['osr']
+        if CFG.get('verifier')=='budget_membership':
+            ready = ['osr']
         if paired:
             ready = ['osr','clean','practical']
         jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
@@ -177,6 +183,8 @@ def main():
     scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
     if ALIGNED or TRANSFER:
         scorer = ['experiments.osr.aligned_score']
+    if CFG.get('verifier')=='budget_membership':
+        scorer = ['experiments.osr.budget_score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
