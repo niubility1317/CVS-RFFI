@@ -36,7 +36,11 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
-    if cfg.get('solver') in ('arrival_only','class_holdout'):
+    if cfg.get('solver')=='arrival_budget':
+        from .milkr.scalr_arrival_budget import ARMS
+        budgets,stages,options=(10,),SESSIONS,{10:ARMS}
+        target,direct='new_more','new_direct'
+    elif cfg.get('solver') in ('arrival_only','class_holdout'):
         from .scalr_arrival_run import MODES,STAGES
         cls,arms,_=MODES[cfg['solver']]
         budgets,stages,options=(5,),STAGES,{5:arms}

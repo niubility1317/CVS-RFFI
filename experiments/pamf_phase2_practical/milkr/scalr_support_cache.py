@@ -58,7 +58,7 @@ class Deletions:
         # Take identical support columns in all folds, retaining the original linear and RBF kernels.
         kernels=np.stack((affinity,np.exp(-np.maximum(2.-2*affinity,0.))),axis=1)
         values=np.moveaxis(kernels[...,self.columns],-2,0)@self.weight+self.bias[:,:,:,None,:]
-        values=values.transpose(0,3,4,1,2).reshape(len(self.columns),1,len(head.names),12)
+        values=values.transpose(0,3,4,1,2).reshape(len(self.columns),affinity.shape[1],len(head.names),12)
         return (values-values.mean(2,keepdims=True))@head.coef
 
 
@@ -93,7 +93,7 @@ class ParallelHead:
         return cls(tuple(groups.values()),const,float(weights[:,1].sum()))
 
     def scores(self,ref,values,features):
-        z=self.offset[None,:].copy()
+        z=np.broadcast_to(self.offset,(len(features['teacher_probs']),len(self.offset))).copy()
         for spec,tau,op in self.groups:
             z+=ridge._pair(values,ref.views,spec,tau)[0]@op
         prior=self.prior_weight*ridge._prior(features['teacher_probs'],ref.gate,ref.count)
@@ -184,7 +184,7 @@ class Registered:
         direct=op.direct_metric.evidence((g+raw)/3)
         angle=steering.spaces['joint'].evidence(x)
         def best(k):
-            return k.reshape(1,-1,5).max(2)
+            return k.reshape(len(x),-1,5).max(2)
         near=best(local)
         def predict(base,early,full,metric,match):
             initial=add_evidence(revise(base,corrected,full,near),angle)

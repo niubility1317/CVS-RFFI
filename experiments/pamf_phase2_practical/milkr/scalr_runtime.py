@@ -107,7 +107,7 @@ def classify(bank, x, f, features, support_features, shared, cached=None):
                 candidates = (*near.match(cross[0],similarities,h.y),conditioned)
             else:
                 records = cross[0],cross[0]*similarities,similarities/shared[i][10]
-                candidates = tuple(v.reshape(1,-1,5).max(2) for v in records)
+                candidates = tuple(v.reshape(len(x),-1,5).max(2) for v in records)
             result.append(near.update(chosen,cut,6,.5*(pooled+anchor),current,native,response[0],
                                       candidates,'neighbor'))
         previous = now
@@ -138,12 +138,18 @@ class Prepared:
 
     def prefix_scores(self,a,b):
         """Stop before the final gallery, which can span multiple registered blocks."""
+        if len(a['observed_iq'])!=1 or len(b['observed_iq'])!=1:
+            raise ValueError('Expected a single physical packet')
+        return self.prefix_batch(a,b)
+
+    def prefix_batch(self,a,b):
+        """Independent per-packet scores with the same registered projections."""
         if self.projections is None:
             raise ValueError('Prepare fixed projections before pooling block scores')
         return self._evaluate(a,b,prefixes_only=True)
 
     def _evaluate(self,a,b,*,prefixes_only):
-        if len(a['observed_iq'])!=1 or len(b['observed_iq'])!=1:
+        if not prefixes_only and (len(a['observed_iq'])!=1 or len(b['observed_iq'])!=1):
             raise ValueError('Expected a single physical packet')
         model = self.registration
         old = model.previous
