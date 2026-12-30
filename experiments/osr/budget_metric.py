@@ -195,7 +195,7 @@ def design(t,phy,density):
             *(np.column_stack((base,s)) for s in stats.transpose(1,0,2)))
 
 
-def learn(data,physical,raw):
+def learn(data,physical,raw,model_class=Model,calibration_ref=0):
     n=raw.shape[1]
     require(len(data[0])==20*n and raw.shape==(20*n,n,3,2),'Unexpected OOB scores')
     g=field.similarity(physical,physical)
@@ -208,7 +208,7 @@ def learn(data,physical,raw):
         rows=np.flatnonzero(held)
         y=rows//20
         bank=part(data,~held)
-        models.append(Model.fit(bank))
+        models.append(model_class.fit(bank))
         pairs=g[held][:,~held].reshape(-1,n,15,6)
         scores=raw[held].sum(3)
         other=(y+1+np.arange(len(rows))%(n-1))%n
@@ -217,7 +217,7 @@ def learn(data,physical,raw):
         for removed in range(n):
             # The omitted TX cannot affect the mean, covariance or class centers
             # of the new likelihood model. Refit once for both types of trials.
-            model=Model.fit(part(bank,np.arange(n*15)//15!=removed))
+            model=model_class.fit(part(bank,np.arange(n*15)//15!=removed))
             for dst,mask in ((positive,other==removed),(negative,y==removed)):
                 if mask.any():
                     dst[mask]=model.predict(part(data,rows[mask]))
@@ -227,7 +227,7 @@ def learn(data,physical,raw):
             indices.append(rows)
     feat=tuple(np.concatenate(group) for group in zip(*examples,strict=True))
     tag=np.concatenate(labels)
-    alpha,stats=ensemble.shrink(feat[:2],tag,np.concatenate(indices))
+    alpha,stats=ensemble.shrink((feat[calibration_ref],feat[1]),tag,np.concatenate(indices))
     return models,tuple(train(x,tag) for x in feat),alpha,stats
 
 def estimate(models,weights,q,v,phys,table):
