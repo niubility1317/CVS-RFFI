@@ -1,0 +1,109 @@
+{
+  "run_id": "20261230-phase2-scalr-joint-residual-wisig-s2026092701-r142",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "solver": "joint_residual",
+  "paths": [
+    "EXPOSURE"
+  ],
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "aligned": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "reference": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "sessions": [
+    0,
+    2,
+    5,
+    10,
+    20
+  ],
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  },
+  "expected_peak_mib": [
+    1700
+  ],
+  "reserve_mib": 3072,
+  "gate": "disabled",
+  "primary": "joint_paired",
+  "units": [
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "parent_splits": [
+        "adb795f4819054126b205fd9",
+        "5875b06ebbb4604330aa47ed",
+        "5db6ccbbf0b3d9fc931f756d",
+        "323502951d2c53aa9bfeb8c0",
+        "b310109b07a01e794b508d01"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:1-1",
+      "k": 10,
+      "splits": [
+        "0d4a3f05d272a2227662ad37",
+        "3b824a10aac946f75cf6730a",
+        "6e6c93daeddb8ec1399c9384",
+        "228dc62c8e3feca508fca8bf",
+        "2423481d2880aab83f94b01c"
+      ],
+      "seed_text": "12143231463214987905"
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "parent_splits": [
+        "6cf14a29b6242285a384f90e",
+        "bba31ae6ba60a3e76417e5db",
+        "18676374b1b5ad6e17a1f1c1",
+        "7dec2fe680c8d9871fc056ee",
+        "b4e764f211c92a96ce9d8026"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:14-7",
+      "k": 10,
+      "splits": [
+        "77137773844f84eea8182682",
+        "86044283e880560f4c33b0f2",
+        "db9690fe49be929f42081a26",
+        "d12d18614b29aa641dab574e",
+        "fa617f22020b26f2aa04d8da"
+      ],
+      "seed_text": "5756940804402936242"
+    }
+  ],
+  "arms": [
+    "raw",
+    "pagr",
+    "base",
+    "base_direct",
+    "base_scatter",
+    "base_centers",
+    "base_both",
+    "new_direct",
+    "new_more",
+    "joint_scatter",
+    "joint_centers",
+    "joint_direct",
+    "joint_paired"
+  ],
+  "budget_parent": "20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120"
+}

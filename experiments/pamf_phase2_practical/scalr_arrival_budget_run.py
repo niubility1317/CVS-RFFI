@@ -9,6 +9,7 @@ from . import scalr_dual as dual, scalr_pooled_run as prior
 from .io import read, write, require
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_arrival_budget import ARMS, Panel, SESSIONS, subset
+from .milkr import scalr_joint_residual as joint
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .scalr_shared_run import context
@@ -23,13 +24,16 @@ def check(cfg):
     parent=read(Path(__file__).parents[2]/'configs'/filename)
     prior.check(parent)
     units=[u for u in parent['units'] if u['k']==10]
+    solver=cfg.get('solver')
+    require(solver in ('arrival_budget','joint_residual'),'Unknown registration method')
+    arms,key=(joint.ARMS,'joint_paired') if solver=='joint_residual' else (ARMS,'new_more')
     require(cfg['run_id']!=parent['run_id'] and cfg==dict(parent,run_id=cfg['run_id'],
-            units=units,solver='arrival_budget',arms=list(ARMS),primary='new_more',
+            units=units,solver=solver,arms=list(arms),primary=key,
             paths=['EXPOSURE'],budget_parent=parent['run_id']),
             'Changed aligned K10 episode, labels, method or receiver')
 
 
-def enroll(rt,u,cap,old,dest,device,rule):
+def enroll(rt,u,cap,old,dest,device,rule,*,joint_mode=False):
     iq=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)
     prev=None
     seen=[]
@@ -43,10 +47,17 @@ def enroll(rt,u,cap,old,dest,device,rule):
                 (prev.primary.first.names==names[:start] and np.array_equal(seen,ids[:offset]))),
                 'Changed support history')
         tick=perf_counter()
-        pair=dual.mapped(*device,iq[ix[offset:]],5)
+        take=np.arange(offset,len(ids))
+        if joint_mode and not offset:
+            take=take[take%10<5]
+        pair=dual.mapped(*device,iq[ix[take]],5)
         feature_s=perf_counter()-tick
         tick=perf_counter()
-        state,active=Panel.extend(prev,names[start:],pair,y[offset:],ids[offset:],rule,spec['split_id'])
+        args=(prev,names[start:],pair,y[take],ids[take],rule,spec['split_id'])
+        if joint_mode:
+            state,active=joint.Joint.extend(*args),pair
+        else:
+            state,active=Panel.extend(*args)
         fit_s=perf_counter()-tick
         expected=np.r_[np.flatnonzero(np.arange(60)%10<5),np.arange(60,len(ids))]
         require(np.array_equal(state.primary.ids,ids[expected]),'Primary read the wrong support subset')
@@ -64,6 +75,10 @@ def enroll(rt,u,cap,old,dest,device,rule):
 
 def evaluate(state,features,pos,row):
     names=state.primary.first.names
+    if isinstance(state,joint.Joint):
+        arms,key,direct=joint.ARMS,'joint_paired','joint_direct'
+    else:
+        arms,key,direct=ARMS,'new_more','new_direct'
     parts=[]
     t=perf_counter()
     for j in range(0,len(pos),128):
@@ -74,10 +89,10 @@ def evaluate(state,features,pos,row):
             begin=perf_counter()
             demo=state.primary.predict_one(*single)
             row['one_s']=perf_counter()-begin
-            for k,arm in (('scores','new_more'),('direct','new_direct'),('raw','raw'),('restored','pagr')):
+            for k,arm in (('scores',key),('direct',direct),('raw','raw'),('restored','pagr')):
                 require(np.allclose(demo[k],v[arm][0],rtol=1.e-7,atol=1.e-7),'Single-packet output changed')
         p={}
-        for arm in ARMS:
+        for arm in arms:
             scores=v[arm]
             require(scores.shape==(len(a['observed_iq']),len(names)) and np.isfinite(scores).all(),
                     'Invalid decision scores')
@@ -103,7 +118,7 @@ def predict(cfg,rt,root,u):
     cap,old=prior.task(cfg,rt,root,u)
     dest=prior.leaf(root,u)
     dest.mkdir(parents=True,exist_ok=False)
-    states=enroll(rt,u,cap,old,dest,device,rule)
+    states=enroll(rt,u,cap,old,dest,device,rule,joint_mode=cfg['solver']=='joint_residual')
     tick=perf_counter()
     last=prior.query(old,states[-1][1])
     x=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[last]
@@ -150,7 +165,7 @@ def verify(cfg,rt,root):
                 require(str(f['sid'])==row['sid']==spec['split_id'] and n==row['n'] and
                         np.array_equal(q,f['ids']) and np.array_equal(f['names'],names)
                         and len(q)==row['count'],'Wrong prefix')
-                for arm in ARMS:
+                for arm in cfg['arms']:
                     for prefix,lo,hi in [('',0,6+n),('old_',0,6)]+([('new_',6,n+6)] if n else []):
                         a=f[prefix+arm]
                         require(a.shape==q.shape and ((a>=lo)&(a<hi)).all(),'Invalid nomination')
@@ -167,7 +182,7 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify,live_queue=True)
+        launch(args.config,module=MODULE,verify_rows=verify,live_queue=cfg['solver']=='arrival_budget')
     elif args.op=='predict':
         require(0<=args.index<len(cfg['units']) and args.path=='EXPOSURE','Unknown row')
         predict(cfg,rt,root,cfg['units'][args.index])
