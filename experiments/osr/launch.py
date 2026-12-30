@@ -112,7 +112,7 @@ def worker(path,preferred):
             module = 'budget_membership'
         if CFG.get('replay'):
             module = 'budget_replay'
-        if CFG.get('verifier') in ('budget_blocks','budget_robust'):
+        if CFG.get('verifier') in ('budget_blocks','budget_robust','budget_oob'):
             module = CFG['verifier']
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
@@ -191,7 +191,7 @@ def main():
         scorer = ['experiments.osr.budget_score']
     if CFG.get('replay'):
         scorer = ['experiments.osr.budget_replay','score']
-    if CFG.get('verifier') in ('budget_blocks','budget_robust'):
+    if CFG.get('verifier') in ('budget_blocks','budget_robust','budget_oob'):
         scorer = ['experiments.osr.'+CFG['verifier'],'score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
