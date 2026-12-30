@@ -1,0 +1,3 @@
+{"at": "2026-12-30T15:31:03+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T15:32:20+00:00", "status": "RUNNING", "note": "VERIFIED 归档一致，远端编译完成，调度 PID 3136674，按顺序 PID/GPU 为 3136692/3、3136697/4、3136702/5、3136707/7、3136712/6、3136717/1、3136722/2、3136727/0。父子关系与 CWD、实际命令、GPU 及日志从 461 至 4175 字节已核查，8 行真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T18:40:57+00:00", "status": "ANALYZED", "note": "VERIFIED 两池高比例合成反例 8/8 评估完成。wave54 对 hard54 模拟 R 提高 8.21 个百分点，A 降低 2.19 个百分点；没有行通过双对照与 R/A 联合要求。", "evidence": ["results/metrics.csv"], "row_id": null}
