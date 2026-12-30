@@ -10,13 +10,14 @@ from common import BASE, DATA, N, K, VIEWS, check, read, save
 from rec_model import distance
 
 
-def episodes(h, tx, rx):
+def episodes(h, tx, rx, *, open_stats=False):
     # For each RX, enroll on five distinct V records per retained TX on the other RXs.
     # Rotate the two withheld identities. No fitted class memory survives the call.
     h = F.normalize(h.float(),dim=1)
     labels = torch.tensor(tx.tolist(),device=h.device)
     classes = sorted(set(tx.tolist()))
     positive, negative, unknown = [], [], []
+    known, correct = [], []
     for r in np.unique(rx):
         ids = [np.flatnonzero((tx==c)&(rx!=r))[:5].tolist() for c in classes]
         p = F.normalize(h[torch.tensor(ids,device=h.device)].mean(1),dim=1)
@@ -28,13 +29,21 @@ def episodes(h, tx, rx):
             d0 = d.clone()
             d0[:,[a,b]] = 4
             unknown.append(d0[mask].amin(1))
+            if open_stats:
+                score, predicted = d0[~mask].min(1)
+                known.append(score)
+                correct.append(predicted==y[~mask])
             positive.append(d[~mask].gather(1,y[~mask,None]).flatten())
             d0.scatter_(1,y[:,None],4.)
             negative.append(d0[~mask].amin(1))
     p,n,u = [torch.cat(x) for x in (positive,negative,unknown)]
     a,b,c = (float(z.quantile(q)) for z,q in ((p,.9),(n,.1),(u,.1)))
-    return dict(same90=a,wrong10=b,unknown10=c,id_margin=b-a,open_margin=c-a,
-                feature_var=float(h.var(0).sum()))
+    result = dict(same90=a,wrong10=b,unknown10=c,id_margin=b-a,open_margin=c-a,
+                  feature_var=float(h.var(0).sum()))
+    if open_stats:
+        from anchor import proxy_stats
+        result.update(proxy_stats(torch.cat(known),torch.cat(correct),u))
+    return result
 
 
 def fit_probes(net,side,batches,checked):

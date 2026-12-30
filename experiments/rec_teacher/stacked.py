@@ -3,7 +3,7 @@
 RX indices route source examples only. The deployed operator always uses FULL.
 """
 import torch
-from common import (BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,FIELD_RUN,RANKING,CYCLE,PROJECT,check,read)
+from common import (ANCHOR,BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,FIELD_RUN,RANKING,CYCLE,PROJECT,check,read)
 from inherited import PARENTS,foundation
 from periodic import Field,real_gain
 from choice import (A,D,READER,Gate as BaseGate,wave_features,readout_features,select,targets)
@@ -134,6 +134,9 @@ class Gate(BaseGate):
         if RANKING:
             from feature_ranking import pair_loss
             scores=self.logits(x)[0,:,:,0]
+            if ANCHOR:
+                from anchor import ranking_loss
+                return ranking_loss(self.variant,scores,aux,weights)
             if self.variant=="BCE":
                 error=torch.nn.functional.binary_cross_entropy_with_logits(scores,aux[:,:,0],reduction="none")
                 return (error.mean(1)*weights).sum()/weights.sum()
@@ -158,7 +161,9 @@ def load_gate(arm):
 
 def choose_transfer(full,held):
     def good(v):
-        return v["six"]>0 and v["worst_rx"]>=-.02 and v["clean"]>=-.005-1.e-9 and v["open"]>=-.005
+        if ANCHOR and (v["open"]<0 or v["proxy_auc"]<0 or v["proxy_oscr"]<0):
+            return False
+        return v["six"]>(1.e-10 if ANCHOR else 0) and v["worst_rx"]>=-.02 and v["clean"]>=-.005-1.e-9 and v["open"]>=-.005
     eligible=[a for a in ARMS if good(full[a]) and good(held[a])]
     return max(eligible,key=lambda a:min(full[a]["six"],held[a]["six"])) if eligible else "PARENT"
 

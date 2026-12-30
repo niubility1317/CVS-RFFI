@@ -27,7 +27,7 @@ def pair_loss(variant,scores,aux,weights):
 
 @torch.no_grad()
 def encode(port,cpu):
-    from common import SIDE
+    from common import ANCHOR,SIDE
     from choice import targets
     from stacked import fold_edits
     block=160 if SIDE=="wisig" else 40
@@ -46,7 +46,11 @@ def encode(port,cpu):
     ref=h[::4,1].repeat_interleave(4,0)[:,None,:]
     dist=(1-F.cosine_similarity(h,ref,dim=-1)).clamp(0.,2.)
     labels,weights,groups=targets(p,tx,rx)
-    aux=torch.stack((labels[:,:,0],dist),2)
+    if ANCHOR:
+        from anchor import relations
+        aux=torch.cat((labels[:,:,:1],relations(h,tx,rx)),dim=2)
+    else:
+        aux=torch.stack((labels[:,:,0],dist),2)
     c.record()
     data=[v.cpu() for v in (feat,aux,weights,groups)]
     return data,(a.elapsed_time(b)*.001,b.elapsed_time(c)*.001)

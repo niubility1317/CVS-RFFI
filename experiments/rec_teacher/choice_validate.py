@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-from common import COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
 if STACK:
     from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
@@ -74,7 +74,8 @@ def validate(port,gates,excluded=False):
             h=torch.cat(feats)
             e=torch.cat(err)
             idx=torch.cat(take)
-            baseline=episodes(h[:,0],tx,rx)["open_margin"]
+            reference=episodes(h[:,0],tx,rx,open_stats=ANCHOR)
+            baseline=reference["open_margin"]
             for j,a in enumerate(gates):
                 ix=idx[:,j]
                 good=select(hit,ix)
@@ -88,7 +89,9 @@ def validate(port,gates,excluded=False):
                      fix=int((good&~hit[:,1]).sum()),harm=int((~good&hit[:,1]).sum()),
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
-                     parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
+                     parent_open_margin=baseline,**episodes(select(h,ix),tx,rx,open_stats=ANCHOR))
+                if ANCHOR:
+                    stats[a][view].update({"parent_"+k:v for k,v in reference.items() if k.startswith("proxy_")})
                 if STACK:
                     stats[a][view].update(stacked=True,committee=COMMITTEE,excluded=excluded,by_rx=counts)
                 if RXOUT:
@@ -113,6 +116,9 @@ def validate(port,gates,excluded=False):
         rx_delta=np.sum(by_rx[arm],0)/(6*np.unique(rx,return_counts=True)[1])
         results[arm]=dict(six=change[1:].mean(),clean=change[0],open=opened,
                           worst_rx=rx_delta.min(),per_rx=rx_delta.tolist())
+        if ANCHOR:
+            for key in ("proxy_auc","proxy_oscr","proxy_car","proxy_far"):
+                results[arm][key]=float(np.mean([r[key]-r["parent_"+key] for v,r in rows.items() if v!="clean"]))
         filename="excluded.json" if excluded else "validation.json"
         save(ROOT/arm/filename,dict(side=SIDE,arm=arm,views=rows,clean_delta=raw[0],six_delta=raw[1:].mean(),
              parent_clean_delta=change[0],parent_six_delta=change[1:].mean(),seconds=time.perf_counter()-tic,
