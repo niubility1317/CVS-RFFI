@@ -69,3 +69,4 @@
 |PAMF E75 星地信道前反例与同一身份换库 R59|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-prechannel-membership-wisig-m8-r59/report.md)|
 |PAMF E75 信道前反例与换库配对复验 R60|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-membership-repeats-wisig-m8-r60/report.md)|
 |PAMF E75 强换库训练的同景已知保护 R61|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/report.md)|
+|PAMF 新身份、低幅度与独立生成族验证 R62|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-gallery-wisig-m3-r62/report.md)|

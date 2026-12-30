@@ -1,0 +1,3 @@
+{"at": "2026-12-30T19:29:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T21:45:38+00:00", "status": "RUNNING", "note": "VERIFIED 归档单次校验及远端编译通过。R60 全部独立评分后启动。调度 PID 3438102，按配置顺序 3438184/4、3438477/5、3438706/3。父进程、CWD、命令、GPU 及日志从 213 字节增至 1656 字节均核实，3 个原始 E50 无查询检查全部通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T22:00:05+00:00", "status": "ANALYZED", "note": "VERIFIED 21 组模型、四组 V 条件和 432 台独立模拟设备全部完成。bound18 对 pre0 在新供体、半幅和替代方向三种条件的双向换库与混合 AUROC 稳定增加。另一独立模拟器迁移未达标。", "evidence": ["results/metrics.csv"], "row_id": null}
