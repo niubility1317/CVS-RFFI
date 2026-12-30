@@ -1,0 +1,3 @@
+{"at": "2026-12-30T12:37:54+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T12:38:48+00:00", "status": "RUNNING", "note": "VERIFIED 独立归档一致、远端编译通过。调度 PID 2917463。8 行按序 PID/GPU 为 2917729/4、2917749/6、2917791/7、2917833/5、2917842/3、2917848/1、2917858/0、2917925/2。实际命令、父子关系、工作目录与显存均核实，日志 640 到 59550 字节，8 行原版对应种子权重检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T15:32:56+00:00", "status": "ANALYZED", "note": "VERIFIED 8 行全部原版配对续训至 E75，三种子 hard54 真实库对 90 台 V 代理 AUROC 和 A 一致改善，拒识 R 并非各种子达标，分开保留真实与模拟证据。", "evidence": ["results/metrics.csv"], "row_id": null}
