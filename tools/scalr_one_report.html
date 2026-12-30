@@ -8,6 +8,7 @@
 <p>每类各一条物理支持，逐期增加 2、3、5、10 个名称。原始与恢复分支共用同一条对齐观测。闭集拒识关闭。</p></header>
 <div class="ctrl"><label>当前方法<select id="arm"></select></label><label>参照方法<select id="ref"></select></label><label>登记阶段<select id="stage"></select></label><label>物理池与接收机<select id="rx"></select></label></div>
 <div class="read" id="claim"></div><div class="cards" id="cards"></div>
+<section id="factor" hidden><h2>本阶段的提升来自哪里？</h2><div id="effects" class="scroll"></div><p class="note">固定同一登记前缀与接收单元，基线为旧 5 新 5。第二组只改变新类登记和末级域估计的支持量，交互项为联合变化减去两项单独变化。表中数值为百分点。</p></section>
 <section><h2>新类增加时的变化</h2><div id="timeline" class="scroll"></div><p class="note">旧损为初始六类召回减去本期六类召回。内部损失在旧类内部竞争中计算，挤出衡量允许新增身份竞争后的额外下降。负损失表示改善。</p></section>
 <section style="margin-top:16px"><h2>本阶段的各项对照</h2><div id="methods" class="scroll"></div><p class="note">每台接收机在各自物理池中计算类别宏召回和 H，再对单元等权。原六类和历史新增的保持率见下一表。分块与联合在单样本下等价。</p></section>
 <section style="margin-top:16px"><h2>按接收机检查稳定性</h2><div id="units" class="scroll"></div><p class="note">本阶段 H 差和净正确数相对所选参照。最低保持率与旧损按完整五期计算。达到稳定条件需初始最低保持 95%，历史新增最低保持 90%，旧损不超过 8 个百分点。</p></section>
@@ -25,6 +26,13 @@ function render(){
  const pt=(s,k=a,g=rx)=>(g==='all'?d.summary:d.units).find(v=>v.arm===k&&v.classes===s&&(g==='all'||group(v)===g)),t=pt(n),r=pt(n,b);
  $('claim').textContent=d.labels[a]+' 相对 '+d.labels[b]+'，在 '+t.count.toLocaleString('en-US')+' 条同包记录中，正确识别变化 '+delta(t.correct,r.correct,0)+' 条。';
  $('cards').innerHTML=[['原六类召回','old'],['累计新增召回','new'],['调和均值 H','H'],['旧类损失','loss']].map(([label,k])=>'<div class="card"><small>'+label+'</small><b>'+num(t[k])+(t[k]===null?'':k==='loss'?' 点':'%')+'</b><em>'+delta(t[k],r[k])+(t[k]===null?'':' 个百分点')+'</em></div>').join('');
+ if(d.method==='new_more'){
+   $('factor').hidden=false;
+   const groups=[['补样','新类','旧类','new_more','old_more','both_more'],['新类用途','登记与早期分类','末级域估计','fixed_donor','donor_only','new_more']];
+   $('effects').innerHTML=groups.map(([title,x,y,i,j,k])=>table([title,x,y,'交互','合计'],[['原六类','old'],['新增','new'],['H','H']].filter(z=>n>6||z[1]==='old').map(([l,v])=>{
+    const gain=q=>pt(n,q)[v]-pt(n,'base')[v],u=gain(i),w=gain(j),s=gain(k);
+    return ['',l,...[u,w,s-u-w,s].map(q=>delta(q,0))]}))).join('');
+ }
  $('timeline').innerHTML=table(['在册数','原六类 %','累计新增 %','H %','H 差','本批 %','历史新增 %','内部损失','挤出','旧损'],stages.map(s=>{const z=pt(s);return [n===s?'pick':'',s,num(z.old),num(z.new),num(z.H),delta(z.H,pt(s,b).H),...['batch','history','internal','displacement','loss'].map(k=>num(z[k]))]}));
  $('methods').innerHTML=table(['方法','原六类 %','新增 %','H %','本批 %','历史 %','宏 F1 %','旧损','最低单类 %','认对条数'],keys.map(k=>{const z=pt(n,k);return [k===a?'pick':k===b?'base':'',d.labels[k],...['old','new','H','batch','history','f1','loss','floor'].map(l=>num(z[l])),z.correct]}));
  $('units').innerHTML=table(['物理池 / 接收机','H 差','净正确数','初始最低保持 %','历史最低保持 %','末轮旧损','稳定条件'],d.checks.filter(v=>v.arm===a).map(v=>{const id=group(v),x=pt(n,a,id),y=pt(n,b,id);return[id===rx?'pick':'',id,delta(x.H,y.H),delta(x.correct,y.correct,0),num(v.old_min),num(v.history_min),num(v.loss),v.stable?'达到':'未达到']}));

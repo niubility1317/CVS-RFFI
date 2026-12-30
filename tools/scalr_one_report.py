@@ -1,4 +1,4 @@
-"""Paired analysis for one-shot and no-old-support registration. Aggregates only."""
+"""Paired analysis for one-shot, arrival-only and asymmetric enrollment. Aggregates only."""
 import json
 from pathlib import Path
 from statistics import mean
@@ -36,12 +36,28 @@ RISKS=dict(ARRIVALS,risk_direct='留出校准直通',risk_prior='校准后只恢
            risk_unadjusted='校准后去掉背景修正',risk_paired='整设备留出双路')
 
 
+EXPOSURE=dict(base='旧 5 新 5',base_direct='旧 5 新 5 直通',raw='旧 5 新 10 · R88 直通',
+              pagr='旧 5 新 10 · R88 恢复',new_blocks='旧 5 新 10 · 两块独立',
+              donor_only='额外新支持仅供末级域估计',fixed_donor='末级域估计限首 5 条',
+              old_more='旧 10 新 5',old_direct='旧 10 新 5 直通',both_more='旧 10 新 10',
+              both_direct='旧 10 新 10 直通',pooled='R120 原联合库 · 全 10',
+              pooled_direct='R120 原联合库直通 · 全 10',raw_full='R88 直通 · 全 10',
+              new_direct='旧 5 新 10 直通',new_more='旧 5 新 10 双路')
+
+
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
     cold=key in ('cold_paired','risk_paired')
     stages=(6,11,16,26) if cold else STAGES
-    if key=='view_metric':
+    if key=='new_more':
+        labels,direct=EXPOSURE,'new_direct'
+        costs=read(path,'costs')
+        for r in costs:
+            if (r['old_support']!=30 or r['new_support']!=10*(r['classes']-6)
+                    or r['support']!=r['old_support']+r['new_support'] or r['envelope']!=10*r['classes']):
+                raise ValueError('Incorrect unequal enrollment counts')
+    elif key=='view_metric':
         labels,direct=VIEWS,'view_direct'
     elif key=='response':
         labels,direct=RESPONSES,'response_direct'
@@ -61,9 +77,9 @@ def audit(path):
             or len(summary)!=len(stages)*len(labels) or
             len(units)!=status['rows'] or len(units)!=len(summary)*len(panels)):
         raise ValueError('Incomplete one-shot experiment')
-    if cold and len(costs)!=len(stages)*len(panels):
+    if (cold or key=='new_more') and len(costs)!=len(stages)*len(panels):
         raise ValueError('Missing C0 costs')
-    if not all(r['k']==(5 if cold else 1) and r['panel']=='natural' for r in summary+units):
+    if not all(r['k']==(10 if key=='new_more' else 5 if cold else 1) and r['panel']=='natural' for r in summary+units):
         raise ValueError('Wrong enrollment budget')
     index={(r['pool'],r['rx'],r['classes'],r['arm']):r for r in units}
     lookup={(r['classes'],r['arm']):r for r in summary}
@@ -99,10 +115,17 @@ def audit(path):
             if diff!=v['net'] or diff!=v['wins']-v['losses']:
                 raise ValueError('Unpaired corrections')
     delta=lambda k,ref:lookup[26,key][k]-lookup[26,ref][k]
-    control='cold_paired' if key=='risk_paired' else 'contrast' if cold else 'pooled'
+    control='base' if key=='new_more' else 'cold_paired' if key=='risk_paired' else 'contrast' if cold else 'pooled'
     decision=dict(H=delta('H',control),new=delta('new',control),old=delta('old',control),
                   H_direct=delta('H',direct),loss=lookup[26,key]['loss'])
-    if key=='risk_paired':
+    if key=='new_more':
+        decision['max_loss']=max(z['loss'] for z in rows if z['arm']==key)
+        passed=(decision['H']>=1 and decision['new']>=2 and decision['old']>=-.5
+                and decision['H_direct']>0 and decision['max_loss']<=5)
+        for p,rx in panels:
+            if len({index[p,rx,6,j]['correct'] for j in ('base','new_more','donor_only','new_blocks','fixed_donor')})!=1:
+                raise ValueError('Inconsistent original-only predictions')
+    elif key=='risk_paired':
         decision.update(H_equal=delta('H','cold_equal'),old_contrast=delta('old','contrast'),
                         new_contrast=delta('new','contrast'))
         passed=(decision['H']>=.5 and decision['H_equal']>=.5 and decision['H_direct']>0
@@ -148,7 +171,20 @@ def markdown(data,lookup):
     checks=[r for r in data['checks'] if r['arm']==key]
     cold=key in ('cold_paired','risk_paired')
     extras=[]
-    if cold:
+    if key=='new_more':
+        extras=['### 只给一侧多登记五条，能提高多少']
+        for first,second,both,heading in (
+                ('new_more','old_more','both_more',['仅补新类','仅补旧类','交互项','两侧都补']),
+                ('fixed_donor','donor_only','new_more',['注册及早期分类','只补末级域统计','交互项','一起使用'])):
+            changes=[]
+            for n in data['stages'][1:]:
+                for metric in ('old','new','H'):
+                    a,b,c,d=(lookup[n,k][metric] for k in ('base',first,second,both))
+                    changes.append([n,{'old':'原六类','new':'新增','H':'H'}[metric],
+                                    *[f'{v:+.2f}' for v in (b-a,c-a,d-b-c+a,d-a)]])
+            extras.append(table(['类别数','指标',*heading],changes))
+        extras.append('两个表都相对每类 5 条计算，单位为百分点。第二表固定旧类 5 条。只补末级域统计时，新增第二组不作为分类原型，也不进入早期识别器。交互项是联合变化减去两项单独变化。')
+    elif cold:
         changes=[]
         for n in data['stages'][1:]:
             for metric in ('old','new','H'):
@@ -159,9 +195,10 @@ def markdown(data,lookup):
         extras=['### PAGR 在原六类和新增类分别改变多少',
                 table(['类别数','指标','只恢复旧头','只加新增恢复特征','交互项','联合变化'],changes),
                 '变化相对同法直通，单位为百分点。交互项为联合变化减去两项单独变化。旧头包括相应的新增背景估计。三个分量相加得到联合变化。']
-    note=('原六类无目标支持，初始分数来自冻结头。稳定性指标只作参照。' if cold else
+    note=('各行使用同一 K10 查询补集。旧 5 新 10 表示每台旧设备 5 条、每台新设备 10 条。' if key=='new_more' else
+          '原六类无目标支持，初始分数来自冻结头。稳定性指标只作参照。' if cold else
           '分块法只有一个块，与 R120 同法结果一致，原表保留。')
-    return '\n\n'.join(['## 仅新增设备提供支持的连续注册' if cold else '## 一条物理支持下的连续注册',
+    return '\n\n'.join(['## 保留原登记样本，只为新设备补样' if key=='new_more' else '## 仅新增设备提供支持的连续注册' if cold else '## 一条物理支持下的连续注册',
         '每个表格对每个池的每台接收机分别按身份取宏召回、计算 H，再对单元等权。旧损、内部损失和新增挤出均以百分点计。末轮最后一列为主方法相对该行多认对的条数。'+note,
         table(['在册数',*header,'内部损失','新增挤出','总数'],path),
         table(['26 类对照',*header,'认对条数','净纠正'],methods),
@@ -173,9 +210,55 @@ def markdown(data,lookup):
         '[逐类召回](results/devices.csv) · [同包变化](results/pairs.csv) · [逐批保持](results/retained.csv) · [时间与场景](results/slices.csv) · [成本](results/costs.csv)'])
 
 
+def exposure_effects(data):
+    """Pair inside each receiver and pool. Bootstrap five receivers, not individual packets."""
+    import itertools
+    import numpy as np
+    units={(r['pool'],r['rx'],r['classes'],r['arm']):r for r in data['units']}
+    panels=data['panels']
+    receivers=sorted(set(rx for _,rx in panels))
+    groups=[[i for i,(p,rx) in enumerate(panels) if rx==v] for v in receivers]
+    bootstrap=(np.asarray(list(itertools.product(range(5),repeat=5)))
+               if len(receivers)==5 and len(panels)==10 else None)
+    comparisons={
+        'new_at_old5':dict(new_more=1,base=-1),
+        'old_at_new5':dict(old_more=1,base=-1),
+        'new_at_old10':dict(both_more=1,old_more=-1),
+        'old_at_new10':dict(both_more=1,new_more=-1),
+        'joint':dict(both_more=1,base=-1),
+        'interaction':dict(both_more=1,new_more=-1,old_more=-1,base=1),
+        'donor_only':dict(donor_only=1,base=-1),
+        'early_and_registration':dict(fixed_donor=1,base=-1),
+        'donor_after_registration':dict(new_more=1,fixed_donor=-1),
+        'registration_and_donor_interaction':dict(new_more=1,fixed_donor=-1,donor_only=-1,base=1),
+        'versus_independent_blocks':dict(new_more=1,new_blocks=-1),
+        'versus_full_K10':dict(new_more=1,pooled=-1),
+        'versus_matched_raw':dict(new_more=1,raw=-1),
+        'pagr':dict(new_more=1,new_direct=-1)}
+    for n in data['stages'][1:]:
+        for key,coefs in comparisons.items():
+            for metric in ('old','new','H','loss','old_only','displacement','batch','history'):
+                if n==8 and metric=='history':
+                    continue
+                values=np.array([sum(units[pool,rx,n,arm][metric]*factor for arm,factor in coefs.items())
+                                 for pool,rx in panels])
+                clusters=np.array([values[idx].mean() for idx in groups])
+                bounds=(None,None) if bootstrap is None else np.percentile(
+                    clusters[bootstrap].mean(1),[2.5,97.5])
+                yield dict(classes=n,contrast=key,metric=metric,delta=float(values.mean()),
+                    low=bounds[0],high=bounds[1],positive=int((values>1.e-9).sum()),
+                    cells=len(values),receivers=len(receivers),rx_positive=int((clusters>1.e-9).sum()),
+                    cell_min=values.min(),cell_max=values.max())
+
+
 def build(path):
     data,lookup=audit(path)
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
+    if data['method']=='new_more':
+        html=(html.replace('SCALR · 单样本连续注册','SCALR · 不同登记数量').replace('单样本　/','5 + 10　/')
+            .replace('只有一条登记录波时，哪些证据有用？','保留旧库，只为新设备增加登记，能提高多少？')
+            .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类每台 5 条，新类每台 10 条，所有方案使用同一个 K10 查询补集。')
+            .replace('分块与联合在单样本下等价。','额外 5 条既可用于登记和早期识别，也能单独用于末级域估计。'))
     if data['method'] in ('cold_paired','risk_paired'):
         html=(html.replace('SCALR · 单样本连续注册','SCALR · 原六类零支持').replace('单样本　/','C0　/')
             .replace('只有一条登记录波时，哪些证据有用？','旧设备没有目标支持时，新类登记能带来什么？')
@@ -189,7 +272,11 @@ def build(path):
         json.dump(data['decision'],f,ensure_ascii=False,indent=2)
         f.write('\n')
     save(path/'stability.csv',data['checks'])
-    return markdown(data,lookup)
+    text=markdown(data,lookup)
+    if data['method']=='new_more':
+        save(path/'effects.csv',list(exposure_effects(data)))
+        text+='\n\n[逐阶段支持和域统计的成对差](effects.csv)。先在同一物理池、同一接收机内做差。十个单元时按五台接收机聚类，枚举有放回抽样并取 2.5% 和 97.5% 分位数。两机阶段只列实际差值。正差表示第一项更大，旧损和挤出越小越好。'
+    return text
 
 
 if __name__=='__main__':
