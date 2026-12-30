@@ -333,3 +333,31 @@ assert out["old_support"] == 0
 ```
 
 这个接口用于研究新设备支持对旧头的作用。[两机验证](../automation_reports/CV-SincNet/20261230-phase2-scalr-response-rank-wisig-s2026092701-r140/comparison.html)中，新增召回提高而旧类下降，未通过扩验条件。
+
+## 在相同的旧 5 新 10 登记库上研究两类改动
+
+R142 的 [Joint](../experiments/pamf_phase2_practical/milkr/scalr_joint_residual.py) 用登记设备的类内变化更新核度量，并用全部新登记记录计算类别中心。R144 的 [Balanced](../experiments/pamf_phase2_practical/milkr/scalr_balanced_slots.py) 让每对同类新录波至少在一组中共同注册，末级再计算均匀抽 5 条后最高分的期望。两项实验沿用 R136 的旧类 30 条和新增每类 10 条。各自用本次运行与本接收机的有序快照，按需导入其中一个方法。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_joint_residual import Joint
+from experiments.pamf_phase2_practical.milkr.scalr_balanced_slots import Balanced
+
+state = Balanced.load(folder, n, split_ids)
+out = state.predict_one(raw_query, paired_query)
+assert not out["rejection_enabled"]
+```
+
+`n` 为累计新增数，取 0、2、5、10、20。要用 R142，把加载类换成 `Joint`，并使用 R142 对应目录。也可以按前文 R136 的示例用各自的 `extend` 和 `save_delta` 更新状态。两种方法在预测前重建支持投影，输出的 `coordinate_version` 分开标识。两路特征必须来自同一条接收记录，物理分支始终保留原始 IQ。
+
+## R146 固定组别的新增重排
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_anchored_rank import Anchored
+
+state = Anchored.load(folder, n, split_ids)
+out = state.predict_one(raw_query, paired_query)
+old_and_group = out["anchor_scores"]
+rank_source = out["evidence_scores"]
+```
+
+两套分数从本次登记和当前包共同计算。输出的 `scores` 前 6 个值逐项保留 `anchor_scores`，新增部分为同一组分数在 `evidence_scores` 提供的顺序下的重排。最高分并列时保留原始判定。开集接收前仍须核验新提名的实际身份。五期的 O5N10 并未调用四期 K5 的 R243 状态。
