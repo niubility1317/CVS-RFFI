@@ -148,6 +148,17 @@ def main():
         require(read(QUEUE)['status']=='IDLE','Reconcile existing OSR queue first')
     write(ROOT/'started.json',dict(pid=os.getpid(),cwd=str(Path.cwd()),run_id=RUN))
     print('BEGIN',RUN,os.getpid(),flush=True)
+    if CFG.get('verifier')=='budget_risk' and CFG.get('cpu_only'):
+        env=dict(os.environ,CUDA_VISIBLE_DEVICES='')
+        cmd=[sys.executable,'-u','-m','experiments.osr.budget_risk']
+        p=subprocess.Popen([*cmd,'osr',CONFIG],env=env)
+        proc=Path('/proc')/str(p.pid)
+        print('LIVE',json.dumps(dict(pid=p.pid,ppid=os.getpid(),cwd=str((proc/'cwd').resolve()),
+              args=(proc/'cmdline').read_bytes().decode().split(chr(0)),gpu=None,
+              mib=0,log_bytes=(ROOT/'run.log').stat().st_size)),flush=True)
+        require(p.wait()==0 and (ROOT/'osr/complete.json').exists(),'Risk calibration or inference failed')
+        subprocess.run([*cmd,'score',CONFIG],env=env,check=True)
+        return
     if 'reference_run' not in CFG:
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
     if CFG.get('verifier')=='budget_membership' and CFG['build_support']:
