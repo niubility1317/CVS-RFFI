@@ -243,3 +243,59 @@ out = restored.predict_one(raw_query, paired_query)
 ```
 
 `n` 表示累计新增数，取 0、2、5、10、20。`split_ids` 为该预算同接收机的有序划分。单记录只返回闭集候选，不绑定 K5 四阶段的拒识状态。R120 在 8 类登记后再注册到 11 类，旧的 6→11 快照使用各自版本。
+
+## R132 多预算单包加速
+
+每次追加登记后，在当前接收机上准备一次投影。K5、K10、K20 各自使用自己的五阶段登记状态，K1 走原有单样本入口。实测结果见 [R132](../automation_reports/CV-SincNet/20261230-phase2-scalr-ready-budget-wisig-s2026092701-r132/comparison.html)。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_shared_budget import SharedBudget, PreparedBudget
+
+state = SharedBudget.load(folder, n, split_ids)
+fast = PreparedBudget.prepare(state)
+out = fast.predict_one(raw_query, paired_query)
+```
+
+这里的两个输入为同一条观测的原始、恢复侧映射特征字典，都保留同一份未恢复的 `observed_iq`。每次调用返回完整类别得分、同法直通分数、原始与恢复 R88 分数、候选排序、分差和坐标版本。缓存不含查询状态。五阶段的快照和四阶段 OSR 验证库各自独立。
+
+## R133 和 R134 只登记新设备
+
+随机种子和接收机基础与 R117 开发组一致，旧类没有任何目标支持。注册后按累计新增数 `n=5,10,20` 加载本期文件。其中 `sid` 是该期的 C0 登记编号。原六类阶段只使用冻结的分类头，此时没有新增登记快照。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_class_holdout import HeldOut
+
+state = HeldOut.load(folder / f"arrival-{n}.npz", sid)
+out = state.predict_one(raw_query, paired_query)
+assert out["old_support"] == 0
+```
+
+R133 在自己的目录用 `scalr_arrival_only.ArrivalOnly.load`。R134 用同一接收机的新增支持重建整设备留出校准量，输出仍为闭集候选。原有 R182 与 R220 的六类支持库含 30 条旧设备观测，直接接入会改变此实验的观测条件。读出见 [R134 成绩](../automation_reports/CV-SincNet/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/comparison.html)。
+
+## R136 固定旧库后追加新类
+
+用 `Arrivals` 保存可部署子集。初始六台各 5 条，以后本次到达的每台新设备 10 条。旧库 30 条在后续各期复用。外层对照的额外旧设备记录不保存到此状态。每期目录保留按 `n=0,2,5,10,20` 命名的增量，重载需要同一接收机从初期到本期的文件。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_arrival_budget import Arrivals
+
+state = Arrivals.extend(previous, new_names, (a, b), labels, ids, rule, sid)
+state.save_delta(folder / f"arrival-{n}.npz", a, b)
+restored = Arrivals.load(folder, n, split_ids)
+out = restored.predict_one(raw_query, paired_query)
+```
+
+`labels` 按累计名单顺序连续编号，初期为 0 至 5，每个重复 5 次。首次追加为 6 和 7，每个重复 10 次。两路使用同一物理 ID、列序与原始 IQ，`previous` 初期为 `None`。完整对照用的 `Panel` 接收 K10 外层观测，只用于研究。实际部署调用 `Arrivals`，不需要额外的旧样本。
+
+## R138 逐名核验的额外对照
+
+沿用 R117 的单包分数与同一观测的验证器分数，使用 [双路优于原名才提议换名的接口](../experiments/pamf_phase2_practical/scalr_robust_handoff.py)。
+
+```python
+from experiments.pamf_phase2_practical.scalr_robust_handoff import handoff
+
+result = handoff(item, verifier_scores, classes=verifier_classes,
+                 split_id=sid, policy="hold_dominant")
+```
+
+`hold_dominant` 先比较 R117 双路和直通对原 R88 提名的最低改进，再要求原名和建议名都获验证。原名未通过时拒绝，原名通过、建议名未通过时仍用原名。严格对照 `strict_dominant` 会拒绝后一种情况。其余属性与 R122 的命名一致。[30 个接口的同包比较](../automation_reports/CV-SincNet/20261230-phase2-scalr-robust-handoff-wisig-s2026092701-r138/comparison.html)中，主方案在 R220 上比 R122 少接对 2 条，部署推荐继续使用 `hold_consensus`。

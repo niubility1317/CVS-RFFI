@@ -6,7 +6,7 @@ from collections import defaultdict
 project=Path(__file__).resolve().parents[1]
 reports=project/'automation_reports/CV-SincNet'
 root=reports/'20261230-phase2-scalr-cross-originals-wisig-s2026092702-r118'
-gates=reports/'20261230-phase2-scalr-confirmed-handoff-wisig-s2026092701-r122'
+gates=reports/'20261230-phase2-scalr-robust-handoff-wisig-s2026092701-r138'
 target=project/'docs'/'SCALR_PAGR_OSR_20261230'
 def records(name):
     with (root/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -63,15 +63,16 @@ CLOSED=dict(raw='R88 直通',pagr='R88 恢复 PAMF',dual='R97 双路',anchor='R9
             originals='R117 双路')
 OSR=dict(raw='R88 原判定',orig_direct='R117 直通提名',originals='R117 双路提名',
          route_agreement='R116 共识提名',route_selective='R116 分歧加验',
-         route_strict='R116 严格双名',roster_selective='R119 按验证分择名',
-         hold_consensus='R122 保持接收后换名',hold_latest='保留接收，换为 R117 共识')
+         route_strict='R116 严格双名',hold_direct='保留接收，R117 直通换名',
+         hold_consensus='R122 保持接收后换名',hold_paired='保留接收，R117 双路换名',
+         hold_dominant='R138 保持接收后换名',strict_dominant='R138 严格双名')
 
 
 def data_rows(file,fields,arms):
     with file.open(encoding='utf-8-sig') as src:
         for row in csv.DictReader(src):
             if row['arm'] in arms:
-                yield {k:row[k] if k in ('arm','pool','rx','verifier','tx','axis','value','group','control') else
+                yield {k:row[k] if k in ('arm','pool','rx','verifier','tx','axis','value','group','control','panel') else
                        float(row[k]) if row[k] else None for k in fields.split()}
 
 
@@ -80,6 +81,88 @@ def dump(suffix,rows):
         w=csv.DictWriter(f,fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+
+
+BUDGET={
+    'pilot':'20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120',
+    'cross':'20261230-phase2-scalr-cross-budget-wisig-s2026092702-r121',
+}
+BUDGET_ARMS={'pooled':'R120 双路','pooled_direct':'R120 同法直通','raw':'R88 直通',
+             'pagr':'R88 恢复 PAMF','blocks':'各块独立后平均','initial':'仅原六类估计末级统计','R42':'R42'}
+SHOTS=(1,5,10,20)
+STAGES=(6,8,11,16,26)
+
+
+def budgets(folder,units):
+    """Check natural row counts, common-panel identity counts and old loss accounting."""
+    rows=list(data_rows(folder/'results/summary.csv',
+            'panel k classes arm units count correct old new H f1 batch history loss B internal displacement',BUDGET_ARMS))
+    lookup={(r['panel'],r['k'],r['classes'],r['arm']):r for r in rows}
+    if len(lookup)!=len(rows) or len(rows)!=len(SHOTS)*2*len(STAGES)*len(BUDGET_ARMS):
+        raise ValueError('Incomplete support matrix')
+    for shot in SHOTS:
+        for n in STAGES:
+            common=lookup['common',1,n,'pooled']['count']
+            natural=lookup['natural',shot,n,'pooled']['count']
+            if common>natural or natural<=0:
+                raise ValueError('Invalid query counts')
+            for arm in BUDGET_ARMS:
+                for mode,size in [('common',common),('natural',natural)]:
+                    r=lookup[mode,shot,n,arm]
+                    if (r['units']!=units or r['count']!=size or not 0<=r['correct']<=size
+                        or abs(r['loss']-r['internal']-r['displacement'])>1.e-7):
+                        raise ValueError('Inconsistent support panel')
+    checks=[]
+    with (folder/'checks.csv').open(encoding='utf-8-sig') as f:
+        values=[x for x in csv.DictReader(f) if x['arm']=='pooled']
+    for k in SHOTS:
+        part=[x for x in values if int(x['k'])==k]
+        if len(set((r['pool'],r['rx']) for r in part))!=units or len(part)!=units:
+            raise ValueError('Missing retention checks')
+        checks.append(dict(k=k,units=units,stable=sum(r['stable']=='True' for r in part),
+                           under5=sum(r['under5']=='True' for r in part),
+                           old=min(float(r['initial_min']) for r in part),
+                           history=min(float(r['history_min']) for r in part)))
+    return dict(rows=rows,checks=checks)
+
+
+COLD_ARMS={'contrast':'直通方向保护','cold_direct':'R133 同法直通','cold_paired':'R133 双路',
+           'cold_equal':'R133 新旧组等权','risk_direct':'R134 同法直通','risk_prior':'R134 只恢复旧头',
+           'risk_features':'R134 只增加新类恢复特征','risk_paired':'R134 双路',
+           'risk_strict':'R134 固定对数门槛','risk_tail':'R134 异类尾部门槛'}
+
+
+def cold_start():
+    root=reports/'20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134'
+    fields='arm classes units count correct old new H f1 loss B old_only new_only internal displacement history batch'
+    rows=list(data_rows(root/'results/summary.csv',fields,COLD_ARMS))
+    table={(r['classes'],r['arm']):r for r in rows}
+    if len(rows)!=len(table) or len(rows)!=4*len(COLD_ARMS):
+        raise ValueError('Missing C0 rows')
+    for n in (6,11,16,26):
+        for arm in COLD_ARMS:
+            r=table[n,arm]
+            if r['units']!=2 or abs(r['loss']-r['internal']-r['displacement'])>1.e-7:
+                raise ValueError('Invalid C0 reference or loss')
+        if n>6:
+            for arm in ('risk_paired','risk_strict','risk_tail'):
+                for k in ('new_only','old_only'):
+                    if abs(table[n,arm][k]-table[n,'cold_paired'][k])>1.e-7:
+                        raise ValueError('C0 calibration changed an internal choice')
+    return rows
+
+
+def replay_costs():
+    folder=reports/'20261230-phase2-scalr-ready-budget-wisig-s2026092701-r132'/'results'
+    info=json.loads((folder/'verdict.json').read_text(encoding='utf8'))
+    if (info['status']!='SCORED' or info['packets']!=576 or
+            any(info[k] for k in ('different','frozen_different','rank_changes','nonclose'))):
+        raise ValueError('The R132 same-packet checks changed')
+    with (folder/'summary.csv').open(encoding='utf-8-sig') as f:
+        rows=[{k:float(v) for k,v in x.items()} for x in csv.DictReader(f) if int(x['classes'])==26]
+    if sorted(r['k'] for r in rows)!=[5,10,20] or any(r['count']!=128 for r in rows):
+        raise ValueError('Invalid 26-class benchmark')
+    return sorted(rows,key=lambda r:r['k'])
 
 
 def build():
@@ -124,19 +207,21 @@ def build():
         a,b=open_table[v,n,method],open_table[v,n,'raw']
         if a['true_accept']-b['true_accept']!=d['gain']-d['lost'] or a['false_accept']-b['false_accept']!=d['fa_added']-d['fa_removed']:
             raise ValueError('Inconsistent open-set counterfactual')
-        if method=='hold_consensus' and (d['changed_known'] or d['changed_unknown']):
+        if method.startswith('hold_') and (d['changed_known'] or d['changed_unknown']):
             raise ValueError('Membership moved')
         if v=='R220':
             z=open_table['R215',n,method]
             if any(abs(a[j]-z[j])>1.e-7 for j in ['true_accept','false_accept','wrong_accept','OSCR','AUROC']):
                 raise ValueError('R220 is not an equivalent readout')
-    if len(scores)!=4*len(CLOSED) or len(per)!=10*len(scores) or len(open_table)!=14*4*len(OSR) or len(changes)!=len(open_table):
+    if len(scores)!=4*len(CLOSED) or len(per)!=10*len(scores) or len(open_table)!=30*4*len(OSR) or len(changes)!=len(open_table):
         raise ValueError('Incomplete comparison data')
-    payload=dict(closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
+    budget={k:budgets(reports/v,2 if k=='pilot' else 10) for k,v in BUDGET.items()}
+    payload=dict(cold=cold_start(),cold_arms=COLD_ARMS,latency=replay_costs(),budget=budget,budget_arms=BUDGET_ARMS,closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
                  slices=slices,transfer=dom,open=open_rows,changes=changes,cross=root.name,gate=gates.name)
     template=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     text=template.replace('__JOINT_DATA__',json.dumps(payload,ensure_ascii=False,allow_nan=False,separators=(',',':')))
     text=text.replace('__CROSS__',root.name).replace('__GATE__',gates.name)
+    text=text.replace('__PILOT_BUDGET__',BUDGET['pilot']).replace('__CROSS_BUDGET__',BUDGET['cross'])
     dump('_omissions.csv',omission_table)
     dump('_strata.csv',slices)
     target.with_suffix('.html').write_text(text,encoding='utf8')

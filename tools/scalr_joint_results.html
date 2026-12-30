@@ -8,9 +8,9 @@
 @media print{header{color:#132e40;background:white;padding:6px}header p,.strap{color:#42606b}body{background:white}main{padding:0}section{break-inside:avoid}nav,.selectors,footer{display:none}table{font-size:11px}th,td{padding:4px}details{display:none}}
 </style></head>
 <body><main>
-<header><div class="strap">WISIG　/　PHASE 2　/　K = 5</div><h1>SCALR、PAGR 与拒识怎样配合</h1>
+<header><div class="strap">WISIG　/　PHASE 2　/　连续注册</div><h1>SCALR、PAGR 与拒识怎样配合</h1>
 <p>对齐后的同一条星地接收信号。原始 IQ 保留物理指纹，PAGR 增加第二路 PAMF 证据。所有阈值固定。</p></header>
-<nav><a href="#closed">01 闭集与增量</a><a href="#transfer">02 新类域信息</a><a href="#general">03 泛化检查</a><a href="#open">04 开集交接</a><a href="SCALR_PAGR_OSR_20261230.md">完整报告</a></nav>
+<nav><a href="#closed">01 闭集与增量</a><a href="#transfer">02 新类域信息</a><a href="#general">03 泛化检查</a><a href="#open">04 开集交接</a><a href="#budget">05 支持预算</a><a href="#cold">06 冷启动</a><a href="#speed">07 单包耗时</a><a href="SCALR_PAGR_OSR_20261230.md">完整报告</a></nav>
 <section id="closed"><div class="step">01　闭集 · 两池五机</div><h2>新旧类识别与保持</h2>
 <p class="note">两个互斥物理池 P02、P03，MIX02，冻结模型种子 2026092702。对每台接收机和每个物理池分别计算旧类、新类宏召回及调和均值 H，再等权平均。</p>
 <div class="selectors"><label>方法<select id="method"></select></label><label>同包对照<select id="baseline"></select></label><label>在册类别<select id="stage"></select></label></div>
@@ -34,10 +34,34 @@
 <div class="selectors"><label>交接策略<select id="route"></select></label><label>冻结验证器<select id="verifier"></select></label><label>当前在册数<select id="osN"></select></label></div>
 <div id="openCards" class="cards"></div><div class="em" id="switches" aria-live="polite"></div>
 <div class="scroll" id="policies"></div>
-<p class="note">R116 两路提名相同用 R114，分歧时用 R107。分歧加验只在有分歧时附加 R88 核验，严格双名每次都要求两个名称通过。R122 先沿用 R88 的接收决定，建议名也通过才改名。</p>
-<details open><summary>逐版本相对 R88 的变化</summary><div class="scroll" id="gates"></div></details>
-<p class="note">R220 是 R215 的共享读出实现。两者结果一致，汇总按 13 个不同版本计。所有版本都复用同一批物理包。条件换名的 OSCR 在每个门限重新决策。</p></section>
-<footer><a href="../automation_reports/CV-SincNet/__CROSS__/comparison.html">63 项闭集明细</a><a href="../automation_reports/CV-SincNet/__GATE__/comparison.html">44 项开集交接</a><a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-live-handoff-wisig-s2026092701-r123/comparison.html">单包实测</a><a href="SCALR_PAIRED_OSR_HANDOFF_20261230.md">加载与调用</a><a href="SCALR_PAGR_OSR_20261230_omissions.csv">逐发射机剔除</a><a href="SCALR_PAGR_OSR_20261230_strata.csv">日期与场景</a></footer></main>
+<p class="note">R116 两路提名相同用 R114，分歧时用 R107。分歧加验只在有分歧时附加 R88 核验，严格双名每次都要求两个名称通过。R122 先沿用 R88 的接收决定，建议名也通过才改名。R138 只有在双路与直通均支持另一个名字时才提议换名。</p>
+<details><summary>逐版本相对 R88 的变化</summary><div class="scroll" id="gates"></div></details>
+<p class="note">R220 是 R215 的共享读出实现。两者结果一致，汇总按 29 个不同版本计。所有版本都复用同一批物理包。条件换名的 OSCR 在每个门限重新决策。</p></section>
+<section id="budget"><div class="step">05　支持预算 · 五个登记阶段</div><h2>每类再登记几条，能改善多少？</h2>
+<p class="note">先登记 6 个原有类，再依次增加 2、3、5、10 个新类。与上面四阶段对照多一次中间登记，统一在本表内比较。K 是每个发射机提供的真实录波数。</p>
+<div class="selectors"><label>接收机与物理池<select id="panel"></select></label><label>查询范围<select id="sample"></select></label><label>双路相对<select id="budgetRef"></select></label></div>
+<div class="em" id="budgetLine" aria-live="polite"></div>
+<h3>26 类时的识别与保持</h3>
+<div class="scroll" id="budgetTotals"></div>
+<div class="split"><div><h3>登记到各阶段时的 H（%）</h3><div class="scroll" id="budgetH"></div></div><div><h3>新增类别宏召回（%）</h3><div class="scroll" id="budgetNew"></div></div></div>
+<p class="note">自然补集使用该预算下所有可用查询。共同查询只计四个预算均未用于登记的样本，适合比较预算变化。表中差值单位为百分点，正数代表双路方法占优。K 为 1 时每类只有一次观测，无法从同类样本间差异估计波动。</p>
+<details><summary>各预算中有多少接收单元满足稳定性条件？</summary><div class="scroll" id="budgetKeep"></div>
+<p class="note">保持率按每个单元的自然补集统计，取各期及单元最低值。稳定性要求相邻原类正确保持至少 95%、历史新增至少 90%、末轮旧损至多 8 个百分点。旧损 5 点单列。</p></details>
+<p class="note"><a href="../automation_reports/CV-SincNet/__PILOT_BUDGET__/comparison.html">开发两机</a>　<a href="../automation_reports/CV-SincNet/__CROSS_BUDGET__/comparison.html">复验十个单元</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-one-view-wisig-s2026092701-r126/comparison.html">单样本视图变化</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-native-refresh-wisig-s2026092701-r125/comparison.html">PAMF 分支对照</a></p></section>
+<section id="cold"><div class="step">06　冷启动 · 仅新增设备提供支持</div><h2>原六类没有目标支持，还能登记新设备吗？</h2>
+<p class="note">P01 两台接收机。原六类只使用冻结识别器，新设备每类 5 条。下表的组间校准始终返回一个在册名称，未启用拒识。各行的旧损以该行自己的初始六类召回为参照。</p>
+<div class="selectors"><label>累计类别数<select id="coldN"></select></label><label>观察方法<select id="coldMethod"></select></label><label>对照方法<select id="coldRef"></select></label></div>
+<div class="em" id="coldLine" aria-live="polite"></div>
+<div class="scroll" id="coldTable"></div>
+<div class="split"><div><h3>总损失发生在哪里（百分点）</h3><div class="scroll" id="coldLoss"></div></div><div><h3>PAGR 各路径的贡献（百分点）</h3><div class="scroll" id="coldEffect"></div></div></div>
+<p class="note">右表固定 R134 的整设备留出校准。单路贡献各自相对同法直通计算，交互项为联合变化减去两项单路变化。R134 的 26 类 H 有改善，原六类相对基础直通保护的降幅超过预设上限，未扩到第二、三物理池。</p>
+<p class="note"><a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-arrival-only-wisig-s2026092701-r133/comparison.html">R133 仅新增登记</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/comparison.html">R134 整设备留出</a></p></section>
+<section id="speed"><div class="step">07　单包处理 · 实现核对</div><h2>登记后预先计算能省多少时间？</h2>
+<p class="note">26 类闭集，每档 128 条同包对照。表中为毫秒，分类只计 SCALR，合计包含同一包的 PAGR 和两路 PAMF。登记加载与准备另计。</p>
+<div class="scroll" id="latency"></div>
+<p class="note">前四期与末轮合计 576 次实测，4 个方法的 2,304 个首选与原实现、原批预测均一致。开集的相位合并是另一轮计时，未与本表相乘。N607 并发负载会影响绝对耗时。</p>
+<p class="note"><a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-ready-budget-wisig-s2026092701-r132/comparison.html">R132 预算与计时</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-phase-batch-wisig-s2026092701-r128/comparison.html">R128 开集实测</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-balanced-order-wisig-s2026092701-r130/comparison.html">R130 注册顺序</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-phase-uncertainty-wisig-s2026092701-r131/comparison.html">R131 单样本相位</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-paired-residual-wisig-s2026092701-r135/comparison.html">R135 整设备差分测试</a></p></section>
+<footer><a href="../automation_reports/CV-SincNet/__CROSS__/comparison.html">63 项闭集明细</a><a href="../automation_reports/CV-SincNet/__GATE__/comparison.html">30 个开集接口</a><a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-live-handoff-wisig-s2026092701-r123/comparison.html">单包实测</a><a href="SCALR_PAIRED_OSR_HANDOFF_20261230.md">加载与调用</a><a href="SCALR_PAGR_OSR_20261230_omissions.csv">逐发射机剔除</a><a href="SCALR_PAGR_OSR_20261230_strata.csv">日期与场景</a></footer></main>
 <script>
 const d=__JOINT_DATA__;
 const $=id=>document.getElementById(id),f=(x,p=2)=>x==null?'—':(+x).toFixed(p),sign=(x,p=2)=>(x>1e-8?'+':'')+f(Math.abs(x)<1e-8?0:x,p),fmt=x=>(+x).toLocaleString('en-US');
@@ -77,4 +101,36 @@ options('robust',['raw','orig_direct','prefix_evidence'].map(x=>[x,d.closed[x]])
 options('route',Object.entries(d.osr),'hold_consensus',drawOS);options('verifier',gates.map(v=>[v,v]),'R220',drawOS);options('osN',phases.map(n=>[n,n+' 类']),26,drawOS);
 fill('donors',table(['在册','R99 旧类','R99 本批','R109 旧类','R109 本批','R112 旧类','R112 本批'],d.transfer.map(r=>[r.classes===26?'selected':'',[r.classes,...['old','batch','bg_old','bg_batch','sd_old','sd_batch'].map(k=>label(r[k]))]])));
 text('transferNote','完整 R99 分类器只改域估计来源时，26 类 H 从 '+f(closed('anchor').H)+'% 提高到 '+f(closed('transfer').H)+'%，相差 '+f(closed('transfer').H-closed('anchor').H)+' 个百分点。留出旧类看迁移，H 同时计入新旧类竞争。');drawClosed();drawRobust();drawOS();
+function drawBudget(){
+ const key=$('panel').value, mode=$('sample').value, ref=$('budgetRef').value, b=d.budget[key], shots=[1,5,10,20], periods=[8,11,16,26];
+ const find=(k,n,a='pooled')=>b.rows.find(t=>t.k===k&&t.classes===n&&t.arm===a&&t.panel===mode);
+ const delta=(k,m)=>find(k,26)[m]-find(k,26,ref)[m];
+ text('budgetLine','每类 5 条时，双路 H 为 '+f(find(5,26).H)+'%，相对 '+d.budget_arms[ref]+' 变化 '+sign(delta(5,'H'))+' 个百分点。每类从 5 条增到 10 条，双路 H 变化 '+sign(find(10,26).H-find(5,26).H)+'，从 10 条增到 20 条变化 '+sign(find(20,26).H-find(10,26).H)+' 个百分点。');
+ fill('budgetTotals',table(['每类','查询数','原六类 %','新增 %','H %','宏 F1 %','旧损','原类差','新增差','H 差','净认对'],shots.map(k=>{
+   const u=find(k,26);return [k===5?'selected':'',[k+' 条',fmt(u.count),...[u.old,u.new,u.H,u.f1,u.loss].map(q=>f(q)),...['old','new','H'].map(q=>label(delta(k,q))),label(delta(k,'correct'),false,0)]]})));
+ for(let [id,q] of [['budgetH','H'],['budgetNew','new']]){
+   fill(id,table(['每类',...periods.map(n=>n+' 类')],shots.map(k=>[k===5?'selected':'',[k+' 条',...periods.map(n=>f(find(k,n)[q]))]])));
+ }
+ fill('budgetKeep',table(['每类','旧损 ≤5 点','稳定性通过','原类最低保持 %','历史最低保持 %'],b.checks.map(q=>['',[q.k+' 条',q.under5+'/'+q.units,q.stable+'/'+q.units,f(q.old),f(q.history)]])));
+}
+options('panel',[['cross','P02、P03 · 两池五机'],['pilot','P01 · 两机开发']], 'cross',drawBudget);
+options('sample',[['common','四种预算的共同查询'],['natural','各预算自己的自然补集']], 'common',drawBudget);
+options('budgetRef',Object.entries(d.budget_arms).filter(([k])=>k!=='pooled'),'pooled_direct',drawBudget);
+drawBudget();
+function drawCold(){
+ const n=+$('coldN').value, method=$('coldMethod').value, ref=$('coldRef').value;
+ const t=d.cold.filter(q=>q.classes===n), row=a=>t.find(q=>q.arm===a), v=row(method), r=row(ref), names=d.cold_arms;
+ text('coldLine',names[method]+' 相对 '+names[ref]+'，原六类变化 '+sign(v.old-r.old)+'，累计新增变化 '+sign(v.new-r.new)+'，H 变化 '+sign(v.H-r.H)+' 个百分点。共 '+fmt(v.count)+' 条，净认对变化 '+sign(v.correct-r.correct,0)+' 条。');
+ fill('coldTable',table(['方案','原六类 %','新增 %','H %','宏 F1 %','原六类初始 %','旧损','认对条数'],Object.keys(names).map(a=>{
+   const q=row(a);return [a===method?'selected':a===ref?'base':'',[names[a],...[q.old,q.new,q.H,q.f1,q.B,q.loss].map(x=>f(x)),fmt(q.correct)]]})));
+ fill('coldLoss',table(['范围','所选方法','对照'],[['组内损失','internal'],['新增挤出','displacement'],['总计','loss']].map(([k,i])=>['',[k,f(v[i]),f(r[i])]])));
+ fill('coldEffect',table(['指标','旧头','新类','交互','合计'],[['原六类','old'],['新增','new'],['H','H']].map(([k,i])=>{
+  const u=a=>row(a)[i]-row('risk_direct')[i], p=u('risk_prior'), x=u('risk_features'), both=u('risk_paired');
+  return ['',[k,...[p,x,both-p-x,both].map(z=>label(z))]]})));
+}
+options('coldN',[11,16,26].map(x=>[x,x+' 类']),26,drawCold);
+options('coldMethod',Object.entries(d.cold_arms),'risk_paired',drawCold);
+options('coldRef',Object.entries(d.cold_arms),'risk_direct',drawCold);
+drawCold();
+fill('latency',table(['每类','原分类 P50','新分类 P50','分类加速','原合计 P50','新合计 P50','原合计 P95','新合计 P95'],d.latency.map(r=>['',[r.k+' 条',f(r.ref_p50),f(r.fast_p50),f(r.ratio)+' ×',f(r.ref_total_p50),f(r.fast_total_p50),f(r.ref_total_p95),f(r.fast_total_p95)]])));
 </script></body></html>
