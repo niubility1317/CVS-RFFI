@@ -7,6 +7,7 @@ from .source import require
 from . import virtual
 
 PLANS={"pair6":[0.006,0,0],"pair18":[0.018,0,0],"pair54":[0.054,0,0],"both6":[0.006,0,0.006],"swap6":[0.006,0.006,0],"swap18":[0.018,0.018,0],"swap54":[0.054,0.054,0],"anchor18":[0.018,0.018,0.006]}
+RECOVERY={'save6': [0.018, 0, 0, 0.006], 'save18': [0.018, 0, 0, 0.018], 'save54': [0.018, 0, 0, 0.054], 'turn6': [0.018, 0.018, 0, 0.006], 'turn18': [0.018, 0.018, 0, 0.018], 'turn54': [0.018, 0.018, 0, 0.054], 'deep18': [0.054, 0, 0, 0.018], 'deep54': [0.054, 0, 0, 0.054]}
 SUPPORT_SEED=2026123053
 COLUMNS=['paired_rank','swap_rank','paired_calibration','fraction_ordered',
          'virtual_first','virtual_accept','relative_loss']

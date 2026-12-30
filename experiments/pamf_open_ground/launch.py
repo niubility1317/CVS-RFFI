@@ -195,8 +195,8 @@ def main():
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
     from . import reinforce
-    timed={f'pamf_transfer_{n}.json':rows for n,rows in reinforce.TIMED_ROWS.items()}
-    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json','pamf_transfer_44.json','pamf_transfer_47.json','pamf_transfer_50.json','pamf_transfer_53.json') or Path(sys.argv[1]).name in timed
+    timed={f'pamf_transfer_{n}.json':rows for n,rows in {**reinforce.TIMED_ROWS,**reinforce.ORDERED_ROWS}.items()}
+    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json','pamf_transfer_44.json','pamf_transfer_47.json','pamf_transfer_50.json') or Path(sys.argv[1]).name in timed
     if continuation:
         reinforce.validate(cfg)
         expected={'pamf_transfer_35.json':reinforce.ROWS,'pamf_transfer_36.json':reinforce.DELTA_ROWS,
@@ -205,7 +205,7 @@ def main():
                   'pamf_transfer_41.json':reinforce.field_teacher.ROWS,'pamf_transfer_43.json':reinforce.reference_open.ORIGINAL_ROWS,
                   'pamf_transfer_44.json':reinforce.LONG_ROWS,'pamf_transfer_47.json':reinforce.REPEAT_ROWS,
                   'pamf_transfer_50.json':reinforce.EXPOSURE_ROWS,
-                  'pamf_transfer_53.json':reinforce.RELATIVE_ROWS,**timed}[Path(sys.argv[1]).name]
+                  **timed}[Path(sys.argv[1]).name]
         train_module='experiments.pamf_open_ground.reinforce'
     audit=Path(sys.argv[1]).name=='pamf_transfer_42.json'
     if audit:

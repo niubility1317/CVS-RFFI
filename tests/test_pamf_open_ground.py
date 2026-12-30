@@ -1689,3 +1689,26 @@ def test_swap_enrollment_bank_uses_matching_supports():
     bank.delta.zero_()
     delta=(changed-reg.batch(0)).abs().sum((1,2))>0
     assert delta.nonzero().flatten().tolist()==list(range(15,20))
+
+
+def test_known_recovery_on_correct_rejected_only():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r
+    for n,rows in r.ORDERED_ROWS.items():
+        cfg=json.loads((Path(__file__).parents[1]/f'configs/pamf_transfer_{n}.json').read_text())
+        assert cfg['rows']==rows
+        r.validate(cfg)
+        for row in rows:
+            assert r.duration(row)==25 and r.method(row)=='p60b' and r.EXPOSURE[row]==cfg['exposure'][row]
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,exposure={}))
+    x=torch.eye(160)
+    z=torch.cat((x[:6].repeat_interleave(5,0),x[:6].repeat_interleave(3,0),x[:42],x[8:9].repeat(432,1)))
+    z[30]=.8*x[0]+.6*x[6]
+    z[31]=x[2]
+    z.requires_grad_()
+    v,_=r.outsiders.objective(z,.9,0.,.018)
+    assert v.item()==pytest.approx(.004,abs=1.e-6)
+    v.backward()
+    assert z.grad[30].norm()>0 and z.grad[31:].abs().sum()==0

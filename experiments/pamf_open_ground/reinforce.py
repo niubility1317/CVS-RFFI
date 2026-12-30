@@ -45,8 +45,12 @@ EXPOSURE_ROWS=list(EXPOSURE)
 RELATIVE={m+'_e75':v for m,v in relative.PLANS.items()}
 RELATIVE_ROWS=list(RELATIVE)
 EXPOSURE.update({r:[432,1728,0,0] for r in RELATIVE})
-LONG_PLAN.update(dict.fromkeys(RELATIVE_ROWS,'p60b'))
-ROW_SEEDS.update(dict.fromkeys(RELATIVE_ROWS,SEED))
+RECOVERY_ROWS=[m+'_e75' for m in relative.RECOVERY]
+RELATIVE.update({m+'_e75':v[:3] for m,v in relative.RECOVERY.items()})
+EXPOSURE.update({m+'_e75':[432,1728,0,v[3]] for m,v in relative.RECOVERY.items()})
+ORDERED_ROWS={53:RELATIVE_ROWS,54:RECOVERY_ROWS}
+LONG_PLAN.update(dict.fromkeys(RELATIVE,'p60b'))
+ROW_SEEDS.update(dict.fromkeys(RELATIVE,SEED))
 LONG_PLAN.update(dict.fromkeys(EXPOSURE_ROWS,'p60b'))
 ROW_SEEDS.update(dict.fromkeys(EXPOSURE_ROWS,SEED))
 LONG_EPOCHS=25
@@ -76,16 +80,17 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS,EXPOSURE_ROWS,RELATIVE_ROWS) or cfg['rows'] in TIMED_ROWS.values():
+    ordered=cfg['rows'] in ORDERED_ROWS.values()
+    if ordered or cfg['rows'] in (LONG_ROWS,REPEAT_ROWS,EXPOSURE_ROWS) or cfg['rows'] in TIMED_ROWS.values():
         selected={r:LONG_PLAN[r] for r in cfg['rows']}
         refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
         guard=cfg['rows']!=LONG_ROWS
         if guard:
             expected={m:reference_open.ALL_GUARDS[m] for m in selected.values() if m!='repl'}
             require(cfg['guard']==expected,'Invalid guard weights')
-            if cfg['rows'] in (EXPOSURE_ROWS,RELATIVE_ROWS):
-                if cfg['rows']==RELATIVE_ROWS:
-                    require(cfg['relative']==RELATIVE and cfg['support_seed']==relative.SUPPORT_SEED,
+            if ordered or cfg['rows']==EXPOSURE_ROWS:
+                if ordered:
+                    require(cfg['relative']=={r:RELATIVE[r] for r in selected} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
                 require(cfg['exposure']=={r:EXPOSURE[r] for r in selected} and cfg['clean_fifths']==2 and
                         cfg['profile_seed']==outsiders.RADIO and cfg['draw_seed']==outsiders.DRAW,
