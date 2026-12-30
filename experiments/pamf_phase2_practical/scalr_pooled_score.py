@@ -36,7 +36,11 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
-    if cfg.get('solver')=='balanced_slots':
+    if cfg.get('solver')=='anchored_rank':
+        from .milkr.scalr_anchored_rank import ARMS
+        budgets,stages,options=(10,),SESSIONS,{10:ARMS}
+        target,direct='keep_paired','keep_direct'
+    elif cfg.get('solver')=='balanced_slots':
         from .milkr.scalr_balanced_slots import ARMS
         budgets,stages,options=(10,),SESSIONS,{10:ARMS}
         target,direct='slot_paired','slot_direct'

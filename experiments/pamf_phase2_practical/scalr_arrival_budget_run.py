@@ -10,6 +10,7 @@ from .io import read, write, require
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_arrival_budget import ARMS, Panel, SESSIONS, subset
 from .milkr import scalr_joint_residual as joint, scalr_balanced_slots as slots
+from .milkr import scalr_anchored_rank as anchor
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .scalr_shared_run import context
@@ -22,6 +23,7 @@ SOLVERS={
     'arrival_budget':(Panel, ARMS, 'new_more', 'new_direct'),
     'joint_residual':(joint.Joint, joint.ARMS, 'joint_paired', 'joint_direct'),
     'balanced_slots':(slots.Balanced, slots.ARMS, 'slot_paired', 'slot_direct'),
+    'anchored_rank':(anchor.Anchored, anchor.ARMS, 'keep_paired', 'keep_direct'),
 }
 
 
@@ -173,6 +175,12 @@ def verify(cfg,rt,root):
                     for prefix,lo,hi in [('',0,6+n),('old_',0,6)]+([('new_',6,n+6)] if n else []):
                         a=f[prefix+arm]
                         require(a.shape==q.shape and ((a>=lo)&(a<hi)).all(),'Invalid nomination')
+                if cfg['solver']=='anchored_rank':
+                    for new,ref in [('keep_paired','new_more'),('keep_direct','new_direct')]:
+                        x,y=f[new],f[ref]
+                        require(np.array_equal(x<6,y<6) and np.array_equal(x[y<6],y[y<6])
+                                and np.array_equal(f['old_'+new],f['old_'+ref]),
+                                'A protected initial identity or group assignment changed')
 
 
 def main():
@@ -186,7 +194,7 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify,live_queue=cfg['solver']=='arrival_budget')
+        launch(args.config,module=MODULE,verify_rows=verify,live_queue=cfg['solver'] in ('arrival_budget','anchored_rank'))
     elif args.op=='predict':
         require(0<=args.index<len(cfg['units']) and args.path=='EXPOSURE','Unknown row')
         predict(cfg,rt,root,cfg['units'][args.index])

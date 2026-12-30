@@ -162,7 +162,7 @@ class Joint(Arrivals):
     def primary(self):
         return self
 
-    def evaluate(self,a,b,*,controls=True):
+    def evaluate(self,a,b,*,controls=True,anchor=False):
         packet=views(a,b)
         rows=tuple(m.prefix_batch(a,b) for m in self.models)
         support=self.metric_support
@@ -174,11 +174,12 @@ class Joint(Arrivals):
 
         source,_=inputs_for(rows)
         out=dict(raw=source['raw'],pagr=source['pagr'])
-        if controls or not self.spaces:
+        if controls or anchor or not self.spaces:
             ref=decide(rows)
+            out.update(new_more=ref['pooled'],new_direct=ref['pooled_direct'])
+        if controls or not self.spaces:
             base=decide(rows[:1],True)
-            out.update(base=base['pooled'],base_direct=base['pooled_direct'],
-                       new_more=ref['pooled'],new_direct=ref['pooled_direct'])
+            out.update(base=base['pooled'],base_direct=base['pooled_direct'])
         if not self.spaces:
             out.update(joint_direct=out['new_direct'],joint_paired=out['new_more'])
             return {key:out.get(key,out['new_more']) for key in ARMS}
