@@ -12,6 +12,10 @@ from . import budget_density as reference,budget_whitening,budget_episode
 
 
 def method(c):
+    if c['verifier']=='budget_cross_day':
+        from . import budget_cross_day
+        require(c.get('dates')==['2021_03_08','2021_03_01'],'Cross-day score requires both dates')
+        return budget_cross_day
     return {'budget_whitening':budget_whitening,'budget_episode':budget_episode}[c['verifier']]
 
 
