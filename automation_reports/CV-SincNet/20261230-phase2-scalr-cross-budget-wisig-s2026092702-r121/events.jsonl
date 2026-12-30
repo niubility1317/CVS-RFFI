@@ -1,0 +1,6 @@
+{"at": "2026-12-29T22:47:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:48:02+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:50:06+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1766214。40 行全部启动，已逐进程核实 PID、目录、命令、物理卡与日志增长，40 行真实权重无查询检查通过，核实时已写 133 期支持。GPU 0 到 7 分别为 5、5、6、6、3、6、6、3 条工作进程，每行当时显存 394 至 432 MiB。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:01:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 200 期支持库与同包预测记录均已冻结，逐项检查无查询拟合和评分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:01:54+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收四档预算、五阶段的自然补集与共同查询各 1850 行及按类、按场景日期、保持率、计时与纠错统计。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:02:32+00:00", "status": "ANALYZED", "note": "VERIFIED。在 P02、P03 两个物理池的 10 个单元中，K10 和 K20 均满足预设稳定性，最差旧损分别为 3.53 和 2.96 个百分点。K5 的 9 个单元旧损不超过 5 点，8 个单元满足相邻保持及本批约束。K1 未稳定超过 R88。", "evidence": ["report.md"], "row_id": null}
