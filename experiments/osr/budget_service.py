@@ -175,9 +175,9 @@ def load_system(config,n=26):
         system=state.register_next()
     return system
 
-def audit(config):
+def audit(config,factory=Enrollment):
     import torch
-    sequence=Enrollment(config)
+    sequence=factory(config)
     c=sequence.config
     out=sequence.root/'osr'
     out.mkdir()
@@ -235,7 +235,7 @@ def audit(config):
     for system,row,(p,a,fresh) in zip(systems,sequence.stats,predictions,strict=True):
         n=row['n']
         state=system.gate.packed
-        with np.load(sequence.refs[-1]/f'pred-{n}.npz',allow_pickle=False) as f:
+        with np.load(sequence.root.parent/c['policy_run']/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
             require(np.array_equal(keys,f['ids']) and tuple(f['support_ids'])==state.ids
                     and tuple(f['names'])==state.names and str(f['sid'])==row['sid']
                     and tuple(f['arms'])==risk.ARMS,'Wrong reference record')
