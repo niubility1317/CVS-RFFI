@@ -4,7 +4,7 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read,write,require
 from experiments.pamf_phase2_practical.scalr_pilot import runtime
-from .budget_interface import check,original,POSITION,FIRST
+from .budget_interface import check,original,POSITION,panel
 from .budget_density import ARMS,PRIMARY
 from .score import metrics,triage,development_p0,P0_SUBSETS
 
@@ -23,7 +23,7 @@ def verify(root,c,arms=ARMS,primary=PRIMARY):
     known=[]
     accepted=[]
     for n,sid in zip(c['stages'],c['splits'],strict=True):
-        with np.load(root.parent/FIRST/'open_capsule'/(sid+'.npz'),allow_pickle=False) as f:
+        with np.load(root.parent/panel(c)/'open_capsule'/(sid+'.npz'),allow_pickle=False) as f:
             known+=f['names'].tolist()
             accepted+=f['ids'].tolist()
         with np.load(dest/f'pred-{n}.npz',allow_pickle=False) as f:

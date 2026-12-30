@@ -46,7 +46,7 @@ class _Index(pickle._Unpickler):
 
 def target_references(directory, names, rx, day):
     """Only the target RX, date and enrolled TX at eq1 can cause a payload read."""
-    if (rx,day) != ('1-20','2021_03_08'):
+    if rx!='1-20' or day not in ('2021_03_08','2021_03_01'):
         raise ValueError('Only the registered receiver and date are authorized')
     refs = {name: [] for name in names}
     for filename in ('ManyRx.pkl','ManyTx.pkl','SingleDay.pkl','ManySig.pkl'):

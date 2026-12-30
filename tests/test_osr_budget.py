@@ -10,6 +10,16 @@ from experiments.osr.target_exclusion import target_references
 from experiments.osr.score import metrics
 
 
+def test_two_day_registration_cannot_use_future_queries_or_the_single_day_id():
+    cfg=read('configs/osr_budget_246.json')
+    check(cfg)
+    for row in (dict(cfg,dates=['2021_03_08','2021_03_23']),
+                dict(cfg,dates=['2021_03_01','2021_03_08']),
+                dict(cfg,capsule=read('configs/osr_budget_244.json')['capsule'])):
+        with pytest.raises(ValueError):
+            check(row)
+
+
 @pytest.mark.parametrize('field,value',[('shots',5),('receiver','1-1'),('classifier','R88'),
     ('stages',[6,11,16,26]),('paths',['clean']),('seed',2026092702),('build_support',False)])
 def test_prohibit_mismatched_roles(field,value):

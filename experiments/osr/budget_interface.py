@@ -15,20 +15,30 @@ STAGES = (6,8,11,16,26)
 PARENT = '20261101-phase2-r42-mix16-mgpu-m4-r07'
 POSITION = 'pamf2701-r42-raw-pgt2e-24-r148'
 FIRST = '20261230-phase2-osr-budget-wisig-s2026092701-r244'
+TWO_DAYS = '20261230-phase2-osr-budget-wisig-s2026092701-r246'
+
+
+def panel(c):
+    return TWO_DAYS if 'dates' in c else FIRST
 
 
 def check(c):
+    source=panel(c)
+    if source==TWO_DAYS:
+        require(c['dates']==['2021_03_08','2021_03_01'],'Support dates changed')
+    tag='r246' if source==TWO_DAYS else 'r244'
+    seeds=(2026123013,2026123014) if source==TWO_DAYS else (2026123011,2026123012)
     require((c['upstream_run'],c['upstream_commit'],c['classifier'],c['anchor']) ==
             (RUN,COMMIT,'R148','R120') and c['input_path']=='S0Q0' and c['paths']==['practical']
             and c['reference_run']==R02 and c['aligned_run']==R97 and c['parent']==PARENT
             and c['seed']==2026092701 and c['receiver']=='1-20' and tuple(c['stages'])==STAGES
-            and c['shots']==20 and c['capsule']==FIRST+':RX1-20'
-            and c['splits']==[f'osr-24-r244-k20-c{n}' for n in STAGES]
+            and c['shots']==20 and c['capsule']==source+':RX1-20'
+            and c['splits']==[f'osr-24-{tag}-k20-c{n}' for n in STAGES]
             and c['scope']=='EXPOSED_HISTORICAL_DIAGNOSTIC_ONLY'
             and c['recovery']=='PAGR-Net/PGT2-E' and c['recovery_run']=='20261228-phase1-wisig-crop24-cde-m3-r01'
             and c['recovery_code']=='20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01'
-            and c['recipe']==['PGD0',1.04,1.,2.25,.25] and c['build_support']==(c['run_id']==FIRST)
-            and (c['support_seed'],c['opaque_seed'])==(2026123011,2026123012),
+            and c['recipe']==['PGD0',1.04,1.,2.25,.25] and c['build_support']==(c['run_id']==source)
+            and (c['support_seed'],c['opaque_seed'])==seeds,
             'Out-of-contract enrollment, recovery or classifier')
 
 
@@ -60,14 +70,14 @@ def original(runs):
 
 def support(runs,c):
     check(c)
-    d=runs/FIRST/'open_capsule'
+    d=runs/panel(c)/'open_capsule'
     m=read(d/'manifest.json')
     require(m['protocol_schema']=='p2_min_v1' and m['phase2_data_status']=='VALIDATED_ONCE'
             and m['capsule_id']==c['capsule'] and m['receiver']==c['receiver']
             and m['split_ids']==c['splits'] and m['k']==c['shots']
             and not m['query_fit_access'] and not m['clean_source_runtime_access']
             and m['single_leo_observation'] and m['alignment']['window']==[24,280]
-            and m['query_parent']==R97+':RX1-20','Wrong support capsule')
+            and m.get('dates')==c.get('dates') and m['query_parent']==R97+':RX1-20','Wrong support capsule')
     start=0
     seen=set()
     for n,sid in zip(STAGES,c['splits'],strict=True):

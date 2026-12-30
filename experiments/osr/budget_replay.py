@@ -6,7 +6,7 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.scalr_pilot import runtime
 from experiments.pamf_phase2_practical.io import read,write,require
-from .budget_interface import POSITION,STAGES,FIRST,original,support,check,published
+from .budget_interface import POSITION,STAGES,panel,original,support,check,published
 from .budget_membership import device,take
 from . import budget_density as reference,budget_whitening
 
@@ -17,9 +17,9 @@ def method(c):
 
 def reference_state(c,root):
     check(c)
-    d=root.parent/FIRST/'osr'
+    d=root.parent/panel(c)/'osr'
     done=read(d/'complete.json')
-    require(c['replay']==FIRST and done['run']==FIRST and done['space']==POSITION
+    require(c['replay']==panel(c) and done['run']==panel(c) and done['space']==POSITION
             and done['arms']==list(reference.ARMS) and [r['sid'] for r in done['stages']]==c['splits']
             and [r['n'] for r in done['stages']]==list(STAGES),'Mismatched prior predictions')
     return d
@@ -123,7 +123,7 @@ def run(path,config):
     for bank,row in states:
         replay(d,bank,row,ids,features,views,engine,out)
     write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=engine.ARMS,primary=engine.PRIMARY,
-              packets=len(ids),stages=[row for _,row in states],upstream=FIRST))
+              packets=len(ids),stages=[row for _,row in states],upstream=panel(c)))
     print('ALL_PREDICTIONS_FROZEN',flush=True)
 
 
