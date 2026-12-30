@@ -26,10 +26,14 @@ function render(){
  const pt=(s,k=a,g=rx)=>(g==='all'?d.summary:d.units).find(v=>v.arm===k&&v.classes===s&&(g==='all'||group(v)===g)),t=pt(n),r=pt(n,b);
  $('claim').textContent=d.labels[a]+' 相对 '+d.labels[b]+'，在 '+t.count.toLocaleString('en-US')+' 条同包记录中，正确识别变化 '+delta(t.correct,r.correct,0)+' 条。';
  $('cards').innerHTML=[['原六类召回','old'],['累计新增召回','new'],['调和均值 H','H'],['旧类损失','loss']].map(([label,k])=>'<div class="card"><small>'+label+'</small><b>'+num(t[k])+(t[k]===null?'':k==='loss'?' 点':'%')+'</b><em>'+delta(t[k],r[k])+(t[k]===null?'':' 个百分点')+'</em></div>').join('');
- if(['new_more','joint_paired'].includes(d.method)){
+ if(['new_more','joint_paired','slot_paired','keep_paired'].includes(d.method)){
    $('factor').hidden=false;
    const groups=d.method==='new_more'?
     [['补样','新类','旧类','base','new_more','old_more','both_more'],['新类用途','登记与早期分类','末级域估计','base','fixed_donor','donor_only','new_more']]:
+    d.method==='keep_paired'?
+    [['新增重排','散布','中心','new_more','keep_scatter','keep_centers','keep_paired'],['重排范围','原六类','新增','new_more','keep_old','keep_paired','keep_both']]:
+    d.method==='slot_paired'?
+    [['双路','六组','末级平均','new_more','slot_early','slot_exact','slot_paired'],['直通','六组','末级平均','new_direct','slot_early_direct','slot_exact_direct','slot_direct']]:
     [['首块','散布','中心','base','base_scatter','base_centers','base_both'],['双块','散布','中心','new_more','joint_scatter','joint_centers','joint_paired']];
    $('effects').innerHTML=groups.map(([title,x,y,origin,i,j,k])=>table([title,x,y,'交互','合计'],[['原六类','old'],['新增','new'],['H','H']].filter(z=>n>6||z[1]==='old').map(([l,v])=>{
     const gain=q=>pt(n,q)[v]-pt(n,origin)[v],u=gain(i),w=gain(j),s=gain(k);
