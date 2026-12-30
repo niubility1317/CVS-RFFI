@@ -1,0 +1,3 @@
+{"at": "2026-12-30T05:09:22+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T05:10:19+00:00", "status": "RUNNING", "note": "VERIFIED 归档传输与编译通过。调度 PID 2149742，首 7 行 PID/GPU 为 2149804/4、2149809/7、2149814/3、2149819/6、2149824/2、2149829/0、2149834/1。CWD、命令、父子树、GPU 申领已核实。日志从 512 增至 51102 字节，7 行原版权重无查询 smoke 和首步训练均通过，末行自动等待显存。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T08:15:11+00:00", "status": "ANALYZED", "note": "VERIFIED 8/8 E75 与完整七景逐行独立评分。单向相对排序可提高真实库 AUROC，但干净参考时出现明显的已知误拒。联合达标 0/8。", "evidence": ["results/metrics.csv"], "row_id": null}
