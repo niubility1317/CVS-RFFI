@@ -76,7 +76,12 @@ def score(cfg,root):
     out.mkdir()
     scores,roles,deltas,trace,slices=[],[],[],[],[]
     geometry=[]
-    if cfg['solver'] in ('live_handoff','cached_handoff','phase_handoff'):
+    conditional=CONDITIONAL
+    if cfg['solver']=='robust_handoff':
+        from .scalr_robust_handoff import HOLD
+        conditional={**CONDITIONAL,**HOLD}
+        controls=['raw','orig_direct','originals','route_agreement','route_strict','hold_consensus','hold_dominant']
+    elif cfg['solver'] in ('live_handoff','cached_handoff','phase_handoff'):
         controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
     else:
         controls=['raw','guarded','background','bg_direct']
@@ -112,8 +117,8 @@ def score(cfg,root):
                 hit=decision==y
                 good=take&hit
                 values=os_metrics(y,size,decision,s[key])
-                if key in CONDITIONAL:
-                    base,other=CONDITIONAL[key]
+                if key in conditional:
+                    base,other=conditional[key]
                     require(np.array_equal(s[key],s[base]) and np.array_equal(decision,
                             np.where((s[base]>=0)&(s[other]>=0),p[other],p[base])),'Bad switch')
                     values.update(switching_curve(y,size,p[base],p[other],s[base],s[other]))

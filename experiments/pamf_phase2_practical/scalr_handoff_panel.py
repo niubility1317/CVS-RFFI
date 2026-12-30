@@ -10,6 +10,7 @@ from .io import read,write,require
 from . import scalr_corroborate_run as upstream, scalr_transfer_run as src, scalr_dual as dual
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
+from . import scalr_robust_handoff as robust
 from .scalr_verified_choice import (choose,route_scores,roster_scores,ROSTER_ANCHORS,
                                     CONDITIONAL,LATEST_ROUTES,verified_routes)
 
@@ -48,7 +49,26 @@ ADDITIONAL={
     'R223':('locked_setlog_set','aligned-set-logistic-v1'),
     'R224':('locked_projectedset_direction','aligned-projected-roster-v1'),
 }
+EXTENDED={
+    'R225':('locked_ipr_conditional','aligned-impostor-precision-v1'),
+    'R226':('locked_pattern_pattern','aligned-roster-signature-v1'),
+    'R227':('locked_spur_cubic','aligned-edge-coupling-v1'),
+    'R229':('locked_ntilt_tilted','aligned-nested-tilt-v1'),
+    'R231':('locked_angmem_joint','aligned-angular-member-v1'),
+    'R232':('locked_premix_balanced','aligned-prequential-mix-v1'),
+    'R233':('locked_twosc_full','aligned-two-scatter-v1'),
+    'R234':('locked_ppr_null','aligned-packet-precision-v1'),
+    'R235':('locked_arrivalp_conditional','aligned-prior-arrival-v1'),
+    'R236':('locked_bgal_sink','aligned-balanced-gallery-v1'),
+    'R238':('locked_vote_coupled','aligned-component-agreement-v1'),
+    'R239':('locked_etail_student','aligned-component-tail-v1'),
+    'R240':('locked_cpeak_common','aligned-component-peak-v1'),
+    'R241':('locked_grisk_group','aligned-group-risk-v1'),
+    'R242':('locked_gscale_scaled','aligned-group-transport-v1'),
+    'R243':('locked_dgroup_delayed','aligned-delayed-group-v1'),
+}
 VARIANTS={
+    'robust_handoff':('originals',UPDATED,robust.ARMS,'hold_dominant'),
     'handoff_panel':('background',SOURCE,POLICIES,'choose_either'),
     'route_agreement':('prefix_evidence',CURRENT,ROUTES,'route_agreement'),
     'verified_roster':('originals',UPDATED,(*ROUTES,*LATEST,*ROSTER_ANCHORS),'roster_selective'),
@@ -70,7 +90,8 @@ def check(cfg):
                 'open_source','sessions','shots','alignment','reference','cached','prior','source_pair',
                 'prior_weight','calibration','memory_source','recipe')), 'Wrong paired matrix')
     rows=cfg['verifiers']
-    expected={**VERIFIERS,**ADDITIONAL} if cfg['solver']=='confirmed_handoff' else VERIFIERS
+    expected=({**VERIFIERS,**ADDITIONAL,**EXTENDED} if cfg['solver']=='robust_handoff' else
+              {**VERIFIERS,**ADDITIONAL} if cfg['solver']=='confirmed_handoff' else VERIFIERS)
     require(list(rows)==list(expected),'Mismatched verifier roster')
     for tag,(key,space) in expected.items():
         row=rows[tag]
@@ -136,7 +157,7 @@ def predict(cfg,rt,root):
     newest=cfg['solver']!='handoff_panel'
     state_hint={'prefix_dir':leaf('source')} if newest else {'background_dir':leaf('source')}
     sources=(*NOMINATIONS,*MORE) if newest else NOMINATIONS
-    if cfg['solver'] in ('verified_roster','confirmed_handoff'):
+    if cfg['solver'] in ('verified_roster','confirmed_handoff','robust_handoff'):
         state_hint={'originals_dir':leaf('source')}
         sources=(*sources,*LATEST)
     dest=root/'replay'
@@ -158,10 +179,15 @@ def predict(cfg,rt,root):
                     'Incorrect enrollment column')
             a,b=z['subband_z'],z['paired_z']
             legacy={k:z['gate_'+k] for k in sources}
+            if cfg['solver']=='robust_handoff':
+                direct,paired=z['s_orig_direct'],z['s_originals']
+                from .r42_suite_worker import _decisions
+                for k,v in [('orig_direct',direct),('originals',paired)]:
+                    require(np.array_equal(named[k],_decisions(v,names)[0]),'Different SCALR score table')
         for tag,row in cfg['verifiers'].items():
             key=row['arm']
             prior=home/row['run_id']/'osr'
-            if tag in ADDITIONAL:
+            if tag in ADDITIONAL or tag in EXTENDED:
                 detail=read(prior/'complete.json')
                 require(detail['module']==row['space'] and detail['model_seed']==cfg['seed']
                         and detail['recovery_run']==cfg['aligned'] and not detail['query_fit']
@@ -187,6 +213,16 @@ def predict(cfg,rt,root):
             if tag=='R182':
                 require(all(np.array_equal(results[k][1],legacy[k]) for k in sources),
                         'Historical operating point changed')
+            if cfg['solver']=='robust_handoff':
+                results=robust.policies(names,named,direct,paired,table,results)
+                for policy,(_,key) in robust.HOLD.items():
+                    who,score=results[policy]
+                    original,s=results['raw']
+                    contender,t=results[key]
+                    require(np.array_equal(score,s) and
+                            np.array_equal(who,np.where((s>=0)&(t>=0),contender,original)) and
+                            np.all((s<0)|(table[np.arange(len(s)),who]>=0)),'Invalid replacement')
+                require(list(results)==cfg['arms'],'Missing confirmed policies')
             with (dest/f'{tag}-{size}.npz').open('xb') as out:
                 np.savez_compressed(out,ids=ids,sid=sid,names=names,policies=cfg['arms'],
                     winners=np.stack([v[0] for v in results.values()]),

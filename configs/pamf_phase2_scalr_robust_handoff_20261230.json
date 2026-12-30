@@ -1,0 +1,243 @@
+{
+  "run_id": "20261230-phase2-scalr-robust-handoff-wisig-s2026092701-r138",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "solver": "robust_handoff",
+  "paths": [
+    "CPU"
+  ],
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "aligned": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "open_source": "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  },
+  "expected_peak_mib": [
+    0
+  ],
+  "reserve_mib": 3072,
+  "units": [
+    {
+      "rx": "1-20",
+      "mode": "aligned",
+      "scope": "open",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+      "splits": [
+        "osr-crop24-r97-k5-c6",
+        "osr-crop24-r97-k5-c11",
+        "osr-crop24-r97-k5-c16",
+        "osr-crop24-r97-k5-c26"
+      ],
+      "parent_splits": [
+        "osr-dev-20261226-k5-c6",
+        "osr-dev-20261226-k5-c11",
+        "osr-dev-20261226-k5-c16",
+        "osr-dev-20261226-k5-c26"
+      ]
+    }
+  ],
+  "reference": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "osr": "20261230-phase2-osr-aligned-wisig-s2026092701-r182",
+  "gate": "locked_clipped",
+  "arms": [
+    "raw",
+    "orig_direct",
+    "originals",
+    "route_agreement",
+    "route_strict",
+    "route_selective",
+    "hold_consensus",
+    "hold_paired",
+    "hold_direct",
+    "dominant",
+    "regret",
+    "average",
+    "hold_dominant",
+    "hold_regret",
+    "hold_average",
+    "strict_dominant"
+  ],
+  "cached": "20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99",
+  "primary": "hold_dominant",
+  "prior": "20261230-phase2-scalr-steer-wisig-s2026092701-r100",
+  "links": [],
+  "source_pair": "20261230-phase2-scalr-continuity-wisig-s2026092701-r101",
+  "prior_weight": "20261230-phase2-scalr-trust-wisig-s2026092701-r102",
+  "calibration": "20261230-phase2-scalr-stack-wisig-s2026092701-r103",
+  "memory_source": "20261230-phase2-scalr-memory-wisig-s2026092701-r104",
+  "source": "20261230-phase2-scalr-originals-wisig-s2026092701-r117",
+  "verifiers": {
+    "R182": {
+      "arm": "locked_clipped",
+      "space": "aligned-prepared-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r182"
+    },
+    "R204": {
+      "arm": "locked_protect_guarded",
+      "space": "aligned-protected-cohort-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r204"
+    },
+    "R213": {
+      "arm": "locked_exposure_robust",
+      "space": "aligned-arrival-errors-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r213"
+    },
+    "R214": {
+      "arm": "locked_matchedsel_conditioned",
+      "space": "aligned-matched-selection-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r214"
+    },
+    "R215": {
+      "arm": "locked_history_paired",
+      "space": "aligned-joint-history-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r215"
+    },
+    "R216": {
+      "arm": "locked_entry_conditional",
+      "space": "aligned-entry-cohort-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r216"
+    },
+    "R217": {
+      "arm": "locked_revision_stable",
+      "space": "aligned-paired-revision-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r217"
+    },
+    "R218": {
+      "arm": "locked_sphere_mixture",
+      "space": "aligned-spherical-identity-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r218"
+    },
+    "R219": {
+      "arm": "locked_tangent_tangent",
+      "space": "aligned-tangent-identity-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r219"
+    },
+    "R220": {
+      "arm": "locked_history_paired",
+      "space": "aligned-osr-shared-readout-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r220"
+    },
+    "R221": {
+      "arm": "locked_withinpair_residual",
+      "space": "aligned-conditional-alignment-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r221"
+    },
+    "R222": {
+      "arm": "locked_radius_initial",
+      "space": "aligned-orbit-radius-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r222"
+    },
+    "R223": {
+      "arm": "locked_setlog_set",
+      "space": "aligned-set-logistic-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r223"
+    },
+    "R224": {
+      "arm": "locked_projectedset_direction",
+      "space": "aligned-projected-roster-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r224"
+    },
+    "R225": {
+      "arm": "locked_ipr_conditional",
+      "space": "aligned-impostor-precision-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r225"
+    },
+    "R226": {
+      "arm": "locked_pattern_pattern",
+      "space": "aligned-roster-signature-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r226"
+    },
+    "R227": {
+      "arm": "locked_spur_cubic",
+      "space": "aligned-edge-coupling-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r227"
+    },
+    "R229": {
+      "arm": "locked_ntilt_tilted",
+      "space": "aligned-nested-tilt-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r229"
+    },
+    "R231": {
+      "arm": "locked_angmem_joint",
+      "space": "aligned-angular-member-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r231"
+    },
+    "R232": {
+      "arm": "locked_premix_balanced",
+      "space": "aligned-prequential-mix-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r232"
+    },
+    "R233": {
+      "arm": "locked_twosc_full",
+      "space": "aligned-two-scatter-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r233"
+    },
+    "R234": {
+      "arm": "locked_ppr_null",
+      "space": "aligned-packet-precision-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r234"
+    },
+    "R235": {
+      "arm": "locked_arrivalp_conditional",
+      "space": "aligned-prior-arrival-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r235"
+    },
+    "R236": {
+      "arm": "locked_bgal_sink",
+      "space": "aligned-balanced-gallery-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r236"
+    },
+    "R238": {
+      "arm": "locked_vote_coupled",
+      "space": "aligned-component-agreement-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r238"
+    },
+    "R239": {
+      "arm": "locked_etail_student",
+      "space": "aligned-component-tail-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r239"
+    },
+    "R240": {
+      "arm": "locked_cpeak_common",
+      "space": "aligned-component-peak-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r240"
+    },
+    "R241": {
+      "arm": "locked_grisk_group",
+      "space": "aligned-group-risk-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r241"
+    },
+    "R242": {
+      "arm": "locked_gscale_scaled",
+      "space": "aligned-group-transport-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r242"
+    },
+    "R243": {
+      "arm": "locked_dgroup_delayed",
+      "space": "aligned-delayed-group-v1",
+      "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r243"
+    }
+  }
+}
