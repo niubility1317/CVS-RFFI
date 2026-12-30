@@ -10,6 +10,7 @@ from .io import read, write, require
 from .episodic_experiment import split_rows
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_shared_budget import ARMS, SESSIONS, SharedBudget, subset
+from .milkr import scalr_protected_budget as protected
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .milkr.scalr_view_contrast import EXTRA,OneShot
@@ -37,6 +38,19 @@ SINGLE={
 
 
 def check(cfg):
+    if cfg.get('solver')=='protected_budget':
+        file=('pamf_phase2_scalr_pooled_budget_20261230.json' if cfg.get('seed')==2026092701
+              else 'pamf_phase2_scalr_cross_budget_20261230.json')
+        parent=read(Path(__file__).parents[2]/'configs'/file)
+        check(parent)
+        budgets=cfg.get('budgets')
+        require(budgets in ([10],[20],[10,20]),'Expected K10 or K20')
+        units=[u for u in parent['units'] if u['k'] in budgets]
+        require(cfg['run_id']!=parent['run_id'] and cfg==dict(parent,run_id=cfg['run_id'],
+                units=units,solver='protected_budget',arms=list(protected.ARMS),
+                primary='rank_paired',budgets=budgets,budget_parent=parent['run_id']),
+                'Changed registered records or budget for protected ranking')
+        return
     if cfg.get('solver') in SINGLE:
         _,extra,key,_=SINGLE[cfg['solver']]
         parent=read(Path(__file__).parents[2]/'configs'/(
@@ -72,6 +86,9 @@ def leaf(root,u):
 
 
 def methods(k,cfg=None):
+    if cfg and cfg.get('solver')=='protected_budget':
+        require(k in cfg['budgets'],'Unknown stage budget')
+        return (*protected.ARMS,'R42')
     if cfg and cfg.get('solver') in SINGLE:
         require(k==1,'One-shot contrast requires one observation')
         return (*ARMS,*SINGLE[cfg['solver']][1],'R42')
@@ -167,11 +184,12 @@ def predict(cfg,rt,root,u):
     dest.mkdir(parents=True,exist_ok=False)
     states=enroll(cfg,rt,u,cap,old,dest,device,rule)
     single=cfg['solver'] in SINGLE
-    if single:
+    ranked=cfg['solver']=='protected_budget'
+    if single or ranked:
         wrapped=[]
         for state,ref,spec,row in states:
             t=perf_counter()
-            fitted=SINGLE[cfg['solver']][0].prepare(state)
+            fitted=(protected.ProtectedBudget if ranked else SINGLE[cfg['solver']][0]).prepare(state)
             row['view_fit_s']=perf_counter()-t
             wrapped.append((fitted,ref,spec,row))
         states=wrapped
@@ -186,7 +204,7 @@ def predict(cfg,rt,root,u):
     print('FEATURES',u['rx'],u['k'],len(last),flush=True)
     for state,ref,spec,row in states:
         n=row['n']
-        names=state.registration.names if single else state.names
+        names=state.registration.names if single or ranked else state.names
         ids=query(old,spec)
         pos=np.array([lookup[v] for v in ids])
         predictions=[]
@@ -205,7 +223,7 @@ def predict(cfg,rt,root,u):
                 t=perf_counter()
                 result=state.predict_one(*one)
                 row['one_s']=perf_counter()-t
-                match=SINGLE[cfg['solver']][3] if single else 'pooled_direct'
+                match='rank_direct' if ranked else SINGLE[cfg['solver']][3] if single else 'pooled_direct'
                 for key,arm in [('scores',cfg['primary']),('direct',match),('raw','raw'),('restored','pagr')]:
                     require(np.allclose(result[key],scores[arm][0],rtol=1.e-7,atol=1.e-7),
                             'Single-packet inference differs')
@@ -249,6 +267,14 @@ def verify(cfg,rt,root):
                     for label,lo,hi in [('',0,n+6),('old_',0,6)]+([('new_',6,n+6)] if n else []):
                         a=f[label+key]
                         require(a.shape==q.shape and ((a>=lo)&(a<hi)).all(),'Bad nomination')
+                if cfg['solver']=='protected_budget':
+                    for protected_key in ('rank_paired','rank_direct','share_old','share_new',
+                                          'share_scatter','share_centers'):
+                        key='pooled_direct' if protected_key=='rank_direct' else 'pooled'
+                        a,b=f[protected_key],f[key]
+                        require(np.array_equal(a<6,b<6) and np.array_equal(a[b<6],b[b<6])
+                                and np.array_equal(f['old_'+protected_key],f['old_'+key]),
+                                'Old identity or protected group decision changed')
                 if u['k']<=5:
                     require(np.array_equal(f['pooled'],f['blocks']) and
                             np.array_equal(f['pooled_direct'],f['block_direct']),'Unexpected one-block drift')

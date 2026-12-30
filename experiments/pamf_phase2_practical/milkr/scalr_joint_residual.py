@@ -1,7 +1,7 @@
 """Share early class residuals and/or centroids across unequal enrollment blocks.
 
-The six original identities always use their first five packets. The per-block
-phase, first-stage classifier, calibration and chronological prefixes stay fixed.
+Each block keeps its original phase, first-stage classifier, calibration
+and chronological prefixes. The five/ten protocol keeps the first five originals.
 """
 from dataclasses import dataclass
 
@@ -20,15 +20,18 @@ from .scalr_trust import combine
 ARMS = ('raw','pagr','base','base_direct','base_scatter','base_centers','base_both',
         'new_direct','new_more','joint_scatter','joint_centers','joint_direct','joint_paired')
 MODES = ('scatter','centers','both')
+ALL_MODES = (*MODES,'new_data','old_data')
 
 
 def block_indices(counts, index):
-    if index not in (0,1) or not np.isin(counts,(5,10)).all():
-        raise ValueError('Expected an unequal five/ten packet enrollment')
-    return first_blocks(counts)+np.repeat((counts==10)*5*index,5)
+    if not len(counts) or not np.isin(counts,(5,10,20)).all() or index not in range(max(2,int(counts.max())//5)):
+        raise ValueError('Unknown five-packet block')
+    if np.any((counts>5)&(counts<5*(index+1))):
+        raise ValueError('Incomplete block within a pooled device')
+    return first_blocks(counts)+np.repeat((counts>5)*5*index,5)
 
 
-def directions(gram, counts, index):
+def directions(gram, counts, index, *, separate=False):
     """Three projections. A fixed five-per-class origin separates the two interventions."""
     n,c=int(counts.sum()),len(counts)
     y=np.repeat(np.arange(c),counts)
@@ -55,7 +58,14 @@ def directions(gram, counts, index):
         norm=np.sqrt(np.einsum('ij,ij->j',u,gram@w).clip(1.e-12))
         return w/norm
 
-    w=np.stack([project(large,local),project(small,pooled),project(large,pooled)])
+    terms=[project(large,local),project(small,pooled),project(large,pooled)]
+    if separate:
+        # Vary precisely which devices provide the extra copies in the early
+        # estimate. Each of the other classes retains its own five records.
+        for chosen in (np.arange(c)>=6,np.arange(c)<6):
+            r=np.concatenate((large[chosen[y]],small[~chosen[y[block]]]))
+            terms.append(project(r,np.where(chosen[None,:],pooled,local)))
+    w=np.stack(terms)
     # Query norms are positive scalars and cancel in normalize and argmax.
     return w, (origin@gram)@w
 
@@ -82,14 +92,14 @@ class Space:
     projections: tuple
 
     @classmethod
-    def fit(cls, steering, bank, counts, index):
+    def fit(cls, steering, bank, counts, index, *, separate=False):
         op=steering.parent.spaces['joint']
         u,z=align(bank[0],op)
         keys,_=kernels(bank,bank,z,u,op)
         ix=block_indices(counts,index)
         if not all(np.array_equal(x[ix],a) for x,a in zip(bank,steering.parent.enrolled,strict=True)):
             raise ValueError('Mismatched five-packet block')
-        return cls(ix,u,z,tuple(directions(k,counts,index) for k in keys))
+        return cls(ix,u,z,tuple(directions(k,counts,index,separate=separate) for k in keys))
 
     def predict(self, bank, packet, model, row, a, b, modes):
         memory=model.registration.previous
@@ -110,7 +120,7 @@ class Space:
         x,y=best(keys[3]),best(keys[4])
         output={}
         for mode in modes:
-            i=MODES.index(mode)
+            i=ALL_MODES.index(mode)
             corrected,direct,paired,original,recovered=(
                 k@w[i]-bias[i] for k,(w,bias) in zip(keys,self.projections,strict=True))
 

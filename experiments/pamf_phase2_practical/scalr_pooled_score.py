@@ -36,7 +36,11 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
-    if cfg.get('solver')=='anchored_rank':
+    if cfg.get('solver')=='protected_budget':
+        budgets,stages=tuple(cfg['budgets']),SESSIONS
+        options={k:methods(k,cfg) for k in budgets}
+        target,direct='rank_paired','rank_direct'
+    elif cfg.get('solver')=='anchored_rank':
         from .milkr.scalr_anchored_rank import ARMS
         budgets,stages,options=(10,),SESSIONS,{10:ARMS}
         target,direct='keep_paired','keep_direct'
