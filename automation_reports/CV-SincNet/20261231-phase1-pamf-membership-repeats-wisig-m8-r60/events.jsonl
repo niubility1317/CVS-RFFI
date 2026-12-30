@@ -1,0 +1,3 @@
+{"at": "2026-12-30T19:20:28+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T19:21:06+00:00", "status": "RUNNING", "note": "VERIFIED 发布包单次传输核验及远端编译通过。调度 PID 3323726，按配置顺序 3323759/5、3323764/3、3323769/6、3323774/7、3323779/4、3323784/1、3323789/0、3323794/2。核实进程父子关系、CWD、命令、GPU 及日志由 707 字节增至 4601 字节，8 个对应种子的真实 E50 无查询检查全部通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T21:48:10+00:00", "status": "ANALYZED", "note": "VERIFIED 三种子固定训练和目标评分全部完成。bound18 对 pre0 的虚拟换库提升 5.31 个百分点，真实换库提升 4.29 个百分点。两项换库方向及混合 AUROC 提升跨种子复现。", "evidence": ["results/metrics.csv"], "row_id": null}

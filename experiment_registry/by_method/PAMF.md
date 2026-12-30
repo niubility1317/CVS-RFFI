@@ -67,3 +67,5 @@
 |PAMF 开集代理身份与信道顺序对照 R58|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-channel-order-wisig-m3-r58/report.md)|
 |PAMF E75 双来源高比例反例与注册角色轮换 R57|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-dual-pool-rejection-wisig-m8-r57/report.md)|
 |PAMF E75 星地信道前反例与同一身份换库 R59|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-prechannel-membership-wisig-m8-r59/report.md)|
+|PAMF E75 信道前反例与换库配对复验 R60|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-membership-repeats-wisig-m8-r60/report.md)|
+|PAMF E75 强换库训练的同景已知保护 R61|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/report.md)|
