@@ -1893,3 +1893,25 @@ def test_member_pool_precedes_channel_and_preserves_donor_pair(monkeypatch):
     assert torch.allclose(new.batch(0)[432:437],new.support[0,0])
     with pytest.raises(ValueError):
         m.Bank((np.zeros(27000),*source[1:]),original,mask,m.PLANS['pre54'])
+
+
+def test_prechannel_member_repeats_use_matched_e50_and_first_seed_conditions():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_60.json').read_text())
+    r.validate(cfg)
+    assert cfg['rows']==r.MEMBER_ROWS and len(cfg['rows'])==8
+    for row in cfg['rows']:
+        base,seed=r.MEMBER_REPEAT[row]
+        assert seed in (2026092702,2026092703) and r.parent_name(row).endswith(str(seed))
+        assert r.duration(row)==25 and r.method(row)==r.method(base)
+        assert r.MEMBER[row]==r.MEMBER[base]==cfg['member'][row]
+        assert r.EXPOSURE[row]==r.EXPOSURE[base]
+        assert r.RELATIVE.get(row)==r.RELATIVE.get(base)
+        assert r.TRACKED.get(row)==r.TRACKED.get(base)
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,member=dict.fromkeys(cfg['rows'],[1,0,0,0])))
