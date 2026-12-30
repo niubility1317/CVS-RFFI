@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:35:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:35:52+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:36:16+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1897698，GPU 2、3 上的 1897833 和 1897908 命令、工作目录及显存记录与本轮相符。两行 PGT2_SMOKE_PASS，登记从 0 到 25 条，第一行已到 50 条，旧支持始终为零。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:39:05+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 8 个阶段的固定预测，旧类目标支持数均为 0，新增为 0、25、50、100，无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:39:05+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 224 行 C0 盲预测评分及逐身份、保持、开销与同预算配对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:39:22+00:00", "status": "ANALYZED", "note": "VERIFIED。P01 两机原六类目标支持为零时，R140 在 26 类上比 R134 多认对 87 条，H 从 54.76% 提高到 55.18%。原六类下降 0.31 个百分点，累计新增提高 1.49 个百分点。H 增量低于预设 0.50 点，原六类比基础保护低 2.28 点，超过允许的 0.50 点", "evidence": ["report.md"], "row_id": null}
