@@ -1712,3 +1712,26 @@ def test_known_recovery_on_correct_rejected_only():
     assert v.item()==pytest.approx(.004,abs=1.e-6)
     v.backward()
     assert z.grad[30].norm()>0 and z.grad[31:].abs().sum()==0
+
+
+def test_known_threshold_is_l_only_and_constant_inside_epoch(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground import reference_open as ro
+    ep=ro.OpenEpisodes.__new__(ro.OpenEpisodes)
+    ep.history=[]
+    ep.calibration=None
+    reader=SimpleNamespace(training=False)
+    assert ep.current_threshold(reader,0,.946)==.946 and not ep.history
+    ep.mode='p60b'
+    ep.calibration=object()
+    def extract(net,source,mode):
+        assert source is ep.calibration and net is reader and mode==ep.mode
+        return None,torch.zeros(6300,160),None
+    monkeypatch.setattr(ro,'extract',extract)
+    monkeypatch.setattr(ro,'threshold',lambda z:.96 if z.shape==(15,6,70,160) else None)
+    assert ep.current_threshold(reader,0,.946)==ep.current_threshold(reader,221,.946)==.946
+    assert ep.current_threshold(reader,222,.946)==ep.current_threshold(reader,340,.946)==.96
+    assert ep.history==[.946,.96]
+    reader.training=True
+    with pytest.raises(ValueError):
+        ep.current_threshold(reader,444,.946)

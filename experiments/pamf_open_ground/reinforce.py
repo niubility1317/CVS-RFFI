@@ -48,7 +48,10 @@ EXPOSURE.update({r:[432,1728,0,0] for r in RELATIVE})
 RECOVERY_ROWS=[m+'_e75' for m in relative.RECOVERY]
 RELATIVE.update({m+'_e75':v[:3] for m,v in relative.RECOVERY.items()})
 EXPOSURE.update({m+'_e75':[432,1728,0,v[3]] for m,v in relative.RECOVERY.items()})
-ORDERED_ROWS={53:RELATIVE_ROWS,54:RECOVERY_ROWS}
+TRACKED={m+'_e75':v for m,v in relative.TRAJECTORIES.items()}
+ORDERED_ROWS={53:RELATIVE_ROWS,54:RECOVERY_ROWS,55:list(TRACKED)}
+RELATIVE.update({m:[v[0],v[1],0] for m,v in TRACKED.items()})
+EXPOSURE.update({m:[432,1728,0,v[2]] for m,v in TRACKED.items()})
 LONG_PLAN.update(dict.fromkeys(RELATIVE,'p60b'))
 ROW_SEEDS.update(dict.fromkeys(RELATIVE,SEED))
 LONG_PLAN.update(dict.fromkeys(EXPOSURE_ROWS,'p60b'))
@@ -92,7 +95,12 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                require(cfg['exposure']=={r:EXPOSURE[r] for r in selected} and cfg['clean_fifths']==2 and
+                if cfg['rows']==list(TRACKED):
+                    require(cfg['track']=={r:v[4] for r,v in TRACKED.items()} and
+                            cfg['clean_fifths']=={r:v[3] for r,v in TRACKED.items()},'Unmatched L reference policy')
+                else:
+                    require(cfg['clean_fifths']==2,'Expected two clean fifths')
+                require(cfg['exposure']=={r:EXPOSURE[r] for r in selected} and
                         cfg['profile_seed']==outsiders.RADIO and cfg['draw_seed']==outsiders.DRAW,
                         'Invalid outsider ratio or pool')
             else:
@@ -327,10 +335,12 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             cfg['guard']=reference_open.ALL_GUARDS[mode]
             cfg['extension_weight']=reference_open.real_pull(mode)
         if row in EXPOSURE:
-            cfg.update(exposure=EXPOSURE[row],clean_fifths=2,profile_seed=outsiders.RADIO,draw_seed=outsiders.DRAW)
+            fifths=TRACKED[row][3] if row in TRACKED else 2
+            track=bool(TRACKED[row][4]) if row in TRACKED else False
+            cfg.update(track_l_threshold=track,exposure=EXPOSURE[row],clean_fifths=fifths,profile_seed=outsiders.RADIO,draw_seed=outsiders.DRAW)
             if row in RELATIVE:
                 cfg.update(relative_weights=RELATIVE[row],support_seed=relative.SUPPORT_SEED)
-            episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=2,exposure=EXPOSURE[row],
+            episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=fifths,exposure=EXPOSURE[row],track=track,
                                                 relative_weights=RELATIVE.get(row))
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
@@ -405,6 +415,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 columns[-1:-1]=relative.COLUMNS
             info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
                     exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
+            if row in TRACKED:
+                require(len(episodes.history)==(25 if cfg['track_l_threshold'] else 0),'Missing L threshold refresh')
+                info.update(l_thresholds=episodes.history,calibration_reads=max(0,len(episodes.history)-1)*6300)
             write(folder/'negative_exposure.json',dict(**info,clean_support_steps=int(episodes.base.base.mask.sum()),
                   real_aux=48*steps,virtual_sibling_unknown=6*steps,main_L=128*steps,main_U=state['seen']))
         log=torch.stack(stats).reshape(epochs,222,len(columns)).mean(1).tolist()

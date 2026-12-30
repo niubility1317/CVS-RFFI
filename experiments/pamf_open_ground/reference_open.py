@@ -7,6 +7,7 @@ from torch.nn import functional as F
 
 from . import boundary, field_teacher, outsiders, relative
 from .source import require
+from .metrics import threshold
 from .worker import array, tensor
 from .synthetic import N, HELD, FRESH, score_features
 
@@ -72,7 +73,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -84,6 +85,13 @@ class OpenEpisodes:
             clean=torch.utils.dlpack.from_dlpack(clean_bank(*source[:2])).to(real.real.device)
             self.base.base=MixedReferences(real,clean,clean_fifths)
 
+        self.calibration=None
+        self.history=[]
+        if track:
+            x,order=source[:2]
+            require(row=='p60b' and order.shape==(15,6,70) and len(x)==6300 and steps==5550,
+                    'Threshold tracking uses only labeled training data')
+            self.calibration=x[order.ravel()]
         self.exposure=exposure
         self.outsiders=None
         if exposure is not None:
@@ -98,7 +106,23 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+    def current_threshold(self,reader,i,initial):
+        if self.calibration is None:
+            return initial
+        if i%222==0:
+            require(len(self.history)==i//222,'Inconsistent training step in L calibration')
+            if i==0:
+                value=initial
+            else:
+                require(not reader.training,'L calibration requires frozen batch normalization')
+                _,opened,_=extract(reader,self.calibration,self.mode)
+                value=threshold(array(opened).reshape(15,6,70,160))
+            self.history.append(float(value))
+        return self.history[-1]
+
     def step(self,reader,i,tau):
+        original_tau=tau
+        tau=self.current_threshold(reader,i,tau)
         if self.teacher=='none':
             _,z=capture(reader,self.base.batch(i),self.amount)
             extra,h=boundary.boundary_loss(z,'brepel',tau)
@@ -111,7 +135,7 @@ class OpenEpisodes:
         _,z=capture(reader,iq,self.amount)
         extra,h=field_teacher.loss(z[:90],teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
         if self.mode in ALL_GUARDS:
-            term,detail=guard_loss(z[48:90],tau,self.mode)
+            term,detail=guard_loss(z[48:90],original_tau,self.mode)
             extra=extra+term
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exposure is not None:
