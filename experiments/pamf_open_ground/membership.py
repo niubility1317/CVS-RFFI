@@ -169,16 +169,16 @@ def validation(source, ids):
     return np.concatenate(values)
 
 
-def score(row, out, physical, tau):
+def score(row, out, physical, tau, *, field='open', path=None):
     from .gallery_audit import score_one
     from tools.pamf_registration_toggle import panel, unit
-    v = np.load(out / 'member_proxy.npy', allow_pickle=False)
-    result = score_one(row, out, 'open', v, tau, physical)
+    v = np.load(out / 'member_proxy.npy' if path is None else path, allow_pickle=False)
+    result = score_one(row, out, field, v, tau, physical)
     switches = []
     for i, sc in enumerate(SCENES):
         n = 20 if i else 300
         with np.load(out / (sc + '.npz'), allow_pickle=False) as z:
-            real = unit(z['open'].reshape(15, 6, n, 160)[:, :, :20])
+            real = unit(z[field].reshape(15, 6, n, 160)[:, :, :20])
         virtual_q = unit(v[i])
         if i == 0:
             clean = real, virtual_q

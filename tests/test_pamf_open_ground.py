@@ -1950,3 +1950,29 @@ def test_measured_guard_preserves_parent_conditions():
         assert r.TRACKED[row]==r.TRACKED[base]
     with pytest.raises(ValueError):
         r.validate(dict(cfg,scene_guard={}))
+
+
+def test_fresh_gallery_disjoint_hardware_and_fixed_roles():
+    from experiments.pamf_open_ground import fresh_gallery as a, analytic_pool
+    import json
+    from pathlib import Path
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_62.json').read_text())
+    a.validate(cfg)
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,role='U_s'))
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,positions=[20,110]))
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,populations=a.synthetic.FRESH))
+    assert not set(a.POPULATIONS).intersection(set(a.new_population.POPULATIONS+a.synthetic.FRESH) |
+                                              set(range(analytic_pool.START,analytic_pool.START+60)))
+    k0,x0=a.outsiders.profiles(90,a.HARDWARE)
+    k1,x1=a.alternate()
+    assert np.array_equal(k0,k1) and not np.allclose(x0,x1)
+    np.testing.assert_allclose(np.linalg.norm(x1,axis=1),np.ones(90))
+    t=torch.randn(15,6,90,2,256)
+    d=a.ga.displacement(t,response=(k0,x0))
+    alt=a.ga.displacement(t,response=(k1,x1))
+    assert not torch.allclose(d,alt)
+    torch.testing.assert_close(d.norm(dim=-1),alt.norm(dim=-1))
+    assert not torch.allclose(d,a.ga.displacement(t))

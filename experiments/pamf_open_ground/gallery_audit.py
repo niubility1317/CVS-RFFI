@@ -35,11 +35,11 @@ def validate(cfg):
             'Expected the source-only registration comparison')
 
 
-def displacement(clean):
+def displacement(clean, *, response=None):
     # V geometry is used solely to generate the paired V probes, never transferred to L.
     cell=virtual.normalize(torch.complex(clean[...,0,:],clean[...,1,:])).mean(2)
     center=cell.mean(1)
-    k,code=outsiders.profiles(90,PROFILE)
+    k,code=outsiders.profiles(90,PROFILE) if response is None else response
     bins=torch.tensor(k.tolist(),device=clean.device)
     t=torch.arange(200,device=clean.device)
     phase=t[:,None]*bins[None,:]*(2*torch.pi/80.)
