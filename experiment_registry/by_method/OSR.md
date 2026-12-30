@@ -257,3 +257,7 @@
 |R243　下一批批准后对旧库作一次匹配修订|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md)|
 |R244　20 条登记下的全库身份似然比|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r244/report.md)|
 |R245　用登记样本估计类内波动后验证全库成员|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r245/report.md)|
+|R246　每台 20 条登记的单日与两日对照|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r246/report.md)|
+|R247　等规模的在册与未登记身份对照（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r247/report.md)|
+|R248　等规模的在册与未登记身份对照（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r248/report.md)|
+|R249　用两个登记日互相核验身份|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r249/report.md)|
