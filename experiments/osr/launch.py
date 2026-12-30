@@ -110,6 +110,8 @@ def worker(path,preferred):
             module = CFG['verifier']
         if CFG.get('verifier')=='budget_membership':
             module = 'budget_membership'
+        if CFG.get('replay'):
+            module = 'budget_replay'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
@@ -170,7 +172,7 @@ def main():
             ready = ['osr','practical']
         if TRANSFER:
             ready = ['osr']
-        if CFG.get('verifier')=='budget_membership':
+        if CFG.get('verifier')=='budget_membership' or CFG.get('replay'):
             ready = ['osr']
         if paired:
             ready = ['osr','clean','practical']
@@ -185,6 +187,8 @@ def main():
         scorer = ['experiments.osr.aligned_score']
     if CFG.get('verifier')=='budget_membership':
         scorer = ['experiments.osr.budget_score']
+    if CFG.get('replay'):
+        scorer = ['experiments.osr.budget_replay','score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
