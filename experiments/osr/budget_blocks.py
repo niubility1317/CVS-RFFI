@@ -102,9 +102,10 @@ def score_block(bank,model,f,h,x):
     return np.stack((raw,np.tanh(.5*term)),axis=-1)
 
 
-def predict_block(root,b):
+def predict_block(root,b,*,source=None):
     dest=root/f'block-{b}'
-    with np.load(root/'blind_observations.npz',allow_pickle=False) as f:
+    observed=root if source is None else source
+    with np.load(observed/'blind_observations.npz',allow_pickle=False) as f:
         values=[f[k] for k in ('f','h','x')]
         ids=f['ids']
     rows=[]
