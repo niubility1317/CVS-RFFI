@@ -1,0 +1,793 @@
+{
+  "comparisons": [
+    {
+      "n": 6,
+      "arm": "field_alignment",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "projective",
+      "delta": -0.030338541666666666,
+      "interval": [
+        -0.0667058497299383,
+        0.0027237654320987773
+      ],
+      "gained": 5,
+      "lost": 4,
+      "added_false": 174,
+      "removed_false": 17
+    },
+    {
+      "n": 6,
+      "arm": "shape",
+      "delta": -0.03258101851851853,
+      "interval": [
+        -0.07361442660108028,
+        0.003484519675925935
+      ],
+      "gained": 6,
+      "lost": 4,
+      "added_false": 183,
+      "removed_false": 16
+    },
+    {
+      "n": 6,
+      "arm": "ratio_only",
+      "delta": -0.03338155864197532,
+      "interval": [
+        -0.07601200810185184,
+        0.003675311053240709
+      ],
+      "gained": 6,
+      "lost": 4,
+      "added_false": 185,
+      "removed_false": 17
+    },
+    {
+      "n": 6,
+      "arm": "residual_cfo",
+      "delta": 0.01076871141975309,
+      "interval": [
+        0.0029094931520062344,
+        0.020549045138888878
+      ],
+      "gained": 2,
+      "lost": 2,
+      "added_false": 5,
+      "removed_false": 58
+    },
+    {
+      "n": 6,
+      "arm": "direct_cfo",
+      "delta": -0.012010513117283976,
+      "interval": [
+        -0.03594491464120372,
+        0.002551420235339517
+      ],
+      "gained": 3,
+      "lost": 5,
+      "added_false": 46,
+      "removed_false": 47
+    },
+    {
+      "n": 6,
+      "arm": "without_history",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "all_correction",
+      "delta": 0.35452112268518515,
+      "interval": [
+        0.20618218315972214,
+        0.5108191671489196
+      ],
+      "gained": 71,
+      "lost": 6,
+      "added_false": 115,
+      "removed_false": 286
+    },
+    {
+      "n": 6,
+      "arm": "baseline",
+      "delta": -0.025154320987654306,
+      "interval": [
+        -0.06270929783950617,
+        0.0036436029128086855
+      ],
+      "gained": 7,
+      "lost": 3,
+      "added_false": 136,
+      "removed_false": 21
+    },
+    {
+      "n": 6,
+      "arm": "named",
+      "delta": 0.005037133487654331,
+      "interval": [
+        -0.00025824652777778253,
+        0.013563368055555582
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 8,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "static",
+      "delta": -0.013016010802469133,
+      "interval": [
+        -0.042605010609567916,
+        0.010136718750000039
+      ],
+      "gained": 1,
+      "lost": 9,
+      "added_false": 45,
+      "removed_false": 73
+    },
+    {
+      "n": 6,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "field_alignment",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "projective",
+      "delta": 0.0024239676339285416,
+      "interval": [
+        -0.018792918371775828,
+        0.023873271639384873
+      ],
+      "gained": 9,
+      "lost": 6,
+      "added_false": 122,
+      "removed_false": 55
+    },
+    {
+      "n": 8,
+      "arm": "shape",
+      "delta": 0.0018097408234126675,
+      "interval": [
+        -0.021545507037450423,
+        0.025313023158482065
+      ],
+      "gained": 8,
+      "lost": 4,
+      "added_false": 122,
+      "removed_false": 50
+    },
+    {
+      "n": 8,
+      "arm": "ratio_only",
+      "delta": 0.0009513733878967955,
+      "interval": [
+        -0.022759622240823403,
+        0.02454935709635415
+      ],
+      "gained": 8,
+      "lost": 4,
+      "added_false": 118,
+      "removed_false": 54
+    },
+    {
+      "n": 8,
+      "arm": "residual_cfo",
+      "delta": 0.006816561259920639,
+      "interval": [
+        -0.0028876410590277807,
+        0.016366819351438522
+      ],
+      "gained": 2,
+      "lost": 5,
+      "added_false": 21,
+      "removed_false": 71
+    },
+    {
+      "n": 8,
+      "arm": "direct_cfo",
+      "delta": -0.0004844060019841482,
+      "interval": [
+        -0.015213206457713315,
+        0.013775344122023782
+      ],
+      "gained": 3,
+      "lost": 10,
+      "added_false": 45,
+      "removed_false": 111
+    },
+    {
+      "n": 8,
+      "arm": "without_history",
+      "delta": -0.003510974702380953,
+      "interval": [
+        -0.010950142996651799,
+        0.0004165891617063588
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "all_correction",
+      "delta": 0.11234150235615073,
+      "interval": [
+        0.06213650173611103,
+        0.17306770445808523
+      ],
+      "gained": 15,
+      "lost": 15,
+      "added_false": 126,
+      "removed_false": 165
+    },
+    {
+      "n": 8,
+      "arm": "baseline",
+      "delta": 0.009052579365079349,
+      "interval": [
+        -0.01066560291108631,
+        0.028139241536458325
+      ],
+      "gained": 10,
+      "lost": 5,
+      "added_false": 97,
+      "removed_false": 91
+    },
+    {
+      "n": 8,
+      "arm": "named",
+      "delta": 0.007845439608134913,
+      "interval": [
+        -0.0008336627294146508,
+        0.018736436631944398
+      ],
+      "gained": 10,
+      "lost": 0,
+      "added_false": 122,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "static",
+      "delta": 0.007120768229166636,
+      "interval": [
+        -0.013340202210441486,
+        0.030195787217881898
+      ],
+      "gained": 8,
+      "lost": 10,
+      "added_false": 101,
+      "removed_false": 103
+    },
+    {
+      "n": 8,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "field_alignment",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "projective",
+      "delta": 0.012354797979797959,
+      "interval": [
+        -0.010244318181818193,
+        0.03354142992424241
+      ],
+      "gained": 16,
+      "lost": 9,
+      "added_false": 80,
+      "removed_false": 72
+    },
+    {
+      "n": 11,
+      "arm": "shape",
+      "delta": 0.01372316919191917,
+      "interval": [
+        -0.006014165088383844,
+        0.03522001262626253
+      ],
+      "gained": 11,
+      "lost": 6,
+      "added_false": 81,
+      "removed_false": 64
+    },
+    {
+      "n": 11,
+      "arm": "ratio_only",
+      "delta": 0.01343118686868686,
+      "interval": [
+        -0.00642459753787878,
+        0.035282986111111095
+      ],
+      "gained": 12,
+      "lost": 6,
+      "added_false": 82,
+      "removed_false": 64
+    },
+    {
+      "n": 11,
+      "arm": "residual_cfo",
+      "delta": 0.0034848484848484834,
+      "interval": [
+        -0.007666863952020194,
+        0.014620778093434315
+      ],
+      "gained": 6,
+      "lost": 8,
+      "added_false": 32,
+      "removed_false": 39
+    },
+    {
+      "n": 11,
+      "arm": "direct_cfo",
+      "delta": 0.006535669191919166,
+      "interval": [
+        -0.008605626578282845,
+        0.021360874368686826
+      ],
+      "gained": 8,
+      "lost": 11,
+      "added_false": 42,
+      "removed_false": 79
+    },
+    {
+      "n": 11,
+      "arm": "without_history",
+      "delta": -0.001796085858585872,
+      "interval": [
+        -0.005912523674242445,
+        0.000498816287878783
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "all_correction",
+      "delta": 0.0780318813131313,
+      "interval": [
+        0.015551333648989939,
+        0.14663581123737338
+      ],
+      "gained": 50,
+      "lost": 17,
+      "added_false": 77,
+      "removed_false": 191
+    },
+    {
+      "n": 11,
+      "arm": "baseline",
+      "delta": 0.017683080808080797,
+      "interval": [
+        -0.006469775883838382,
+        0.04014429450757572
+      ],
+      "gained": 16,
+      "lost": 8,
+      "added_false": 81,
+      "removed_false": 87
+    },
+    {
+      "n": 11,
+      "arm": "named",
+      "delta": 0.0064409722222222125,
+      "interval": [
+        -0.004782828282828347,
+        0.01906747159090911
+      ],
+      "gained": 22,
+      "lost": 0,
+      "added_false": 101,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "static",
+      "delta": 0.01675662878787877,
+      "interval": [
+        -0.005800505050505093,
+        0.03725654987373731
+      ],
+      "gained": 12,
+      "lost": 12,
+      "added_false": 67,
+      "removed_false": 109
+    },
+    {
+      "n": 11,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "field_alignment",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "projective",
+      "delta": 0.01575385199652779,
+      "interval": [
+        -0.005026957194010361,
+        0.03712649875217008
+      ],
+      "gained": 36,
+      "lost": 10,
+      "added_false": 63,
+      "removed_false": 40
+    },
+    {
+      "n": 16,
+      "arm": "shape",
+      "delta": 0.015317111545138882,
+      "interval": [
+        -0.003961012098524355,
+        0.03638912624782985
+      ],
+      "gained": 30,
+      "lost": 9,
+      "added_false": 63,
+      "removed_false": 35
+    },
+    {
+      "n": 16,
+      "arm": "ratio_only",
+      "delta": 0.01565348307291666,
+      "interval": [
+        -0.003771735297309076,
+        0.036631401909722194
+      ],
+      "gained": 31,
+      "lost": 8,
+      "added_false": 66,
+      "removed_false": 34
+    },
+    {
+      "n": 16,
+      "arm": "residual_cfo",
+      "delta": 0.0022311740451388825,
+      "interval": [
+        -0.005331827799479174,
+        0.01044240315755208
+      ],
+      "gained": 6,
+      "lost": 13,
+      "added_false": 21,
+      "removed_false": 25
+    },
+    {
+      "n": 16,
+      "arm": "direct_cfo",
+      "delta": 0.009908040364583325,
+      "interval": [
+        -0.0028421020507812754,
+        0.02416629367404514
+      ],
+      "gained": 13,
+      "lost": 17,
+      "added_false": 29,
+      "removed_false": 55
+    },
+    {
+      "n": 16,
+      "arm": "without_history",
+      "delta": -0.0007921006944444396,
+      "interval": [
+        -0.0031905788845485988,
+        0.0011698065863715251
+      ],
+      "gained": 0,
+      "lost": 2,
+      "added_false": 0,
+      "removed_false": 3
+    },
+    {
+      "n": 16,
+      "arm": "all_correction",
+      "delta": 0.08311089409722221,
+      "interval": [
+        0.009786919487847214,
+        0.15700619167751728
+      ],
+      "gained": 78,
+      "lost": 46,
+      "added_false": 68,
+      "removed_false": 132
+    },
+    {
+      "n": 16,
+      "arm": "baseline",
+      "delta": 0.01915011935763888,
+      "interval": [
+        -0.0022496541341146224,
+        0.04091033935546865
+      ],
+      "gained": 31,
+      "lost": 13,
+      "added_false": 60,
+      "removed_false": 51
+    },
+    {
+      "n": 16,
+      "arm": "named",
+      "delta": 0.0025444878472222266,
+      "interval": [
+        -0.015834859212239576,
+        0.019656405978732652
+      ],
+      "gained": 37,
+      "lost": 0,
+      "added_false": 103,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "static",
+      "delta": 0.012354871961805552,
+      "interval": [
+        -0.009157138400607676,
+        0.034153984917534706
+      ],
+      "gained": 18,
+      "lost": 21,
+      "added_false": 66,
+      "removed_false": 69
+    },
+    {
+      "n": 16,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "field_alignment",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "projective",
+      "delta": 0.020195646367521355,
+      "interval": [
+        -0.0014662626869658385,
+        0.04323776375534181
+      ],
+      "gained": 52,
+      "lost": 31,
+      "added_false": 18,
+      "removed_false": 30
+    },
+    {
+      "n": 26,
+      "arm": "shape",
+      "delta": 0.02344918536324785,
+      "interval": [
+        9.840745192305931e-05,
+        0.047981228298611095
+      ],
+      "gained": 51,
+      "lost": 28,
+      "added_false": 18,
+      "removed_false": 32
+    },
+    {
+      "n": 26,
+      "arm": "ratio_only",
+      "delta": 0.023432491987179473,
+      "interval": [
+        9.75310496794613e-05,
+        0.04781554654113245
+      ],
+      "gained": 53,
+      "lost": 28,
+      "added_false": 17,
+      "removed_false": 31
+    },
+    {
+      "n": 26,
+      "arm": "residual_cfo",
+      "delta": 0.00033219818376067824,
+      "interval": [
+        -0.00734183026175211,
+        0.008293811765491434
+      ],
+      "gained": 11,
+      "lost": 22,
+      "added_false": 9,
+      "removed_false": 16
+    },
+    {
+      "n": 26,
+      "arm": "direct_cfo",
+      "delta": 0.006138154380341888,
+      "interval": [
+        -0.006264523237179465,
+        0.01872103699252136
+      ],
+      "gained": 14,
+      "lost": 26,
+      "added_false": 17,
+      "removed_false": 25
+    },
+    {
+      "n": 26,
+      "arm": "without_history",
+      "delta": 0.0025307158119658195,
+      "interval": [
+        1.8237513354704352e-05,
+        0.005766351161858976
+      ],
+      "gained": 0,
+      "lost": 2,
+      "added_false": 0,
+      "removed_false": 4
+    },
+    {
+      "n": 26,
+      "arm": "all_correction",
+      "delta": 0.08715110844017097,
+      "interval": [
+        0.03176135984241455,
+        0.1417378639155983
+      ],
+      "gained": 153,
+      "lost": 77,
+      "added_false": 25,
+      "removed_false": 59
+    },
+    {
+      "n": 26,
+      "arm": "baseline",
+      "delta": 0.023874866452991465,
+      "interval": [
+        0.002257904313568381,
+        0.048370809962606835
+      ],
+      "gained": 46,
+      "lost": 33,
+      "added_false": 22,
+      "removed_false": 38
+    },
+    {
+      "n": 26,
+      "arm": "named",
+      "delta": 0.0004073183760683757,
+      "interval": [
+        -0.029262403178418817,
+        0.02801812065972223
+      ],
+      "gained": 69,
+      "lost": 0,
+      "added_false": 55,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "static",
+      "delta": 0.0326806223290598,
+      "interval": [
+        0.006486753806089679,
+        0.06301991519764953
+      ],
+      "gained": 40,
+      "lost": 44,
+      "added_false": 29,
+      "removed_false": 43
+    },
+    {
+      "n": 26,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 4,
+      "lost": 3,
+      "added_false": 0,
+      "removed_false": 0
+    }
+  ],
+  "seed": 2026123030,
+  "bootstrap_draws": 2000,
+  "units": "independent TX resampling by known/unknown role",
+  "incoming": 960,
+  "rejected_before": 339,
+  "received_correct_after": 488,
+  "both": 180,
+  "ever_false": 302,
+  "always_false": 48
+}

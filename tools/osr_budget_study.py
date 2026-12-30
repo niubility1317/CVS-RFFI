@@ -41,15 +41,26 @@ def build(project,run_names):
             assert abs(min(v)-m['all']['auc'])<1.e-10
             weak={k:m[k]['auc'] if m[k] else None for k in ('date','scene','joint')}
             final=rows[-1]
-            points={key:final[key] for key in ('B','C','A','R','loss','H','oscr','upper_R')}
+            points={key:final[key] for key in ('B','C','A','R','W','loss','H','oscr','upper_R')}
+            decisions=[]
+            for r in rows:
+                k,u=r['known'],r['unknown']
+                a,w,fr,l,b=[round(k*r[key]) for key in ('A','W','FR','loss','B')]
+                fa=round(u*r['FAR'])
+                assert (k,u)==(48*r['n'],48*(36-r['n'])) and a+w+fr==k and a+l==b
+                assert round(u*r['R'])==u-fa and round(k*r['C'])==a+w
+                counts=dict(known=k,correct=a,wrong=w,rejected_known=fr,lost_correct=l,unknown=u,
+                            false_accept=fa,rejected_unknown=u-fa,min_wrong_at_C90=max(0,(9*k+9)//10-b))
+                decisions.append(dict(**counts,**{t:r.get(t) for t in
+                    ('A','R','W','loss','H','C','B','oscr','joint','fixed_delta','near_to_batch')},
+                    near_R=(r['near'] or {}).get('reject')))
             if arm==main:
-                for r in rows:
+                for r,step in zip(rows,decisions,strict=True):
                     row_list.append(dict(run=name,method=arm,panel=days,osr_k=shots,classifier_k=20,n=r['n'],
-                       **{k:r.get(k) for k in ('B','C','A','R','W','H','loss','auc','oscr','joint','fixed_delta')},
-                       near_R=(r['near'] or {}).get('reject'),
+                       **step,auc=r['auc'],
                        low_urban=next(row['auc'] for row in metrics if row['arm']==arm and row['n']==r['n']
                                   and row['subset']=='practical_low_urban'),path=report+'report.md'))
-            details.append(dict(arm=arm,values=v,low=min(v),**weak,**points,
+            details.append(dict(arm=arm,values=v,decisions=decisions,low=min(v),**weak,**points,
                                 condition=m['scene']['subset'] if m['scene'] else '缺失'))
         if any(z['arm']==main for z in details):
             panels.append(dict(name=name,label=label,days=days,k=shots,report=report,
@@ -93,8 +104,15 @@ button{color:#035d70;background:none;border:0;font:inherit;cursor:pointer;paddin
 </header>
 <nav><label>登记方式　<select id="panel"><option value="全部">全部</option><option>单日</option><option>两日</option></select></label>
 <label>试验　<select id="r"></select></label><label>判据　<select id="arm"></select></label></nav>
-<div id="detail"></div><section><h2>同一规则的五期 AUROC</h2><div class="scroll" id="chart"></div><div id="fixed" class="scroll"></div></section>
-<section><h2>预登记主方法</h2><p>点击轮次切换。绿色表示原值严格超过 80%，浅橙色表示尚未超过。显示保留两位小数。</p>
+<div id="detail"></div>
+<section><h2>同一冻结工作点的实际判决</h2>
+<p>已知包分为接对、错名放行和误拒。正确损失统计其中提名正确却被拒的包。下表为包数。</p>
+<div id="counts" class="scroll"></div><p id="control"></p>
+<h2 style="margin-top:18px">正确接收、拒识与注册变化</h2>
+<p>下表用百分数，正确损失与固定未知误收变化用百分点。J 是本次新增设备注册前一期被拒、注册后接对的包占比。8 台阶段缺少独立近邻标签。</p>
+<div id="fixed" class="scroll"></div><p id="goal"></p></section>
+<section><h2>同一规则的五期 AUROC</h2><p>AUROC 衡量已知与未知的排序。颜色仅表示该分数是否超过 80%。</p><div class="scroll" id="chart"></div></section>
+<section><h2>预登记主方法</h2><p>点击轮次切换。先列末期实际判决，再列各期与分组 AUROC。浅橙色表示排序仍未超过 80%。</p>
 <div id="runs" class="scroll"></div></section>
 <section><h2>同一轮的主方法与对照</h2><div id="details" class="scroll"></div>
 <p>旧核验表只覆盖四期。R247 和 R248 的历史对照在 8 台这一列采用本期成员模型。R250 以后按五期从头建立子库。</p></section>
@@ -104,19 +122,24 @@ const P=@DATA@, $=s=>document.getElementById(s), stages=[6,8,11,16,26], fmt=n=>n
 cell=(x,paint=false)=>'<td class="'+(x==null||!paint?'':x>.8?'good':'bad')+'">'+fmt(x)+'</td>',
 table=(names,rows)=>'<table><thead><tr>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>',
 filter=()=>P.filter(r=>$('panel').value==='全部'||r.days===$('panel').value),
-summary=(r,z,label,highlight)=>'<tr class="'+(highlight?'focus':'')+'"><td title="'+r.label+'">'+label+'</td><td>'+r.days+' · '+r.k+'</td>'+[...z.values,z.low,z.date,z.scene,z.joint].map(v=>cell(v,true)).join('')+'</tr>';
-const labels=['方法','登记 / 条',...stages.map(v=>v+' 台'),'总体最低','日期最低','场景最低','交叉最低'];
+summary=(r,z,label,highlight)=>'<tr class="'+(highlight?'focus':'')+'"><td title="'+r.label+'">'+label+'</td><td>'+r.days+' · '+r.k+'</td>'+[z.A,z.R,z.W,z.loss,z.H].map(v=>cell(v)).join('')+[...z.values,z.low,z.date,z.scene,z.joint].map(v=>cell(v,true)).join('')+'</tr>';
+const labels=['方法','登记 / 条','接对 A','拒识 R','错名 W','损失 / 点','开集 H',...stages.map(v=>v+' 台'),'总体最低','日期最低','场景最低','交叉最低'];
 function draw(){
  let r=P.find(t=>t.name===$('r').value), z=r.items.find(v=>v.arm===$('arm').value);
  let card=(k,x)=>'<div class="card"><small>'+k+'</small><b>'+fmt(x)+'%</b></div>';
- $('detail').innerHTML='<div class="grid">'+card('五期总体最低',z.low)+card('两日期最低',z.date)+card('六场景最低',z.scene)+card('日期与场景交叉最低',z.joint)+'</div><p>'+r.name+' · '+(z.arm===r.main?'预登记主方法':'预登记对照')+' · '+z.arm+'　<a target="_blank" href="'+r.report+'comparison.html">查看完整分组</a>　<a target="_blank" href="'+r.report+'report.md">方法与证据</a></p>';
- let y=x=>202-(x-.55)*460, x=i=>80+157*i;
+ $('detail').innerHTML='<div class="grid">'+card('26 台 · 已知接对 A',z.A)+card('未知拒识 R',z.R)+card('已知错名放行 W',z.W)+card('开集 H',z.H)+'</div><p>'+r.name+' · '+(z.arm===r.main?'预登记主方法':'预登记对照')+' · '+z.arm+'　<a target="_blank" href="'+r.report+'comparison.html">查看完整分组</a>　<a target="_blank" href="'+r.report+'report.md">方法与证据</a></p>';
+ let last=z.decisions[4],closed=last.correct+last.lost_correct;
+ $('counts').innerHTML=table(['在册数','已知','接对','错名放行','已知误拒','其中正确损失','未知','未知误收','未知拒对'],z.decisions.map((v,i)=>'<tr><td>'+stages[i]+' 台</td>'+['known','correct','wrong','rejected_known','lost_correct','unknown','false_accept','rejected_unknown'].map(k=>'<td>'+v[k]+'</td>').join('')+'</tr>'));
+ $('control').textContent='末期全收会接对 '+closed+' 条、放行 '+(last.known-closed)+' 条错名和 '+last.unknown+' 条未知。全拒会拒掉全部 '+last.known+' 条已知。这两种退化规则的 H 都为 0。';
+ $('fixed').innerHTML=table(['阶段','接对 A','拒识 R','错名 W','正确损失','开集 H','接收 C','闭集 B','前拒后认 J','固定未知误收变化','近邻拒识','OSCR'],z.decisions.map((v,i)=>'<tr><td>'+r.name+' · '+stages[i]+' 台</td>'+['A','R','W','loss','H','C','B','joint','fixed_delta','near_R','oscr'].map(k=>cell(v[k])).join('')+'</tr>'));
+ $('goal').textContent=(r.main===z.arm?'主方法 P0 '+(r.p0?'通过':'未通过')+'。':'对照不替代预登记主方法。')+'P0 要求各期和六场景同时达到 C、R 至少 90%，正确损失至多 2 点。按当前提名，末期即使保留所有接对机会，C 达到 90% 至少也要放行 '+last.min_wrong_at_C90+' 条错名。';
+ let low=Math.min(.55,Math.floor(Math.min(...z.values)*10)/10-.05);
+ let y=x=>202-(x-low)*180/(.98-low), x=i=>80+157*i;
  let svg='<svg viewBox="0 0 820 247" width="100%" role="img" aria-label="各登记阶段的 AUROC 折线图" style="max-height:340px">';
  for(let a of [.55,.65,.75,.8,.85,.95]){let h=y(a);svg+='<path d="M55 '+h+' H784" stroke="'+(a===.8?'#b0602a':'#dbe8e7')+'" stroke-dasharray="'+(a===.8?'6 4':'1 0')+'"/><text x="8" y="'+(h+4)+'" font-size="12" fill="#566e77">'+Math.round(100*a)+'%</text>'}
  svg+='<polyline points="'+z.values.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="#08725e" stroke-linejoin="round" stroke-width="3"/>';
  z.values.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+(v>.8?'#086857':'#b56025')+'"/><text x="'+x(i)+'" y="'+(y(v)-13)+'" text-anchor="middle" font-size="14" font-weight="bold" fill="#17323f">'+fmt(v)+'%</text><text x="'+x(i)+'" y="232" text-anchor="middle" font-size="13" fill="#455d68">'+stages[i]+' 台</text>'});
  $('chart').innerHTML=svg+'</svg>';
- $('fixed').innerHTML=table(['末期口径','闭集 B','已知接收 C','正确接收 A','未知拒识 R','正确损失 / 点','开集 H','OSCR'],['<tr><td>'+r.name+' · 26 台</td>'+['B','C','A','R','loss','H','oscr'].map(k=>cell(z[k])).join('')+'</tr>']);
  $('runs').innerHTML=table(labels,filter().map(v=>summary(v,v.items.find(w=>w.arm===v.main),'<button data-run="'+v.name+'">'+v.name+'</button> '+v.label,v.name===r.name)));
  $('details').innerHTML=table(labels,r.items.map(v=>summary(r,v,'<button data-arm="'+v.arm+'">'+v.arm+'</button>',v.arm===z.arm)));
 }
@@ -125,7 +148,7 @@ function select(name){
  for(let v of f.items)$('arm').add(new Option(v.arm+(v.arm===f.main?' · 主方法':''),v.arm));
  $('arm').value=f.main;draw()
 }
-function refresh(){let list=filter();$('r').innerHTML='';for(let f of list)$('r').add(new Option(f.name+' '+f.label,f.name));select(list[list.length-1].name)}
+function refresh(){let list=filter();$('r').innerHTML='';for(let f of list)$('r').add(new Option(f.name+' '+f.label,f.name));select((list.find(f=>f.name==='R267'||f.name==='R268')||list[0]).name)}
 $('panel').onchange=refresh;$('r').onchange=()=>select($('r').value);$('arm').onchange=draw;
 document.addEventListener('click',e=>{let d=e.target.dataset;if(d.run)select(d.run);else if(d.arm){$('arm').value=d.arm;draw()}});
 refresh();

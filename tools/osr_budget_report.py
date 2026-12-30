@@ -39,14 +39,34 @@ def render(folder):
     out=['## 结果与配对分析','',
         'VERIFIED。1,728 条物理查询在 5 个连续登记状态下各判决一次。区间按发射机重采样。P0 '+('通过' if state['P0_development'] else '未通过')+'，全部预定格 AUROC 超过 80% 的目标'+('已达到。' if state['strict_min_above_80'] else '未达到。'),
         '','[交互对比](comparison.html) · [各组指标](matrix.csv) · [设备级结果](results/devices.json) · [配对改判及区间](results/paired.json) · [耗时与状态](results/status.json)',
-        '','下表均为百分数，正确损失用百分点。B 是关闭拒识的闭集正确率，C 是已知接收率，A 是已知识别且接收率，R 是未知拒识率。H 为 A、R 的调和均值。','',
-        '| 在册数 | AUROC | B | C | A | R | 损失 | H | OSCR | 错名已知 AUROC | 近邻拒识 | 固定未知误收增量 |',
-        '|---|---|---|---|---|---|---|---|---|---|---|---|']
+        '','### 同一冻结工作点的实际判决','',
+        '每台 48 条。已知分为接对、错名放行和误拒三类。正确损失单列其中被拒但提名正确的条数。','',
+        '| 在册数 | 已知 | 接对 | 错名放行 | 误拒 | 正确损失 | 未知 | 误收 | 拒对 |',
+        '|---|---|---|---|---|---|---|---|---|']
     for n in stages:
         r=by[primary,n]
-        v=[r[k] for k in ('auc','B','C','A','R','loss','H','oscr')]
-        v.extend((tri[primary,n]['miss_auc'],(r['near'] or {}).get('reject'),r.get('fixed_delta')))
+        k,u=r['known'],r['unknown']
+        a,w,fr,l=[round(k*r[key]) for key in ('A','W','FR','loss')]
+        fa=round(u*r['FAR'])
+        assert a+w+fr==k and a+l==round(k*r['B']) and u-fa==round(u*r['R'])
+        out.append('| '+' | '.join(map(str,(n,k,a,w,fr,l,u,fa,u-fa)))+' |')
+    out+=['','下表为百分数，正确损失和固定未知误收变化用百分点。A 表示已知接对，R 表示未知拒识，W 表示错名放行，C=A+W，B 表示闭集正确，H 为 A、R 的调和均值。J 为本次新增包在登记前一期被拒且登记后接对的比例。8 台缺少独立近邻标签。','',
+        '| 在册数 | A | R | W | 损失 | H | C | B | J | 固定未知误收变化 | 近邻拒识 | OSCR | AUROC | 错名已知 AUROC |',
+        '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for n in stages:
+        r=by[primary,n]
+        v=[r.get(k) for k in ('A','R','W','loss','H','C','B','joint','fixed_delta')]
+        v.extend(((r['near'] or {}).get('reject'),r['oscr'],r['auc'],tri[primary,n]['miss_auc']))
         out.append('| '+str(n)+' | '+' | '.join(map(pct,v))+' |')
+    out+=['','末期对照保持各自冻结工作点。差值均为主方法减对照，以百分点计。A、R 增大和 W、损失减小分别表示相应指标改善。','',
+          '| 对照 | A | R | W | 损失 | H | ΔA | ΔR | ΔW | Δ损失 | ΔJ |',
+          '|---|---|---|---|---|---|---|---|---|---|---|']
+    for arm in arms:
+        u,b=by[primary,26],by[arm,26]
+        v=[b[k] for k in ('A','R','W','loss','H')]
+        v.extend(u[k]-b[k] for k in ('A','R','W','loss','joint'))
+        out.append('| '+arm+' | '+' | '.join(map(pct,v))+' |')
+    out+=['','### 排序表现与配对变化']
     out+=['','| 最小值口径 | 在册数 | 子集 | 已知 / 未知包 | AUROC % |','|---|---|---|---|---|']
     for name,z in ext:
         if z is None:
@@ -98,14 +118,14 @@ td:first-child,th:first-child{text-align:left}td[title]{cursor:help} .bad{backgr
 每台登记 20 条 · 两天共 1,728 条固定观测 · 单包判决 · R148 与 R120 同分拒识</header>
 <label>方法　<select id="arm"></select></label><label>指标　<select id="metric"></select></label>
 <label>子集　<select id="subset"><option value="0">整体、日期和场景</option><option value="1">日期与场景交叉</option></select></label>
-<section><h2>连续登记的最弱表现</h2><div id="info"></div><p>数值为百分数，正确损失以百分点计。AUROC 大于 80% 显示绿色。悬停单元格可查看样本量。</p><div id="grid"></div></section>
-<section><h2>同一冻结工作点</h2><div id="fixed"></div></section>
+<section><h2>同一冻结工作点</h2><p>已知接收由接对与错名放行组成。数值为百分数，正确损失和误收增量用百分点表示。首期没有注册前后的配对。</p><div id="fixed"></div></section>
+<section><h2>连续登记的最弱表现</h2><div id="info"></div><p>AUROC 大于 80% 显示绿色，仅描述排序。悬停单元格可查看样本量。</p><div id="grid"></div></section>
 <section><h2>全体已知对未知的 AUROC</h2><div id="all"></div></section>
 <footer>每侧按发射机等权，同分计半，错名已知计入 AUROC。8 台时缺少独立近邻标签。PGT2-E 有开发选择历史，独立验证仍待完成。<br>
 <a href="matrix.csv">查看完整分组数据</a>　<a href="results/paired.json">配对分析</a></footer>
 <script>
 const D=@DATA@,by=id=>document.getElementById(id), N=[6,8,11,16,26], A=[...new Set(D.map(r=>r.arm))],
-labels={auc:'AUROC',B:'闭集正确',C:'已知接收',A:'正确接收',R:'未知拒识',loss:'正确损失',H:'开集 H',oscr:'OSCR',FAR:'未知误收',joint:'前拒后认'},
+labels={A:'正确接收',R:'未知拒识',W:'错名放行',loss:'正确损失',FR:'已知误拒',FAR:'未知误收',C:'已知接收',B:'闭集正确',H:'开集 H',joint:'前拒后认',fixed_delta:'固定未知误收增量',oscr:'OSCR',auc:'AUROC'},
 S={all:'整体',practical_high:'高仰角郊区',practical_mid:'中仰角郊区',practical_low_suburban:'低仰角郊区',practical_high_urban:'高仰角城市',practical_mid_urban:'中仰角城市',practical_low_urban:'低仰角城市'},
 sub=t=>t.split('/').map(v=>S[v]||v.replace('2021_','').replace('_','月')+'日').join(' · '),
 fmt=x=>x==null?'—':(100*x).toFixed(2),val=(v,k)=>v==null?'':(k==='auc'?(v>.8?'good':'bad'):''),
@@ -116,10 +136,10 @@ cell=(r,k,m)=>'<td class="'+val(r[k],k)+(m===r?' min':'')+'" title="已知 '+r.k
 A.forEach(v=>by('arm').add(new Option(v,v))); Object.keys(labels).forEach(k=>by('metric').add(new Option(labels[k],k)));
 function draw(){
  let a=by('arm').value,k=by('metric').value, cross=by('subset').value==='1',r=D.filter(t=>t.arm===a&&t.subset.includes('/')===cross);
- let f=r.filter(t=>t[k]!=null).sort((x,y)=>(x[k]-y[k])*(k==='loss'||k==='FAR'?-1:1))[0];
- by('info').textContent=f?labels[k]+' 最弱　'+fmt(f[k])+(k==='loss'?' 个百分点':'%')+'　·　'+f.n+' 台，'+sub(f.subset):'缺项';
+ let f=r.filter(t=>t[k]!=null).sort((x,y)=>(x[k]-y[k])*(['loss','FAR','FR','W','fixed_delta'].includes(k)?-1:1))[0];
+ by('info').textContent=f?labels[k]+' 最弱　'+fmt(f[k])+(['loss','fixed_delta'].includes(k)?' 个百分点':'%')+'　·　'+f.n+' 台，'+sub(f.subset):'缺项';
  by('grid').innerHTML=table(['子集',...N.map(n=>n+' 台')],[...new Set(r.map(t=>t.subset))].map(s=>tr(sub(s),N.map(n=>cell(get(a,n,s),k,f)))));
- let fields=['auc','B','C','A','R','loss','H','oscr','joint']; by('fixed').innerHTML=table(['在册数',...fields.map(k=>labels[k])],N.map(n=>tr(n,fields.map(t=>cell(get(a,n,'all'),t)))));
+ let fields=['A','R','W','loss','H','C','B','joint','fixed_delta','oscr','auc']; by('fixed').innerHTML=table(['在册数',...fields.map(k=>labels[k])],N.map(n=>tr(n,fields.map(t=>cell(get(a,n,'all'),t)))));
  by('all').innerHTML=table(['方法',...N],A.map(x=>tr(x,N.map(n=>cell(get(x,n,'all'),'auc')))))
 }
 document.querySelectorAll('select').forEach(e=>e.onchange=draw);draw();

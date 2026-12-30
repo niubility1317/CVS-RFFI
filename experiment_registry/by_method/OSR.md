@@ -278,3 +278,9 @@
 |R264　分类 20 条与核验 40 条的登记量诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r264/report.md)|
 |R265　校准容易吸引异机的名字（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r265/report.md)|
 |R266　校准容易吸引异机的名字（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r266/report.md)|
+|R267　短长训练字段的同包投影核验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r267/report.md)|
+|R268　短长训练字段的同包投影核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r268/report.md)|
+|R269　R148 与 R267 独立核验的单包运行接口|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r269/report.md)|
+|R270　按频偏测量误差估计同名证据（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r270/report.md)|
+|R271　按频偏测量误差估计同名证据（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r271/report.md)|
+|R274　共享五期登记下的重复核验计算|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r274/report.md)|
