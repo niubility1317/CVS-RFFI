@@ -1,0 +1,6 @@
+{"at": "2026-12-30T01:36:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T01:36:07+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:36:42+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1961573，GPU 2、3、4、5 的工作进程分别为 1961682、1961771、1961850 和 1962059，检查时各 394 MiB。命令、目录与日志增量匹配。四行都完成真实 PGT2-E 无查询检查，K20 初始登记 120 条，K10 初始登记 60 条。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:58:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实 20 期物理支持、固定预测和两条路径的逐包旧类保持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:58:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 260 行自然补集、260 行共同查询评分及支持成本。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T01:59:34+00:00", "status": "ANALYZED", "note": "VERIFIED。R148 在每台 10、20 条的 P01 两机中均提高新增召回，旧类提名和组间选择逐包不变。相对 R120，H 增量分别为 +0.0970 和 +0.0966 个百分点，新增召回增量分别为 +0.1759 和 +0.1765 点。两档都低于 H 至少 +0.10、新增至少 +0.20 点", "evidence": ["report.md"], "row_id": null}
