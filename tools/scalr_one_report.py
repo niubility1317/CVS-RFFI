@@ -36,6 +36,10 @@ RISKS=dict(ARRIVALS,risk_direct='留出校准直通',risk_prior='校准后只恢
            risk_unadjusted='校准后去掉背景修正',risk_paired='整设备留出双路')
 
 
+RANKS=dict(RISKS,rank_direct='秩校准直通',rank_prior='只恢复旧头与参照',
+           rank_features='只给新类加入恢复特征',rank_peak='以恢复头峰值校准',
+           rank_pooled='所有支持逐条作参照',rank_strict='严格边界加秩校准',
+           rank_positive='只上调原六类分数',rank_paired='按设备平均的双路秩校准')
 EXPOSURE=dict(base='旧 5 新 5',base_direct='旧 5 新 5 直通',raw='旧 5 新 10 · R88 直通',
               pagr='旧 5 新 10 · R88 恢复',new_blocks='旧 5 新 10 · 两块独立',
               donor_only='额外新支持仅供末级域估计',fixed_donor='末级域估计限首 5 条',
@@ -48,7 +52,7 @@ EXPOSURE=dict(base='旧 5 新 5',base_direct='旧 5 新 5 直通',raw='旧 5 新
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
-    cold=key in ('cold_paired','risk_paired')
+    cold=key in ('cold_paired','risk_paired','rank_paired')
     stages=(6,11,16,26) if cold else STAGES
     if key=='new_more':
         labels,direct=EXPOSURE,'new_direct'
@@ -64,7 +68,8 @@ def audit(path):
     elif key=='precision':
         labels,direct=PRECISION,'precision_direct'
     elif cold:
-        labels,direct=(RISKS,'risk_direct') if key=='risk_paired' else (ARRIVALS,'cold_direct')
+        labels,direct={'rank_paired':(RANKS,'rank_direct'),'risk_paired':(RISKS,'risk_direct'),
+                       'cold_paired':(ARRIVALS,'cold_direct')}[key]
         costs=read(path,'costs')
         if not all(r['old_support']==0 and r['support']==5*(r['classes']-6) for r in costs):
             raise ValueError('Nonzero old enrollment or incorrect new enrollment')
@@ -115,7 +120,8 @@ def audit(path):
             if diff!=v['net'] or diff!=v['wins']-v['losses']:
                 raise ValueError('Unpaired corrections')
     delta=lambda k,ref:lookup[26,key][k]-lookup[26,ref][k]
-    control='base' if key=='new_more' else 'cold_paired' if key=='risk_paired' else 'contrast' if cold else 'pooled'
+    control={'new_more':'base','rank_paired':'risk_paired','risk_paired':'cold_paired',
+             'cold_paired':'contrast'}.get(key,'pooled')
     decision=dict(H=delta('H',control),new=delta('new',control),old=delta('old',control),
                   H_direct=delta('H',direct),loss=lookup[26,key]['loss'])
     if key=='new_more':
@@ -125,6 +131,18 @@ def audit(path):
         for p,rx in panels:
             if len({index[p,rx,6,j]['correct'] for j in ('base','new_more','donor_only','new_blocks','fixed_donor')})!=1:
                 raise ValueError('Inconsistent original-only predictions')
+    elif key=='rank_paired':
+        decision.update(old_contrast=delta('old','contrast'))
+        passed=(decision['H']>=.5 and decision['H_direct']>0 and decision['old_contrast']>=-.5
+                and decision['new']>=-.5)
+        for p,rx in panels:
+            for n in stages[1:]:
+                for variant in ('paired','prior','features','direct'):
+                    for field in ('old_only','new_only'):
+                        a=index[p,rx,n,'rank_'+variant][field]
+                        b=index[p,rx,n,'risk_'+variant][field]
+                        if abs(a-b)>1.e-8:
+                            raise ValueError('Rank evidence changed within-group recall')
     elif key=='risk_paired':
         decision.update(H_equal=delta('H','cold_equal'),old_contrast=delta('old','contrast'),
                         new_contrast=delta('new','contrast'))
@@ -169,7 +187,7 @@ def markdown(data,lookup):
         path.append([n,*[val(u[z]) for z in statistics],
                      val(u['internal']),val(u['displacement']),int(u['count'])])
     checks=[r for r in data['checks'] if r['arm']==key]
-    cold=key in ('cold_paired','risk_paired')
+    cold=key in ('cold_paired','risk_paired','rank_paired')
     extras=[]
     if key=='new_more':
         extras=['### 只给一侧多登记五条，能提高多少']
@@ -188,7 +206,7 @@ def markdown(data,lookup):
         changes=[]
         for n in data['stages'][1:]:
             for metric in ('old','new','H'):
-                stem='risk_' if key=='risk_paired' else 'cold_'
+                stem=key.removesuffix('paired')
                 a,b,c,d=(lookup[n,stem+m][metric] for m in ('direct','prior','features','paired'))
                 changes.append([n,{'old':'原六类','new':'新增','H':'H'}[metric],
                                 *[f'{v:+.2f}' for v in (b-a,c-a,d-b-c+a,d-a)]])
@@ -259,7 +277,7 @@ def build(path):
             .replace('只有一条登记录波时，哪些证据有用？','保留旧库，只为新设备增加登记，能提高多少？')
             .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类每台 5 条，新类每台 10 条，所有方案使用同一个 K10 查询补集。')
             .replace('分块与联合在单样本下等价。','额外 5 条既可用于登记和早期识别，也能单独用于末级域估计。'))
-    if data['method'] in ('cold_paired','risk_paired'):
+    if data['method'] in ('cold_paired','risk_paired','rank_paired'):
         html=(html.replace('SCALR · 单样本连续注册','SCALR · 原六类零支持').replace('单样本　/','C0　/')
             .replace('只有一条登记录波时，哪些证据有用？','旧设备没有目标支持时，新类登记能带来什么？')
             .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类 0 条，新类每类 5 条。原六类从冻结头出发，依次增加 5、5、10 个新设备。')
