@@ -31,6 +31,7 @@ def analyze(root,reference):
     truth=read(root.parent/reference/'private/truth.json')
     ids=[v['id'] for v in truth['queries']]
     y=np.array([v['y'] for v in truth['queries']])
+    assert np.array_equal(np.bincount(y),np.full(36,48))
     rng=np.random.default_rng(2026123030)
     rows=[]
     history=[]
@@ -53,8 +54,22 @@ def analyze(root,reference):
             draws=((w@diff)*u).sum(1)
             other=s[:,i]>=0
             got=other&known&((a if arm=='anchor_lr' else p)==y)
+            wrong=known&acc&~valid
+            prior_wrong=known&other&~got
+            def paired(before,after,weights,where):
+                d=np.bincount(y,weights=(after.astype(float)-before),minlength=36)[where]/48.
+                expected=weights@d
+                return dict(delta=float(d.mean()),interval=np.quantile(expected,[.025,.975]).tolist(),
+                            increased_devices=int((d>0).sum()),decreased_devices=int((d<0).sum()))
+            correct_change=paired(got,valid,w,slice(0,n))
+            rejection_change=paired(~other,~acc,u,slice(n,None))
+            wrong_change=paired(prior_wrong,wrong,w,slice(0,n))
+            for metric,stat in [('A',correct_change),('R',rejection_change),('W',wrong_change)]:
+                assert abs(full[arms[lead],n][metric]-full[arm,n][metric]-stat['delta'])<1.e-10
             rows.append(dict(n=n,arm=arm,delta=float(diff.mean()),
                       interval=np.quantile(draws,[.025,.975]).tolist(),
+                      A=correct_change,R=rejection_change,W=wrong_change,
+                      added_wrong=int((wrong&~prior_wrong).sum()),removed_wrong=int((prior_wrong&~wrong).sum()),
                       gained=int((valid&~got).sum()),lost=int((got&~valid).sum()),
                       added_false=int((~known&acc&~other).sum()),removed_false=int((~known&~acc&other).sum())))
     registered=(y>=6)&(y<26)

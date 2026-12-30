@@ -284,3 +284,11 @@
 |R270　按频偏测量误差估计同名证据（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r270/report.md)|
 |R271　按频偏测量误差估计同名证据（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r271/report.md)|
 |R274　共享五期登记下的重复核验计算|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r274/report.md)|
+|R272　仅用登记支持训练集合核验器（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r272/report.md)|
+|R273　仅用登记支持训练集合核验器（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r273/report.md)|
+|R275　按三类判决代价验证注册库（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r275/report.md)|
+|R276　按三类判决代价验证注册库（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r276/report.md)|
+|R277　对登记名单和未注册状态联合建模（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r277/report.md)|
+|R278　对登记名单和未注册状态联合建模（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r278/report.md)|
+|R279　剔除接收信道后的发射机波形校验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r279/report.md)|
+|R280　剔除接收信道后的发射机波形校验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r280/report.md)|
