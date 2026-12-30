@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import boundary, field_teacher, outsiders, relative
+from . import boundary, field_teacher, outsiders, relative, analytic_pool
 from .source import require
 from .metrics import threshold
 from .worker import array, tensor
@@ -73,7 +73,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -105,6 +105,11 @@ class OpenEpisodes:
         self.registration=None
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
+
+        self.wave=wave
+        self.analytic=None
+        if wave is not None:
+            self.analytic=analytic_pool.Bank(steps,self.base.base.real.device,wave[-1])
 
     def current_threshold(self,reader,i,initial):
         if self.calibration is None:
@@ -146,6 +151,11 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.relative_weights is not None:
             loss,detail=relative.objective(z,tau,self.relative_weights)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.analytic is not None:
+            _,wz=capture(reader,self.analytic.batch(i),self.amount)
+            loss,detail=analytic_pool.objective(wz,tau,self.wave)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         return extra,h

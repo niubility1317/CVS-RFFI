@@ -1756,3 +1756,35 @@ def test_negative_control_and_optimized_repeats_match_first_seed():
         r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,track=dict.fromkeys(cfg['rows'],1)))
+
+
+def test_dual_pool_registration_and_distinct_negative_counts():
+    from experiments.pamf_open_ground import analytic_pool as a, synthetic
+    schedule,info=a.schedule()
+    assert schedule.shape==(5550,15,66)
+    assert info['unknown']==2497500 and info['profiles']==2160
+    assert info['known_per_profile_min']>0 and info['distinct_unknown']>63000
+    assert not set(range(a.START,a.START+a.POOLS)).intersection([synthetic.TRAIN,synthetic.HELD,2026122942,*synthetic.FRESH,*range(2026123101,2026123125)])
+    for i in (0,221,222,5549):
+        p=schedule[i]
+        assert np.all(p//2376==(p//2376)[:,0:1]) and len(np.unique(p[:,0]//2376))==15
+        assert np.all((p[:,:30]%11)<5) and np.all((p[:,30:]%11)>=5)
+        assert np.all(p[:,0]//396%6!=p[:,30]//396%6)
+        tx=p//11%36
+        assert np.array_equal(tx[:,:30],np.repeat(tx[:,30:36],5,axis=1))
+        assert np.array_equal(np.sort(tx[:,30:],axis=1),np.broadcast_to(np.arange(36),(15,36)))
+        assert np.array_equal((tx[:,30:36]+18)%36,tx[:,36:42])
+
+
+def test_analytic_identity_supervision_and_gradient():
+    from experiments.pamf_open_ground import analytic_pool as a
+    z=torch.eye(160)
+    supports=z[:6].repeat_interleave(5,0)
+    correct=torch.cat([supports,z[:36]]).repeat(15,1)
+    swapped=torch.cat([supports,z[6:12],z[:6],z[12:36]]).repeat(15,1)
+    assert a.objective(correct,.8,a.PLANS['wave54'])[0]<a.objective(swapped,.8,a.PLANS['wave54'])[0]
+    x=torch.randn(990,160,requires_grad=True)
+    v,h=a.objective(x,.94,a.PLANS['class54'])
+    assert h.shape==(9,) and torch.isfinite(h).all()
+    v.backward()
+    assert torch.all(x.grad.abs().sum(1)>0)

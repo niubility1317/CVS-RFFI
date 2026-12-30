@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -65,6 +65,14 @@ RELATIVE.update({r:RELATIVE[m] for r,(m,_) in NEGATIVE_REPEAT.items() if m in RE
 EXPOSURE.update({r:EXPOSURE[m] for r,(m,_) in NEGATIVE_REPEAT.items()})
 LONG_PLAN.update(dict.fromkeys(NEGATIVE_REPEAT,'p60b'))
 ROW_SEEDS.update({r:sd for r,(_,sd) in NEGATIVE_REPEAT.items()})
+WAVE={m+'_e75':p for m,p in analytic_pool.PLANS.items()}
+ORDERED_ROWS[57]=list(WAVE)
+for key in WAVE:
+    LONG_PLAN[key]='p60b'
+    ROW_SEEDS[key]=SEED
+    TRACKED[key]=TRACKED['hard54_e75']
+    RELATIVE[key]=RELATIVE['hard54_e75']
+    EXPOSURE[key]=EXPOSURE['hard54_e75']
 LONG_EPOCHS=25
 
 
@@ -104,6 +112,9 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
+                if cfg['rows']==list(WAVE):
+                    require(cfg['wave']==WAVE and cfg['wave_start']==analytic_pool.START and
+                            cfg['wave_groups']==analytic_pool.POOLS,'Invalid analytic family bank')
                 if any(r in TRACKED for r in selected):
                     require(cfg['track']=={r:(TRACKED[r][4] if r in TRACKED else 0) for r in selected} and
                             cfg['clean_fifths']=={r:(TRACKED[r][3] if r in TRACKED else 2) for r in selected},
@@ -350,8 +361,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             cfg.update(track_l_threshold=track,exposure=EXPOSURE[row],clean_fifths=fifths,profile_seed=outsiders.RADIO,draw_seed=outsiders.DRAW)
             if row in RELATIVE:
                 cfg.update(relative_weights=RELATIVE[row],support_seed=relative.SUPPORT_SEED)
+            if row in WAVE:
+                cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
             episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=fifths,exposure=EXPOSURE[row],track=track,
-                                                relative_weights=RELATIVE.get(row))
+                                                relative_weights=RELATIVE.get(row),wave=WAVE.get(row))
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
@@ -423,6 +436,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             columns[-1:-1]=outsiders.COLUMNS
             if row in RELATIVE:
                 columns[-1:-1]=relative.COLUMNS
+            if row in WAVE:
+                columns[-1:-1]=analytic_pool.COLUMNS
+                write(folder/'analytic_exposure.json',episodes.analytic.info)
             info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
                     exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
             if row in TRACKED:
