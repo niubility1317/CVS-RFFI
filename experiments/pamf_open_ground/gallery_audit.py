@@ -159,6 +159,30 @@ def gallery(real,proxy,tau):
     return results
 
 
+def score_one(m,folder,field,radios,tau,physical):
+    results=[]
+    require(radios.shape==(7,15,15,6,6,160) and np.isfinite(radios).all(),'Incomplete V features')
+    for i,sc in enumerate(SCENES):
+        with np.load(folder/(sc+'.npz'),allow_pickle=False) as z:
+            n=300 if i==0 else 20
+            require(np.array_equal(physical,z['ids'].reshape(15,6,n)[:,:,:20]),'V pairing mismatch')
+            current=z[field].reshape(15,6,n,160)[:,:,:20]
+        if i==0:
+            original=current
+        for condition in (['same'] if i==0 else ['same','clean']):
+            r=current.copy()
+            v=radios[i].copy()
+            if condition=='clean':
+                r[:,:,:5]=original[:,:,:5]
+                v[:,:,:,:5]=radios[0,:,:,:,:5]
+            real=evaluate(r,tau,[])
+            results.append(dict(method=m,scene=sc,reference=condition,task='held2',
+                                **{k:real[k] for k in ('S','auc','oscr','R','A','closed4','loss','below','overlap')}))
+            for task,values in gallery(r,v,tau).items():
+                results.append(dict(method=m,scene=sc,reference=condition,task=task,**values))
+    return results
+
+
 def score(row):
     out=output(row)
     f=read(out/'freeze.json')
@@ -174,25 +198,7 @@ def score(row):
         tau=options['tau']
         folder=project/'runs'/PARENTS[m]
         radios=np.load(out/(m+'.npy'),allow_pickle=False)
-        require(radios.shape==(7,15,15,6,6,160) and np.isfinite(radios).all(),'Incomplete V features')
-        for i,sc in enumerate(SCENES):
-            with np.load(folder/(sc+'.npz'),allow_pickle=False) as z:
-                n=300 if i==0 else 20
-                require(np.array_equal(physical,z['ids'].reshape(15,6,n)[:,:,:20]),'V pairing mismatch')
-                current=z[options['field']].reshape(15,6,n,160)[:,:,:20]
-            if i==0:
-                original=current
-            for condition in (['same'] if i==0 else ['same','clean']):
-                r=current.copy()
-                v=radios[i].copy()
-                if condition=='clean':
-                    r[:,:,:5]=original[:,:,:5]
-                    v[:,:,:,:5]=radios[0,:,:,:,:5]
-                real=evaluate(r,tau,[])
-                results.append(dict(method=m,scene=sc,reference=condition,task='held2',
-                                    **{k:real[k] for k in ('S','auc','oscr','R','A','closed4','loss','below','overlap')}))
-                for task,values in gallery(r,v,tau).items():
-                    results.append(dict(method=m,scene=sc,reference=condition,task=task,**values))
+        results.extend(score_one(m,folder,options['field'],radios,tau,physical))
         print('AUDITED',row,m,flush=True)
     write(out/'complete.json',dict(row=row,results=results))
     print('SCORED',row,len(results),flush=True)

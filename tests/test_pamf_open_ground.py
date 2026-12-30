@@ -1646,3 +1646,46 @@ def test_gallery_validation_roles_and_perturbation_seed():
     assert not np.allclose(a.outsiders.profiles(90)[1],a.outsiders.profiles(90,a.PROFILE)[1])
     delta=a.displacement(torch.randn(15,6,90,2,256))
     assert delta.shape==(15,90,256) and torch.isfinite(delta).all()
+
+
+def test_paired_negative_cost_and_e75_contract():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r, relative
+    for index in ('50','53'):
+        cfg=json.loads((Path(__file__).parents[1]/f'configs/pamf_transfer_{index}.json').read_text())
+        r.validate(cfg)
+        for row in cfg['rows']:
+            assert r.duration(row)==25 and r.method(row)=='p60b' and row in r.EXPOSURE
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,relative={}))
+    z=torch.randn(552,160,requires_grad=True)
+    loss,stats=relative.objective(z,.94,relative.PLANS['swap18'])
+    loss.backward()
+    assert torch.isfinite(stats).all() and len(stats)==len(relative.COLUMNS)
+    for part in [z.grad[:30],z.grad[30:48],z.grad[90:96],z.grad[96:522],z.grad[522:]]:
+        assert part.abs().sum()>0
+    assert z.grad[48:90].abs().sum()==0
+    same=torch.tensor([.80,.81,.97])
+    unknown=torch.tensor([.7,.8,.81])
+    assert torch.allclose(relative.rank(same,unknown),relative.rank(same-.5,unknown-.5))
+    assert relative.rank(same+.1,unknown)<relative.rank(same,unknown)
+
+
+def test_swap_enrollment_bank_uses_matching_supports():
+    from experiments.pamf_open_ground import relative, boundary
+    from types import SimpleNamespace
+    plan=boundary.plan(5550)
+    ids=torch.arange(432).expand(5550,-1)
+    bank=SimpleNamespace(plan=plan,count=432,ids=ids,info={})
+    bank.delta=torch.zeros(15,432,256,dtype=torch.complex64)
+    z=torch.randn(6,15,6,2,5,2,256)
+    reg=relative.Registration(bank,z,[True]*5550)
+    assert reg.batch(0).shape==(30,2,256)
+    assert reg.draw[0].unique().numel()==30
+    s,d,*_=plan[0]
+    bank.delta[d,3,:]=1.j
+    changed=reg.batch(0)
+    bank.delta.zero_()
+    delta=(changed-reg.batch(0)).abs().sum((1,2))>0
+    assert delta.nonzero().flatten().tolist()==list(range(15,20))

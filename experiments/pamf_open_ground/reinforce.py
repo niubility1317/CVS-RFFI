@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -42,6 +42,11 @@ LONG_PLAN.update({r:m for r,(m,_) in REPEAT.items()})
 ROW_SEEDS.update({r:sd for r,(_,sd) in REPEAT.items()})
 EXPOSURE={m+'_e75':v for m,v in outsiders.MATRIX.items()}
 EXPOSURE_ROWS=list(EXPOSURE)
+RELATIVE={m+'_e75':v for m,v in relative.PLANS.items()}
+RELATIVE_ROWS=list(RELATIVE)
+EXPOSURE.update({r:[432,1728,0,0] for r in RELATIVE})
+LONG_PLAN.update(dict.fromkeys(RELATIVE_ROWS,'p60b'))
+ROW_SEEDS.update(dict.fromkeys(RELATIVE_ROWS,SEED))
 LONG_PLAN.update(dict.fromkeys(EXPOSURE_ROWS,'p60b'))
 ROW_SEEDS.update(dict.fromkeys(EXPOSURE_ROWS,SEED))
 LONG_EPOCHS=25
@@ -71,15 +76,18 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS,EXPOSURE_ROWS) or cfg['rows'] in TIMED_ROWS.values():
+    if cfg['rows'] in (LONG_ROWS,REPEAT_ROWS,EXPOSURE_ROWS,RELATIVE_ROWS) or cfg['rows'] in TIMED_ROWS.values():
         selected={r:LONG_PLAN[r] for r in cfg['rows']}
         refs={v:reference_open.PLANS[v] for v in selected.values() if v in reference_open.ROWS}
         guard=cfg['rows']!=LONG_ROWS
         if guard:
             expected={m:reference_open.ALL_GUARDS[m] for m in selected.values() if m!='repl'}
             require(cfg['guard']==expected,'Invalid guard weights')
-            if cfg['rows']==EXPOSURE_ROWS:
-                require(cfg['exposure']==EXPOSURE and cfg['clean_fifths']==2 and
+            if cfg['rows'] in (EXPOSURE_ROWS,RELATIVE_ROWS):
+                if cfg['rows']==RELATIVE_ROWS:
+                    require(cfg['relative']==RELATIVE and cfg['support_seed']==relative.SUPPORT_SEED,
+                            'Wrong reciprocal gallery plan')
+                require(cfg['exposure']=={r:EXPOSURE[r] for r in selected} and cfg['clean_fifths']==2 and
                         cfg['profile_seed']==outsiders.RADIO and cfg['draw_seed']==outsiders.DRAW,
                         'Invalid outsider ratio or pool')
             else:
@@ -315,7 +323,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             cfg['extension_weight']=reference_open.real_pull(mode)
         if row in EXPOSURE:
             cfg.update(exposure=EXPOSURE[row],clean_fifths=2,profile_seed=outsiders.RADIO,draw_seed=outsiders.DRAW)
-            episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=2,exposure=EXPOSURE[row])
+            if row in RELATIVE:
+                cfg.update(relative_weights=RELATIVE[row],support_seed=relative.SUPPORT_SEED)
+            episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=2,exposure=EXPOSURE[row],
+                                                relative_weights=RELATIVE.get(row))
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
@@ -385,6 +396,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
         columns=field_teacher.COLUMNS[:-1]+['outside_hinge','known_hinge','eligible','intrusion','weighted_loss']
         if row in EXPOSURE:
             columns[-1:-1]=outsiders.COLUMNS
+            if row in RELATIVE:
+                columns[-1:-1]=relative.COLUMNS
             info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
                     exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
             write(folder/'negative_exposure.json',dict(**info,clean_support_steps=int(episodes.base.base.mask.sum()),
@@ -509,6 +522,13 @@ def run(row):
         for sd,iq in fresh.items():
             reference_open.write_pair(out,mode,reader,iq,f'student_{sd}')
             reference_open.write_pair(out,mode,reader,clean_iq[sd],f'clean_student_{sd}')
+        if row in RELATIVE:
+            from .gallery_audit import radios
+            generated=radios(*source_rows(files,contract,'V'),contract['role_ids']['V'])
+            _,rep,_=reference_open.extract(reader,generated,mode)
+            with (out/'gallery_proxy.npy').open('xb') as f:
+                np.save(f,array(rep).reshape(7,15,15,6,6,160))
+            print('GALLERY_PRED',row,len(rep),flush=True)
         predict(row,out,reader,contract,files,project,started)
         return
     virtual_z,_=native_features(reader,held)
@@ -633,6 +653,14 @@ def score(row):
     if method(row) in reference_open.ROWS:
         diagnostic['open']=reference_open.score_pair(out,freeze)
     write(out/'virtual_scores.json',diagnostic)
+    if row in RELATIVE:
+        from .gallery_audit import score_one
+        _,contract,files=ground_context(project)
+        _,order,_,_=source_rows(files,contract,'V')
+        physical=np.asarray(contract['role_ids']['V'])[order[:,:,:20]]
+        radios=np.load(out/'gallery_proxy.npy',allow_pickle=False)
+        results=score_one(row,out,'open',radios,freeze['thresholds']['open'],physical)
+        write(out/'gallery_scores.json',dict(row=row,results=results))
     score_source(row)
 
 
