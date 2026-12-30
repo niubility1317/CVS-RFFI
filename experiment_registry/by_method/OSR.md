@@ -307,3 +307,12 @@
 |R293　传播单包不确定性的后验核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r293/report.md)|
 |R294　稳定旧名的有符号证据更新（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r294/report.md)|
 |R295　稳定旧名的有符号证据更新（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r295/report.md)|
+|R296　从合法登记 IQ 逐次重建并恢复开集状态|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r296/report.md)|
+|R297　按观测精度更新登记中心（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r297/report.md)|
+|R298　按观测精度更新登记中心（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r298/report.md)|
+|R299　整台留出和质量分组的独立核验器（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r299/report.md)|
+|R300　整台留出和质量分组的独立核验器（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r300/report.md)|
+|R301　逐名重算对接收证据的贡献（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r301/report.md)|
+|R302　逐名重算对接收证据的贡献（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r302/report.md)|
+|R303　同质量下的身份差异核验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r303/report.md)|
+|R304　同质量下的身份差异核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r304/report.md)|

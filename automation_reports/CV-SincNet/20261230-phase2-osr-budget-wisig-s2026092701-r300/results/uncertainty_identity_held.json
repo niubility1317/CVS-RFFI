@@ -1,0 +1,1627 @@
+{
+  "run": "20261230-phase2-osr-budget-wisig-s2026092701-r300",
+  "arm": "identity_held",
+  "repeats": 5000,
+  "seed": 2026123018,
+  "conditioning": "fixed gallery and fitted states",
+  "units": "resample transmitters within each arrival cohort, reuse weights across every cell and stage",
+  "minimum": {
+    "all": {
+      "minimum": 0.8264226466049381,
+      "cells": 5,
+      "draws": 5000,
+      "interval": [
+        0.7283692009066358,
+        0.8706317515432098
+      ],
+      "fraction_above_80": 0.6048
+    },
+    "date": {
+      "minimum": 0.8119984567901235,
+      "cells": 10,
+      "draws": 5000,
+      "interval": [
+        0.7081124614197531,
+        0.8533191439636751
+      ],
+      "fraction_above_80": 0.4026
+    },
+    "scene": {
+      "minimum": 0.71266149942758,
+      "cells": 30,
+      "draws": 5000,
+      "interval": [
+        0.5867117246855873,
+        0.7855250190146471
+      ],
+      "fraction_above_80": 0.0098
+    },
+    "joint": {
+      "minimum": 0.6959786904013094,
+      "cells": 60,
+      "draws": 4911,
+      "interval": [
+        0.5090545640426593,
+        0.753662662429398
+      ],
+      "fraction_above_80": 0.0014253716147424149
+    }
+  },
+  "rows": [
+    {
+      "n": 6,
+      "subset": "all",
+      "auc": 0.8264226466049381,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 288,
+      "unknown_packets": 1440,
+      "draws": 5000,
+      "interval": [
+        0.7302933907214506,
+        0.9157008342978393
+      ],
+      "fraction_above_80": 0.7216
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15",
+      "auc": 0.8410493827160493,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 144,
+      "unknown_packets": 720,
+      "draws": 5000,
+      "interval": [
+        0.7331196952160495,
+        0.9341854745370369
+      ],
+      "fraction_above_80": 0.7964
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23",
+      "auc": 0.8119984567901235,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 144,
+      "unknown_packets": 720,
+      "draws": 5000,
+      "interval": [
+        0.7192826485339506,
+        0.9036742862654321
+      ],
+      "fraction_above_80": 0.6146
+    },
+    {
+      "n": 6,
+      "subset": "practical_high",
+      "auc": 0.9473901098901099,
+      "known_tx": 5,
+      "unknown_tx": 26,
+      "known_packets": 16,
+      "unknown_packets": 61,
+      "draws": 5000,
+      "interval": [
+        0.8784901895943562,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 6,
+      "subset": "practical_high_urban",
+      "auc": 0.9774904214559386,
+      "known_tx": 6,
+      "unknown_tx": 29,
+      "known_packets": 8,
+      "unknown_packets": 66,
+      "draws": 5000,
+      "interval": [
+        0.9365339417482615,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 6,
+      "subset": "practical_low_suburban",
+      "auc": 0.8621352424341416,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 117,
+      "unknown_packets": 533,
+      "draws": 5000,
+      "interval": [
+        0.7556941041499564,
+        0.9525159276706854
+      ],
+      "fraction_above_80": 0.8898
+    },
+    {
+      "n": 6,
+      "subset": "practical_low_urban",
+      "auc": 0.71266149942758,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 106,
+      "unknown_packets": 555,
+      "draws": 5000,
+      "interval": [
+        0.5895415737068693,
+        0.8348315515011263
+      ],
+      "fraction_above_80": 0.088
+    },
+    {
+      "n": 6,
+      "subset": "practical_mid",
+      "auc": 0.9067118226600986,
+      "known_tx": 6,
+      "unknown_tx": 29,
+      "known_packets": 18,
+      "unknown_packets": 111,
+      "draws": 5000,
+      "interval": [
+        0.7841597136699506,
+        0.9904214559386972
+      ],
+      "fraction_above_80": 0.9598
+    },
+    {
+      "n": 6,
+      "subset": "practical_mid_urban",
+      "auc": 0.7896203703703704,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 23,
+      "unknown_packets": 114,
+      "draws": 5000,
+      "interval": [
+        0.6461791666666667,
+        0.9293931712962962
+      ],
+      "fraction_above_80": 0.4638
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_high",
+      "auc": 0.94,
+      "known_tx": 5,
+      "unknown_tx": 20,
+      "known_packets": 6,
+      "unknown_packets": 29,
+      "draws": 5000,
+      "interval": [
+        0.8375,
+        1.0
+      ],
+      "fraction_above_80": 0.9942
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_high_urban",
+      "auc": 0.9133986928104574,
+      "known_tx": 3,
+      "unknown_tx": 17,
+      "known_packets": 4,
+      "unknown_packets": 27,
+      "draws": 4924,
+      "interval": [
+        0.7162996031746032,
+        1.0
+      ],
+      "fraction_above_80": 0.915718927701056
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_low_suburban",
+      "auc": 0.8661845916229033,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 65,
+      "unknown_packets": 280,
+      "draws": 5000,
+      "interval": [
+        0.7388743538099374,
+        0.9762772560087374
+      ],
+      "fraction_above_80": 0.8562
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_low_urban",
+      "auc": 0.7252605502006054,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 48,
+      "unknown_packets": 274,
+      "draws": 5000,
+      "interval": [
+        0.6121706419902848,
+        0.8318251542880075
+      ],
+      "fraction_above_80": 0.0928
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_mid",
+      "auc": 0.8258333333333333,
+      "known_tx": 4,
+      "unknown_tx": 25,
+      "known_packets": 8,
+      "unknown_packets": 50,
+      "draws": 4993,
+      "interval": [
+        0.5555555555555556,
+        0.995574879227053
+      ],
+      "fraction_above_80": 0.6256759463248548
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_15/practical_mid_urban",
+      "auc": 0.8261494252873564,
+      "known_tx": 6,
+      "unknown_tx": 29,
+      "known_packets": 13,
+      "unknown_packets": 60,
+      "draws": 5000,
+      "interval": [
+        0.6714519476372924,
+        0.9655228288633461
+      ],
+      "fraction_above_80": 0.6522
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_high",
+      "auc": 0.9391534391534391,
+      "known_tx": 4,
+      "unknown_tx": 21,
+      "known_packets": 10,
+      "unknown_packets": 32,
+      "draws": 4992,
+      "interval": [
+        0.8332107843137254,
+        1.0
+      ],
+      "fraction_above_80": 0.9937900641025641
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_high_urban",
+      "auc": 0.9895833333333334,
+      "known_tx": 4,
+      "unknown_tx": 24,
+      "known_packets": 4,
+      "unknown_packets": 39,
+      "draws": 4994,
+      "interval": [
+        0.9583333333333334,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_low_suburban",
+      "auc": 0.8614966507602992,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 52,
+      "unknown_packets": 253,
+      "draws": 5000,
+      "interval": [
+        0.7649563444485341,
+        0.9415818223491609
+      ],
+      "fraction_above_80": 0.9058
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_low_urban",
+      "auc": 0.6959786904013094,
+      "known_tx": 6,
+      "unknown_tx": 30,
+      "known_packets": 58,
+      "unknown_packets": 281,
+      "draws": 5000,
+      "interval": [
+        0.5423532242669148,
+        0.8481797809443642
+      ],
+      "fraction_above_80": 0.0938
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_mid",
+      "auc": 0.9037555555555554,
+      "known_tx": 5,
+      "unknown_tx": 25,
+      "known_packets": 10,
+      "unknown_packets": 61,
+      "draws": 4999,
+      "interval": [
+        0.7742327682884748,
+        0.9954545454545455
+      ],
+      "fraction_above_80": 0.9487897579515904
+    },
+    {
+      "n": 6,
+      "subset": "2021_03_23/practical_mid_urban",
+      "auc": 0.7522257834757835,
+      "known_tx": 6,
+      "unknown_tx": 26,
+      "known_packets": 10,
+      "unknown_packets": 54,
+      "draws": 5000,
+      "interval": [
+        0.5705450102880658,
+        0.9123998397435895
+      ],
+      "fraction_above_80": 0.3106
+    },
+    {
+      "n": 8,
+      "subset": "all",
+      "auc": 0.8699699280753969,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 384,
+      "unknown_packets": 1344,
+      "draws": 5000,
+      "interval": [
+        0.8149041069878472,
+        0.9243304540240576
+      ],
+      "fraction_above_80": 0.993
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15",
+      "auc": 0.8762555803571429,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 192,
+      "unknown_packets": 672,
+      "draws": 5000,
+      "interval": [
+        0.8142355298239087,
+        0.9314553881448413
+      ],
+      "fraction_above_80": 0.99
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23",
+      "auc": 0.8639555431547619,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 192,
+      "unknown_packets": 672,
+      "draws": 5000,
+      "interval": [
+        0.8061199854290676,
+        0.921497550843254
+      ],
+      "fraction_above_80": 0.9862
+    },
+    {
+      "n": 8,
+      "subset": "practical_high",
+      "auc": 0.9407242063492065,
+      "known_tx": 7,
+      "unknown_tx": 24,
+      "known_packets": 21,
+      "unknown_packets": 56,
+      "draws": 5000,
+      "interval": [
+        0.8824753968253968,
+        0.9910714285714286
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "practical_high_urban",
+      "auc": 0.9803240740740741,
+      "known_tx": 8,
+      "unknown_tx": 27,
+      "known_packets": 11,
+      "unknown_packets": 63,
+      "draws": 5000,
+      "interval": [
+        0.9471121651785714,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "practical_low_suburban",
+      "auc": 0.906194090871641,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 152,
+      "unknown_packets": 498,
+      "draws": 5000,
+      "interval": [
+        0.8517541914392075,
+        0.955265982537893
+      ],
+      "fraction_above_80": 0.9998
+    },
+    {
+      "n": 8,
+      "subset": "practical_low_urban",
+      "auc": 0.7764363235148447,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 140,
+      "unknown_packets": 521,
+      "draws": 5000,
+      "interval": [
+        0.6963747944378919,
+        0.8577533067152847
+      ],
+      "fraction_above_80": 0.2832
+    },
+    {
+      "n": 8,
+      "subset": "practical_mid",
+      "auc": 0.9486790858318636,
+      "known_tx": 8,
+      "unknown_tx": 27,
+      "known_packets": 28,
+      "unknown_packets": 101,
+      "draws": 5000,
+      "interval": [
+        0.87769176449515,
+        0.9970238095238094
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "practical_mid_urban",
+      "auc": 0.8394122023809524,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 32,
+      "unknown_packets": 105,
+      "draws": 5000,
+      "interval": [
+        0.740399677579365,
+        0.9289421502976188
+      ],
+      "fraction_above_80": 0.7952
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_high",
+      "auc": 0.9616402116402116,
+      "known_tx": 7,
+      "unknown_tx": 18,
+      "known_packets": 10,
+      "unknown_packets": 25,
+      "draws": 5000,
+      "interval": [
+        0.9047619047619047,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_high_urban",
+      "auc": 0.9233333333333333,
+      "known_tx": 5,
+      "unknown_tx": 15,
+      "known_packets": 7,
+      "unknown_packets": 24,
+      "draws": 5000,
+      "interval": [
+        0.7857142857142857,
+        1.0
+      ],
+      "fraction_above_80": 0.9622
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_low_suburban",
+      "auc": 0.8968211674721126,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 81,
+      "unknown_packets": 264,
+      "draws": 5000,
+      "interval": [
+        0.8127514341354206,
+        0.963647707760989
+      ],
+      "fraction_above_80": 0.9882
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_low_urban",
+      "auc": 0.7821022097019313,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 66,
+      "unknown_packets": 256,
+      "draws": 5000,
+      "interval": [
+        0.6898483815891606,
+        0.8644017143041125
+      ],
+      "fraction_above_80": 0.3614
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_mid",
+      "auc": 0.9190821256038647,
+      "known_tx": 6,
+      "unknown_tx": 23,
+      "known_packets": 12,
+      "unknown_packets": 46,
+      "draws": 5000,
+      "interval": [
+        0.7673541019668737,
+        1.0
+      ],
+      "fraction_above_80": 0.9414
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_15/practical_mid_urban",
+      "auc": 0.8908179012345678,
+      "known_tx": 8,
+      "unknown_tx": 27,
+      "known_packets": 16,
+      "unknown_packets": 57,
+      "draws": 5000,
+      "interval": [
+        0.790113811728395,
+        0.975894923941799
+      ],
+      "fraction_above_80": 0.961
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_high",
+      "auc": 0.9436111111111112,
+      "known_tx": 5,
+      "unknown_tx": 20,
+      "known_packets": 11,
+      "unknown_packets": 31,
+      "draws": 4996,
+      "interval": [
+        0.8632449600520252,
+        1.0
+      ],
+      "fraction_above_80": 0.9985988791032826
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_high_urban",
+      "auc": 0.9895833333333334,
+      "known_tx": 4,
+      "unknown_tx": 24,
+      "known_packets": 4,
+      "unknown_packets": 39,
+      "draws": 4994,
+      "interval": [
+        0.9583333333333334,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_low_suburban",
+      "auc": 0.9177098791399484,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 71,
+      "unknown_packets": 234,
+      "draws": 5000,
+      "interval": [
+        0.8607497179209287,
+        0.96740140083907
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_low_urban",
+      "auc": 0.7643826017024359,
+      "known_tx": 8,
+      "unknown_tx": 28,
+      "known_packets": 74,
+      "unknown_packets": 265,
+      "draws": 5000,
+      "interval": [
+        0.66956909129673,
+        0.8601388917006143
+      ],
+      "fraction_above_80": 0.2282
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_mid",
+      "auc": 0.9457384403036577,
+      "known_tx": 7,
+      "unknown_tx": 23,
+      "known_packets": 16,
+      "unknown_packets": 55,
+      "draws": 5000,
+      "interval": [
+        0.8790794994212963,
+        0.9950446428571427
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 8,
+      "subset": "2021_03_23/practical_mid_urban",
+      "auc": 0.7756799768518517,
+      "known_tx": 8,
+      "unknown_tx": 24,
+      "known_packets": 16,
+      "unknown_packets": 48,
+      "draws": 5000,
+      "interval": [
+        0.6251338373281308,
+        0.9075013020833332
+      ],
+      "fraction_above_80": 0.395
+    },
+    {
+      "n": 11,
+      "subset": "all",
+      "auc": 0.8437973484848484,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 528,
+      "unknown_packets": 1200,
+      "draws": 5000,
+      "interval": [
+        0.7738585464015152,
+        0.9029511126893939
+      ],
+      "fraction_above_80": 0.8964
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15",
+      "auc": 0.8369823232323232,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 264,
+      "unknown_packets": 600,
+      "draws": 5000,
+      "interval": [
+        0.7577957702020203,
+        0.9042387941919191
+      ],
+      "fraction_above_80": 0.8372
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23",
+      "auc": 0.8508585858585859,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 264,
+      "unknown_packets": 600,
+      "draws": 5000,
+      "interval": [
+        0.7835834911616162,
+        0.9095535037878789
+      ],
+      "fraction_above_80": 0.9322
+    },
+    {
+      "n": 11,
+      "subset": "practical_high",
+      "auc": 0.8996693121693121,
+      "known_tx": 10,
+      "unknown_tx": 21,
+      "known_packets": 28,
+      "unknown_packets": 49,
+      "draws": 5000,
+      "interval": [
+        0.797909024455077,
+        0.9695786092214665
+      ],
+      "fraction_above_80": 0.9724
+    },
+    {
+      "n": 11,
+      "subset": "practical_high_urban",
+      "auc": 0.9841666666666667,
+      "known_tx": 10,
+      "unknown_tx": 25,
+      "known_packets": 14,
+      "unknown_packets": 60,
+      "draws": 5000,
+      "interval": [
+        0.9628319444444443,
+        0.9977285353535353
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 11,
+      "subset": "practical_low_suburban",
+      "auc": 0.8820339051539574,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 210,
+      "unknown_packets": 440,
+      "draws": 5000,
+      "interval": [
+        0.8168142894298068,
+        0.9379302466916615
+      ],
+      "fraction_above_80": 0.9898
+    },
+    {
+      "n": 11,
+      "subset": "practical_low_urban",
+      "auc": 0.7489301553022493,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 200,
+      "unknown_packets": 461,
+      "draws": 5000,
+      "interval": [
+        0.6601349774224516,
+        0.8316753702233358
+      ],
+      "fraction_above_80": 0.1222
+    },
+    {
+      "n": 11,
+      "subset": "practical_mid",
+      "auc": 0.9118939393939395,
+      "known_tx": 11,
+      "unknown_tx": 24,
+      "known_packets": 36,
+      "unknown_packets": 93,
+      "draws": 5000,
+      "interval": [
+        0.8387094155844156,
+        0.9715911255411255
+      ],
+      "fraction_above_80": 0.9988
+    },
+    {
+      "n": 11,
+      "subset": "practical_mid_urban",
+      "auc": 0.8660959595959595,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 40,
+      "unknown_packets": 97,
+      "draws": 5000,
+      "interval": [
+        0.7712987121212121,
+        0.9391452525252525
+      ],
+      "fraction_above_80": 0.922
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_high",
+      "auc": 0.9259259259259258,
+      "known_tx": 9,
+      "unknown_tx": 16,
+      "known_packets": 13,
+      "unknown_packets": 22,
+      "draws": 5000,
+      "interval": [
+        0.8240674603174603,
+        1.0
+      ],
+      "fraction_above_80": 0.9874
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_high_urban",
+      "auc": 0.97,
+      "known_tx": 5,
+      "unknown_tx": 15,
+      "known_packets": 7,
+      "unknown_packets": 24,
+      "draws": 5000,
+      "interval": [
+        0.9031163194444444,
+        1.0
+      ],
+      "fraction_above_80": 0.9998
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_low_suburban",
+      "auc": 0.8748800983798198,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 114,
+      "unknown_packets": 231,
+      "draws": 5000,
+      "interval": [
+        0.8026101437342061,
+        0.9350789509196868
+      ],
+      "fraction_above_80": 0.9798
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_low_urban",
+      "auc": 0.7232023444874685,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 94,
+      "unknown_packets": 228,
+      "draws": 5000,
+      "interval": [
+        0.6061461196379468,
+        0.8283541991524825
+      ],
+      "fraction_above_80": 0.0886
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_mid",
+      "auc": 0.8617724867724867,
+      "known_tx": 8,
+      "unknown_tx": 21,
+      "known_packets": 17,
+      "unknown_packets": 41,
+      "draws": 5000,
+      "interval": [
+        0.7186435707323865,
+        0.9824086257309942
+      ],
+      "fraction_above_80": 0.8324
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_15/practical_mid_urban",
+      "auc": 0.8773888888888889,
+      "known_tx": 10,
+      "unknown_tx": 25,
+      "known_packets": 19,
+      "unknown_packets": 54,
+      "draws": 5000,
+      "interval": [
+        0.7637792929292928,
+        0.9763416666666664
+      ],
+      "fraction_above_80": 0.9126
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_high",
+      "auc": 0.9272486772486773,
+      "known_tx": 7,
+      "unknown_tx": 18,
+      "known_packets": 15,
+      "unknown_packets": 27,
+      "draws": 5000,
+      "interval": [
+        0.8095238095238095,
+        1.0
+      ],
+      "fraction_above_80": 0.9806
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_high_urban",
+      "auc": 0.9867424242424242,
+      "known_tx": 6,
+      "unknown_tx": 22,
+      "known_packets": 7,
+      "unknown_packets": 36,
+      "draws": 5000,
+      "interval": [
+        0.953567546583851,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_low_suburban",
+      "auc": 0.8963427977746159,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 96,
+      "unknown_packets": 209,
+      "draws": 5000,
+      "interval": [
+        0.8205552133444557,
+        0.9592932091267319
+      ],
+      "fraction_above_80": 0.9926
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_low_urban",
+      "auc": 0.7621515634846826,
+      "known_tx": 11,
+      "unknown_tx": 25,
+      "known_packets": 106,
+      "unknown_packets": 233,
+      "draws": 5000,
+      "interval": [
+        0.6804587557247715,
+        0.8412194894125105
+      ],
+      "fraction_above_80": 0.1788
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_mid",
+      "auc": 0.9280570252792475,
+      "known_tx": 9,
+      "unknown_tx": 21,
+      "known_packets": 19,
+      "unknown_packets": 52,
+      "draws": 5000,
+      "interval": [
+        0.8521057861220905,
+        0.9857954545454546
+      ],
+      "fraction_above_80": 0.9982
+    },
+    {
+      "n": 11,
+      "subset": "2021_03_23/practical_mid_urban",
+      "auc": 0.7874368686868687,
+      "known_tx": 10,
+      "unknown_tx": 22,
+      "known_packets": 21,
+      "unknown_packets": 43,
+      "draws": 5000,
+      "interval": [
+        0.6576283432697907,
+        0.8913103864734299
+      ],
+      "fraction_above_80": 0.4422
+    },
+    {
+      "n": 16,
+      "subset": "all",
+      "auc": 0.8390313042534723,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 768,
+      "unknown_packets": 960,
+      "draws": 5000,
+      "interval": [
+        0.7781013319227431,
+        0.8938700697157119
+      ],
+      "fraction_above_80": 0.8978
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15",
+      "auc": 0.838671875,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 384,
+      "unknown_packets": 480,
+      "draws": 5000,
+      "interval": [
+        0.7695613606770834,
+        0.8973448350694444
+      ],
+      "fraction_above_80": 0.8754
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23",
+      "auc": 0.8398871527777778,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 384,
+      "unknown_packets": 480,
+      "draws": 5000,
+      "interval": [
+        0.7790649414062499,
+        0.8949389648437499
+      ],
+      "fraction_above_80": 0.897
+    },
+    {
+      "n": 16,
+      "subset": "practical_high",
+      "auc": 0.9232826463918902,
+      "known_tx": 14,
+      "unknown_tx": 17,
+      "known_packets": 38,
+      "unknown_packets": 39,
+      "draws": 5000,
+      "interval": [
+        0.8518624375919959,
+        0.9741561947379962
+      ],
+      "fraction_above_80": 0.9992
+    },
+    {
+      "n": 16,
+      "subset": "practical_high_urban",
+      "auc": 0.9540972222222223,
+      "known_tx": 15,
+      "unknown_tx": 20,
+      "known_packets": 27,
+      "unknown_packets": 47,
+      "draws": 5000,
+      "interval": [
+        0.8958333333333334,
+        0.9913695436507935
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 16,
+      "subset": "practical_low_suburban",
+      "auc": 0.8746907111122283,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 278,
+      "unknown_packets": 372,
+      "draws": 5000,
+      "interval": [
+        0.8156601223220118,
+        0.9257807803114924
+      ],
+      "fraction_above_80": 0.9936
+    },
+    {
+      "n": 16,
+      "subset": "practical_low_urban",
+      "auc": 0.7499264685954854,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 308,
+      "unknown_packets": 353,
+      "draws": 5000,
+      "interval": [
+        0.6689859229423116,
+        0.8245652946119897
+      ],
+      "fraction_above_80": 0.1086
+    },
+    {
+      "n": 16,
+      "subset": "practical_mid",
+      "auc": 0.8982548819966581,
+      "known_tx": 16,
+      "unknown_tx": 19,
+      "known_packets": 53,
+      "unknown_packets": 76,
+      "draws": 5000,
+      "interval": [
+        0.826404405726411,
+        0.957860863095238
+      ],
+      "fraction_above_80": 0.993
+    },
+    {
+      "n": 16,
+      "subset": "practical_mid_urban",
+      "auc": 0.8964027777777777,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 64,
+      "unknown_packets": 73,
+      "draws": 5000,
+      "interval": [
+        0.8336668619791667,
+        0.9485011718749998
+      ],
+      "fraction_above_80": 0.9982
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_high",
+      "auc": 0.9412393162393161,
+      "known_tx": 12,
+      "unknown_tx": 13,
+      "known_packets": 16,
+      "unknown_packets": 19,
+      "draws": 5000,
+      "interval": [
+        0.852980769230769,
+        0.9934651133180544
+      ],
+      "fraction_above_80": 0.9972
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_high_urban",
+      "auc": 1.0,
+      "known_tx": 8,
+      "unknown_tx": 12,
+      "known_packets": 12,
+      "unknown_packets": 19,
+      "draws": 5000,
+      "interval": [
+        1.0,
+        1.0
+      ],
+      "fraction_above_80": 1.0
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_low_suburban",
+      "auc": 0.872389069158787,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 152,
+      "unknown_packets": 193,
+      "draws": 5000,
+      "interval": [
+        0.8060757224313356,
+        0.9277295752613197
+      ],
+      "fraction_above_80": 0.9824
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_low_urban",
+      "auc": 0.7414741721165388,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 147,
+      "unknown_packets": 175,
+      "draws": 5000,
+      "interval": [
+        0.6412005332926904,
+        0.8307931288864758
+      ],
+      "fraction_above_80": 0.1146
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_mid",
+      "auc": 0.852363782051282,
+      "known_tx": 13,
+      "unknown_tx": 16,
+      "known_packets": 26,
+      "unknown_packets": 32,
+      "draws": 5000,
+      "interval": [
+        0.7208196447649573,
+        0.9626548032407406
+      ],
+      "fraction_above_80": 0.81
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_15/practical_mid_urban",
+      "auc": 0.8819907407407408,
+      "known_tx": 15,
+      "unknown_tx": 20,
+      "known_packets": 31,
+      "unknown_packets": 42,
+      "draws": 5000,
+      "interval": [
+        0.7925902777777777,
+        0.9547632275132274
+      ],
+      "fraction_above_80": 0.9646
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_high",
+      "auc": 0.9013347763347762,
+      "known_tx": 11,
+      "unknown_tx": 14,
+      "known_packets": 22,
+      "unknown_packets": 20,
+      "draws": 5000,
+      "interval": [
+        0.7773854617604619,
+        0.9829341593013468
+      ],
+      "fraction_above_80": 0.9542
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_high_urban",
+      "auc": 0.9382798573975045,
+      "known_tx": 11,
+      "unknown_tx": 17,
+      "known_packets": 15,
+      "unknown_packets": 28,
+      "draws": 5000,
+      "interval": [
+        0.8487573001688715,
+        0.9907413983585858
+      ],
+      "fraction_above_80": 0.9966
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_low_suburban",
+      "auc": 0.876939172648064,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 126,
+      "unknown_packets": 179,
+      "draws": 5000,
+      "interval": [
+        0.8121590611887904,
+        0.9323628495742124
+      ],
+      "fraction_above_80": 0.9894
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_low_urban",
+      "auc": 0.7436785394195601,
+      "known_tx": 16,
+      "unknown_tx": 20,
+      "known_packets": 161,
+      "unknown_packets": 178,
+      "draws": 5000,
+      "interval": [
+        0.659018963378419,
+        0.8204887671153321
+      ],
+      "fraction_above_80": 0.0836
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_mid",
+      "auc": 0.8857452876984127,
+      "known_tx": 14,
+      "unknown_tx": 16,
+      "known_packets": 27,
+      "unknown_packets": 44,
+      "draws": 5000,
+      "interval": [
+        0.7929534124606632,
+        0.9577060916514042
+      ],
+      "fraction_above_80": 0.968
+    },
+    {
+      "n": 16,
+      "subset": "2021_03_23/practical_mid_urban",
+      "auc": 0.8916666666666667,
+      "known_tx": 15,
+      "unknown_tx": 17,
+      "known_packets": 33,
+      "unknown_packets": 31,
+      "draws": 5000,
+      "interval": [
+        0.7979824597663138,
+        0.9588665674603173
+      ],
+      "fraction_above_80": 0.9732
+    },
+    {
+      "n": 26,
+      "subset": "all",
+      "auc": 0.8429487179487181,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 1248,
+      "unknown_packets": 480,
+      "draws": 5000,
+      "interval": [
+        0.777449711204594,
+        0.9011709568643161
+      ],
+      "fraction_above_80": 0.9084
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15",
+      "auc": 0.863568376068376,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 624,
+      "unknown_packets": 240,
+      "draws": 5000,
+      "interval": [
+        0.7997682959401708,
+        0.9192207532051281
+      ],
+      "fraction_above_80": 0.9744
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23",
+      "auc": 0.8225627670940171,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 624,
+      "unknown_packets": 240,
+      "draws": 5000,
+      "interval": [
+        0.7507385149572648,
+        0.8872798143696581
+      ],
+      "fraction_above_80": 0.7486
+    },
+    {
+      "n": 26,
+      "subset": "practical_high",
+      "auc": 0.8818064182194617,
+      "known_tx": 23,
+      "unknown_tx": 8,
+      "known_packets": 56,
+      "unknown_packets": 21,
+      "draws": 5000,
+      "interval": [
+        0.7905753429089029,
+        0.9600965608465609
+      ],
+      "fraction_above_80": 0.9626
+    },
+    {
+      "n": 26,
+      "subset": "practical_high_urban",
+      "auc": 0.861,
+      "known_tx": 25,
+      "unknown_tx": 10,
+      "known_packets": 47,
+      "unknown_packets": 27,
+      "draws": 5000,
+      "interval": [
+        0.7523875,
+        0.9478694444444442
+      ],
+      "fraction_above_80": 0.8868
+    },
+    {
+      "n": 26,
+      "subset": "practical_low_suburban",
+      "auc": 0.8797731345671309,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 470,
+      "unknown_packets": 180,
+      "draws": 5000,
+      "interval": [
+        0.8122949659633164,
+        0.9371429780193526
+      ],
+      "fraction_above_80": 0.9888
+    },
+    {
+      "n": 26,
+      "subset": "practical_low_urban",
+      "auc": 0.7601045133920679,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 487,
+      "unknown_packets": 174,
+      "draws": 5000,
+      "interval": [
+        0.6834234126217269,
+        0.8345255140559844
+      ],
+      "fraction_above_80": 0.1528
+    },
+    {
+      "n": 26,
+      "subset": "practical_mid",
+      "auc": 0.9231795210961877,
+      "known_tx": 26,
+      "unknown_tx": 9,
+      "known_packets": 88,
+      "unknown_packets": 41,
+      "draws": 5000,
+      "interval": [
+        0.8536437824328449,
+        0.9752706807081807
+      ],
+      "fraction_above_80": 0.999
+    },
+    {
+      "n": 26,
+      "subset": "practical_mid_urban",
+      "auc": 0.8597617521367521,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 100,
+      "unknown_packets": 37,
+      "draws": 5000,
+      "interval": [
+        0.7763759615384617,
+        0.928911939102564
+      ],
+      "fraction_above_80": 0.9224
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_high",
+      "auc": 0.9457671957671957,
+      "known_tx": 18,
+      "unknown_tx": 7,
+      "known_packets": 24,
+      "unknown_packets": 11,
+      "draws": 5000,
+      "interval": [
+        0.8585526315789473,
+        1.0
+      ],
+      "fraction_above_80": 0.9988
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_high_urban",
+      "auc": 0.8761574074074074,
+      "known_tx": 12,
+      "unknown_tx": 8,
+      "known_packets": 18,
+      "unknown_packets": 13,
+      "draws": 5000,
+      "interval": [
+        0.7062377829218107,
+        0.9923214285714284
+      ],
+      "fraction_above_80": 0.8496
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_low_suburban",
+      "auc": 0.8979348709484992,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 247,
+      "unknown_packets": 98,
+      "draws": 5000,
+      "interval": [
+        0.8323814207945369,
+        0.9512756865607116
+      ],
+      "fraction_above_80": 0.9978
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_low_urban",
+      "auc": 0.7684876232673853,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 241,
+      "unknown_packets": 81,
+      "draws": 5000,
+      "interval": [
+        0.6695068524756768,
+        0.8582251120025127
+      ],
+      "fraction_above_80": 0.275
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_mid",
+      "auc": 0.908008658008658,
+      "known_tx": 22,
+      "unknown_tx": 7,
+      "known_packets": 41,
+      "unknown_packets": 17,
+      "draws": 5000,
+      "interval": [
+        0.8049510046113307,
+        0.9816059591450217
+      ],
+      "fraction_above_80": 0.9792
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_15/practical_mid_urban",
+      "auc": 0.8863888888888889,
+      "known_tx": 25,
+      "unknown_tx": 10,
+      "known_packets": 53,
+      "unknown_packets": 20,
+      "draws": 5000,
+      "interval": [
+        0.7921465277777777,
+        0.9610569444444444
+      ],
+      "fraction_above_80": 0.9652
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_high",
+      "auc": 0.8308966861598441,
+      "known_tx": 19,
+      "unknown_tx": 6,
+      "known_packets": 32,
+      "unknown_packets": 10,
+      "draws": 5000,
+      "interval": [
+        0.6885858011682935,
+        0.9537037037037037
+      ],
+      "fraction_above_80": 0.693
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_high_urban",
+      "auc": 0.8815104166666666,
+      "known_tx": 20,
+      "unknown_tx": 8,
+      "known_packets": 29,
+      "unknown_packets": 14,
+      "draws": 5000,
+      "interval": [
+        0.7517352253401361,
+        0.9769736842105263
+      ],
+      "fraction_above_80": 0.9112
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_low_suburban",
+      "auc": 0.875141298761949,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 223,
+      "unknown_packets": 82,
+      "draws": 5000,
+      "interval": [
+        0.8013801836094647,
+        0.9378046442851129
+      ],
+      "fraction_above_80": 0.9766
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_low_urban",
+      "auc": 0.7335668345461246,
+      "known_tx": 26,
+      "unknown_tx": 10,
+      "known_packets": 246,
+      "unknown_packets": 93,
+      "draws": 5000,
+      "interval": [
+        0.6420631880974226,
+        0.8194105092278458
+      ],
+      "fraction_above_80": 0.063
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_mid",
+      "auc": 0.913639035861258,
+      "known_tx": 21,
+      "unknown_tx": 9,
+      "known_packets": 47,
+      "unknown_packets": 24,
+      "draws": 5000,
+      "interval": [
+        0.8099741985068072,
+        0.9810145888230126
+      ],
+      "fraction_above_80": 0.9826
+    },
+    {
+      "n": 26,
+      "subset": "2021_03_23/practical_mid_urban",
+      "auc": 0.8072193287037036,
+      "known_tx": 24,
+      "unknown_tx": 8,
+      "known_packets": 47,
+      "unknown_packets": 17,
+      "draws": 5000,
+      "interval": [
+        0.6496789919772256,
+        0.9360044312169312
+      ],
+      "fraction_above_80": 0.5714
+    }
+  ]
+}

@@ -1,0 +1,562 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "precision_update",
+  "P0_development": false,
+  "strict_min_above_80": false,
+  "minima": {
+    "precision_update": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8020232371794821,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7934294871794825,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6929674257476067,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "unshrunk": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8003756009615333,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7903779380341833,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7094495756788086,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6923744477226268,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "observation_only": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8019297542734991,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7932759081196535,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7012689920326495,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6924086594867,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "enrollment_only": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8019080528846103,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.793229166666662,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6999489415497544,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6925572939788891,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "both": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8018145699786273,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7930689102564055,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.700848117637502,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6928225945976049,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "full_against_base": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7892277644230719,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7740251068376023,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.7080940563708836,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6519607843137254,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "local_only": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7552617521367473,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7534922542734998,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.6738354317885937,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6530764174664971,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "prior": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8020232371794821,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7934294871794825,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6929674257476067,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "field": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8010166266025589,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7932425213675167,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6926901053743062,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6863061777399182,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "anchor_lr": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.802064970619653,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7934428418803372,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6929674257476067,
+        "known": 48,
+        "unknown": 274
+      }
+    }
+  },
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 5,
+  "costs": {
+    "run": "20261230-phase2-osr-budget-wisig-s2026092701-r297",
+    "space": "pamf2701-r42-raw-pgt2e-24-r148",
+    "arms": [
+      "precision_update",
+      "unshrunk",
+      "observation_only",
+      "enrollment_only",
+      "both",
+      "full_against_base",
+      "local_only",
+      "prior",
+      "field",
+      "anchor_lr"
+    ],
+    "primary": "precision_update",
+    "packets": 1728,
+    "stages": [
+      {
+        "n": 6,
+        "sid": "osr-24-r244-k20-c6",
+        "count": 120,
+        "detector_bytes": 3107670,
+        "fit_s": 3.268585200421512,
+        "coefficients": [
+          [
+            0.006651990868526602,
+            6.503901304149673e-05
+          ],
+          [
+            0.006725300454200818,
+            0.004136708970505253
+          ],
+          [
+            0.005932271510851256,
+            0.003539519553836119
+          ],
+          [
+            0.00654981927294091,
+            0.0016023072263987204
+          ]
+        ],
+        "alpha": 0.0,
+        "brier_single": [
+          0.1994883624164263,
+          0.15953609908276772
+        ],
+        "brier_augmented": [
+          0.20288810804500068,
+          0.1615422614700286
+        ],
+        "brier_held": [
+          0.1994883624164263,
+          0.15953609908276772
+        ],
+        "B1_detector_s": 0.021030460484325886,
+        "detector_s": 17.543797965161502
+      },
+      {
+        "n": 8,
+        "sid": "osr-24-r244-k20-c8",
+        "count": 160,
+        "detector_bytes": 3740750,
+        "fit_s": 6.426690440624952,
+        "coefficients": [
+          [
+            0.005766327488963592,
+            0.0036098250081175913
+          ],
+          [
+            0.008039868706008958,
+            0.0030807650937984773
+          ],
+          [
+            0.007143645163290139,
+            0.0036753792213847485
+          ],
+          [
+            0.005310646964532547,
+            0.0013599197177314344
+          ]
+        ],
+        "alpha": 0.0,
+        "brier_single": [
+          0.1474613365476977,
+          0.14039988254490537
+        ],
+        "brier_augmented": [
+          0.15402809011731816,
+          0.1424120612536537
+        ],
+        "brier_held": [
+          0.1474613365476977,
+          0.14039988254490537
+        ],
+        "B1_detector_s": 0.025560054928064346,
+        "detector_s": 22.456952201202512
+      },
+      {
+        "n": 11,
+        "sid": "osr-24-r244-k20-c11",
+        "count": 220,
+        "detector_bytes": 4690386,
+        "fit_s": 12.77403990458697,
+        "coefficients": [
+          [
+            0.0006522907047397568,
+            0.004245375099406828
+          ],
+          [
+            0.0005639348310759139,
+            0.004730682722959262
+          ],
+          [
+            0.004579634564978269,
+            0.0049046211365970215
+          ],
+          [
+            0.0007766186109658681,
+            0.004672454278520504
+          ]
+        ],
+        "alpha": 0.5075371421901571,
+        "brier_single": [
+          0.148074831546925,
+          0.15307968897428828
+        ],
+        "brier_augmented": [
+          0.1480509760531222,
+          0.14929927779729799
+        ],
+        "brier_held": [
+          0.147667181622087,
+          0.150824814709436
+        ],
+        "B1_detector_s": 0.03017313778400421,
+        "detector_s": 29.287011479958892
+      },
+      {
+        "n": 16,
+        "sid": "osr-24-r244-k20-c16",
+        "count": 320,
+        "detector_bytes": 6273074,
+        "fit_s": 27.967029865831137,
+        "coefficients": [
+          [
+            0.0012523123224550347,
+            0.01198630366132037
+          ],
+          [
+            0.0,
+            0.00024350634861051537
+          ],
+          [
+            0.0,
+            0.00015972930566975695
+          ],
+          [
+            0.0,
+            0.00030519849891264884
+          ]
+        ],
+        "alpha": 0.0,
+        "brier_single": [
+          0.13703797888708216,
+          0.14254184469814463
+        ],
+        "brier_augmented": [
+          0.1385481371790497,
+          0.14281027052275064
+        ],
+        "brier_held": [
+          0.13703797888708216,
+          0.14254184469814463
+        ],
+        "B1_detector_s": 0.03650030307471752,
+        "detector_s": 41.49983262550086
+      },
+      {
+        "n": 26,
+        "sid": "osr-24-r244-k20-c26",
+        "count": 520,
+        "detector_bytes": 9438442,
+        "fit_s": 78.05577242188156,
+        "coefficients": [
+          [
+            0.00029707655423639805,
+            0.015199553114324266
+          ],
+          [
+            0.0,
+            0.0005779669122407758
+          ],
+          [
+            0.0,
+            0.00022693299027280538
+          ],
+          [
+            0.0,
+            0.0004123104885553179
+          ]
+        ],
+        "alpha": 0.0,
+        "brier_single": [
+          0.1598607145469444,
+          0.1598107600308953
+        ],
+        "brier_augmented": [
+          0.16009437337592256,
+          0.16061555621127313
+        ],
+        "brier_held": [
+          0.1598607145469444,
+          0.1598107600308953
+        ],
+        "B1_detector_s": 0.055268668569624424,
+        "detector_s": 77.56279192958027
+      }
+    ],
+    "upstream": "20261230-phase2-osr-budget-wisig-s2026092701-r244",
+    "base": "20261230-phase2-osr-budget-wisig-s2026092701-r287",
+    "geometry": "20261230-phase2-osr-budget-wisig-s2026092701-r292"
+  },
+  "capsule": "20261230-phase2-osr-budget-wisig-s2026092701-r244:RX1-20",
+  "split_ids": [
+    "osr-24-r244-k20-c6",
+    "osr-24-r244-k20-c8",
+    "osr-24-r244-k20-c11",
+    "osr-24-r244-k20-c16",
+    "osr-24-r244-k20-c26"
+  ],
+  "arms": [
+    "precision_update",
+    "unshrunk",
+    "observation_only",
+    "enrollment_only",
+    "both",
+    "full_against_base",
+    "local_only",
+    "prior",
+    "field",
+    "anchor_lr"
+  ],
+  "classifier": "R148",
+  "anchor": "R120",
+  "near_missing": [
+    8
+  ],
+  "classifier_shots": 20,
+  "osr_shots": 20
+}
