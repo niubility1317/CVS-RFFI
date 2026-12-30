@@ -1788,3 +1788,42 @@ def test_analytic_identity_supervision_and_gradient():
     assert h.shape==(9,) and torch.isfinite(h).all()
     v.backward()
     assert torch.all(x.grad.abs().sum(1)>0)
+
+
+def test_order_preserves_donor_and_delays_only_new_offset():
+    from experiments.pamf_open_ground import channel_order as c
+    ix=np.arange(27000).reshape(15,6,300)[:,:,20:110]
+    who,full,base,delta=c.make_base(torch.randn(15,6,90,2,256),ix)
+    assert np.array_equal(np.sort(who),ix.ravel())
+    assert np.array_equal(who.reshape(15,540)//1800,np.broadcast_to(np.arange(15)[:,None],(15,540)))
+    torch.testing.assert_close(full-base,delta.expand_as(base))
+    impulse=torch.zeros_like(delta)
+    impulse[...,3]=1.
+    arms=c.versions(base,base,impulse)
+    assert tuple(arms)==c.ARMS
+    torch.testing.assert_close(arms['before'],arms['zero'])
+    shifted=torch.zeros_like(delta)
+    shifted[...,27]=1.
+    torch.testing.assert_close(arms['lag24'],c.virtual.normalize(arms['zero']+shifted))
+    assert not torch.allclose(arms['lag24'],arms['after'])
+
+
+def test_order_audit_fixed_v_and_seeds():
+    from experiments.pamf_open_ground import channel_order as c
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_58.json').read_text())
+    c.validate(cfg)
+    with pytest.raises(ValueError):
+        c.validate(dict(cfg,role='L_s'))
+    with pytest.raises(ValueError):
+        c.validate(dict(cfg,epochs=1))
+    cfg['parents'][c.ROWS[0]]['mix0']=cfg['parents'][c.ROWS[1]]['mix0']
+    with pytest.raises(ValueError):
+        c.validate(cfg)
+    from tools.pamf_registration_toggle import toggle
+    original=np.eye(6)
+    other=np.array([.1,.2,.81,.7,.91,.8])
+    score=np.array([.9,.1,.82,.75,.9,.9])
+    r=toggle(score,other,original,.8)
+    assert r['switch']==pytest.approx(100/6) and r['high']==pytest.approx(200/6)

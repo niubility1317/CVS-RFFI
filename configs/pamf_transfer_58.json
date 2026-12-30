@@ -1,0 +1,57 @@
+{
+  "run_id": "20261231-phase1-pamf-channel-order-wisig-m3-r58",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "order_s2026092701",
+    "order_s2026092702",
+    "order_s2026092703"
+  ],
+  "seeds": {
+    "order_s2026092701": 2026092701,
+    "order_s2026092702": 2026092702,
+    "order_s2026092703": 2026092703
+  },
+  "methods": [
+    "mix0",
+    "track54",
+    "hard54",
+    "turnT"
+  ],
+  "arms": [
+    "before",
+    "after",
+    "lag24",
+    "zero"
+  ],
+  "parents": {
+    "order_s2026092701": {
+      "mix0": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/mix0_e75",
+      "track54": "20261230-phase1-pamf-tracked-threshold-wisig-m8-r55/track54_e75",
+      "hard54": "20261230-phase1-pamf-tracked-threshold-wisig-m8-r55/hard54_e75",
+      "turnT": "20261230-phase1-pamf-tracked-threshold-wisig-m8-r55/turnT_e75"
+    },
+    "order_s2026092702": {
+      "mix0": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/mix0_s2026092702_e75",
+      "track54": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/track54_s2026092702_e75",
+      "hard54": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/hard54_s2026092702_e75",
+      "turnT": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/turnT_s2026092702_e75"
+    },
+    "order_s2026092703": {
+      "mix0": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/mix0_s2026092703_e75",
+      "track54": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/track54_s2026092703_e75",
+      "hard54": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/hard54_s2026092703_e75",
+      "turnT": "20261230-phase1-pamf-negative-repeats-wisig-m8-r56/turnT_s2026092703_e75"
+    }
+  },
+  "peak_mib": 4096,
+  "reserve_mib": 2048,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "controls": [
+    2026123051,
+    2026123151,
+    2026123251
+  ]
+}
