@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:09:15+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:09:18+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:09:50+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1870291，任务 1870713 和 1870788 分别在物理 GPU 2、3，初查各 394 MiB。核对 PID、目录、命令与日志增长，真实权重前向通过。两台的主状态初期均只有 30 条旧设备记录。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:27:44+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 期状态与预测已固定，主库原六类始终只占 30 条，真实记录为 30、50、80、130、230，每期追加无重复。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:27:44+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 160 项统计和新旧类、供体、分类、PAGR 作用的全套对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:29:53+00:00", "status": "ANALYZED", "note": "VERIFIED。旧类登记保持每台 5 条，只把新增设备从每台 5 条增加到 10 条。P01 两台接收机 26 类的旧类提高 1.09 个百分点，新增提高 3.51 个百分点，H 从 83.13% 升至 85.58%。旧损降至 1.71 个百分点，最大 2.27。H 高于同法直通 0.30 个百分点。达到", "evidence": ["report.md"], "row_id": null}
