@@ -66,7 +66,12 @@ def render(folder):
     good=min([r for r in devices if r['A'] is not None],key=lambda r:r['A'])
     bad=min([r for r in devices if r['R'] is not None],key=lambda r:r['R'])
     stats=state['costs']['stages'][-1]
-    out+=['',f"末期已知正确接收最低的设备为 {good['tx']}，A 为 {pct(good['A'])}%。未知拒识最低的设备为 {bad['tx']}，R 为 {pct(bad['R'])}%。并列时列出一台。每台 48 条。单包拒识读出一次测量为 {stats['B1_detector_s']*1000:.3f} ms，落盘拒识参数 {stats['detector_bytes']} 字节。这里单列核验器成本，支持库、重建矩阵、前端和提名另计。"]
+    cost='本项为新增核验读出，支持库、重建矩阵、前端和提名另计。'
+    if 'new_blocks' in state['costs']:
+        cost='统计四块的核验状态及成员校准，含各块所需登记特征。时延按四块单包串行用时与成员读出求和，复用块计入原测量。前端和提名另计。'
+    elif 'base' in state['costs']:
+        cost='仅统计新增校正，复用的父核验、上游和登记特征另计。'
+    out+=['',f"末期已知正确接收最低的设备为 {good['tx']}，A 为 {pct(good['A'])}%。未知拒识最低的设备为 {bad['tx']}，R 为 {pct(bad['R'])}%。并列时列出一台。每台 48 条。单包拒识读出一次测量为 {stats['B1_detector_s']*1000:.3f} ms，落盘状态 {stats['detector_bytes']} 字节。{cost}"]
     with (folder/'report.md').open(encoding='utf8') as f:
         prior=f.read()
     if '## 结果与配对分析' not in prior:

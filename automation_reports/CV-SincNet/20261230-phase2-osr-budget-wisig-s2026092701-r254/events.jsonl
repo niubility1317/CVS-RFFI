@@ -1,0 +1,6 @@
+{"at": "2026-12-30T05:43:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T05:44:13+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 1，worker 2212420，父进程 2212276，CWD、命令、显存与日志增长均核实。冻结 PAMF 和 PGT2-E 无查询检查通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-30T05:46:12+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。五期全部盲预测固定后，同一任务独立评分。", "evidence": ["results/status.json"], "row_id": "OSR-osr"}
+{"at": "2026-12-30T05:46:12+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。逐期、日期、场景、交叉组与同包诊断齐全。", "evidence": ["results/status.json", "results/metrics.json", "results/paired.json"], "row_id": null}
+{"at": "2026-12-30T05:46:12+00:00", "status": "ANALYZED", "note": "已完成配对开发诊断。保留 PGT2-E 开发选择历史。详见报告。", "evidence": ["report.md", "comparison.html", "matrix.csv"], "row_id": "OSR-osr"}
+{"at": "2026-12-30T05:46:12+00:00", "status": "ANALYZED", "note": "已完成配对开发诊断。保留 PGT2-E 开发选择历史。详见报告。", "evidence": ["report.md", "comparison.html", "matrix.csv"], "row_id": null}

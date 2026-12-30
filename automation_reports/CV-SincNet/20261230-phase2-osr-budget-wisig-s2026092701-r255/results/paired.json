@@ -1,0 +1,728 @@
+{
+  "comparisons": [
+    {
+      "n": 6,
+      "arm": "chronological",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "actual_arrival",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "delete_one",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "clock_only",
+      "delta": -0.004275173611111127,
+      "interval": [
+        -0.04149335696373457,
+        0.024595751350308608
+      ],
+      "gained": 30,
+      "lost": 0,
+      "added_false": 324,
+      "removed_false": 38
+    },
+    {
+      "n": 6,
+      "arm": "all_names",
+      "delta": -0.005285493827160489,
+      "interval": [
+        -0.01659016927083332,
+        0.0012372202932098705
+      ],
+      "gained": 0,
+      "lost": 2,
+      "added_false": 0,
+      "removed_false": 15
+    },
+    {
+      "n": 6,
+      "arm": "consensus",
+      "delta": 0.016160300925925932,
+      "interval": [
+        -0.016515902295524684,
+        0.04819040557484565
+      ],
+      "gained": 23,
+      "lost": 3,
+      "added_false": 247,
+      "removed_false": 55
+    },
+    {
+      "n": 6,
+      "arm": "stability",
+      "delta": -0.004598283179012348,
+      "interval": [
+        -0.010461395640432105,
+        0.0008080753279321135
+      ],
+      "gained": 2,
+      "lost": 0,
+      "added_false": 100,
+      "removed_false": 0
+    },
+    {
+      "n": 6,
+      "arm": "two_votes",
+      "delta": 0.0010633680555555683,
+      "interval": [
+        -0.004478021315586429,
+        0.006944565007716066
+      ],
+      "gained": 0,
+      "lost": 3,
+      "added_false": 12,
+      "removed_false": 37
+    },
+    {
+      "n": 6,
+      "arm": "no_episode",
+      "delta": 0.001967592592592598,
+      "interval": [
+        -0.02034438898533949,
+        0.018946337287808666
+      ],
+      "gained": 9,
+      "lost": 2,
+      "added_false": 82,
+      "removed_false": 66
+    },
+    {
+      "n": 6,
+      "arm": "static",
+      "delta": 0.0032527970679012393,
+      "interval": [
+        -0.009079137731481448,
+        0.016598005883487598
+      ],
+      "gained": 0,
+      "lost": 6,
+      "added_false": 30,
+      "removed_false": 90
+    },
+    {
+      "n": 6,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "chronological",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "actual_arrival",
+      "delta": 0.013627309647817467,
+      "interval": [
+        -0.0014662969680059575,
+        0.027612062484499017
+      ],
+      "gained": 2,
+      "lost": 9,
+      "added_false": 21,
+      "removed_false": 176
+    },
+    {
+      "n": 8,
+      "arm": "delete_one",
+      "delta": -0.0014919704861111177,
+      "interval": [
+        -0.0055280897352430365,
+        0.002848888578869047
+      ],
+      "gained": 3,
+      "lost": 1,
+      "added_false": 36,
+      "removed_false": 6
+    },
+    {
+      "n": 8,
+      "arm": "clock_only",
+      "delta": 0.029004293774801577,
+      "interval": [
+        0.0055781288752480155,
+        0.049700249565972146
+      ],
+      "gained": 57,
+      "lost": 0,
+      "added_false": 279,
+      "removed_false": 25
+    },
+    {
+      "n": 8,
+      "arm": "all_names",
+      "delta": -0.0017244853670634849,
+      "interval": [
+        -0.01499628945002478,
+        0.00827820793030752
+      ],
+      "gained": 0,
+      "lost": 8,
+      "added_false": 0,
+      "removed_false": 108
+    },
+    {
+      "n": 8,
+      "arm": "consensus",
+      "delta": 0.010315910218253968,
+      "interval": [
+        -0.021055578807043656,
+        0.046783011300223123
+      ],
+      "gained": 45,
+      "lost": 1,
+      "added_false": 258,
+      "removed_false": 32
+    },
+    {
+      "n": 8,
+      "arm": "stability",
+      "delta": 0.0023871527777777654,
+      "interval": [
+        -0.001829117063492079,
+        0.006601920960441463
+      ],
+      "gained": 19,
+      "lost": 0,
+      "added_false": 110,
+      "removed_false": 0
+    },
+    {
+      "n": 8,
+      "arm": "two_votes",
+      "delta": 0.0032106429811507805,
+      "interval": [
+        -0.0010702950613839539,
+        0.007381184895833344
+      ],
+      "gained": 1,
+      "lost": 5,
+      "added_false": 6,
+      "removed_false": 57
+    },
+    {
+      "n": 8,
+      "arm": "no_episode",
+      "delta": 0.01456899491567459,
+      "interval": [
+        -0.005273437499999978,
+        0.03407830132378469
+      ],
+      "gained": 27,
+      "lost": 3,
+      "added_false": 112,
+      "removed_false": 64
+    },
+    {
+      "n": 8,
+      "arm": "static",
+      "delta": 0.008091517857142839,
+      "interval": [
+        -0.0012874542720734449,
+        0.017616150871155763
+      ],
+      "gained": 1,
+      "lost": 9,
+      "added_false": 10,
+      "removed_false": 131
+    },
+    {
+      "n": 8,
+      "arm": "anchor_lr",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "chronological",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "actual_arrival",
+      "delta": 0.002654671717171729,
+      "interval": [
+        -0.004662444760101009,
+        0.009315261994949513
+      ],
+      "gained": 13,
+      "lost": 1,
+      "added_false": 47,
+      "removed_false": 21
+    },
+    {
+      "n": 11,
+      "arm": "delete_one",
+      "delta": 0.0022443181818181915,
+      "interval": [
+        -0.004808238636363622,
+        0.01090159406565656
+      ],
+      "gained": 6,
+      "lost": 10,
+      "added_false": 14,
+      "removed_false": 40
+    },
+    {
+      "n": 11,
+      "arm": "clock_only",
+      "delta": 0.023858901515151507,
+      "interval": [
+        -0.011540522411616176,
+        0.055310408775252534
+      ],
+      "gained": 93,
+      "lost": 0,
+      "added_false": 215,
+      "removed_false": 3
+    },
+    {
+      "n": 11,
+      "arm": "all_names",
+      "delta": 0.001011679292929305,
+      "interval": [
+        -0.009444641729797953,
+        0.01024798768939394
+      ],
+      "gained": 0,
+      "lost": 14,
+      "added_false": 0,
+      "removed_false": 71
+    },
+    {
+      "n": 11,
+      "arm": "consensus",
+      "delta": 0.03564551767676768,
+      "interval": [
+        -0.015133877840909101,
+        0.09126669034090905
+      ],
+      "gained": 95,
+      "lost": 2,
+      "added_false": 188,
+      "removed_false": 32
+    },
+    {
+      "n": 11,
+      "arm": "stability",
+      "delta": -0.0024005681818181834,
+      "interval": [
+        -0.007814196654040362,
+        0.0027237610479797897
+      ],
+      "gained": 27,
+      "lost": 0,
+      "added_false": 85,
+      "removed_false": 0
+    },
+    {
+      "n": 11,
+      "arm": "two_votes",
+      "delta": 0.000636047979797981,
+      "interval": [
+        -0.00429715119949494,
+        0.005675662878787862
+      ],
+      "gained": 2,
+      "lost": 10,
+      "added_false": 1,
+      "removed_false": 48
+    },
+    {
+      "n": 11,
+      "arm": "no_episode",
+      "delta": 0.01797348484848485,
+      "interval": [
+        -0.006549794823232317,
+        0.03997529987373737
+      ],
+      "gained": 49,
+      "lost": 4,
+      "added_false": 110,
+      "removed_false": 49
+    },
+    {
+      "n": 11,
+      "arm": "static",
+      "delta": 0.002381628787878785,
+      "interval": [
+        -0.008084004103535334,
+        0.013353929924242443
+      ],
+      "gained": 3,
+      "lost": 17,
+      "added_false": 9,
+      "removed_false": 107
+    },
+    {
+      "n": 11,
+      "arm": "anchor_lr",
+      "delta": -4.103535353535369e-05,
+      "interval": [
+        -0.00014212436868687363,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "chronological",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "actual_arrival",
+      "delta": 0.002187771267361108,
+      "interval": [
+        -0.0017104763454861178,
+        0.0058649359809028
+      ],
+      "gained": 8,
+      "lost": 1,
+      "added_false": 23,
+      "removed_false": 4
+    },
+    {
+      "n": 16,
+      "arm": "delete_one",
+      "delta": -0.0009969075520833276,
+      "interval": [
+        -0.007686801486545125,
+        0.006412760416666663
+      ],
+      "gained": 4,
+      "lost": 16,
+      "added_false": 8,
+      "removed_false": 44
+    },
+    {
+      "n": 16,
+      "arm": "clock_only",
+      "delta": 0.05021972656249999,
+      "interval": [
+        0.018291388617621515,
+        0.07929368760850694
+      ],
+      "gained": 95,
+      "lost": 5,
+      "added_false": 128,
+      "removed_false": 16
+    },
+    {
+      "n": 16,
+      "arm": "all_names",
+      "delta": 0.002487521701388899,
+      "interval": [
+        -0.007931688096788181,
+        0.013343946668836796
+      ],
+      "gained": 0,
+      "lost": 17,
+      "added_false": 0,
+      "removed_false": 46
+    },
+    {
+      "n": 16,
+      "arm": "consensus",
+      "delta": 0.030985514322916668,
+      "interval": [
+        -1.7801920572906436e-05,
+        0.06613115098741315
+      ],
+      "gained": 95,
+      "lost": 7,
+      "added_false": 116,
+      "removed_false": 28
+    },
+    {
+      "n": 16,
+      "arm": "stability",
+      "delta": 0.00023328993055555942,
+      "interval": [
+        -0.004945780436197933,
+        0.005327996148003455
+      ],
+      "gained": 27,
+      "lost": 0,
+      "added_false": 57,
+      "removed_false": 0
+    },
+    {
+      "n": 16,
+      "arm": "two_votes",
+      "delta": -0.0007025824652777728,
+      "interval": [
+        -0.005299614800347214,
+        0.0036897447374132078
+      ],
+      "gained": 0,
+      "lost": 15,
+      "added_false": 4,
+      "removed_false": 39
+    },
+    {
+      "n": 16,
+      "arm": "no_episode",
+      "delta": 0.027475314670138883,
+      "interval": [
+        0.008708699544270839,
+        0.04450147840711806
+      ],
+      "gained": 54,
+      "lost": 11,
+      "added_false": 67,
+      "removed_false": 29
+    },
+    {
+      "n": 16,
+      "arm": "static",
+      "delta": 0.0009806315104166675,
+      "interval": [
+        -0.009014655219184056,
+        0.010981750488281261
+      ],
+      "gained": 3,
+      "lost": 34,
+      "added_false": 10,
+      "removed_false": 88
+    },
+    {
+      "n": 16,
+      "arm": "anchor_lr",
+      "delta": 8.273654513888824e-05,
+      "interval": [
+        -0.000122070312499998,
+        0.00034318712022568884
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "chronological",
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "added_false": 0,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "actual_arrival",
+      "delta": -0.0006894364316239393,
+      "interval": [
+        -0.002499248798076948,
+        0.0009551115117521567
+      ],
+      "gained": 4,
+      "lost": 5,
+      "added_false": 3,
+      "removed_false": 2
+    },
+    {
+      "n": 26,
+      "arm": "delete_one",
+      "delta": 0.004235109508547025,
+      "interval": [
+        -0.0019855518830128125,
+        0.010768103966346153
+      ],
+      "gained": 24,
+      "lost": 8,
+      "added_false": 10,
+      "removed_false": 12
+    },
+    {
+      "n": 26,
+      "arm": "clock_only",
+      "delta": 0.022237246260683755,
+      "interval": [
+        -0.008139022435897435,
+        0.04825320512820516
+      ],
+      "gained": 94,
+      "lost": 21,
+      "added_false": 49,
+      "removed_false": 14
+    },
+    {
+      "n": 26,
+      "arm": "all_names",
+      "delta": 0.0005408653846153863,
+      "interval": [
+        -0.009948041866987176,
+        0.011180138221153806
+      ],
+      "gained": 0,
+      "lost": 38,
+      "added_false": 0,
+      "removed_false": 50
+    },
+    {
+      "n": 26,
+      "arm": "consensus",
+      "delta": 0.0483440170940171,
+      "interval": [
+        0.017680580595619676,
+        0.0831512503338675
+      ],
+      "gained": 76,
+      "lost": 28,
+      "added_false": 21,
+      "removed_false": 44
+    },
+    {
+      "n": 26,
+      "arm": "stability",
+      "delta": -0.005809294871794871,
+      "interval": [
+        -0.014593975360576878,
+        0.0017613598424144887
+      ],
+      "gained": 47,
+      "lost": 0,
+      "added_false": 29,
+      "removed_false": 0
+    },
+    {
+      "n": 26,
+      "arm": "two_votes",
+      "delta": -0.005401976495726486,
+      "interval": [
+        -0.012765842013888884,
+        0.0013288762019230793
+      ],
+      "gained": 3,
+      "lost": 16,
+      "added_false": 10,
+      "removed_false": 13
+    },
+    {
+      "n": 26,
+      "arm": "no_episode",
+      "delta": 0.018956997863247872,
+      "interval": [
+        -0.008521759815705101,
+        0.04569344284188036
+      ],
+      "gained": 49,
+      "lost": 31,
+      "added_false": 22,
+      "removed_false": 32
+    },
+    {
+      "n": 26,
+      "arm": "static",
+      "delta": -0.009592013888888907,
+      "interval": [
+        -0.02691502236912394,
+        0.005887169471153807
+      ],
+      "gained": 15,
+      "lost": 41,
+      "added_false": 22,
+      "removed_false": 33
+    },
+    {
+      "n": 26,
+      "arm": "anchor_lr",
+      "delta": -0.0006744123931623943,
+      "interval": [
+        -0.0015925480769230843,
+        0.00011188735309829704
+      ],
+      "gained": 4,
+      "lost": 3,
+      "added_false": 0,
+      "removed_false": 1
+    }
+  ],
+  "seed": 2026123030,
+  "bootstrap_draws": 2000,
+  "units": "independent TX resampling by known/unknown role",
+  "incoming": 960,
+  "rejected_before": 391,
+  "received_correct_after": 493,
+  "both": 184,
+  "ever_false": 282,
+  "always_false": 60
+}

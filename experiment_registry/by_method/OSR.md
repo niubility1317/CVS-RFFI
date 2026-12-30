@@ -261,3 +261,9 @@
 |R247　等规模的在册与未登记身份对照（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r247/report.md)|
 |R248　等规模的在册与未登记身份对照（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r248/report.md)|
 |R249　用两个登记日互相核验身份|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r249/report.md)|
+|R250　四块独立动态核验（单日）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r250/report.md)|
+|R251　四块独立动态核验（两日）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r251/report.md)|
+|R252　按接收质量优化最弱组排序（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r252/report.md)|
+|R253　按接收质量优化最弱组排序（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r253/report.md)|
+|R254　新设备真实到达与删名校准（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r254/report.md)|
+|R255　新设备真实到达与删名校准（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r255/report.md)|
