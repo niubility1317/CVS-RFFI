@@ -60,7 +60,7 @@ def physical(bank, x, iq):
     return out
 
 
-def classify(bank, x, f, features, support_features, shared, cached=None):
+def classify(bank, x, f, features, support_features, shared, cached=None, raw_prefixes=None):
     """Return all earlier R88 prefix scores of this observation as well as the last."""
     chain = bank.methods
     clean = {k:v for k,v in f.items() if k!='observed_iq'}
@@ -110,6 +110,10 @@ def classify(bank, x, f, features, support_features, shared, cached=None):
                 candidates = tuple(v.reshape(len(x),-1,5).max(2) for v in records)
             result.append(near.update(chosen,cut,6,.5*(pooled+anchor),current,native,response[0],
                                       candidates,'neighbor'))
+        if raw_prefixes is not None:
+            # The canonical R88 diagnostic is the local value before the final
+            # merge. The first and later stages already computed this separately.
+            raw_prefixes.append((current if i else first).copy())
         previous = now
     return result
 
@@ -133,8 +137,8 @@ class Prepared:
             return cls(model,Registered.build(model))
         return cls(model)
 
-    def predict_one(self, a, b):
-        return self._evaluate(a,b,prefixes_only=False)
+    def predict_one(self, a, b, *, raw_prefixes=None):
+        return self._evaluate(a,b,prefixes_only=False,raw_prefixes=raw_prefixes)
 
     def prefix_scores(self,a,b):
         """Stop before the final gallery, which can span multiple registered blocks."""
@@ -148,7 +152,7 @@ class Prepared:
             raise ValueError('Prepare fixed projections before pooling block scores')
         return self._evaluate(a,b,prefixes_only=True)
 
-    def _evaluate(self,a,b,*,prefixes_only):
+    def _evaluate(self,a,b,*,prefixes_only,raw_prefixes=None):
         if not prefixes_only and (len(a['observed_iq'])!=1 or len(b['observed_iq'])!=1):
             raise ValueError('Expected a single physical packet')
         model = self.registration
@@ -167,7 +171,7 @@ class Prepared:
         else:
             common = cache.physical(pair.raw,x)
             d1,d2 = cache.branches
-        raw = classify(pair.raw,x,a,r,model.support[1],common,d1)
+        raw = classify(pair.raw,x,a,r,model.support[1],common,d1,raw_prefixes)
         rec = classify(pair.restored,x,b,p,model.support[2],common,d2)
         s,t = raw[-1],rec[-1]
         if cache is None:

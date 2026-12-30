@@ -81,7 +81,7 @@ def score(cfg,root):
         from .scalr_robust_handoff import HOLD
         conditional={**CONDITIONAL,**HOLD}
         controls=['raw','orig_direct','originals','route_agreement','route_strict','hold_consensus','hold_dominant']
-    elif cfg['solver'] in ('live_handoff','cached_handoff','phase_handoff'):
+    elif cfg['solver'] in ('live_handoff','cached_handoff','phase_handoff','delayed_handoff'):
         controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
     else:
         controls=['raw','guarded','background','bg_direct']

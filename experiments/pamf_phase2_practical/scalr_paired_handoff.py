@@ -85,9 +85,10 @@ def _transfer(model):
     return tr.parent if isinstance(tr, Steering) else tr
 
 
-def candidates(model, raw, restored):
+def candidates(model, raw, restored, *, raw_prefixes=None):
     """A query is a single aligned packet, through two frozen PAMF paths."""
-    out = model.predict_one(raw, restored)
+    out = (model.predict_one(raw, restored) if raw_prefixes is None else
+           model.predict_one(raw, restored, raw_prefixes=raw_prefixes))
     names = tuple(out['classes'])
     s, r, p = (np.asarray(out[k]) for k in ('scores', 'raw', 'restored'))
     d = out['distances']
