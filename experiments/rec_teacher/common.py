@@ -10,7 +10,8 @@ ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
             "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
 RUN = ORIGINAL.removesuffix("-r01")+"-r02"
 INHERITED_RUN = RUN
-ANCHOR=os.environ.get("REC_STAGE")=="anchor"
+PHYSICAL=os.environ.get("REC_STAGE")=="physics"
+ANCHOR=PHYSICAL or os.environ.get("REC_STAGE")=="anchor"
 RANKING=ANCHOR or os.environ.get("REC_STAGE")=="rank"
 COMMITTEE=os.environ.get("REC_STAGE")=="committee"
 STACK=COMMITTEE or RANKING or os.environ.get("REC_STAGE")=="stack"
@@ -69,6 +70,11 @@ if ANCHOR:
     PREVIOUS=RUN
     RUN=f"20261230-phase1-pagr-anchor-{SIDE}-m6-r01"
     CYCLE=11
+if PHYSICAL:
+    STACK_ARMS=("BASE5","DURA","CYCLE","JOINT","SAFE","WAVE")
+    PREVIOUS=RUN
+    RUN=f"20261230-phase1-pagr-physics-{SIDE}-m6-r01"
+    CYCLE=12
 if COMMITTEE:
     STACK_ARMS=("VOTE","MAJOR","AGREE","MEDOID","MIX","SHRINK")
     PREVIOUS=f"20261230-phase1-pagr-rank-{SIDE}-m6-r01"

@@ -4,10 +4,11 @@ from torch.nn import functional as F
 
 
 def relations(h, tx, rx):
-    # Physical packet order: raw clean followed by three replays. A=5 actions.
+    # Physical packet order: raw clean followed by three replays.
     from common import check, K, SIDE
+    from stacked import A
     n, a, d = h.shape
-    check(n == 4*len(tx) and a == 5 and len(rx) == len(tx), "misaligned source views")
+    check(n == 4*len(tx) and a == A and len(rx) == len(tx), "misaligned source views")
     labeled = tx >= 0
     i = torch.where(labeled)[0]
     check(len(i) == 4 and (tx[i] < K[SIDE]).all() and (tx[~labeled] == -1).all(),

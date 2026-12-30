@@ -3,14 +3,14 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from common import (BASE, CHOICE, RUN, SIDE, PROJECT, INHERITED_RUN, BATCHES,
+from common import (PHYSICAL, BASE, CHOICE, RUN, SIDE, PROJECT, INHERITED_RUN, BATCHES,
                     N, K, SEEDS, check, read)
 from inherited import PARENTS, foundation, load_recovery, rms
 from train import guidance
 
 ARMS = ("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
 ACTIONS = ("PGT2","raw","TC1","unit","ALL")
-A = len(ACTIONS)
+A = 9 if PHYSICAL else len(ACTIONS)
 W = A+11+8
 D = W+12
 READER = SEEDS[0] if SIDE=="wisig" else SEEDS[1]
@@ -70,7 +70,8 @@ def readout_features(p,h):
     gap=top[:,:,0]-top[:,:,1]
     entropy=-(p*p.clamp_min(1e-8).log()).sum(-1)
     pred=p.argmax(-1)
-    votes=(pred[:,:,None]==pred[:,None,:]).float().mean(-1)
+    ballot=pred[:,:5] if PHYSICAL else pred
+    votes=(pred[:,:,None]==ballot[:,None,:]).float().mean(-1)
     def compare(i):
         ref=p[:,i:i+1]
         return ((p*ref).sum(-1), (pred==pred[:,i:i+1]).float(),

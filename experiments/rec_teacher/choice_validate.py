@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-from common import ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
 if STACK:
     from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
@@ -90,6 +90,10 @@ def validate(port,gates,excluded=False):
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
                      parent_open_margin=baseline,**episodes(select(h,ix),tx,rx,open_stats=ANCHOR))
+                if PHYSICAL:
+                    from physics_bank import allowed
+                    stats[a][view].update(physical=True,
+                        available=int((hit[:,allowed(a)].any(1)&~hit[:,0]).sum()))
                 if ANCHOR:
                     stats[a][view].update({"parent_"+k:v for k,v in reference.items() if k.startswith("proxy_")})
                 if STACK:

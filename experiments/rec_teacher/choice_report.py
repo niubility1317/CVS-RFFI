@@ -39,6 +39,8 @@ def breakdown(data,side,folder):
             for name,counts,n in (("source_V",v["actions"],v["n"]),
                                   ("test_all",r["predicted"]["actions"][view],168000 if side=="wisig" else 30000)):
                 labels=("PGT2","raw","half","real","PEER") if v.get("stacked") else ("PGT2","raw","TC1","unit","ALL")
+                if v.get("physical"):
+                    labels=(*labels,"CG","CG_REAL","REPEAT","AGREE")
                 if v.get("committee"):
                     labels=(*labels,"mix","shrink")
                 assert len(counts)==len(labels) and sum(counts)==n

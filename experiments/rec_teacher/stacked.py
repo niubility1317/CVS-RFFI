@@ -3,7 +3,7 @@
 RX indices route source examples only. The deployed operator always uses FULL.
 """
 import torch
-from common import (ANCHOR,BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,FIELD_RUN,RANKING,CYCLE,PROJECT,check,read)
+from common import (PHYSICAL,ANCHOR,BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,FIELD_RUN,RANKING,CYCLE,PROJECT,check,read)
 from inherited import PARENTS,foundation
 from periodic import Field,real_gain
 from choice import (A,D,READER,Gate as BaseGate,wave_features,readout_features,select,targets)
@@ -12,6 +12,9 @@ from train import guidance
 ARMS=STACK_ARMS
 FOLDS=("XA","XB","XC","XD","XE")
 ACTIONS=("PGT2","raw","half","real","PEER")
+if PHYSICAL:
+    from physics_bank import EXTRA, allowed, corrections
+    ACTIONS=(*ACTIONS,*EXTRA)
 UPDATE=PROJECT/"runs"/FIELD_RUN/SIDE
 ROOT=BASE/SIDE
 RADIOS=(1,3,4,6,8) if SIDE=="wisig" else (0,1,2,3,4)
@@ -41,7 +44,8 @@ def load_field(key):
 
 def views(parts,delta):
     y,_,_,_,_,pg=parts
-    return torch.stack((pg,y,pg+.5*delta,pg+real_gain(pg,delta),pg+delta),1)
+    extra=corrections(parts,delta) if PHYSICAL else ()
+    return torch.stack((pg,y,pg+.5*delta,pg+real_gain(pg,delta),pg+delta,*extra),1)
 
 
 def fold_edits(fields,parts,rx,block):
@@ -130,12 +134,23 @@ class Gate(BaseGate):
             super().__init__({"INSIDE":"SOFT","OUT":"SOFT","LABEL":"SOFT"}.get(arm,arm))
         self.variant=arm
 
+    def forward(self,x,p):
+        if not PHYSICAL:
+            return super().forward(x,p)
+        subset=allowed(self.variant)
+        scores=self.logits(x[:,subset])[0,:,:,0]
+        return torch.as_tensor(subset,device=x.device)[scores.argmax(1)]
+
     def loss(self,x,aux,weights,rx):
         if RANKING:
             from feature_ranking import pair_loss
             scores=self.logits(x)[0,:,:,0]
             if ANCHOR:
                 from anchor import ranking_loss
+                if PHYSICAL:
+                    use=allowed(self.variant)
+                    method="STABLE" if self.variant in ("SAFE","WAVE") else "RANK"
+                    return ranking_loss(method,scores[:,use],aux[:,use],weights)
                 return ranking_loss(self.variant,scores,aux,weights)
             if self.variant=="BCE":
                 error=torch.nn.functional.binary_cross_entropy_with_logits(scores,aux[:,:,0],reduction="none")
