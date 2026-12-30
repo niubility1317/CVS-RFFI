@@ -255,7 +255,7 @@
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "C0: six original devices without target support, arrivals x 5 in 5/5/10 steps. Reserved old data excluded.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/P01/1-1/K5",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/ARRIVAL-0.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_arrival_run predict --config configs/pamf_phase2_scalr_class_holdout_20261230.json --index 0 --path ARRIVAL",
@@ -310,7 +310,7 @@
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "C0: six original devices without target support, arrivals x 5 in 5/5/10 steps. Reserved old data excluded.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/P01/14-7/K5",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134/ARRIVAL-1.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_arrival_run predict --config configs/pamf_phase2_scalr_class_holdout_20261230.json --index 1 --path ARRIVAL",
@@ -323,7 +323,8 @@
   ],
   "notes": [
     "C0 only. Old reserved data excluded at all stages. No OSR, no DURA, no query feedback.",
-    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers."
+    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers.",
+    "Metadata correction: rows.k and budget_ref match the original config, matrix and split IDs. The row template had retained the K5 four-stage description. No change to inputs, code, predictions or scores."
   ],
   "registered_at": "2026-12-29T23:45:09+00:00"
 }

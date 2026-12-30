@@ -249,14 +249,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        1
       ],
       "scenario": "aligned-closed",
       "optimizer": "One physical K1 support per name. Phase dispersion from within-packet clusters and paired uncertainty shrinkage.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K1 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-phase-uncertainty-wisig-s2026092701-r131/P01/1-1/K1",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-phase-uncertainty-wisig-s2026092701-r131/BUDGET-0.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_phase_uncertainty_20261230.json --index 0 --path BUDGET",
@@ -305,14 +305,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        1
       ],
       "scenario": "aligned-closed",
       "optimizer": "One physical K1 support per name. Phase dispersion from within-packet clusters and paired uncertainty shrinkage.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K1 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-phase-uncertainty-wisig-s2026092701-r131/P01/14-7/K1",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-phase-uncertainty-wisig-s2026092701-r131/BUDGET-1.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_phase_uncertainty_20261230.json --index 1 --path BUDGET",
@@ -326,7 +326,8 @@
   ],
   "notes": [
     "K=1 only. No borrowed supports, query adaptation, DURA, or OSR.",
-    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers."
+    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers.",
+    "Metadata correction: rows.k and budget_ref match the original config, matrix and split IDs. The row template had retained the K5 four-stage description. No change to inputs, code, predictions or scores."
   ],
   "registered_at": "2026-12-29T23:24:57+00:00"
 }

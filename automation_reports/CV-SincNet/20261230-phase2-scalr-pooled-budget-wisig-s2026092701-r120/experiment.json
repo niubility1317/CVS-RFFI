@@ -304,14 +304,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        20
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K20 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/1-1/K20",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-0.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 0 --path BUDGET",
@@ -360,14 +360,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        20
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K20 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/14-7/K20",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-1.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 1 --path BUDGET",
@@ -416,14 +416,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        10
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K10 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/1-1/K10",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-2.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 2 --path BUDGET",
@@ -472,14 +472,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        10
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K10 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/14-7/K10",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-3.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 3 --path BUDGET",
@@ -535,7 +535,7 @@
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K5 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/1-1/K5",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-4.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 4 --path BUDGET",
@@ -591,7 +591,7 @@
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K5 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/14-7/K5",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-5.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 5 --path BUDGET",
@@ -640,14 +640,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        1
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K1 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/1-1/K1",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-6.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 6 --path BUDGET",
@@ -696,14 +696,14 @@
       },
       "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
       "k": [
-        5
+        1
       ],
       "scenario": "aligned-closed",
       "optimizer": "Continuous 6 to 8 to 11 to 16 to 26. K1 one observation with no within-class estimate. For larger K, fit K5 blocks and a single joint calibration bank including new supports.",
       "lr": null,
       "epochs": 0,
       "fl_rounds": null,
-      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "budget_ref": "Six original devices then 2/3/5/10 arrivals, K1 distinct recordings per device shared across paths.",
       "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/P01/14-7/K1",
       "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/BUDGET-7.log",
       "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_pooled_run predict --config configs/pamf_phase2_scalr_pooled_budget_20261230.json --index 7 --path BUDGET",
@@ -717,7 +717,8 @@
   ],
   "notes": [
     "All aligned physical receivers evaluated separately. No extra observation, cross-budget state, DURA, OSR gating or query updates. R13 only at K=5. New two-arrival step makes this a distinct chronology.",
-    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers."
+    "Original episode support IDs, sequence and channel draws retained. Common delay corrected exactly once. No states cross budgets, episodes or receivers.",
+    "Metadata correction: rows.k and budget_ref match the original config, matrix and split IDs. The row template had retained the K5 four-stage description. No change to inputs, code, predictions or scores."
   ],
   "registered_at": "2026-12-29T21:42:41+00:00"
 }
