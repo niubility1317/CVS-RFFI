@@ -292,6 +292,12 @@ def run(path,config):
     states=timeline.enroll(root,c,out,paths)
     refs=train(c,root,out,states,controls,api,'cuda:0')
     print('ALL_TRANSFER_MODELS_FROZEN',flush=True)
+    audit(root,c,api,states,controls,refs,out,decisions,ARMS,PRIMARY)
+
+
+def audit(root,c,api,states,controls,refs,out,readout,arms,primary):
+    source,d,paths,_,_,sig,_=controls
+    previous=root.parent/c['policy_run']/'osr'
     keys,obs=replay.observations(root,source,states[-1][0].ids)
     views=api.protected.views(*obs)
     physical=field.measure(obs[0]['observed_iq'])
@@ -315,7 +321,7 @@ def run(path,config):
         control=read_scores(previous)
         def predict(ix):
             part=lambda values:tuple(v[ix] for v in values)
-            return decisions(ref,part(views),part(physical),part(grad),table[ix],closed[ix],p[ix],a[ix],*part(control))
+            return readout(ref,part(views),part(physical),part(grad),table[ix],closed[ix],p[ix],a[ix],*part(control))
         tic=perf_counter()
         first=predict(slice(0,1))
         mid=perf_counter()
@@ -324,9 +330,9 @@ def run(path,config):
         row.update(B1_detector_s=mid-tic,detector_s=perf_counter()-mid)
         with (out/f'pred-{n}.npz').open('xb') as f:
             np.savez(f,ids=keys,names=state.names,sid=row['sid'],support_ids=state.ids,
-                     arms=ARMS,pred=p,anchor=a,scores=scores)
+                     arms=arms,pred=p,anchor=a,scores=scores)
         print('TRANSFER_PREDICTED',n,row['detector_s'],flush=True)
-    write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=ARMS,primary=PRIMARY,
+    write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=arms,primary=primary,
           packets=len(keys),stages=[r for _,r in states],upstream=panel(c),base=c['policy_run'],
           peak_mib=torch.cuda.max_memory_reserved()/2**20))
     print('ALL_PREDICTIONS_FROZEN',flush=True)
