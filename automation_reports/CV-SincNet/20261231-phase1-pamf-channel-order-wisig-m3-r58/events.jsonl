@@ -1,0 +1,3 @@
+{"at": "2026-12-30T16:20:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T16:50:22+00:00", "status": "RUNNING", "note": "VERIFIED 发布包单次核对一致，远端编译通过。调度 PID 3177829，三个实际子进程 PID/GPU 为 3181205/2、3181210/0、3181414/4。日志 LIVE 核实父 PID、CWD、命令、GPU 与显存，日志从 144 字节增至 5395 字节。3 个 E50 无查询检查通过，48 个冻结输出、3 个独立 CPU 评分及完整状态均已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T16:51:24+00:00", "status": "ANALYZED", "note": "VERIFIED 三个种子和四版本共 48 个独立预测文件全部完成，468 项历史换库复现。hard54 同亲本二选一 48.27% 增至 78.40%，只改变训练外构造顺序。", "evidence": ["results/metrics.csv"], "row_id": null}

@@ -64,3 +64,4 @@
 |PAMF E75 高比例反例下的真实已知保护 R54|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-known-recovery-wisig-m8-r54/report.md)|
 |PAMF E75 真实注册训练阈值与参考比例 R55|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-tracked-threshold-wisig-m8-r55/report.md)|
 |PAMF 高比例反例三种子复验 R56|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-negative-repeats-wisig-m8-r56/report.md)|
+|PAMF 开集代理身份与信道顺序对照 R58|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-channel-order-wisig-m3-r58/report.md)|
