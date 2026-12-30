@@ -148,9 +148,9 @@ def main():
         require(read(QUEUE)['status']=='IDLE','Reconcile existing OSR queue first')
     write(ROOT/'started.json',dict(pid=os.getpid(),cwd=str(Path.cwd()),run_id=RUN))
     print('BEGIN',RUN,os.getpid(),flush=True)
-    if CFG.get('verifier')=='budget_risk' and CFG.get('cpu_only'):
+    if CFG.get('verifier') in ('budget_risk','budget_simplex') and CFG.get('cpu_only'):
         env=dict(os.environ,CUDA_VISIBLE_DEVICES='')
-        cmd=[sys.executable,'-u','-m','experiments.osr.budget_risk']
+        cmd=[sys.executable,'-u','-m','experiments.osr.'+CFG['verifier']]
         p=subprocess.Popen([*cmd,'osr',CONFIG],env=env)
         proc=Path('/proc')/str(p.pid)
         print('LIVE',json.dumps(dict(pid=p.pid,ppid=os.getpid(),cwd=str((proc/'cwd').resolve()),
