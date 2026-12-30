@@ -4,12 +4,14 @@ import time
 import numpy as np
 import torch
 
-from common import PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import BLEND,PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
 if STACK:
     from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
     if COMMITTEE:
         from committee import A
+    if BLEND:
+        from blend import A
 elif RXOUT:
     from receiver import A,ARMS,ROOT,RECEIVERS,choose_receiver
 elif PERIODIC:
@@ -97,7 +99,7 @@ def validate(port,gates,excluded=False):
                 if ANCHOR:
                     stats[a][view].update({"parent_"+k:v for k,v in reference.items() if k.startswith("proxy_")})
                 if STACK:
-                    stats[a][view].update(stacked=True,committee=COMMITTEE,excluded=excluded,by_rx=counts)
+                    stats[a][view].update(stacked=True,committee=COMMITTEE,blend=BLEND,excluded=excluded,by_rx=counts)
                 if RXOUT:
                     stats[a][view].update(rxout=True,by_rx=counts)
                 if CARRIER or CONSENSUS or PERIODIC:

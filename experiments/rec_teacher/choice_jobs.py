@@ -1,5 +1,5 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import BLEND, COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
@@ -13,9 +13,9 @@ def matrix():
     elif RXSCORE:
         arms=RX_ARMS
         freeze="smoke"
-    elif PERIODIC:
-        arms=RX_ARMS if RXOUT else PERIODIC_ARMS
-        fits=arms[:6] if RXOUT else arms[:3]
+    elif PERIODIC or BLEND:
+        arms=STACK_ARMS if BLEND else RX_ARMS if RXOUT else PERIODIC_ARMS
+        fits=arms if BLEND else arms[:6] if RXOUT else arms[:3]
         yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
         for arm in fits:
             yield "fit",SIDE,arm,smoke,root/arm/"frozen.json"
@@ -49,7 +49,15 @@ def matrix():
 
 
 def execute(stage,arm):
-    if COMMITTEE and stage in ("smoke","validate"):
+    if BLEND and stage in ("smoke","fit","validate"):
+        from blend_fit import smoke,fit,validate_all
+        if stage=="fit":
+            fit(arm)
+        elif stage=="smoke":
+            smoke()
+        else:
+            validate_all()
+    elif COMMITTEE and stage in ("smoke","validate"):
         from committee import smoke,validate_all
         (smoke if stage=="smoke" else validate_all)()
     elif RXSCORE and stage=="smoke":

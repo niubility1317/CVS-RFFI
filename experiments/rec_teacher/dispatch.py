@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import BLEND, STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -133,6 +133,10 @@ def dispatch():
         key = bucket(stage,side,arm)
         if stage in ("score","cycle","merge"):
             return 0
+        if BLEND and stage=="smoke":
+            return 6500 if side=="lora" else 4400
+        if BLEND and stage in ("predict","validate"):
+            return max(4400,peaks.get(key,0))
         if (RXSCORE and stage=="predict") or (STACK and stage!="smoke"):
             return max(3600,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2000,peaks.get(key,0))
         if (PERIODIC or CONSENSUS or CHOICE or MODAL) and stage!="smoke":
