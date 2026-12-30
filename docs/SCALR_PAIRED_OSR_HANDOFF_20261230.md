@@ -361,3 +361,16 @@ rank_source = out["evidence_scores"]
 ```
 
 两套分数从本次登记和当前包共同计算。输出的 `scores` 前 6 个值逐项保留 `anchor_scores`，新增部分为同一组分数在 `evidence_scores` 提供的顺序下的重排。最高分并列时保留原始判定。开集接收前仍须核验新提名的实际身份。五期的 O5N10 并未调用四期 K5 的 R243 状态。
+
+## R148 等预算重排
+
+每台旧设备和新设备均提供 K 条，K 取 10 或 20。每档、每台接收机的五期支持增量分别保存在对应的 K 目录下。使用 [R148](../automation_reports/CV-SincNet/20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148/report.md) 本次登记作为输入，调用[保护性预算接口](../experiments/pamf_phase2_practical/milkr/scalr_protected_budget.py)。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_protected_budget import ProtectedBudget
+
+fast = ProtectedBudget.load(folder, n, split_ids)
+out = fast.predict_one(raw_query, paired_query)
+```
+
+已持有当前 `SharedBudget` 时，可使用 `ProtectedBudget.prepare(state)`。每次登记变化后重新准备新状态。返回原有提名、类别分数、排序、直通对照、原始和恢复 R88、组间分差等字段，另用 `anchor_scores` 与 `evidence_scores` 提供对应 R120 参照和重排前的共享度量。K10 和 K20 在开发两机有小幅增益，均未达到扩大复验条件。实际选型见[联合报告](SCALR_PAGR_OSR_20261230.md)。

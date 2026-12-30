@@ -11,6 +11,10 @@
 <header><div class="strap">WISIG　/　PHASE 2　/　连续注册</div><h1>SCALR、PAGR 与拒识怎样配合</h1>
 <p>对齐后的同一条星地接收信号。原始 IQ 保留物理指纹，PAGR 增加第二路 PAMF 证据。所有阈值固定。</p></header>
 <nav><a href="#closed">01 闭集与增量</a><a href="#transfer">02 新类域信息</a><a href="#general">03 泛化检查</a><a href="#open">04 开集交接</a><a href="#budget">05 支持预算</a><a href="#cold">06 冷启动</a><a href="#speed">07 单包耗时</a><a href="#arrival">08 只补新类</a><a href="#channel">09 恢复收益</a><a href="#mechanism">10 同预算改进</a><a href="SCALR_PAGR_OSR_20261230.md">完整报告</a></nav>
+<section id="choose"><div class="step">26 类　/　两池五机 · 各方案使用自己的登记预算</div><h2>按可获得的支持样本选用 SCALR</h2>
+<div class="scroll" id="chooseTable"></div>
+<p class="note">支持数按每台旧设备、每台新设备列出。最后两列是在同一行内比较的 H 变化，单位为百分点。四期为 6→11→16→26，五期增加 8 类阶段。每列先按单元计算，再在两池五机间等权平均。</p>
+<div class="rule">保留原有 30 条旧登记时，R146 只重排新名称。与原 R136 相比，末轮净多认对 482 条，旧类提名逐包不变。开集已联测的版本为四期、每台 5 条，见第 04 节。</div></section>
 <section id="closed"><div class="step">01　闭集 · 两池五机</div><h2>新旧类识别与保持</h2>
 <p class="note">两个互斥物理池 P02、P03，MIX02，冻结模型种子 2026092702。对每台接收机和每个物理池分别计算旧类、新类宏召回及调和均值 H，再等权平均。</p>
 <div class="selectors"><label>方法<select id="method"></select></label><label>同包对照<select id="baseline"></select></label><label>在册类别<select id="stage"></select></label></div>
@@ -45,6 +49,7 @@
 <div class="scroll" id="budgetTotals"></div>
 <div class="split"><div><h3>登记到各阶段时的 H（%）</h3><div class="scroll" id="budgetH"></div></div><div><h3>新增类别宏召回（%）</h3><div class="scroll" id="budgetNew"></div></div></div>
 <p class="note">自然补集使用该预算下所有可用查询。共同查询只计四个预算均未用于登记的样本，适合比较预算变化。表中差值单位为百分点，正数代表双路方法占优。K 为 1 时每类只有一次观测，无法从同类样本间差异估计波动。</p>
+<p class="note">另见 <a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148/comparison.html">R148 等预算的保护性重排</a>。P01 两台接收机上，每台 10 条和 20 条时的 H 分别提高 0.0970 和 0.0966 点。两档均未达到扩验条件，表中跨池结果仍采用 R120。</p>
 <details><summary>各预算中有多少接收单元满足稳定性条件？</summary><div class="scroll" id="budgetKeep"></div>
 <p class="note">保持率按每个单元的自然补集统计，取各期及单元最低值。稳定性要求相邻原类正确保持至少 95%、历史新增至少 90%、末轮旧损至多 8 个百分点。旧损 5 点单列。</p></details>
 <p class="note"><a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-pooled-budget-wisig-s2026092701-r120/comparison.html">开发两机</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-cross-budget-wisig-s2026092702-r121/comparison.html">复验十个单元</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-one-view-wisig-s2026092701-r126/comparison.html">单样本视图变化</a>　<a href="../automation_reports/CV-SincNet/20261230-phase2-scalr-native-refresh-wisig-s2026092701-r125/comparison.html">PAMF 分支对照</a></p></section>
@@ -101,6 +106,16 @@ function table(top,body){return '<table><thead><tr>'+top.map(x=>'<th>'+x+'</th>'
 function bars(entries){const lim=Math.max(.01,...entries.map(q=>Math.abs(q[1])));return entries.map(([key,v])=>'<div class="barline"><span>'+key+'</span><div class="bar"><i style="width:'+Math.abs(v)/lim*48+'%;left:'+(v<0?50+v/lim*48:50)+'%;background:'+(v<0?'#ae4c28':'#006e63')+'"></i></div><span>'+label(v)+'</span></div>').join('')}
 const card=(title,value,detail)=>'<article><small>'+title+'</small><b>'+value+'</b><small>'+detail+'</small></article>';
 const closed=(name,n=26)=>d.summary.find(x=>x.arm===name&&x.classes===n),all=Object.keys(d.closed),phases=[6,11,16,26];
+function chooseGuide(){
+ const current=d.mechanisms.R147.rows, pick=a=>current.find(x=>x.classes===26&&x.arm===a);
+ const older=d.arrival.cross.rows.find(x=>x.classes===26&&x.arm==='raw');
+ const budget=(k,key)=>d.budget.cross.rows.find(x=>x.classes===26&&x.k===k&&x.arm===key&&x.panel==='natural');
+ const options=[['5 / 5','四期 · R117',closed('originals'),closed('raw'),closed('orig_direct')],
+   ['5 / 10','五期 · R146',pick('keep_paired'),older,pick('keep_direct')],
+   ...[10,20].map(k=>[k+' / '+k,'五期 · R120',budget(k,'pooled'),budget(k,'raw'),budget(k,'pooled_direct')])];
+ fill('chooseTable',table(['每台旧 / 新','推荐版本','原六类 %','新增 %','H %','宏 F1 %','旧损','对 R88 直通','PAGR 对同法直通'],options.map(([title,name,q,b,r],i)=>[i===1?'selected':'',[title,name,...['old','new','H','f1','loss'].map(k=>f(q[k])),label(q.H-b.H),label(q.H-r.H)]])));
+}
+chooseGuide();
 function drawClosed(){
 const m=$('method').value,b=$('baseline').value,n=+$('stage').value,a=closed(m,n),r=closed(b,n);
 const z=d.units.filter(q=>q.arm===m&&q.classes===n),peers=d.units.filter(q=>q.arm===b&&q.classes===n);
