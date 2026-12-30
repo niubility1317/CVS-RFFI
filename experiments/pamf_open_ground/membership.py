@@ -1,0 +1,170 @@
+"""L-only channel-ordered virtual identities with paired registration decisions."""
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from . import virtual
+from .source import require, simulate
+from .worker import SCENES, array
+
+DRAW = 2026125059
+CHANNEL = 2026125159
+N = 1728
+ENROLLED = 72
+PLANS = {"post0":[0,0,0,0],"pre0":[1,0,0,0],"pre18":[1,0.018,0,0],"pre54":[1,0.054,0,0],"pre162":[1,0.162,0,0],"bound54":[1,0.054,0.054,0],"bound18":[1,0.018,0.018,0],"flipPre":[1,0.054,0,1]}
+COLUMNS = ['member_rank', 'member_gate', 'member_ordered', 'member_A', 'member_R',
+           'member_switch', 'member_weighted']
+
+
+def make_draws():
+    rng = np.random.default_rng(DRAW)
+    # Five support donors and six query donors sampled without replacement per identity/cell.
+    return np.stack([rng.choice(420, 11, replace=False)
+                     for _ in range(15 * N)]).reshape(15, N, 11)
+
+
+class Bank:
+    def __init__(self, source, original, mask, weights):
+        x, order, rx, day, ids = source
+        require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
+                and original.delta.shape == (15, N, 256)
+                and original.ids.shape == (5550, 432) and weights in PLANS.values(),
+                'Expected the paired L bank')
+        before, rank, gate, flip = weights
+        self.enabled = bool(rank or gate)
+        self.plan, self.ids, self.mask = original.plan, original.ids, mask
+        device = self.ids.device
+        def put(t):
+            return torch.utils.dlpack.from_dlpack(np.ascontiguousarray(t)).to(device)
+        clean = put(x[order.ravel()]).reshape(15, 6, 70, 2, 256)
+        obs = virtual.normalize(torch.complex(clean[..., 0, :], clean[..., 1, :]))
+        cell = obs.mean(2)
+        center = cell.mean(1, keepdim=True)
+        parent = torch.arange(N, device=device) % 6
+        mean = center + .75 * (cell[:, parent] - center)
+        residual = (obs - cell[:, :, None]).flatten(1, 2)
+        draws = make_draws()
+        self.support = None
+        self.queries = torch.empty(6, 15, N, 2, 256, device=device)
+        def packets(z):
+            return torch.stack((z.real, z.imag), dim=-2)
+        d = torch.arange(15, device=device)[:, None]
+        if self.enabled:
+            noise = residual[d[:, :, None], put(draws[:, :, :5])]
+            self.support = packets(virtual.normalize((mean + original.delta)[:, :, None] + noise))
+        for s, sc in enumerate(SCENES[1:]):
+            donors = draws[:, :, s + 5]
+            noise = residual[d, put(donors)]
+            base = (mean + original.delta if before else mean) + noise
+            iq = array(packets(virtual.normalize(base))).reshape(-1, 2, 256)
+            who = np.take_along_axis(order.reshape(15, 420), donors, axis=1).ravel()
+            keys = [f'{ids[k]}:virtual:{j % N}' for j, k in enumerate(who)]
+            y = simulate(iq, range(len(who)), rx[who], day[who], keys, sc, training_seed=CHANNEL)
+            y = put(y).reshape(15, N, 2, 256)
+            z = virtual.normalize(torch.complex(y[..., 0, :], y[..., 1, :]))
+            if not before:
+                z = virtual.normalize(z + original.delta)
+            self.queries[s].copy_(packets(z))
+            print('MEMBERSHIP_POOL', sc, len(who), flush=True)
+        exposures = array(self.ids)
+        groups = np.asarray([s * 15 + b for s, a, b, *_ in self.plan])
+        keys = groups[:, None] * N + exposures
+        counts = np.bincount(exposures[:, :ENROLLED].ravel(), minlength=N)
+        require(counts.min() > 0 and bool(torch.isfinite(self.queries).all()), 'Missing training profiles')
+        self.info = dict(original.info, kind='L_before' if before else 'L_after',
+                         unique_recipes=int(np.unique(keys).size), donor_seed=DRAW,
+                         channel_seed=CHANNEL, residual_records=6300, query_pool=6 * 15 * N,
+                         registered_virtual_support=5550 * ENROLLED * 5 * self.enabled,
+                         registered_virtual_queries=5550 * ENROLLED * self.enabled,
+                         registered_profiles=N * self.enabled,
+                         minimum_enrollments=int(counts.min()) * self.enabled,
+                         maximum_enrollments=int(counts.max()) * self.enabled,
+                         mixed_steps=int(mask.sum()) * self.enabled, sibling_flip=flip)
+
+    def batch(self, i):
+        scene, a, b, *_ = self.plan[i]
+        ids = self.ids[i]
+        q = self.queries[scene, b, ids]
+        if not self.enabled:
+            return q
+        support = self.support[a, ids[:ENROLLED]].reshape(-1, 2, 256)
+        return torch.cat((q, support))
+
+
+def task(probe, own, replacement, distractors, tau):
+    score = (probe * own).sum(-1)
+    alt = (probe * replacement).sum(-1)
+    sim = probe @ distractors.transpose(1, 2)
+    rival = sim.masked_fill(torch.eye(6, dtype=torch.bool, device=sim.device), -torch.inf).amax(-1)
+    absent = torch.maximum(rival, alt)
+    rank = F.softplus(80 * (absent - score + .01)).mean()
+    gate = .5 * (F.softplus(80 * (tau - score)).mean() + F.softplus(80 * (absent - tau)).mean())
+    accepted = (score >= tau) & (score > rival)
+    rejected = absent < tau
+    return torch.stack([rank, gate, (score > absent).float().mean(), accepted.float().mean(),
+                        rejected.float().mean(), (accepted & rejected).float().mean()])
+
+
+def objective(z, tau, weights, mixed):
+    _, rank, gate, flip = weights
+    if not (rank or gate):
+        require(z.shape == (522, 160), 'Wrong order-control shape')
+        return z.new_zeros(()), z.new_zeros(len(COLUMNS))
+    require(z.shape == (882, 160), 'Wrong registration shape')
+    h = F.normalize(z, dim=1)
+    probe = h[90:90+ENROLLED].reshape(12, 6, 160)
+    center = F.normalize(h[522:].reshape(12, 6, 5, 160).mean(2), dim=-1)
+    if flip:
+        # Fixed queries, other five references and support set. Relabel sibling pairs only.
+        probe = probe.reshape(6, 2, 6, 160).flip(1).reshape(12, 6, 160)
+    alternate = center.reshape(6, 2, 6, 160).flip(1).reshape(12, 6, 160)
+    values = [task(probe, center, alternate, center, tau)]
+    if mixed:
+        # Both types of gallery are clean here. Use both complementary choices per family.
+        real = F.normalize(h[:30].reshape(6, 5, 160).mean(1), dim=-1)[None].expand(12, -1, -1)
+        real_q = h[30:48].reshape(6, 3, 160).transpose(0, 1).repeat(4, 1, 1)
+        k = torch.arange(6, device=z.device)
+        mask = ((torch.arange(12, device=z.device)[:, None] + k) % 6 < 3)[..., None]
+        for side in (mask, ~mask):
+            other = torch.where(side, real, center)
+            values.extend((task(probe, center, real, other, tau), task(real_q, real, center, other, tau)))
+    detail = torch.stack(values).mean(0)
+    loss = rank * detail[0] + gate * detail[1]
+    return loss, torch.cat([detail.detach(), loss.detach().reshape(1)])
+
+
+def validation(source, ids):
+    from .channel_order import as_iq, make_base
+    x, order, rx, day = source
+    require(len(x) == len(ids) == 27000 and order.shape == (15, 6, 300), 'V only')
+    ix = order[:, :, 20:110]
+    batch = torch.utils.dlpack.from_dlpack(np.ascontiguousarray(x[ix])).cuda()
+    who, full, _, _ = make_base(batch, ix)
+    clean = as_iq(virtual.normalize(full))
+    values = [clean]
+    for sc in SCENES[1:]:
+        iq = simulate(clean, range(len(who)), rx[who], day[who], [ids[i] for i in who], sc)
+        t = torch.utils.dlpack.from_dlpack(iq).cuda().reshape(15, 90, 6, 2, 256)
+        values.append(as_iq(virtual.normalize(torch.complex(t[..., 0, :], t[..., 1, :]))))
+    return np.concatenate(values)
+
+
+def score(row, out, physical, tau):
+    from .gallery_audit import score_one
+    from tools.pamf_registration_toggle import panel, unit
+    v = np.load(out / 'member_proxy.npy', allow_pickle=False)
+    result = score_one(row, out, 'open', v, tau, physical)
+    switches = []
+    for i, sc in enumerate(SCENES):
+        n = 20 if i else 300
+        with np.load(out / (sc + '.npz'), allow_pickle=False) as z:
+            real = unit(z['open'].reshape(15, 6, n, 160)[:, :, :20])
+        virtual_q = unit(v[i])
+        if i == 0:
+            clean = real, virtual_q
+        for ref in (['same'] if not i else ['clean', 'same']):
+            support = clean if ref == 'clean' else (real, virtual_q)
+            for role, other, values in panel(real, virtual_q, *support, tau):
+                if other == 'mixed':
+                    switches.append(dict(method=row, query=role, scene=sc, reference=ref, **values))
+    return dict(row=row, results=result, switches=switches)

@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -73,6 +73,14 @@ for key in WAVE:
     TRACKED[key]=TRACKED['hard54_e75']
     RELATIVE[key]=RELATIVE['hard54_e75']
     EXPOSURE[key]=EXPOSURE['hard54_e75']
+MEMBER={m+'_e75':p for m,p in membership.PLANS.items()}
+ORDERED_ROWS[59]=list(MEMBER)
+for key in MEMBER:
+    LONG_PLAN[key]='p60b'
+    ROW_SEEDS[key]=SEED
+    TRACKED[key]=TRACKED['hard54_e75']
+    RELATIVE[key]=RELATIVE['hard54_e75']
+    EXPOSURE[key]=EXPOSURE['hard54_e75']
 LONG_EPOCHS=25
 
 
@@ -112,6 +120,9 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
+                if cfg['rows']==list(MEMBER):
+                    require(cfg['member']==MEMBER and cfg['member_draw']==membership.DRAW and
+                            cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
                     require(cfg['wave']==WAVE and cfg['wave_start']==analytic_pool.START and
                             cfg['wave_groups']==analytic_pool.POOLS,'Invalid analytic family bank')
@@ -363,8 +374,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 cfg.update(relative_weights=RELATIVE[row],support_seed=relative.SUPPORT_SEED)
             if row in WAVE:
                 cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
+            if row in MEMBER:
+                cfg.update(member=MEMBER[row],member_draw=membership.DRAW,member_channel=membership.CHANNEL)
             episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=fifths,exposure=EXPOSURE[row],track=track,
-                                                relative_weights=RELATIVE.get(row),wave=WAVE.get(row))
+                                                relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row))
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
@@ -439,6 +452,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             if row in WAVE:
                 columns[-1:-1]=analytic_pool.COLUMNS
                 write(folder/'analytic_exposure.json',episodes.analytic.info)
+            if row in MEMBER:
+                columns[-1:-1]=membership.COLUMNS
             info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
                     exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
             if row in TRACKED:
@@ -573,6 +588,12 @@ def run(row):
             with (out/'gallery_proxy.npy').open('xb') as f:
                 np.save(f,array(rep).reshape(7,15,15,6,6,160))
             print('GALLERY_PRED',row,len(rep),flush=True)
+            if row in MEMBER:
+                probes=membership.validation(source_rows(files,contract,'V'),contract['role_ids']['V'])
+                _,rep,_=reference_open.extract(reader,probes,mode)
+                with (out/'member_proxy.npy').open('xb') as f:
+                    np.save(f,array(rep).reshape(7,15,15,6,6,160))
+                print('MEMBER_PRED',row,len(rep),flush=True)
         predict(row,out,reader,contract,files,project,started)
         return
     virtual_z,_=native_features(reader,held)
@@ -705,6 +726,8 @@ def score(row):
         radios=np.load(out/'gallery_proxy.npy',allow_pickle=False)
         results=score_one(row,out,'open',radios,freeze['thresholds']['open'],physical)
         write(out/'gallery_scores.json',dict(row=row,results=results))
+        if row in MEMBER:
+            write(out/'member_scores.json',membership.score(row,out,physical,freeze['thresholds']['open']))
     score_source(row)
 
 

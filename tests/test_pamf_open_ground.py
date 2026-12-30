@@ -1827,3 +1827,69 @@ def test_order_audit_fixed_v_and_seeds():
     score=np.array([.9,.1,.82,.75,.9,.9])
     r=toggle(score,other,original,.8)
     assert r['switch']==pytest.approx(100/6) and r['high']==pytest.approx(200/6)
+
+
+def test_membership_validates_matched_order_and_original_model():
+    from experiments.pamf_open_ground import reinforce as r
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_59.json').read_text())
+    r.validate(cfg)
+    for field,value in [('member_channel',2026122901),('member',{}),('epoch_offset',0)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**{field:value}))
+
+
+def test_member_decision_rejects_absent_and_accepts_returning_radio():
+    from experiments.pamf_open_ground import membership as m
+    h=torch.eye(160)
+    z=torch.zeros(882,160)
+    z[:30]=h[:6].repeat_interleave(5,dim=0)
+    z[30:48]=h[:6].repeat_interleave(3,dim=0)
+    z[90:162]=h[6:78]
+    z[522:]=h[6:78].repeat_interleave(5,dim=0)
+    for mixed in (False,True):
+        good,stats=m.objective(z,.95,m.PLANS['pre54'],mixed)
+        bad,rev=m.objective(z,.95,m.PLANS['flipPre'],mixed)
+        assert good < bad and stats[5]==1 and rev[5]<.5
+    z=(z+.04*torch.randn_like(z)).requires_grad_()
+    loss,log=m.objective(z,.98,m.PLANS['bound54'],True)
+    loss.backward()
+    assert log.shape==(len(m.COLUMNS),) and torch.isfinite(z.grad).all()
+    assert all(z.grad[a:b].abs().sum()>0 for a,b in [(0,30),(30,48),(90,162),(522,882)])
+    assert z.grad[162:522].abs().sum()==0
+    assert m.objective(z[:522],.95,m.PLANS['pre0'],True)[0]==0
+
+
+def test_member_pool_precedes_channel_and_preserves_donor_pair(monkeypatch):
+    from experiments.pamf_open_ground import membership as m
+    from types import SimpleNamespace
+    monkeypatch.setattr(m,'N',72)
+    rng=np.random.default_rng(151)
+    clean=rng.normal(size=(6300,2,256)).astype(np.float32)
+    index=np.arange(6300).reshape(15,6,70)
+    source=(clean,index,np.arange(6300)//1260,np.arange(6300)//420%3,np.arange(6300))
+    original=SimpleNamespace(delta=.1*torch.randn(15,72,256,dtype=torch.complex64),
+        plan=[(i%6,0,4,0,0,None) for i in range(5550)],
+        ids=torch.arange(72).repeat(5550,6),info={})
+    mask=np.arange(5550)%5<2
+    logs=[]
+    def mock(iq,indices,rx,day,keys,scene,training_seed):
+        assert training_seed==m.CHANNEL and len(keys)==len(set(keys))==len(iq)==len(indices)
+        assert np.all(rx==np.arange(1080)//216)
+        assert np.all(day==np.arange(1080)//72%3)
+        logs.append((keys,scene,iq[0]))
+        return np.roll(iq,24,axis=-1)
+    monkeypatch.setattr(m,'simulate',mock)
+    pairs=m.make_draws()
+    assert np.all(np.diff(np.sort(pairs),axis=-1)>0)
+    old=m.Bank(source,original,mask,m.PLANS['post0'])
+    new=m.Bank(source,original,mask,m.PLANS['pre54'])
+    assert old.batch(1).shape==(432,2,256) and new.batch(1).shape==(792,2,256)
+    assert new.info['registered_virtual_queries']==399600 and new.info['mixed_steps']==2220
+    for i in range(6):
+        assert logs[i][:2]==logs[i+6][:2] and not np.allclose(logs[i][2],logs[i+6][2])
+    assert not torch.allclose(old.batch(0),new.batch(0)[:432])
+    assert torch.allclose(new.batch(0)[432:437],new.support[0,0])
+    with pytest.raises(ValueError):
+        m.Bank((np.zeros(27000),*source[1:]),original,mask,m.PLANS['pre54'])
