@@ -202,6 +202,86 @@ def live_report(folder,html,table,readout,gates,labels,changes):
     return '\n\n'.join(parts)
 
 
+ROBUST_LABELS=dict(raw='R88 直通',orig_direct='R117 直通',originals='R117 双路',route_agreement='R116 共识提名',
+    route_strict='R116 双名严格通过',route_selective='R116 分歧时加验',hold_consensus='R122 保留接收，共识换名',
+    hold_paired='保留接收，R117 双路换名',hold_direct='保留接收，R117 直通换名',
+    dominant='双路最低增益提名',regret='最小化两路最大分差',average='标准分平均提名',
+    hold_dominant='R138 保留接收，双路均占优',hold_regret='保留接收，最小化最大分差',
+    hold_average='保留接收，标准分均值',strict_dominant='R138 双名严格通过')
+
+
+def robust_report(folder,html,table,result,gates,changes,trace):
+    page=(html.replace('SCALR R111','SCALR R138').replace("gates,'R214'","gates,'R220'")
+          .replace("all,all.includes('hold_consensus')?","all,all.includes('hold_dominant')?'hold_dominant':all.includes('hold_consensus')?")
+          .replace("data.controls,'raw'","data.controls,'hold_consensus'")
+          .replace('同一批信号反复评估','R220 是 R215 的另一实现。同一批信号反复评估')
+          .replace('</style>','#bars{max-height:370px;overflow:auto}</style>'))
+    with (folder/'comparison.html').open('x',encoding='utf8') as f:
+        f.write(page)
+    short=[k for k in gates if k!='R215']
+    for n in ORDER:
+        for arm in ROBUST_LABELS:
+            x,y=result['R215',n,arm],result['R220',n,arm]
+            for key in ('true_accept','false_accept','wrong_accept','OSCR','A','R','AUROC'):
+                if abs(x[key]-y[key])>1.e-7:
+                    raise ValueError('Inconsistent R215 / R220 readout')
+        for tag in gates:
+            for arm in ('route_strict','strict_dominant'):
+                if changes[tag,n,arm,'raw']['fa_added']:
+                    raise ValueError('An intersection introduced an acceptance')
+    by_stage=[]
+    which=('hold_consensus','hold_dominant','route_strict','strict_dominant')
+    for n in ORDER:
+        for arm in which:
+            diffs=[changes[k,n,arm,'raw'] for k in short]
+            net=[int(d['gain']-d['lost']) for d in diffs]
+            fa=[int(d['fa_added']-d['fa_removed']) for d in diffs]
+            by_stage.append([n,ROBUST_LABELS[arm],sum(x>0 for x in net),net.count(0),sum(x<0 for x in net),
+                             f'{min(net):+d} 至 {max(net):+d}',f'{min(fa):+d} 至 {max(fa):+d}'])
+    main=result['R220',26,'hold_dominant']
+    ref=result['R220',26,'hold_consensus']
+    diff=changes['R220',26,'hold_dominant','hold_consensus']
+    decision=dict(accepted_gain=int(main['true_accept']-ref['true_accept']),
+                  members_changed=int(diff['changed_known']+diff['changed_unknown']),
+                  oscr_change=main['OSCR']-ref['OSCR'])
+    decision['passed']=(decision['accepted_gain']>0 and decision['members_changed']==0 and decision['oscr_change']>=0)
+    with (folder/'decision.json').open('x',encoding='utf8') as f:
+        json.dump(decision,f,ensure_ascii=False,indent=2)
+        f.write('\n')
+    pairs=[]
+    for tag in gates:
+        for n in ORDER:
+            for arm in which:
+                d=changes[tag,n,arm,'raw']
+                z=result[tag,n,arm]
+                pairs.append(dict(verifier=tag,classes=n,arm=arm,gain=int(d['gain']),lost=int(d['lost']),
+                    net=int(d['gain']-d['lost']),added_unknown=int(d['fa_added']),removed_unknown=int(d['fa_removed']),
+                    oscr_delta=z['OSCR']-result[tag,n,'raw']['OSCR'],known=int(z['true_accept']),
+                    wrong=int(z['wrong_accept']),false=int(z['false_accept'])))
+    with (folder/'paired.csv').open('x',encoding='utf-8-sig',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=pairs[0])
+        w.writeheader()
+        w.writerows(pairs)
+    lines=['## 末轮的同名核验','',
+           '每台已知设备和未知设备各有 48 条物理查询。末轮 1,248 条已知、480 条永久未知。R220 是原部署接口，R243 是本次纳入的最近发布。阈值均为 0。','',
+           table(['接口','方法','已知接对','错名接收','未知误收','正确接收 %','未知拒识 %','OSCR %','原错变对','原对变错'],
+             [[tag,ROBUST_LABELS[arm],*[int(z[k]) for k in ('true_accept','wrong_accept','false_accept')],
+               *[f'{z[k]:.2f}' for k in ('A','R','OSCR')],int(d['gain']),int(d['lost'])]
+              for tag in ('R220','R243') for arm in ('raw','orig_direct','originals','hold_consensus','hold_dominant','route_strict','strict_dominant')
+              for z,d in [(result[tag,26,arm],changes[tag,26,arm,'raw'])]]),'',
+           '### 在其他核验器上能否重现','',
+           '各接口独立与自己的 R88 提名对照。偏高、持平、偏低按已知正确接收的净条数计算。R220 与 R215 的输出已复核一致，合并计数。','',
+           table(['类数','方法','偏高','持平','偏低','已知净变化','未知误收净变化'],by_stage),'',
+           '### 新批次到达前后','',
+           '前拒后认指上一期仍在库外且被拒、本期获准登记后被正确接收。本表使用最后一次新增十台设备，永久未知始终为同一批 480 条。','',
+           table(['接口','方法','前拒后认','前期被拒','新增误收','纠回误收','上期接对','仍然接对'],
+                 [[tag,ROBUST_LABELS[arm],*[int(trace[tag,26,arm][k]) for k in
+                    ('registered_correct','previously_rejected','new_false','fixed_false','previous','retained')]]
+                  for tag in ('R220','R243') for arm in ('raw','hold_consensus','hold_dominant','route_strict')]),'',
+           '[各期配对结果](paired.csv) · [成员与名称变化](results/changes.csv) · [各组](results/roles.csv) · [日期和场景](results/slices.csv) · [历史变化](results/trace.csv)']
+    return '\n'.join(lines)
+
+
 def build(folder):
     root=folder/'results'
     status=json.loads((root/'verdict.json').read_text(encoding='utf8'))
@@ -232,6 +312,12 @@ def build(folder):
         labels={k:{**LABELS,**NEW,**ROSTER}[k] for k in controls}
         labels['hold_consensus']='保留 R88，双名通过用 R116 共识'
         anchors={'hold_consensus':'raw'}
+    robust=status['policies']==16
+    if robust:
+        gates=(*VERIFIERS,*[f'R{i}' for i in range(215,244) if i not in (228,230,237)])
+        labels=ROBUST_LABELS
+        controls=['raw','orig_direct','originals','route_agreement','route_strict','hold_consensus','hold_dominant']
+        anchors={k:'raw' for k in labels if k.startswith('hold_')}
     if status['status']!='SCORED' or status['rows']!=len(labels)*4*len(gates) or status['queries']!=1728:
         raise ValueError('Incomplete replay')
     data={k:read(root/(k+'.csv')) for k in ('summary','changes','trace','roles')}
@@ -275,6 +361,8 @@ def build(folder):
     def table(headers,rows):
         return '\n'.join('| '+' | '.join(str(v) for v in r)+' |' for r in
                            [headers,['---']+['---:']*(len(headers)-1),*rows])
+    if robust:
+        return robust_report(folder,html.replace('__DATA__',packed),table,result,gates,changes,trace)
     if live:
         return live_report(folder,html.replace('__DATA__',packed),table,result,gates,labels,changes)
     with (folder/'comparison.html').open('x',encoding='utf8') as f:
