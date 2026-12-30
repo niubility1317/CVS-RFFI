@@ -112,6 +112,8 @@ def worker(path,preferred):
             module = 'budget_membership'
         if CFG.get('replay'):
             module = 'budget_replay'
+        if CFG.get('verifier')=='budget_blocks':
+            module = 'budget_blocks'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
         if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
@@ -189,6 +191,8 @@ def main():
         scorer = ['experiments.osr.budget_score']
     if CFG.get('replay'):
         scorer = ['experiments.osr.budget_replay','score']
+    if CFG.get('verifier')=='budget_blocks':
+        scorer = ['experiments.osr.budget_blocks','score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
