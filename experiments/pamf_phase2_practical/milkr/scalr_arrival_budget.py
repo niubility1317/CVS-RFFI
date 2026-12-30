@@ -30,8 +30,8 @@ def peak(z, counts):
     return np.add.reduceat(v, np.cumsum(blocks)-blocks, axis=-1)/blocks
 
 
-def background(z, y, counts):
-    top = peak(z, counts)
+def background(z, y, counts, aggregate=peak):
+    top = aggregate(z, counts)
     others = y[:, None] != np.arange(len(counts))
     mu = (top*others).sum(-1)/(len(counts)-1)
     sd = np.sqrt((((top-mu[..., None])**2)*others).sum(-1)/(len(counts)-1))
@@ -61,6 +61,7 @@ def first_blocks(counts):
 
 @dataclass(frozen=True)
 class MixedGallery:
+    aggregate = staticmethod(peak)
     support: tuple
     counts: np.ndarray
     mean: np.ndarray
@@ -86,7 +87,7 @@ class MixedGallery:
         centers, kc = select(all_centers)
         donors, kd = select(all_donors)
         yc, yd = (np.repeat(np.arange(n), k) for k in (kc,kd))
-        mu, sd = background(np.stack(products(donors, centers)), yc, kd)
+        mu, sd = background(np.stack(products(donors, centers)), yc, kd, cls.aggregate)
         w = next(windows(donors[0]))
         # Sum the within-device second moments with weight 1 / number of devices.
         cov = w.conj().swapaxes(1,2)@(w/kd[yd][None,:,None])/n
@@ -95,17 +96,17 @@ class MixedGallery:
         z = unit(w@transform)
         weight = weights(kernel(z,z),yd,kd)
         bank = z if all_centers==all_donors else unit(next(windows(centers[0]))@transform)
-        loc, scale = background(np.einsum('b,bij->ij',weight,kernel(bank,z)),yc,kd)
+        loc, scale = background(np.einsum('b,bij->ij',weight,kernel(bank,z)),yc,kd,cls.aggregate)
         return cls(centers,kc,mu,sd,transform,weight,bank,loc,scale)
 
     def predict(self, packet, source, cut, vote):
         record = np.stack(products(self.support, packet))
-        local, joint, native = peak(record, self.counts)
-        _, paired, original = peak((record-self.mean[:,None,:])/self.sd[:,None,:], self.counts)
+        local, joint, native = self.aggregate(record, self.counts)
+        _, paired, original = self.aggregate((record-self.mean[:,None,:])/self.sd[:,None,:], self.counts)
         w = unit(next(windows(packet[0]))@self.transform)
         response = np.einsum('b,bij->ij',self.weight,kernel(w,self.projected))
-        shape = peak(response,self.counts)
-        white = peak((response-self.location)/self.scale,self.counts)
+        shape = self.aggregate(response,self.counts)
+        white = self.aggregate((response-self.location)/self.scale,self.counts)
         result = {}
         for direct, match, z in ((False,joint,paired),(True,native,original)):
             s = source['direct' if direct else 'paired']

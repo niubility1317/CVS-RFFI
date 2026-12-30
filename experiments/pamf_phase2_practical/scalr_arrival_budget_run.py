@@ -9,13 +9,20 @@ from . import scalr_dual as dual, scalr_pooled_run as prior
 from .io import read, write, require
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_arrival_budget import ARMS, Panel, SESSIONS, subset
-from .milkr import scalr_joint_residual as joint
+from .milkr import scalr_joint_residual as joint, scalr_balanced_slots as slots
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .scalr_shared_run import context
 
 
 MODULE='experiments.pamf_phase2_practical.scalr_arrival_budget_run'
+
+
+SOLVERS={
+    'arrival_budget':(Panel, ARMS, 'new_more', 'new_direct'),
+    'joint_residual':(joint.Joint, joint.ARMS, 'joint_paired', 'joint_direct'),
+    'balanced_slots':(slots.Balanced, slots.ARMS, 'slot_paired', 'slot_direct'),
+}
 
 
 def check(cfg):
@@ -25,15 +32,15 @@ def check(cfg):
     prior.check(parent)
     units=[u for u in parent['units'] if u['k']==10]
     solver=cfg.get('solver')
-    require(solver in ('arrival_budget','joint_residual'),'Unknown registration method')
-    arms,key=(joint.ARMS,'joint_paired') if solver=='joint_residual' else (ARMS,'new_more')
+    require(solver in SOLVERS,'Unknown registration method')
+    _,arms,key,_=SOLVERS[solver]
     require(cfg['run_id']!=parent['run_id'] and cfg==dict(parent,run_id=cfg['run_id'],
             units=units,solver=solver,arms=list(arms),primary=key,
             paths=['EXPOSURE'],budget_parent=parent['run_id']),
             'Changed aligned K10 episode, labels, method or receiver')
 
 
-def enroll(rt,u,cap,old,dest,device,rule,*,joint_mode=False):
+def enroll(rt,u,cap,old,dest,device,rule,*,model=Panel):
     iq=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)
     prev=None
     seen=[]
@@ -48,14 +55,14 @@ def enroll(rt,u,cap,old,dest,device,rule,*,joint_mode=False):
                 'Changed support history')
         tick=perf_counter()
         take=np.arange(offset,len(ids))
-        if joint_mode and not offset:
+        if model is not Panel and not offset:
             take=take[take%10<5]
         pair=dual.mapped(*device,iq[ix[take]],5)
         feature_s=perf_counter()-tick
         tick=perf_counter()
         args=(prev,names[start:],pair,y[take],ids[take],rule,spec['split_id'])
-        if joint_mode:
-            state,active=joint.Joint.extend(*args),pair
+        if model is not Panel:
+            state,active=model.extend(*args),pair
         else:
             state,active=Panel.extend(*args)
         fit_s=perf_counter()-tick
@@ -75,10 +82,7 @@ def enroll(rt,u,cap,old,dest,device,rule,*,joint_mode=False):
 
 def evaluate(state,features,pos,row):
     names=state.primary.first.names
-    if isinstance(state,joint.Joint):
-        arms,key,direct=joint.ARMS,'joint_paired','joint_direct'
-    else:
-        arms,key,direct=ARMS,'new_more','new_direct'
+    arms,key,direct=next(info[1:] for info in SOLVERS.values() if type(state) is info[0])
     parts=[]
     t=perf_counter()
     for j in range(0,len(pos),128):
@@ -118,7 +122,7 @@ def predict(cfg,rt,root,u):
     cap,old=prior.task(cfg,rt,root,u)
     dest=prior.leaf(root,u)
     dest.mkdir(parents=True,exist_ok=False)
-    states=enroll(rt,u,cap,old,dest,device,rule,joint_mode=cfg['solver']=='joint_residual')
+    states=enroll(rt,u,cap,old,dest,device,rule,model=SOLVERS[cfg['solver']][0])
     tick=perf_counter()
     last=prior.query(old,states[-1][1])
     x=np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[last]
