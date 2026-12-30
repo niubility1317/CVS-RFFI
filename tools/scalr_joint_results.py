@@ -282,6 +282,52 @@ def live_times():
             for n,r in sorted(timing.items(),key=lambda pair:int(pair[0]))]
 
 
+MECHANISMS=[
+    ('R142','20261230-phase2-scalr-joint-residual-wisig-s2026092701-r142',
+     {'new_more':'R136 双路参照','joint_scatter':'只共享早期类内散布','joint_centers':'只共享早期中心',
+      'joint_direct':'R142 直通','joint_paired':'R142 同时共享'},'joint_paired','joint_direct'),
+    ('R144','20261230-phase2-scalr-balanced-slots-wisig-s2026092701-r144',
+     {'new_more':'R136 双路参照','new_blocks':'两组独立判名后平均','slot_early':'只改早期六组',
+      'slot_exact':'只改末级平均','slot_mean':'六组独立判名后平均','slot_direct':'R144 直通',
+      'slot_paired':'R144 均衡六组与精确平均'},'slot_paired','slot_direct'),
+    ('R146','20261230-phase2-scalr-anchored-rank-wisig-s2026092701-r146',
+     {'new_more':'R136 双路参照','joint_paired':'R142 共享后全类竞争','keep_scatter':'只用散布重排',
+      'keep_centers':'只用中心重排','keep_cohorts':'分开重排历史与本批','keep_both':'两组分别重排',
+      'keep_direct':'R146 直通','keep_paired':'R146 保留旧组决定'},'keep_paired','keep_direct'),
+]
+
+
+def mechanism_tables(panels, specs):
+    """All arms in one table must have the same physical budget and queries as the reference."""
+    answer={}
+    control={q['classes']:q for q in panels['rows'] if q['arm']=='new_more'}
+    fields='arm classes units count correct old new H f1 loss old_only new_only internal displacement history batch'
+    for version,run,names,method,direct in specs:
+        folder=reports/run
+        rows=list(data_rows(folder/'results/summary.csv', fields, names))
+        data={(r['classes'],r['arm']):r for r in rows}
+        if len(rows)!=len(data) or len(rows)!=len(STAGES)*len(names):
+            raise ValueError('Incomplete mechanism table')
+        for n,b in control.items():
+            a=data[n,'new_more']
+            for k in ('count','correct','old','new','H','loss'):
+                if a[k]!=b[k] and abs(a[k]-b[k])>1.e-7:
+                    raise ValueError('Different reference roster or readout')
+            for arm in names:
+                v=data[n,arm]
+                if (v['count']!=a['count'] or v['units']!=a['units'] or
+                        abs(v['loss']-v['internal']-v['displacement'])>1.e-7):
+                    raise ValueError('Wrong method panel or old-loss measure')
+        check=json.loads((folder/'decision.json').read_text(encoding='utf8'))
+        delta=data[26,method]['H']-data[26,'new_more']['H']
+        diff=data[26,method]['H']-data[26,direct]['H']
+        if abs(check['H']-delta)>1.e-7 or abs(check['H_direct']-diff)>1.e-7:
+            raise ValueError('Comparison does not reproduce preregistered endpoints')
+        answer[version]=dict(names=names,method=method,direct=direct,rows=rows,run=run,
+                             passed=check['passed'],worst=check['max_loss'])
+    return answer
+
+
 def build():
     omission_table=list(omission())
     slices=list(strata())
@@ -344,7 +390,10 @@ def build():
                                       for m in ('old','new','H')):
             raise ValueError('A pooled identity mean was lost')
     dump('_arrival_omissions.csv',dropped)
-    payload=dict(arrival_omissions=dropped,pathways=pathways,route_labels=ROUTE_LABELS,arrival=arrival,arrival_arms=ARRIVAL_ARMS,live=live_times(),cold=cold_start(),cold_arms=COLD_ARMS,latency=replay_costs(),budget=budget,budget_arms=BUDGET_ARMS,closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
+    mechanisms=mechanism_tables(arrival['pilot'],MECHANISMS)
+    cross_specs=[('R147','20261230-phase2-scalr-cross-anchored-rank-wisig-s2026092702-r147',*MECHANISMS[2][2:])]
+    mechanisms.update(mechanism_tables(arrival['cross'],cross_specs))
+    payload=dict(mechanisms=mechanisms,arrival_omissions=dropped,pathways=pathways,route_labels=ROUTE_LABELS,arrival=arrival,arrival_arms=ARRIVAL_ARMS,live=live_times(),cold=cold_start(),cold_arms=COLD_ARMS,latency=replay_costs(),budget=budget,budget_arms=BUDGET_ARMS,closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
                  slices=slices,transfer=dom,open=open_rows,changes=changes,cross=root.name,gate=gates.name)
     template=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     text=template.replace('__JOINT_DATA__',json.dumps(payload,ensure_ascii=False,allow_nan=False,separators=(',',':')))
