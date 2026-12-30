@@ -1,0 +1,303 @@
+{
+  "run_id": "20261230-phase2-scalr-cross-anchored-rank-wisig-s2026092702-r147",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092702,
+  "solver": "anchored_rank",
+  "paths": [
+    "EXPOSURE"
+  ],
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "aligned": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "reference": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "sessions": [
+    0,
+    2,
+    5,
+    10,
+    20
+  ],
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  },
+  "expected_peak_mib": [
+    1700
+  ],
+  "reserve_mib": 3072,
+  "gate": "disabled",
+  "primary": "keep_paired",
+  "units": [
+    {
+      "pool": "P02",
+      "episode": "MIX02",
+      "rx": "2-1",
+      "parent_splits": [
+        "771fc49eb0fcbf3d7b1637f5",
+        "2fb41005202ef4edf8c000d4",
+        "9eae2ae4c82ca7cb9ea2008a",
+        "bb6b7389e6bfc6ed1678b5a0",
+        "0fdd1654f3409bd25f06597b"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:2-1",
+      "seed_text": "15478997756912451428",
+      "k": 10,
+      "splits": [
+        "31383f6a13036a60e54dd755",
+        "a116ad3c7b188059040f4383",
+        "d975b83c8cbb3a148ee3e699",
+        "b5b7d2e2274def43c9ba7b4e",
+        "66d986eb790390dadd859c44"
+      ]
+    },
+    {
+      "pool": "P02",
+      "episode": "MIX02",
+      "rx": "20-1",
+      "parent_splits": [
+        "9e2fc6e57dcc392f717179f2",
+        "fd11e1f7b7c94a308d4cfa7c",
+        "ca6fddb9d04e5c29bf20bb5d",
+        "a704413abe5011d29386f1ab",
+        "77911a5858501b2de0877ae0"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:20-1",
+      "seed_text": "7095606412082455291",
+      "k": 10,
+      "splits": [
+        "699b1d970a3daa457b406403",
+        "31495c9b343e4eb65fcaf230",
+        "7487343126f31cdcb2df5815",
+        "4c913989ff4d0568d5be228f",
+        "7bdfa4eb34a898afa0d6ff6c"
+      ]
+    },
+    {
+      "pool": "P02",
+      "episode": "MIX02",
+      "rx": "7-14",
+      "parent_splits": [
+        "f49967b969ce8662ce7617f5",
+        "5c322c8bb410d37466318b83",
+        "cfd663445c98bfdb934eaadc",
+        "24886245880e4c1b519c9e02",
+        "abbc48c85b9fefae54c1c3e7"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-14",
+      "seed_text": "1899875226650901723",
+      "k": 10,
+      "splits": [
+        "cf48d2f13738be3d382733ad",
+        "50925764afb6667e66c652d2",
+        "476eb42880d8fb96066bfebd",
+        "73c50e249ef798a390214b44",
+        "06e3049fcca00b334063fca2"
+      ]
+    },
+    {
+      "pool": "P02",
+      "episode": "MIX02",
+      "rx": "7-7",
+      "parent_splits": [
+        "622cd7aea0b278fea0f5b1d4",
+        "bb390277c8ef1cc29212ee5e",
+        "6942ce4a75241fcdec344256",
+        "dbad1477a95e847a26593a71",
+        "3ffcc409f8bee73592401805"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:7-7",
+      "seed_text": "15829391275793061213",
+      "k": 10,
+      "splits": [
+        "885376027a33044ee0acae85",
+        "dd0fc13efa7d9f20bca79181",
+        "028ec7ff2f7b19c556caac03",
+        "ea7675ee4719b6b96c096eab",
+        "69ab1a64b3b18d48fd078c51"
+      ]
+    },
+    {
+      "pool": "P02",
+      "episode": "MIX02",
+      "rx": "8-8",
+      "parent_splits": [
+        "f27df5f2152a613c5c3b58d4",
+        "d7d1bf2877e446929a20296c",
+        "6412df14cf51b684289284cc",
+        "5e4ec33821112c513b2a905b",
+        "f6c01bfff515de38746ada84"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P02:MIX02:8-8",
+      "seed_text": "1652845500030637586",
+      "k": 10,
+      "splits": [
+        "26d39f8ee0b324247d1e5096",
+        "d041f5c30a4318070dcf7734",
+        "ac623f970354ddeb1a201d71",
+        "b7ab2875f65dbd7df044f446",
+        "322c4a73a66146c4eb644363"
+      ]
+    },
+    {
+      "pool": "P03",
+      "episode": "MIX02",
+      "rx": "2-1",
+      "parent_splits": [
+        "107cc138049c0b46a20fedb7",
+        "ba66bdf4ea7fecf53a4766f1",
+        "73e14b07a548530bba2ee33a",
+        "cc3dc29eaaeb0f0adfaca301",
+        "1d78b08e81f82b422384d872"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:2-1",
+      "seed_text": "14669595357257359236",
+      "k": 10,
+      "splits": [
+        "fb47ac386d0502cc61649b84",
+        "d671bc636b2d15ec43105931",
+        "3f7712c56bd4bc5eae1eaeff",
+        "8d5c50488a7fa96f29bff7d3",
+        "3f94f5d9af3159811324d82d"
+      ]
+    },
+    {
+      "pool": "P03",
+      "episode": "MIX02",
+      "rx": "20-1",
+      "parent_splits": [
+        "dd98a39ad33392cf23a3af64",
+        "3f602fcec167d1e5fed69776",
+        "b5e971d61ceacb8bfb641227",
+        "74a40a9f53422273cb3be151",
+        "1552bc9d3490deef6e41bfe6"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:20-1",
+      "seed_text": "11241857757235099545",
+      "k": 10,
+      "splits": [
+        "415cec1f575a28566288cb41",
+        "472986e33807b454ba4fdd27",
+        "e94cd8f9c9cdaa7ee1cf8489",
+        "1d5c1fd4ba7f507279518db6",
+        "2d77b2fc47f6cc3390b73bf0"
+      ]
+    },
+    {
+      "pool": "P03",
+      "episode": "MIX02",
+      "rx": "7-14",
+      "parent_splits": [
+        "033919417b8b2ad76bc2165c",
+        "78773122a5352a3c3228fb9f",
+        "4371c76c5114f079db85bf72",
+        "1d60b543cf394e98f11eaf8d",
+        "a7f941a0b03bfd92e6bf9b3d"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-14",
+      "seed_text": "12217681449916345590",
+      "k": 10,
+      "splits": [
+        "610a86652b29089a0971c02a",
+        "193e9273f5b86a231f99d0c2",
+        "d7922dec5b93940cc37ee6ca",
+        "79dcb6085cb7a45184e1d81d",
+        "d3d82345abb5f9e34c8315f7"
+      ]
+    },
+    {
+      "pool": "P03",
+      "episode": "MIX02",
+      "rx": "7-7",
+      "parent_splits": [
+        "3e4026bb161985e79d502dd8",
+        "ab69fdcf1461c07e2bae4d12",
+        "e041232cf8539cec9dbb8daa",
+        "259832d34e350692c4cfbe98",
+        "02fe6c53dfc2d47d384cfd96"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:7-7",
+      "seed_text": "12778187885516973496",
+      "k": 10,
+      "splits": [
+        "6c6705928f89188640f64f60",
+        "71d139a6cd33a10dfbc94d67",
+        "6432366f60560c5498fda77f",
+        "521d3d272a3ab3f35e5cd3a9",
+        "2f33edba4f550162cec40254"
+      ]
+    },
+    {
+      "pool": "P03",
+      "episode": "MIX02",
+      "rx": "8-8",
+      "parent_splits": [
+        "1073d2498c98cf8568952fd7",
+        "bd88589efc77d7ab60b613f2",
+        "8f028ab673e777ee08419445",
+        "34b96abf415762dd2ef13e3e",
+        "cea7b17720554a4decbf6e50"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261230-phase2-scalr-cross-pool-wisig-s2026092702-r105:P03:MIX02:8-8",
+      "seed_text": "4209939303130196295",
+      "k": 10,
+      "splits": [
+        "1f6453ac847e044fd83d38a1",
+        "977b8dadb9864b249f0fbb6f",
+        "68133b9ed1e3f24ef1f4538d",
+        "2462c9e123d0a4de7bd1db42",
+        "2df4fd0424cc582a21c49d75"
+      ]
+    }
+  ],
+  "arms": [
+    "raw",
+    "pagr",
+    "new_direct",
+    "new_more",
+    "joint_direct",
+    "joint_paired",
+    "joint_scatter",
+    "joint_centers",
+    "keep_scatter",
+    "keep_centers",
+    "keep_old",
+    "keep_both",
+    "keep_cohorts",
+    "keep_direct",
+    "keep_paired"
+  ],
+  "budget_parent": "20261230-phase2-scalr-cross-budget-wisig-s2026092702-r121"
+}
