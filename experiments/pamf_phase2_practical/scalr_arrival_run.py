@@ -9,6 +9,7 @@ from .io import read,write,require
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_arrival_only import ArrivalOnly,ARMS,STAGES,original_only
 from .milkr.scalr_class_holdout import HeldOut,PANEL,initial
+from .milkr import scalr_response_rank as rank
 from .milkr.scalr_cohort import subset
 from .r42_suite_worker import _decisions
 from .scalr_cold_run import increment
@@ -21,7 +22,8 @@ from . import scalr_dual as dual
 MODULE='experiments.pamf_phase2_practical.scalr_arrival_run'
 
 
-MODES={'arrival_only':(ArrivalOnly,ARMS,original_only),'class_holdout':(HeldOut,PANEL,initial)}
+MODES={'arrival_only':(ArrivalOnly,ARMS,original_only),'class_holdout':(HeldOut,PANEL,initial),
+       'response_rank':(rank.ResponseRank,rank.ARMS,rank.first_stage)}
 
 
 def check(cfg):
@@ -189,7 +191,7 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify,live_queue=True)
+        launch(args.config,module=MODULE,verify_rows=verify,live_queue=cfg['solver']!='response_rank')
     elif args.op=='predict':
         require(args.path=='ARRIVAL' and 0<=args.index<len(cfg['units']),'Unexpected C0 job')
         predict(cfg,rt,root,cfg['units'][args.index])

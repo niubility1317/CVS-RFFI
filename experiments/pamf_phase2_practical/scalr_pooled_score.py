@@ -40,7 +40,7 @@ def score(cfg,rt,root):
         from .milkr.scalr_arrival_budget import ARMS
         budgets,stages,options=(10,),SESSIONS,{10:ARMS}
         target,direct='new_more','new_direct'
-    elif cfg.get('solver') in ('arrival_only','class_holdout'):
+    elif cfg.get('solver') in ('arrival_only','class_holdout','response_rank'):
         from .scalr_arrival_run import MODES,STAGES
         cls,arms,_=MODES[cfg['solver']]
         budgets,stages,options=(5,),STAGES,{5:arms}
