@@ -1735,3 +1735,24 @@ def test_known_threshold_is_l_only_and_constant_inside_epoch(monkeypatch):
     reader.training=True
     with pytest.raises(ValueError):
         ep.current_threshold(reader,444,.946)
+
+
+def test_negative_control_and_optimized_repeats_match_first_seed():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_56.json').read_text())
+    r.validate(cfg)
+    assert cfg['rows']==r.NEGATIVE_ROWS and len(cfg['rows'])==8
+    for row in cfg['rows']:
+        base,seed=r.NEGATIVE_REPEAT[row]
+        assert seed in (2026092702,2026092703) and r.parent_name(row).endswith(str(seed))
+        assert r.duration(row)==25 and r.method(row)==r.method(base)
+        assert r.EXPOSURE[row]==r.EXPOSURE[base]
+        assert r.RELATIVE.get(row)==r.RELATIVE.get(base)
+        assert r.TRACKED.get(row)==r.TRACKED.get(base)
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,track=dict.fromkeys(cfg['rows'],1)))

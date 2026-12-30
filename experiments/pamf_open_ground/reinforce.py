@@ -56,6 +56,15 @@ LONG_PLAN.update(dict.fromkeys(RELATIVE,'p60b'))
 ROW_SEEDS.update(dict.fromkeys(RELATIVE,SEED))
 LONG_PLAN.update(dict.fromkeys(EXPOSURE_ROWS,'p60b'))
 ROW_SEEDS.update(dict.fromkeys(EXPOSURE_ROWS,SEED))
+NEGATIVE_REPEAT={f'{name}_s{sd}_e75':(name+'_e75',sd)
+                 for name in ('track54','hard54','turnT','mix0') for sd in (2026092702,2026092703)}
+NEGATIVE_ROWS=list(NEGATIVE_REPEAT)
+ORDERED_ROWS[56]=NEGATIVE_ROWS
+TRACKED.update({r:TRACKED[m] for r,(m,_) in NEGATIVE_REPEAT.items() if m in TRACKED})
+RELATIVE.update({r:RELATIVE[m] for r,(m,_) in NEGATIVE_REPEAT.items() if m in RELATIVE})
+EXPOSURE.update({r:EXPOSURE[m] for r,(m,_) in NEGATIVE_REPEAT.items()})
+LONG_PLAN.update(dict.fromkeys(NEGATIVE_REPEAT,'p60b'))
+ROW_SEEDS.update({r:sd for r,(_,sd) in NEGATIVE_REPEAT.items()})
 LONG_EPOCHS=25
 
 
@@ -93,11 +102,12 @@ def validate(cfg):
             require(cfg['guard']==expected,'Invalid guard weights')
             if ordered or cfg['rows']==EXPOSURE_ROWS:
                 if ordered:
-                    require(cfg['relative']=={r:RELATIVE[r] for r in selected} and cfg['support_seed']==relative.SUPPORT_SEED,
+                    require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                if cfg['rows']==list(TRACKED):
-                    require(cfg['track']=={r:v[4] for r,v in TRACKED.items()} and
-                            cfg['clean_fifths']=={r:v[3] for r,v in TRACKED.items()},'Unmatched L reference policy')
+                if any(r in TRACKED for r in selected):
+                    require(cfg['track']=={r:(TRACKED[r][4] if r in TRACKED else 0) for r in selected} and
+                            cfg['clean_fifths']=={r:(TRACKED[r][3] if r in TRACKED else 2) for r in selected},
+                            'Unmatched L reference policy')
                 else:
                     require(cfg['clean_fifths']==2,'Expected two clean fifths')
                 require(cfg['exposure']=={r:EXPOSURE[r] for r in selected} and
@@ -107,7 +117,7 @@ def validate(cfg):
                 require(cfg['stop_epoch_utc']==1798588080,'Invalid timed guard batch')
         require(cfg['methods']==selected and cfg['reference_plans']==refs and
                 cfg['row_seeds']=={r:ROW_SEEDS[r] for r in selected} and
-                cfg['model_seed']==(None if cfg['rows']==REPEAT_ROWS else SEED) and
+                cfg['model_seed']==(None if cfg['rows'] in (REPEAT_ROWS,NEGATIVE_ROWS) else SEED) and
                 cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
                 cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['shigh' if guard else 'spool']
                 and cfg['real_seed']==boundary.RADIO_SEED and cfg['scale']==boundary.SLOPE
@@ -540,7 +550,7 @@ def run(row):
         for sd,iq in fresh.items():
             reference_open.write_pair(out,mode,reader,iq,f'student_{sd}')
             reference_open.write_pair(out,mode,reader,clean_iq[sd],f'clean_student_{sd}')
-        if row in RELATIVE:
+        if row in RELATIVE or row in NEGATIVE_REPEAT:
             from .gallery_audit import radios
             generated=radios(*source_rows(files,contract,'V'),contract['role_ids']['V'])
             _,rep,_=reference_open.extract(reader,generated,mode)
@@ -671,7 +681,7 @@ def score(row):
     if method(row) in reference_open.ROWS:
         diagnostic['open']=reference_open.score_pair(out,freeze)
     write(out/'virtual_scores.json',diagnostic)
-    if row in RELATIVE:
+    if row in RELATIVE or row in NEGATIVE_REPEAT:
         from .gallery_audit import score_one
         _,contract,files=ground_context(project)
         _,order,_,_=source_rows(files,contract,'V')

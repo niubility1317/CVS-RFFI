@@ -239,7 +239,7 @@ def main():
         train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
     require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(222*reinforce.duration(expected[0]) if continuation else 0 if subspaces or original_run or recovery_run or audit or population else 720 if strict and not centered else 840)
-            and cfg['model_seed']==(None if expected==reinforce.REPEAT_ROWS else 2026092701),'Incorrect matrix')
+            and cfg['model_seed']==(None if expected in (reinforce.REPEAT_ROWS,reinforce.NEGATIVE_ROWS) else 2026092701),'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')
     require(not queue.exists(),'Existing reservation, reconcile first')
