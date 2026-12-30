@@ -1,0 +1,511 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "posterior_gain",
+  "P0_development": false,
+  "strict_min_above_80": false,
+  "minima": {
+    "posterior_gain": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.792546407585465,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.778725961538457,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6886486739436082,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "uncapped": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7782251602564052,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7600761217948673,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.7032664149771799,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6519607843137254,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "pooled": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7928502270299094,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.779106570512816,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.7114215227845363,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6519607843137254,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "noise": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7791115785256361,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7636752136752092,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.7012346725034712,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6519607843137254,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "channel": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7768830128205078,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7624866452991408,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.6938079563586361,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6617647058823529,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "joint": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7812767094017044,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7660590277777732,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.701615875386386,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_high_urban",
+        "auc": 0.6519607843137255,
+        "known": 4,
+        "unknown": 27
+      }
+    },
+    "relative_to_pooled": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.788538327991448,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.775507478632474,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.7043451932690515,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.687427225180816,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "local_only": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7433159722222175,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7390224358974316,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 26,
+        "subset": "practical_low_urban",
+        "auc": 0.6655362759007197,
+        "known": 487,
+        "unknown": 174
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6475756857177634,
+        "known": 246,
+        "unknown": 93
+      }
+    },
+    "prior": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8020232371794821,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7934294871794825,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6929674257476067,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "field": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8010166266025589,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7932425213675167,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6926901053743062,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_15/practical_low_urban",
+        "auc": 0.6863061777399182,
+        "known": 48,
+        "unknown": 274
+      }
+    },
+    "anchor_lr": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7926615918803368,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7789196047008502,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.7002261232022251,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 26,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6892809475557768,
+        "known": 246,
+        "unknown": 93
+      }
+    }
+  },
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 5,
+  "costs": {
+    "run": "20261230-phase2-osr-budget-wisig-s2026092701-r292",
+    "space": "pamf2701-r42-raw-pgt2e-24-r148",
+    "arms": [
+      "posterior_gain",
+      "uncapped",
+      "pooled",
+      "noise",
+      "channel",
+      "joint",
+      "relative_to_pooled",
+      "local_only",
+      "prior",
+      "field",
+      "anchor_lr"
+    ],
+    "primary": "posterior_gain",
+    "packets": 1728,
+    "stages": [
+      {
+        "n": 6,
+        "sid": "osr-24-r244-k20-c6",
+        "count": 120,
+        "detector_bytes": 1020650,
+        "feature_s": 44.197498484514654,
+        "fit_s": 0.6788864154368639,
+        "alpha": 0.0,
+        "brier_single": [
+          0.17669976152964184,
+          0.13093200765685528
+        ],
+        "brier_augmented": [
+          0.23375576559591227,
+          0.17348407360445814
+        ],
+        "brier_held": [
+          0.17669976152964184,
+          0.13093200765685528
+        ],
+        "B1_detector_s": 1.559541868045926,
+        "detector_s": 10.563228957355022
+      },
+      {
+        "n": 8,
+        "sid": "osr-24-r244-k20-c8",
+        "count": 160,
+        "detector_bytes": 1057762,
+        "feature_s": 14.768535294570029,
+        "fit_s": 0.9565270273014903,
+        "alpha": 0.0,
+        "brier_single": [
+          0.14199533115466284,
+          0.13278406880086446
+        ],
+        "brier_augmented": [
+          0.1566753314940462,
+          0.14445557763635325
+        ],
+        "brier_held": [
+          0.14199533115466284,
+          0.13278406880086446
+        ],
+        "B1_detector_s": 1.5473168948665261,
+        "detector_s": 10.757624936290085
+      },
+      {
+        "n": 11,
+        "sid": "osr-24-r244-k20-c11",
+        "count": 220,
+        "detector_bytes": 1113446,
+        "feature_s": 22.37540857400745,
+        "fit_s": 1.3405096232891083,
+        "alpha": 0.8674658271963299,
+        "brier_single": [
+          0.15275679492703714,
+          0.16345147166431379
+        ],
+        "brier_augmented": [
+          0.14549514528481375,
+          0.15215254620173047
+        ],
+        "brier_held": [
+          0.14532158750669288,
+          0.15240694715017417
+        ],
+        "B1_detector_s": 1.5471092676743865,
+        "detector_s": 11.182086086831987
+      },
+      {
+        "n": 16,
+        "sid": "osr-24-r244-k20-c16",
+        "count": 320,
+        "detector_bytes": 1206214,
+        "feature_s": 36.99655843898654,
+        "fit_s": 2.288206054829061,
+        "alpha": 0.04424666999438806,
+        "brier_single": [
+          0.13363190281597448,
+          0.14305844476689875
+        ],
+        "brier_augmented": [
+          0.13832653035841652,
+          0.1402355676645975
+        ],
+        "brier_held": [
+          0.1336218195208489,
+          0.1426515672902116
+        ],
+        "B1_detector_s": 1.5480168676003814,
+        "detector_s": 11.363463820889592
+      },
+      {
+        "n": 26,
+        "sid": "osr-24-r244-k20-c26",
+        "count": 520,
+        "detector_bytes": 1391742,
+        "feature_s": 73.66457309294492,
+        "fit_s": 4.917848026379943,
+        "alpha": 0.48196269587196494,
+        "brier_single": [
+          0.16368598177029123,
+          0.16037427361158707
+        ],
+        "brier_augmented": [
+          0.16107265017930908,
+          0.16058949992460736
+        ],
+        "brier_held": [
+          0.1612657135750102,
+          0.15898840967929695
+        ],
+        "B1_detector_s": 1.547402043826878,
+        "detector_s": 12.006262338720262
+      }
+    ],
+    "upstream": "20261230-phase2-osr-budget-wisig-s2026092701-r244",
+    "base": "20261230-phase2-osr-budget-wisig-s2026092701-r287",
+    "dimension": 96,
+    "preparation_s": 662.4825436240062,
+    "peak_mib": 74.0
+  },
+  "capsule": "20261230-phase2-osr-budget-wisig-s2026092701-r244:RX1-20",
+  "split_ids": [
+    "osr-24-r244-k20-c6",
+    "osr-24-r244-k20-c8",
+    "osr-24-r244-k20-c11",
+    "osr-24-r244-k20-c16",
+    "osr-24-r244-k20-c26"
+  ],
+  "arms": [
+    "posterior_gain",
+    "uncapped",
+    "pooled",
+    "noise",
+    "channel",
+    "joint",
+    "relative_to_pooled",
+    "local_only",
+    "prior",
+    "field",
+    "anchor_lr"
+  ],
+  "classifier": "R148",
+  "anchor": "R120",
+  "near_missing": [
+    8
+  ],
+  "classifier_shots": 20,
+  "osr_shots": 20
+}

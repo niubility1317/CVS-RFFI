@@ -298,3 +298,12 @@
 |R284　提名带来的条件证据（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r284/report.md)|
 |R285　只在已知条件下校准提名风险（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r285/report.md)|
 |R286　只在已知条件下校准提名风险（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r286/report.md)|
+|R287　留设备估计提名增益（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r287/report.md)|
+|R288　留设备估计提名增益（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r288/report.md)|
+|R289　双日 R288 真实单包与增量接口|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r289/report.md)|
+|R290　四个冻结编码器的身份一致性验证（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r290/report.md)|
+|R291　四个冻结编码器的身份一致性验证（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r291/report.md)|
+|R292　传播单包不确定性的后验核验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r292/report.md)|
+|R293　传播单包不确定性的后验核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r293/report.md)|
+|R294　稳定旧名的有符号证据更新（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r294/report.md)|
+|R295　稳定旧名的有符号证据更新（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r295/report.md)|
