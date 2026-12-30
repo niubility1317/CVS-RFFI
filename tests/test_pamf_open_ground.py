@@ -1607,3 +1607,38 @@ def test_outsider_physical_pool_and_normalization():
         y=bank.batch(i)
         assert y.shape==(432,2,256) and torch.isfinite(y).all()
         assert torch.allclose(y.square().sum(1).mean(1),torch.ones(432),atol=1.e-5)
+
+
+def test_gallery_real_swap_and_proxy_identities_are_paired():
+    from experiments.pamf_open_ground import gallery_audit as a
+    z=np.eye(160,dtype=np.float32)
+    real=np.broadcast_to(z[:6][None,:,None],(15,6,20,160))
+    ids=z[6:96].reshape(15,6,160)
+    proxy=np.broadcast_to(ids[None,:,:,None],(15,15,6,6,160))
+    result=a.gallery(real,proxy,.95)
+    assert set(result)=={'real','reverse','mixed','proxy'}
+    for r in result.values():
+        assert r['A']==r['R']==r['S']==r['auc']==r['oscr']==1.
+    collapsed=np.broadcast_to(z[:6][None,None,:,None],proxy.shape)
+    for r in a.gallery(real,collapsed,.95).values():
+        assert r['A']==1 and r['R']==0 and r['auc']==.5
+    # An always-low score for every virtual radio favors only the real gallery.
+    biased=proxy.copy()
+    biased[:,:,:,-1]=z[125]
+    test=a.gallery(real,biased,.95)
+    assert test['real']['R']==1 and test['reverse']['A']==0 and test['mixed']['A']==.5
+
+
+def test_gallery_validation_roles_and_perturbation_seed():
+    from experiments.pamf_open_ground import gallery_audit as a
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_51.json').read_text())
+    a.validate(cfg)
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,role='U_s'))
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,seeds=[a.outsiders.RADIO,a.DONOR,a.REGISTER]))
+    assert not np.allclose(a.outsiders.profiles(90)[1],a.outsiders.profiles(90,a.PROFILE)[1])
+    delta=a.displacement(torch.randn(15,6,90,2,256))
+    assert delta.shape==(15,90,256) and torch.isfinite(delta).all()

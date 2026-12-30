@@ -1,0 +1,52 @@
+{
+  "run_id": "20261230-phase1-pamf-real-gallery-audit-m3-r51",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "groups": {
+    "gallery_reference": [
+      "E50",
+      "repl_e75",
+      "p60b_e75",
+      "mix0_e75"
+    ],
+    "gallery_count": [
+      "ex6_e75",
+      "ex108_e75",
+      "ex432_e75",
+      "ex864_e75"
+    ],
+    "gallery_weight": [
+      "few432_e75",
+      "push432_e75",
+      "safe432_e75"
+    ]
+  },
+  "parents": {
+    "E50": "20261229-phase1-pamf-transfer-wisig-m16-r03/tangent_full",
+    "repl_e75": "20261229-phase1-pamf-e75-long-open-wisig-m8-r44/repl_e75",
+    "p60b_e75": "20261230-phase1-pamf-e75-real-protection-wisig-m8-r46/p60b_e75",
+    "mix0_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/mix0_e75",
+    "ex6_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/ex6_e75",
+    "ex108_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/ex108_e75",
+    "ex432_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/ex432_e75",
+    "ex864_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/ex864_e75",
+    "few432_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/few432_e75",
+    "push432_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/push432_e75",
+    "safe432_e75": "20261230-phase1-pamf-wisig-negative-volume-m8-r50/safe432_e75"
+  },
+  "rows": [
+    "gallery_reference",
+    "gallery_count",
+    "gallery_weight"
+  ],
+  "peak_mib": 6144,
+  "reserve_mib": 3072,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "seeds": [
+    2026123051,
+    2026123151,
+    2026123251
+  ]
+}

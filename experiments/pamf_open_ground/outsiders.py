@@ -14,7 +14,7 @@ COLUMNS=['outsider_softplus','outsider_hit','outsider_pressure','outsider_max',
 WIDTH=864
 
 
-def profiles(n):
+def profiles(n,seed=RADIO):
     # The same fixed post-equalization TX directions as the earlier source proxy.
     k,keep,short,long=virtual.reference()
     def difference(a,b):
@@ -24,7 +24,7 @@ def profiles(n):
     axes=np.stack([iq,pa,pa*np.exp(-2j*np.pi*k[keep]/80)])
     axes-=axes.mean(1,keepdims=True)
     axes/=np.linalg.norm(axes,axis=1,keepdims=True)
-    rng=np.random.default_rng(RADIO)
+    rng=np.random.default_rng(seed)
     ab=rng.standard_normal((n,3,2))
     p=(ab[:,:,0]+1j*ab[:,:,1])@axes
     return k[keep],p/np.linalg.norm(p,axis=1,keepdims=True)
