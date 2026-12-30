@@ -295,7 +295,7 @@ def run(path,config):
     audit(root,c,api,states,controls,refs,out,decisions,ARMS,PRIMARY)
 
 
-def audit(root,c,api,states,controls,refs,out,readout,arms,primary):
+def audit(root,c,api,states,controls,refs,out,readout,arms,primary,*,network_control=None):
     source,d,paths,_,_,sig,_=controls
     previous=root.parent/c['policy_run']/'osr'
     keys,obs=replay.observations(root,source,states[-1][0].ids)
@@ -315,10 +315,15 @@ def audit(root,c,api,states,controls,refs,out,readout,arms,primary):
                         and np.array_equal(f['anchor'],a),'Mismatched nomination or evidence')
                 if folder==source:
                     return np.stack((f['upstream'],f['pre_rank']),axis=2)
+                if folder==network_control:
+                    require(tuple(f['arms'])==ARMS,'Wrong held-network comparison')
+                    return f['scores'][:,0],f['scores'][:,ARMS.index('anchor_lr')]
                 require(tuple(f['arms'])==risk.ARMS,'Wrong decision family')
                 return tuple(f['scores'][:,risk.ARMS.index(k)] for k in (risk.PRIMARY,'anchor_lr','field','signature'))
         closed=read_scores(source)
         control=read_scores(previous)
+        if network_control is not None:
+            control+=read_scores(network_control)
         def predict(ix):
             part=lambda values:tuple(v[ix] for v in values)
             return readout(ref,part(views),part(physical),part(grad),table[ix],closed[ix],p[ix],a[ix],*part(control))
@@ -334,6 +339,7 @@ def audit(root,c,api,states,controls,refs,out,readout,arms,primary):
         print('TRANSFER_PREDICTED',n,row['detector_s'],flush=True)
     write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=arms,primary=primary,
           packets=len(keys),stages=[r for _,r in states],upstream=panel(c),base=c['policy_run'],
+          network_control=network_control.parent.name if network_control is not None else None,
           peak_mib=torch.cuda.max_memory_reserved()/2**20))
     print('ALL_PREDICTIONS_FROZEN',flush=True)
 
