@@ -299,3 +299,37 @@ result = handoff(item, verifier_scores, classes=verifier_classes,
 ```
 
 `hold_dominant` 先比较 R117 双路和直通对原 R88 提名的最低改进，再要求原名和建议名都获验证。原名未通过时拒绝，原名通过、建议名未通过时仍用原名。严格对照 `strict_dominant` 会拒绝后一种情况。其余属性与 R122 的命名一致。[30 个接口的同包比较](../automation_reports/CV-SincNet/20261230-phase2-scalr-robust-handoff-wisig-s2026092701-r138/comparison.html)中，主方案在 R220 上比 R122 少接对 2 条，部署推荐继续使用 `hold_consensus`。
+
+## R139 同一个单包接口读出 R220 和 R243
+
+当前已验证的组合为 4 期、每台 5 条、RX1-20。使用 [R139 运行记录](../automation_reports/CV-SincNet/20261230-phase2-scalr-delayed-live-wisig-s2026092701-r139/report.md) 中的执行目录、CVS-RFFI 环境和 R243 两个模块路径。核验器的冻结实现与状态分别从 R243 发布目录和相应运行目录加载。R220 的登记与主余量继续保留。
+
+```python
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_packed_pair import PhaseFrontend
+from experiments.pamf_phase2_practical.scalr_delayed_handoff import DelayedSnapshot
+
+cfg, rt, root = context("configs/pamf_phase2_scalr_delayed_live_20261230.json")
+front = PhaseFrontend.load(cfg, rt)
+snap = DelayedSnapshot.load(front, cfg, root.parent, 20)
+result = snap.predict_one(received, method="hold_consensus", gate="R243")
+identity = result["identity"]
+```
+
+`received` 为一条对齐后的 float32 接收波形，形状 (2, 256)。参数 20 是累计新增数，整组取 0、5、10、20。`hold_consensus` 仅在原名和建议名都获核验时换名，保留原有接收集合。`route_strict` 要求两名都通过。`gate` 可取 `R220` 或 `R243`。实际接收以 `accepted` 为准。被拒时 `identity` 为 None，`candidate` 仅供诊断。`membership_score` 决定是否接收，`identity_score` 对应提名的核验值。
+
+[实现](../experiments/pamf_phase2_practical/scalr_delayed_handoff.py) 复用一条包的各期原始分类分数。在接收机、登记物理 ID、类表、划分及坐标匹配后才读出对应核验状态。R243 的到达统计依赖已登记新类。更新支持后，分类和核验都换为新状态。这里的四期状态与后续五期预算研究彼此独立。
+
+## R140 无旧支持的响应参照
+
+使用 R140 自己的 `arrival-<n>.npz`，其中只含新增设备的合法登记信息。原六类的冷启动采用冻结头。累计新增数取 5、10、20。
+
+```python
+from experiments.pamf_phase2_practical.milkr.scalr_response_rank import ResponseRank
+
+state = ResponseRank.load(folder / f"arrival-{n}.npz", sid)
+out = state.predict_one(raw_query, paired_query)
+assert out["old_support"] == 0
+```
+
+这个接口用于研究新设备支持对旧头的作用。[两机验证](../automation_reports/CV-SincNet/20261230-phase2-scalr-response-rank-wisig-s2026092701-r140/comparison.html)中，新增召回提高而旧类下降，未通过扩验条件。

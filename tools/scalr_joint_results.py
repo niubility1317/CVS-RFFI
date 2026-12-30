@@ -8,15 +8,14 @@ reports=project/'automation_reports/CV-SincNet'
 root=reports/'20261230-phase2-scalr-cross-originals-wisig-s2026092702-r118'
 gates=reports/'20261230-phase2-scalr-robust-handoff-wisig-s2026092701-r138'
 target=project/'docs'/'SCALR_PAGR_OSR_20261230'
-def records(name):
-    with (root/(name+'.csv')).open(encoding='utf-8-sig') as f:
+def records(name,folder=root):
+    with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
         yield from csv.DictReader(f)
 def H(a,b):return 2*a*b/(a+b)
-def omission():
-    names=['originals','raw','orig_direct','prefix_evidence','spectral_domain']
+def omission(folder=root,names=('originals','raw','orig_direct','prefix_evidence','spectral_domain')):
     rows={}
     old=set()
-    for r in records('results/devices'):
+    for r in records('results/devices',folder):
         if r['classes']=='6':old.add(r['tx'])
         if r['classes']=='26' and r['arm'] in names:
             rows.setdefault((r['pool'],r['rx'],r['arm']),{})[r['tx']]=float(r['recall'])
@@ -34,7 +33,7 @@ def omission():
         return [mean(k) for k in zip(*v)]
     for tag in names[1:]:
         for drop in [None,*sorted(all_names)]:
-            u,v=performance('originals',drop),performance(tag,drop)
+            u,v=performance(names[0],drop),performance(tag,drop)
             yield dict(reference=tag,removed=('initial' if drop in old else 'new') if drop else 'none',
                        removed_name=drop or '',old=u[0]-v[0],new=u[1]-v[1],H=u[2]-v[2])
 def strata():
@@ -129,11 +128,14 @@ def budgets(folder,units):
 COLD_ARMS={'contrast':'直通方向保护','cold_direct':'R133 同法直通','cold_paired':'R133 双路',
            'cold_equal':'R133 新旧组等权','risk_direct':'R134 同法直通','risk_prior':'R134 只恢复旧头',
            'risk_features':'R134 只增加新类恢复特征','risk_paired':'R134 双路',
-           'risk_strict':'R134 固定对数门槛','risk_tail':'R134 异类尾部门槛'}
+           'risk_strict':'R134 固定对数门槛','risk_tail':'R134 异类尾部门槛',
+           'rank_direct':'R140 同法直通','rank_prior':'R140 只恢复旧头与参照',
+           'rank_features':'R140 只增加新类恢复特征','rank_paired':'R140 双路秩校准',
+           'rank_positive':'R140 只上调旧类','rank_strict':'R140 严格边界'}
 
 
 def cold_start():
-    root=reports/'20261230-phase2-scalr-class-holdout-wisig-s2026092701-r134'
+    root=reports/'20261230-phase2-scalr-response-rank-wisig-s2026092701-r140'
     fields='arm classes units count correct old new H f1 loss B old_only new_only internal displacement history batch'
     rows=list(data_rows(root/'results/summary.csv',fields,COLD_ARMS))
     table={(r['classes'],r['arm']):r for r in rows}
@@ -145,7 +147,7 @@ def cold_start():
             if r['units']!=2 or abs(r['loss']-r['internal']-r['displacement'])>1.e-7:
                 raise ValueError('Invalid C0 reference or loss')
         if n>6:
-            for arm in ('risk_paired','risk_strict','risk_tail'):
+            for arm in ('risk_paired','risk_strict','risk_tail','rank_paired','rank_positive','rank_strict'):
                 for k in ('new_only','old_only'):
                     if abs(table[n,arm][k]-table[n,'cold_paired'][k])>1.e-7:
                         raise ValueError('C0 calibration changed an internal choice')
@@ -163,6 +165,121 @@ def replay_costs():
     if sorted(r['k'] for r in rows)!=[5,10,20] or any(r['count']!=128 for r in rows):
         raise ValueError('Invalid 26-class benchmark')
     return sorted(rows,key=lambda r:r['k'])
+
+
+ARRIVAL={
+    'pilot':'20261230-phase2-scalr-arrival-budget-wisig-s2026092701-r136',
+    'cross':'20261230-phase2-scalr-cross-arrival-budget-wisig-s2026092702-r137',
+}
+ARRIVAL_ARMS=dict(base='旧 5 新 5',new_more='旧 5 新 10 · 双路',new_direct='旧 5 新 10 · 同法直通',
+                  raw='旧 5 新 10 · R88 直通',old_more='旧 10 新 5',both_more='旧 10 新 10 · 分块',
+                  pooled='旧 10 新 10 · R120 联合',new_blocks='新类两块独立判名',
+                  fixed_donor='仅补注册与早期识别',donor_only='仅补末级域估计')
+
+
+def arrival_budget(folder,size):
+    rows=list(data_rows(folder/'results/summary.csv',
+        'arm classes units count correct old new H f1 loss B old_only new_only internal displacement history batch',
+        ARRIVAL_ARMS))
+    table={(r['classes'],r['arm']):r for r in rows}
+    if len(rows)!=len(table) or len(rows)!=5*len(ARRIVAL_ARMS):
+        raise ValueError('Missing arrival-budget comparisons')
+    for n in STAGES:
+        for arm in ARRIVAL_ARMS:
+            r=table[n,arm]
+            if (r['count']!=table[n,'base']['count'] or r['units']!=size or
+                    abs(r['loss']-r['internal']-r['displacement'])>1.e-7):
+                raise ValueError('Unpaired O5N10 cohorts or invalid loss')
+    with (folder/'stability.csv').open(encoding='utf-8-sig') as f:
+        z=[r for r in csv.DictReader(f) if r['arm']=='new_more']
+    if len(z)!=size:
+        raise ValueError('Missing stability checks')
+    return dict(rows=rows,old5=sum(r['under5']=='True' for r in z),
+                stable=sum(r['stable']=='True' for r in z),worst=max(float(r['loss']) for r in z))
+
+
+ROUTES={'o5n5':('base','base_direct'),'o5n10':('new_more','new_direct'),
+        'o10n5':('old_more','old_direct'),'o10n10':('both_more','both_direct'),
+        'pooled':('pooled','pooled_direct'),'one_path':('pagr','raw')}
+ROUTE_LABELS={'o5n5':'旧 5 新 5','o5n10':'旧 5 新 10','o10n5':'旧 10 新 5',
+              'o10n10':'旧 10 新 10 · 分块','pooled':'旧 10 新 10 · R120 联合',
+              'one_path':'旧 5 新 10 · R88 恢复替换直通'}
+
+
+def pathway_differences(folder):
+    """Within K10 queries, pair all methods before summarizing across pooled observations."""
+    from itertools import product
+    import numpy as np
+    box=defaultdict(dict)
+    arms={a for ab in ROUTES.values() for a in ab}
+    for name in ['units','slices']:
+        with (folder/'results'/(name+'.csv')).open(encoding='utf-8-sig') as f:
+            for r in csv.DictReader(f):
+                a=r['arm']
+                if r['classes']!='26' or a not in arms:
+                    continue
+                key=r.get('axis','all'),int(r.get('value',0)),a
+                sample=r['rx'],r['pool']
+                if sample in box[key]:
+                    raise ValueError('Duplicate exposure row')
+                box[key][sample]=r
+    cells=sorted(box['all',0,'base'])
+    receivers=sorted(set(rx for rx,_ in cells))
+    order=list(product(range(5),repeat=5))
+    if len(cells)!=10 or len(receivers)!=5:
+        raise ValueError('Expected two pools for each receiver')
+    if cells!=list(product(receivers,['P02','P03'])):
+        raise ValueError('Cannot pair receiver clusters')
+    interest={'all':['全部场景'],'scene':SCENES,'day':DAYS}
+    for axis,values in interest.items():
+        for j,label in enumerate(values):
+            def data(arm,field):
+                group=box[axis,j,arm]
+                if set(group)!=set(cells):
+                    raise ValueError('Missing matched observations')
+                return np.array([float(group[s][field]) for s in cells])
+            def inter(terms,q):
+                return sum(w*data(arm,q) for arm,w in terms.items())
+            tests={route:{a:1,b:-1} for route,(a,b) in ROUTES.items()}
+            tests.update(new_support={'new_more':1,'base':-1},raw_gain={'new_more':1,'raw':-1},
+                         interaction={'new_more':1,'new_direct':-1,'base':-1,'base_direct':1})
+            for name,terms in tests.items():
+                count=data('base','count')
+                if any(not np.array_equal(data(k,'count'),count) for k in terms):
+                    raise ValueError('Different exposure denominators')
+                delta=inter(terms,'H')
+                clusters=delta.reshape(5,2).mean(1)
+                lo,hi=np.percentile(clusters[np.array(order)].mean(1),[2.5,97.5])
+                yield dict(axis=axis,value=j,label=label,contrast=name,count=int(count.sum()),
+                           H=float(delta.mean()),old=float(inter(terms,'old').mean()),
+                           new=float(inter(terms,'new').mean()),F1=float(inter(terms,'f1').mean()),
+                           low=float(lo),high=float(hi),positive=int((delta>1.e-9).sum()),
+                           net=int(inter(terms,'correct').sum()))
+
+
+def verify_pathways(data,arrival):
+    ref={q['arm']:q for q in arrival['rows'] if q['classes']==26}
+    for axis in ('scene','day'):
+        for row in (r for r in data if r['axis']=='all'):
+            slices=[q for q in data if q['axis']==axis and q['contrast']==row['contrast']]
+            if any(sum(q[k] for q in slices)!=row[k] for k in ('count','net')):
+                raise ValueError('A stratum lost paired changes')
+            if row['contrast']=='o5n10':
+                if abs(row['H']-ref['new_more']['H']+ref['new_direct']['H'])>1.e-7:
+                    raise ValueError('Unpaired PAGR readout')
+
+
+def live_times():
+    folder=reports/'20261230-phase2-scalr-delayed-live-wisig-s2026092701-r139'
+    with (folder/'results/batch_check.csv').open(encoding='utf-8-sig') as f:
+        rows=list(csv.DictReader(f))
+    fields=('accept_changes','name_changes','accepted_name_changes')
+    if len(rows)!=56 or sum(int(r['count']) for r in rows)!=96768 or any(int(r[t]) for r in rows for t in fields):
+        raise ValueError('R139 physical packet verification changed')
+    timing=json.loads((folder/'timing.json').read_text(encoding='utf8'))
+    keys=['frontend','classify','verify','adjust','nominate','total']
+    return [dict(n=int(n),p95=r['total']['p95_ms'],**{k:r[k]['p50_ms'] for k in keys})
+            for n,r in sorted(timing.items(),key=lambda pair:int(pair[0]))]
 
 
 def build():
@@ -216,7 +333,18 @@ def build():
     if len(scores)!=4*len(CLOSED) or len(per)!=10*len(scores) or len(open_table)!=30*4*len(OSR) or len(changes)!=len(open_table):
         raise ValueError('Incomplete comparison data')
     budget={k:budgets(reports/v,2 if k=='pilot' else 10) for k,v in BUDGET.items()}
-    payload=dict(cold=cold_start(),cold_arms=COLD_ARMS,latency=replay_costs(),budget=budget,budget_arms=BUDGET_ARMS,closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
+    arrival={k:arrival_budget(reports/v,2 if k=='pilot' else 10) for k,v in ARRIVAL.items()}
+    pathways=list(pathway_differences(reports/ARRIVAL['cross']))
+    verify_pathways(pathways,arrival['cross'])
+    dump('_pathways.csv',pathways)
+    dropped=list(omission(reports/ARRIVAL['cross'],('new_more','base','new_direct','raw','new_blocks')))
+    combined={r['arm']:r for r in arrival['cross']['rows'] if r['classes']==26}
+    for r in dropped:
+        if r['removed']=='none' and any(abs(combined['new_more'][m]-combined[r['reference']][m]-r[m])>1.e-7
+                                      for m in ('old','new','H')):
+            raise ValueError('A pooled identity mean was lost')
+    dump('_arrival_omissions.csv',dropped)
+    payload=dict(arrival_omissions=dropped,pathways=pathways,route_labels=ROUTE_LABELS,arrival=arrival,arrival_arms=ARRIVAL_ARMS,live=live_times(),cold=cold_start(),cold_arms=COLD_ARMS,latency=replay_costs(),budget=budget,budget_arms=BUDGET_ARMS,closed=CLOSED,osr=OSR,summary=scores,units=per,checks=p0,omission=omission_table,
                  slices=slices,transfer=dom,open=open_rows,changes=changes,cross=root.name,gate=gates.name)
     template=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     text=template.replace('__JOINT_DATA__',json.dumps(payload,ensure_ascii=False,allow_nan=False,separators=(',',':')))
