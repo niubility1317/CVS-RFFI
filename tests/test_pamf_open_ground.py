@@ -1915,3 +1915,38 @@ def test_prechannel_member_repeats_use_matched_e50_and_first_seed_conditions():
         r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,member=dict.fromkeys(cfg['rows'],[1,0,0,0])))
+
+
+def test_measured_guard_uses_only_same_scene_and_protects_right_query():
+    from experiments.pamf_open_ground import membership as m
+    base=torch.eye(160)
+    z=torch.cat([base[:6].repeat_interleave(5,dim=0),base[:6].repeat_interleave(3,dim=0)])
+    z[30]=.9*base[0]+.43589*base[8]
+    z[31]=.98*base[1]+.199*base[0]
+    z=z.requires_grad_()
+    skip,log=m.scene_guard(z,.95,[.054,.054],True)
+    assert skip==0 and torch.count_nonzero(log)==0
+    cost,log=m.scene_guard(z,.95,[.054,0],False)
+    assert cost>0 and log[0]>0 and log[1]>0 and log[2]==pytest.approx(16/18)
+    cost.backward()
+    assert z.grad[30].norm()>0 and z.grad[31].norm()==0
+    z.grad=None
+    joint,log=m.scene_guard(z,.95,[.054,.054],False)
+    assert joint>cost
+    joint.backward()
+    assert z.grad[31].norm()>0 and torch.isfinite(z.grad).all()
+
+
+def test_measured_guard_preserves_parent_conditions():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_61.json').read_text())
+    r.validate(cfg)
+    for row in cfg['rows']:
+        base='pre162_e75' if row.startswith('p') else 'bound54_e75'
+        assert r.MEMBER[row]==r.MEMBER[base] and r.ROW_SEEDS[row]==r.SEED
+        assert r.TRACKED[row]==r.TRACKED[base]
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,scene_guard={}))

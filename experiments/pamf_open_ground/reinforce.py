@@ -89,6 +89,11 @@ for key,(parent,sd) in MEMBER_REPEAT.items():
     for table in (MEMBER,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN):
         table[key]=table[parent]
     ROW_SEEDS[key]=sd
+SCENE_GUARD={k+'_e75':v[1:] for k,v in membership.GUARDS.items()}
+ORDERED_ROWS[61]=list(SCENE_GUARD)
+for key,values in membership.GUARDS.items():
+    for table in (MEMBER,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
+        table[key+'_e75']=table[values[0]+'_e75']
 LONG_EPOCHS=25
 
 
@@ -128,7 +133,9 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS):
+                if cfg['rows']==ORDERED_ROWS[61]:
+                    require(cfg['scene_guard']==SCENE_GUARD, 'Wrong measured protection')
+                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -382,10 +389,13 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 cfg.update(relative_weights=RELATIVE[row],support_seed=relative.SUPPORT_SEED)
             if row in WAVE:
                 cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
+            if row in SCENE_GUARD:
+                cfg.update(scene_guard=SCENE_GUARD[row])
             if row in MEMBER:
                 cfg.update(member=MEMBER[row],member_draw=membership.DRAW,member_channel=membership.CHANNEL)
             episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=fifths,exposure=EXPOSURE[row],track=track,
-                                                relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row))
+                                                relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row),
+                                                scene_guard=SCENE_GUARD.get(row))
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
@@ -462,6 +472,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 write(folder/'analytic_exposure.json',episodes.analytic.info)
             if row in MEMBER:
                 columns[-1:-1]=membership.COLUMNS
+            if row in SCENE_GUARD:
+                columns[-1:-1]=membership.GUARD_COLUMNS
             info=episodes.outsiders.info if episodes.outsiders is not None else dict(count=0,profiles=0,
                     exposures=0,unique_recipes=0,active_profiles=0,steps=steps)
             if row in TRACKED:

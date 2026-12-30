@@ -16,6 +16,26 @@ COLUMNS = ['member_rank', 'member_gate', 'member_ordered', 'member_A', 'member_R
            'member_switch', 'member_weighted']
 
 
+# Apply to the same-scene measured task only. The role loss still sees its own references.
+GUARDS = {"pOwn54":["pre162",0.054,0],"pBoth54":["pre162",0.054,0.054],"pBoth162":["pre162",0.162,0.162],"pBoth486":["pre162",0.486,0.486],"bOwn54":["bound54",0.054,0],"bBoth54":["bound54",0.054,0.054],"bBoth162":["bound54",0.162,0.162],"bBoth486":["bound54",0.486,0.486]}
+GUARD_COLUMNS = ['scene_shortfall', 'scene_overlap', 'scene_unique', 'scene_eligible', 'scene_cost']
+
+
+def scene_guard(z, tau, weights, clean_support):
+    if clean_support:
+        return z.new_zeros(()), z.new_zeros(len(GUARD_COLUMNS))
+    from .boundary import scores
+    own, rival = scores(z[:48])
+    correct = own > rival
+    # Normalize by all eighteen queries. Do not move the threshold in response to V.
+    low = (80 * F.relu(tau + .002 - own) * correct).mean()
+    high = (80 * F.relu(rival - tau + .002)).mean()
+    value = weights[0] * low + weights[1] * high
+    good = ((own >= tau) & (rival < tau)).float().mean()
+    stats = torch.stack([low, high, good, correct.float().mean(), value]).detach()
+    return value, stats
+
+
 def make_draws():
     rng = np.random.default_rng(DRAW)
     # Five support donors and six query donors sampled without replacement per identity/cell.
