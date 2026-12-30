@@ -27,7 +27,7 @@ COMPENSATED = 'aligned_run' in CFG
 REGISTERED_EVALUATIONS={'budget_blocks','budget_robust','budget_oob','budget_temporal','budget_stability',
                         'budget_stratified','budget_replicates','budget_supplement','budget_propensity',
                         'budget_quotient','budget_endpoint','budget_information','budget_set_model','budget_fast',
-                        'budget_differential'}
+                        'budget_differential','budget_service'}
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))

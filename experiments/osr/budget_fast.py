@@ -84,6 +84,10 @@ class PackedVerifier:
         return cls(live.snapshot.names,live.snapshot.ids,live,tuple(rules),executor)
 
     def compute(self,iq,tensors,v):
+        return self.evidence(iq,tensors,v)[0]
+
+    def evidence(self,iq,tensors,v):
+        """Return the current packet's named margins and matched block and physical terms."""
         require(iq.shape==(len(v[0]),2,256) and all(len(iq)==len(x) for x in tensors),
                 'Mismatched packet views')
         signal=physical.measure(iq)
@@ -108,7 +112,7 @@ class PackedVerifier:
                 now[:,:claims.shape[1]]=np.minimum(now[:,:claims.shape[1]],claims)
             claims=now
         require(np.isfinite(claims).all(),'Nonfinite registration evidence')
-        return claims
+        return claims,table,signal,gram
 
     def verify_one(self,iq,tensors,v):
         require(len(iq)==1,'One packet only')
