@@ -49,13 +49,20 @@ EXPOSURE=dict(base='旧 5 新 5',base_direct='旧 5 新 5 直通',raw='旧 5 新
               new_direct='旧 5 新 10 直通',new_more='旧 5 新 10 双路')
 
 
+RESIDUALS=dict(raw=EXPOSURE['raw'],pagr=EXPOSURE['pagr'],base='首块双路',base_direct='首块直通',
+               base_scatter='首块加共享散布',base_centers='首块加联合中心',base_both='首块加两项',
+               new_direct='R136 直通',new_more='R136 双路',joint_scatter='两块共享散布',
+               joint_centers='两块共享中心',joint_direct='两项共享直通',joint_paired='两项共享双路')
+
+
 def audit(path):
     status=json.loads((path/'results/verdict.json').read_text(encoding='utf8'))
     key=status['candidate']
     cold=key in ('cold_paired','risk_paired','rank_paired')
     stages=(6,11,16,26) if cold else STAGES
-    if key=='new_more':
-        labels,direct=EXPOSURE,'new_direct'
+    mixed=key in ('new_more','joint_paired')
+    if mixed:
+        labels,direct=(EXPOSURE,'new_direct') if key=='new_more' else (RESIDUALS,'joint_direct')
         costs=read(path,'costs')
         for r in costs:
             if (r['old_support']!=30 or r['new_support']!=10*(r['classes']-6)
@@ -82,9 +89,9 @@ def audit(path):
             or len(summary)!=len(stages)*len(labels) or
             len(units)!=status['rows'] or len(units)!=len(summary)*len(panels)):
         raise ValueError('Incomplete one-shot experiment')
-    if (cold or key=='new_more') and len(costs)!=len(stages)*len(panels):
+    if (cold or mixed) and len(costs)!=len(stages)*len(panels):
         raise ValueError('Missing C0 costs')
-    if not all(r['k']==(10 if key=='new_more' else 5 if cold else 1) and r['panel']=='natural' for r in summary+units):
+    if not all(r['k']==(10 if mixed else 5 if cold else 1) and r['panel']=='natural' for r in summary+units):
         raise ValueError('Wrong enrollment budget')
     index={(r['pool'],r['rx'],r['classes'],r['arm']):r for r in units}
     lookup={(r['classes'],r['arm']):r for r in summary}
@@ -120,7 +127,7 @@ def audit(path):
             if diff!=v['net'] or diff!=v['wins']-v['losses']:
                 raise ValueError('Unpaired corrections')
     delta=lambda k,ref:lookup[26,key][k]-lookup[26,ref][k]
-    control={'new_more':'base','rank_paired':'risk_paired','risk_paired':'cold_paired',
+    control={'new_more':'base','joint_paired':'new_more','rank_paired':'risk_paired','risk_paired':'cold_paired',
              'cold_paired':'contrast'}.get(key,'pooled')
     decision=dict(H=delta('H',control),new=delta('new',control),old=delta('old',control),
                   H_direct=delta('H',direct),loss=lookup[26,key]['loss'])
@@ -131,6 +138,14 @@ def audit(path):
         for p,rx in panels:
             if len({index[p,rx,6,j]['correct'] for j in ('base','new_more','donor_only','new_blocks','fixed_donor')})!=1:
                 raise ValueError('Inconsistent original-only predictions')
+    elif key=='joint_paired':
+        decision['max_loss']=max(z['loss'] for z in rows if z['arm']==key)
+        passed=(decision['H']>=.25 and decision['new']>=0 and decision['old']>=-.25
+                and decision['H_direct']>0 and decision['max_loss']<=5)
+        for p,rx in panels:
+            if len({index[p,rx,6,j]['correct'] for j in ('base','new_more','joint_paired','base_scatter',
+                    'base_centers','base_both','joint_scatter','joint_centers')})!=1:
+                raise ValueError('No arrivals yet, residual ablations must agree')
     elif key=='rank_paired':
         decision.update(old_contrast=delta('old','contrast'))
         passed=(decision['H']>=.5 and decision['H_direct']>0 and decision['old_contrast']>=-.5
@@ -189,19 +204,27 @@ def markdown(data,lookup):
     checks=[r for r in data['checks'] if r['arm']==key]
     cold=key in ('cold_paired','risk_paired','rank_paired')
     extras=[]
-    if key=='new_more':
-        extras=['### 只给一侧多登记五条，能提高多少']
-        for first,second,both,heading in (
-                ('new_more','old_more','both_more',['仅补新类','仅补旧类','交互项','两侧都补']),
-                ('fixed_donor','donor_only','new_more',['注册及早期分类','只补末级域统计','交互项','一起使用'])):
+    mixed=key in ('new_more','joint_paired')
+    if mixed:
+        if key=='joint_paired':
+            extras=['### 早期度量中，新增支持的两种用途各贡献多少']
+            groups=[('base','base_scatter','base_centers','base_both',['首块加散布','首块加中心','交互项','一起增加']),
+                    ('new_more','joint_scatter','joint_centers','joint_paired',['共享散布','共享中心','交互项','联合共享'])]
+            note='第一表固定首 5 条登记，第二表固定 R136 的两个分块。只有早期核度量分别更换了类内散布和类中心。'
+        else:
+            extras=['### 只给一侧多登记五条，能提高多少']
+            groups=[('base','new_more','old_more','both_more',['仅补新类','仅补旧类','交互项','两侧都补']),
+                    ('base','fixed_donor','donor_only','new_more',['注册及早期分类','只补末级域统计','交互项','一起使用'])]
+            note='两个表都相对每类 5 条计算。第二表固定旧类 5 条。只补末级域统计时，新增第二组不作为分类原型，也不进入早期识别器。'
+        for anchor,first,second,both,heading in groups:
             changes=[]
             for n in data['stages'][1:]:
                 for metric in ('old','new','H'):
-                    a,b,c,d=(lookup[n,k][metric] for k in ('base',first,second,both))
+                    a,b,c,d=(lookup[n,k][metric] for k in (anchor,first,second,both))
                     changes.append([n,{'old':'原六类','new':'新增','H':'H'}[metric],
                                     *[f'{v:+.2f}' for v in (b-a,c-a,d-b-c+a,d-a)]])
             extras.append(table(['类别数','指标',*heading],changes))
-        extras.append('两个表都相对每类 5 条计算，单位为百分点。第二表固定旧类 5 条。只补末级域统计时，新增第二组不作为分类原型，也不进入早期识别器。交互项是联合变化减去两项单独变化。')
+        extras.append(note+'单位为百分点。交互项是联合变化减去两项单独变化。')
     elif cold:
         changes=[]
         for n in data['stages'][1:]:
@@ -213,10 +236,11 @@ def markdown(data,lookup):
         extras=['### PAGR 在原六类和新增类分别改变多少',
                 table(['类别数','指标','只恢复旧头','只加新增恢复特征','交互项','联合变化'],changes),
                 '变化相对同法直通，单位为百分点。交互项为联合变化减去两项单独变化。旧头包括相应的新增背景估计。三个分量相加得到联合变化。']
-    note=('各行使用同一 K10 查询补集。旧 5 新 10 表示每台旧设备 5 条、每台新设备 10 条。' if key=='new_more' else
+    note=('各行使用同一 K10 查询补集。旧 5 新 10 表示每台旧设备 5 条、每台新设备 10 条。' if mixed else
           '原六类无目标支持，初始分数来自冻结头。稳定性指标只作参照。' if cold else
           '分块法只有一个块，与 R120 同法结果一致，原表保留。')
-    return '\n\n'.join(['## 保留原登记样本，只为新设备补样' if key=='new_more' else '## 仅新增设备提供支持的连续注册' if cold else '## 一条物理支持下的连续注册',
+    return '\n\n'.join(['## 新增样本的协方差与类中心作用' if key=='joint_paired' else
+        '## 保留原登记样本，只为新设备补样' if key=='new_more' else '## 仅新增设备提供支持的连续注册' if cold else '## 一条物理支持下的连续注册',
         '每个表格对每个池的每台接收机分别按身份取宏召回、计算 H，再对单元等权。旧损、内部损失和新增挤出均以百分点计。末轮最后一列为主方法相对该行多认对的条数。'+note,
         table(['在册数',*header,'内部损失','新增挤出','总数'],path),
         table(['26 类对照',*header,'认对条数','净纠正'],methods),
@@ -253,6 +277,16 @@ def exposure_effects(data):
         'versus_full_K10':dict(new_more=1,pooled=-1),
         'versus_matched_raw':dict(new_more=1,raw=-1),
         'pagr':dict(new_more=1,new_direct=-1)}
+    if data['method']=='joint_paired':
+        comparisons={'pagr':dict(joint_paired=1,joint_direct=-1),
+                     'versus_matched_raw':dict(joint_paired=1,raw=-1)}
+        for prefix,ref,scatter,centers,both in [
+                ('first','base','base_scatter','base_centers','base_both'),
+                ('both','new_more','joint_scatter','joint_centers','joint_paired')]:
+            comparisons.update({prefix+'_scatter':{scatter:1,ref:-1},
+                                prefix+'_centers':{centers:1,ref:-1},
+                                prefix+'_combined':{both:1,ref:-1},
+                                prefix+'_interaction':{both:1,ref:1,scatter:-1,centers:-1}})
     for n in data['stages'][1:]:
         for key,coefs in comparisons.items():
             for metric in ('old','new','H','loss','old_only','displacement','batch','history'):
@@ -272,11 +306,15 @@ def exposure_effects(data):
 def build(path):
     data,lookup=audit(path)
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    if data['method']=='new_more':
+    if data['method'] in ('new_more','joint_paired'):
         html=(html.replace('SCALR · 单样本连续注册','SCALR · 不同登记数量').replace('单样本　/','5 + 10　/')
             .replace('只有一条登记录波时，哪些证据有用？','保留旧库，只为新设备增加登记，能提高多少？')
             .replace('每类各一条物理支持，逐期增加 2、3、5、10 个名称。','旧类每台 5 条，新类每台 10 条，所有方案使用同一个 K10 查询补集。')
             .replace('分块与联合在单样本下等价。','额外 5 条既可用于登记和早期识别，也能单独用于末级域估计。'))
+    if data['method']=='joint_paired':
+        html=(html.replace('保留旧库，只为新设备增加登记，能提高多少？','新设备的额外录波，用来估计类内波动还是类别中心？')
+            .replace('额外 5 条既可用于登记和早期识别，也能单独用于末级域估计。','首块对照固定 5 条注册，双块对照固定 R136，分别改变共享散布和类中心。')
+            .replace('固定同一登记前缀与接收单元，基线为旧 5 新 5。第二组只改变新类登记和末级域估计的支持量，','首块相对原 5 条，双块相对 R136。只改变早期核度量，'))
     if data['method'] in ('cold_paired','risk_paired','rank_paired'):
         html=(html.replace('SCALR · 单样本连续注册','SCALR · 原六类零支持').replace('单样本　/','C0　/')
             .replace('只有一条登记录波时，哪些证据有用？','旧设备没有目标支持时，新类登记能带来什么？')
@@ -291,7 +329,7 @@ def build(path):
         f.write('\n')
     save(path/'stability.csv',data['checks'])
     text=markdown(data,lookup)
-    if data['method']=='new_more':
+    if data['method'] in ('new_more','joint_paired'):
         save(path/'effects.csv',list(exposure_effects(data)))
         text+='\n\n[逐阶段支持和域统计的成对差](effects.csv)。先在同一物理池、同一接收机内做差。十个单元时按五台接收机聚类，枚举有放回抽样并取 2.5% 和 97.5% 分位数。两机阶段只列实际差值。正差表示第一项更大，旧损和挤出越小越好。'
     return text
