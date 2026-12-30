@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:16:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:16:13+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:16:27+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1876891 与预测进程 1876901 的 PID、目录、配置和 CUDA_VISIBLE_DEVICES 空值均已核对。日志已写入 34 个回放项，6 类和 11 类真实状态加载完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:17:06+00:00", "status": "PREDICTIONS_COMPLETE", "note": "120 份回放表全部固定，所有保留接收策略都与原 R88 逐分一致。核对两项严格核验不增加接收，R215 与 R220 一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:17:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "1,920 项开集评分已回收，含原接收成员、逐期改判、分组及分层。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:18:17+00:00", "status": "ANALYZED", "note": "VERIFIED。R220 下 R138 与原 R88 接收集合逐条一致，已知接对 693 条，较 R88 增加 8 条。与 R122 相比少接对 2 条，OSCR 低 0.14 个百分点。未通过预设替换条件。保留 R122 的换名接口。", "evidence": ["report.md"], "row_id": null}
