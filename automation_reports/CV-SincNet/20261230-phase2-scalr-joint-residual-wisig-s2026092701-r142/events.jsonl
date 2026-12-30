@@ -1,0 +1,6 @@
+{"at": "2026-12-30T00:44:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-30T00:45:06+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:45:32+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1908467，GPU 2、3 工作进程 1908604、1908679，检查时各占 394 MiB。工作目录、命令、进程及日志增长核实，两行真实 PGT2-E 无查询检查通过，初始旧类 60 条预留中均只登记 30 条。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:58:03+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 期状态与预测已固定，主库原六类始终只占 30 条，真实记录为 30、50、80、130、230，每期追加无重复。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:58:03+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 130 项统计和类内散布、原型、PAGR 与新旧类的全套对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-30T00:58:25+00:00", "status": "ANALYZED", "note": "VERIFIED。P01 两机 26 类，R142 与 R136 共用 230 条实际支持和 52,437 条查询。早期协方差及新增类中心跨块共享，H 从 85.583% 提高至 85.853%，新增提高 1.14 个百分点，原六类下降 0.73 点。原六类降幅超过预设的 0.25 点，保留为机制研究，不扩", "evidence": ["report.md"], "row_id": null}
