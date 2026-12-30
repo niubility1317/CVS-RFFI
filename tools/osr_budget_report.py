@@ -78,6 +78,9 @@ def render(folder):
         with (folder/'report.md').open('a',encoding='utf8') as f:
             f.write('\n'.join(out)+'\n\n')
     html=PAGE.replace('@DATA@',json.dumps(short,ensure_ascii=False,separators=(',',':'))).replace('@TITLE@',read(folder/'experiment.json')['display_name'])
+    if state.get('osr_shots')==40:
+        html=html.replace('每台登记 20 条','分类 20 条 · 拒识 40 条')
+    html=html.replace('R148 与 R120 同分拒识','R148 提名 · R120 配对对照')
     (folder/'comparison.html').write_text(html,'utf8')
     return out
 PAGE="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

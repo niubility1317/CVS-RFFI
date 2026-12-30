@@ -22,12 +22,23 @@ def verify(root,c,arms=ARMS,primary=PRIMARY):
     outputs={}
     known=[]
     accepted=[]
+    expanded=[]
     for n,sid in zip(c['stages'],c['splits'],strict=True):
         with np.load(root.parent/panel(c)/'open_capsule'/(sid+'.npz'),allow_pickle=False) as f:
             known+=f['names'].tolist()
             accepted+=f['ids'].tolist()
         with np.load(dest/f'pred-{n}.npz',allow_pickle=False) as f:
             p,a,s=f['pred'],f['anchor'],f['scores']
+            if c.get('osr_shots')==40:
+                key=c['osr_splits'][c['stages'].index(n)]
+                with np.load(root.parent/c['supplement_run']/'open_capsule'/(key+'.npz'),allow_pickle=False) as q:
+                    require(str(q['split_id'])==key and str(q['capsule_id'])==c['osr_capsule'],
+                            'Wrong verification budget')
+                    expanded+=q['ids'].tolist()
+                require(str(f['verifier_sid'])==key and f['verifier_ids'].tolist()==expanded
+                        and len(expanded)==len(set(expanded))==40*n and not set(expanded).intersection(ids)
+                        and np.array_equal(np.asarray(expanded).reshape(-1,40)[:,:20].ravel(),accepted),
+                        'Invalid supplemental enrollment')
             require(str(f['sid'])==sid and f['arms'].tolist()==list(arms)
                     and f['names'].tolist()==known and f['support_ids'].tolist()==accepted
                     and len(accepted)==n*c['shots'] and np.array_equal(f['ids'],ids)
@@ -102,7 +113,8 @@ def score(root,c,arms=ARMS,primary=PRIMARY):
         P0_development=passed,strict_min_above_80=ok,minima=extremes,
         independent_confirmation=False,queries=len(ids),predictions=len(outputs),
         costs=done,capsule=c['capsule'],split_ids=c['splits'],arms=arms,
-        classifier=c['classifier'],anchor=c['anchor'],near_missing=[8]))
+        classifier=c['classifier'],anchor=c['anchor'],near_missing=[8],classifier_shots=c['shots'],
+        osr_shots=c.get('osr_shots',c['shots'])))
     print('SCORED',len(ids),len(main),len(cross),passed,ok,flush=True)
 
 
