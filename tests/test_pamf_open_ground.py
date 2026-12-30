@@ -1999,3 +1999,54 @@ def test_qualified_measured_protection_repeats_match_first_seed():
         r.validate(dict(cfg,row_seeds=dict.fromkeys(cfg['rows'],r.SEED)))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,scene_guard=dict.fromkeys(cfg['rows'],[.054,.054])))
+
+
+def test_analytic_reciprocal_views_preserve_cells_and_change_only_sibling_roles():
+    from experiments.pamf_open_ground import reciprocal as a
+    data,_=a.pool.schedule()
+    normal=a.reciprocal(data[:12],False)
+    flipped=a.reciprocal(data[:12],True)
+    assert normal.shape==(12,10,96)
+    assert np.array_equal(normal[:,:,:60],flipped[:,:,:60])
+    assert np.array_equal(normal[:,:,60:66],flipped[:,:,66:72])
+    assert np.array_equal(normal[:,:,66:72],flipped[:,:,60:66])
+    assert np.array_equal(normal[:,:,72:],flipped[:,:,72:])
+    assert np.array_equal(normal[:,:,:60:5]//11%36,normal[:,:,60:72]//11%36)
+    assert np.all((normal[:,:,:60]%11)<5) and np.all((normal[:,:,60:]%11)>=5)
+    ids=normal[:,:,60:]//11%36
+    assert np.all(np.sort(ids,axis=-1)==np.arange(36))
+    data[0,0,36]=data[0,0,30]
+    with pytest.raises(ValueError):
+        a.reciprocal(data[:1],False)
+
+
+def test_reciprocal_same_query_orders_and_backpropagates():
+    from experiments.pamf_open_ground import reciprocal as a
+    rows=torch.eye(160)[:36]
+    clean=rows[:12].repeat_interleave(5,dim=0)
+    q=torch.cat([clean,rows]).repeat(10,1)
+    swap=torch.cat([clean,rows[6:12],rows[:6],rows[12:]]).repeat(10,1)
+    for mode in ('raw54','rel54','gateRel54'):
+        loss,log=a.objective(q,.95,a.PLANS[mode])
+        bad,flip=a.objective(swap,.95,a.PLANS[mode])
+        assert loss<bad and log[6]==1 and flip[6]==0 and log[8]==1
+        x=(q+.08*torch.randn_like(q)).requires_grad_()
+        a.objective(x,.95,a.PLANS[mode])[0].backward()
+        assert torch.isfinite(x.grad).all()
+        grad=x.grad.reshape(10,96,160)
+        assert all(grad[:,i:j].norm()>0 for i,j in [(0,30),(30,60),(60,66),(66,72),(72,96)])
+
+
+def test_pair_arms_match_bound18_and_separate_evaluation():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_64.json').read_text())
+    r.validate(cfg)
+    for row in cfg['rows']:
+        for tab in (r.TRACKED,r.RELATIVE,r.MEMBER,r.EXPOSURE):
+            assert tab[row]==tab['bound18_e75']
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,pair_seed=cfg['fresh'][0]))
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,pair_tasks=6))

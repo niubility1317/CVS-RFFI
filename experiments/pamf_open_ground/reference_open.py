@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership
+from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership, reciprocal
 from .source import require
 from .metrics import threshold
 from .worker import array, tensor
@@ -73,7 +73,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -112,6 +112,11 @@ class OpenEpisodes:
             require(relative_weights is not None and not relative_weights[1] and wave is None,
                     'Unexpected second gallery')
             self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member)
+
+        self.pairs=pairs
+        if pairs is not None:
+            require(member is not None and wave is None and scene_guard is None,'Unmatched paired experiment')
+            self.paired_bank=reciprocal.Bank(steps,self.base.base.real.device,pairs[-1])
 
         self.wave=wave
         self.analytic=None
@@ -167,6 +172,11 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.scene_guard is not None:
             loss,detail=membership.scene_guard(z,tau,self.scene_guard,self.outsiders.mask[i])
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.pairs is not None:
+            _,pz=capture(reader,self.paired_bank.batch(i),self.amount)
+            loss,detail=reciprocal.objective(pz,tau,self.pairs)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.analytic is not None:
