@@ -51,12 +51,12 @@ def render(folder):
         assert a+w+fr==k and a+l==round(k*r['B']) and u-fa==round(u*r['R'])
         out.append('| '+' | '.join(map(str,(n,k,a,w,fr,l,u,fa,u-fa)))+' |')
     out+=['','下表为百分数，正确损失和固定未知误收变化用百分点。A 表示已知接对，R 表示未知拒识，W 表示错名放行，C=A+W，B 表示闭集正确，H 为 A、R 的调和均值。J 为本次新增包在登记前一期被拒且登记后接对的比例。8 台缺少独立近邻标签。','',
-        '| 在册数 | A | R | W | 损失 | H | C | B | J | 固定未知误收变化 | 近邻拒识 | OSCR | AUROC | 错名已知 AUROC |',
-        '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+        '| 在册数 | A | R | W | 损失 | H | C | B | J | 固定未知误收变化 | 近邻拒识 | OSCR | AUROC | 正确提名 AUROC | 错名已知 AUROC |',
+        '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for n in stages:
         r=by[primary,n]
         v=[r.get(k) for k in ('A','R','W','loss','H','C','B','joint','fixed_delta')]
-        v.extend(((r['near'] or {}).get('reject'),r['oscr'],r['auc'],tri[primary,n]['miss_auc']))
+        v.extend(((r['near'] or {}).get('reject'),r['oscr'],r['auc'],tri[primary,n]['hit_auc'],tri[primary,n]['miss_auc']))
         out.append('| '+str(n)+' | '+' | '.join(map(pct,v))+' |')
     out+=['','末期对照保持各自冻结工作点。差值均为主方法减对照，以百分点计。A、R 增大和 W、损失减小分别表示相应指标改善。','',
           '| 对照 | A | R | W | 损失 | H | ΔA | ΔR | ΔW | Δ损失 | ΔJ |',

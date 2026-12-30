@@ -25,6 +25,7 @@ def build(project,run_names):
         proof=[json.loads(x)['status'] for x in (folder/'events.jsonl').read_text('utf8').splitlines()]
         assert status['complete'] and proof[-1]=='ANALYZED' and status['predictions']==len(STAGES)
         metrics=read(res/'metrics.json')
+        conditional={(v['arm'],v['n']):v for v in read(res/'triage.json')}
         arms=status['arms']
         main=status['primary']
         report='../../automation_reports/CV-SincNet/'+run+'/'
@@ -51,7 +52,13 @@ def build(project,run_names):
                 assert round(u*r['R'])==u-fa and round(k*r['C'])==a+w
                 counts=dict(known=k,correct=a,wrong=w,rejected_known=fr,lost_correct=l,unknown=u,
                             false_accept=fa,rejected_unknown=u-fa,min_wrong_at_C90=max(0,(9*k+9)//10-b))
-                decisions.append(dict(**counts,**{t:r.get(t) for t in
+                t=conditional[arm,r['n']]
+                h,miss=t['hit_auc'],t['miss_auc']
+                if h is not None and miss is not None:
+                    assert abs(r['B']*h+(1.-r['B'])*miss-r['auc'])<1.e-8
+                    assert abs(r['B']*h-r['oscr'])<1.e-8
+                decisions.append(dict(**counts,hit_auc=h,miss_auc=miss,known_precision=a/(a+w) if a+w else None,
+                    hit_accept=t['hit_accept'],miss_accept=t['miss_accept'],**{t:r.get(t) for t in
                     ('A','R','W','loss','H','C','B','oscr','joint','fixed_delta','near_to_batch')},
                     near_R=(r['near'] or {}).get('reject')))
             if arm==main:
@@ -111,7 +118,9 @@ button{color:#035d70;background:none;border:0;font:inherit;cursor:pointer;paddin
 <h2 style="margin-top:18px">正确接收、拒识与注册变化</h2>
 <p>下表用百分数，正确损失与固定未知误收变化用百分点。J 是本次新增设备注册前一期被拒、注册后接对的包占比。8 台阶段缺少独立近邻标签。</p>
 <div id="fixed" class="scroll"></div><p id="goal"></p></section>
-<section><h2>同一规则的五期 AUROC</h2><p>AUROC 衡量已知与未知的排序。颜色仅表示该分数是否超过 80%。</p><div class="scroll" id="chart"></div></section>
+<section><h2>同一规则的五期 AUROC</h2><p>AUROC 衡量已知与未知的排序。颜色仅表示该分数是否超过 80%。</p><div class="scroll" id="chart"></div>
+<h2>哪些已知包排在未知前面？</h2><p>按提名正误拆分。总 AUROC 为两组 AUROC 按闭集正确率 B 和错误率 1−B 加权的结果。OSCR 为 B 乘以提名正确组的 AUROC。拦下错名可能影响成员排序。</p>
+<div id="triage" class="scroll"></div></section>
 <section><h2>预登记主方法</h2><p>点击轮次切换。先列末期实际判决，再列各期与分组 AUROC。浅橙色表示排序仍未超过 80%。</p>
 <div id="runs" class="scroll"></div></section>
 <section><h2>同一轮的主方法与对照</h2><div id="details" class="scroll"></div>
@@ -140,6 +149,7 @@ function draw(){
  svg+='<polyline points="'+z.values.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="#08725e" stroke-linejoin="round" stroke-width="3"/>';
  z.values.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+(v>.8?'#086857':'#b56025')+'"/><text x="'+x(i)+'" y="'+(y(v)-13)+'" text-anchor="middle" font-size="14" font-weight="bold" fill="#17323f">'+fmt(v)+'%</text><text x="'+x(i)+'" y="232" text-anchor="middle" font-size="13" fill="#455d68">'+stages[i]+' 台</text>'});
  $('chart').innerHTML=svg+'</svg>';
+ $('triage').innerHTML=table(['阶段','已知放行中接对','正确提名放行率','错误提名放行率','正确对未知 AUROC','错名对未知 AUROC','全体 AUROC','OSCR'],z.decisions.map((v,i)=>'<tr><td>'+stages[i]+' 台</td>'+['known_precision','hit_accept','miss_accept','hit_auc','miss_auc'].map(k=>cell(v[k])).join('')+cell(z.values[i])+cell(v.oscr)+'</tr>'));
  $('runs').innerHTML=table(labels,filter().map(v=>summary(v,v.items.find(w=>w.arm===v.main),'<button data-run="'+v.name+'">'+v.name+'</button> '+v.label,v.name===r.name)));
  $('details').innerHTML=table(labels,r.items.map(v=>summary(r,v,'<button data-arm="'+v.arm+'">'+v.arm+'</button>',v.arm===z.arm)));
 }

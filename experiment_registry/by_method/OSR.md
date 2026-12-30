@@ -292,3 +292,9 @@
 |R278　对登记名单和未注册状态联合建模（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r278/report.md)|
 |R279　剔除接收信道后的发射机波形校验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r279/report.md)|
 |R280　剔除接收信道后的发射机波形校验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r280/report.md)|
+|R281　单包输入的局部响应验证（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r281/report.md)|
+|R282　单包输入的局部响应验证（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r282/report.md)|
+|R283　提名带来的条件证据（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r283/report.md)|
+|R284　提名带来的条件证据（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r284/report.md)|
+|R285　只在已知条件下校准提名风险（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r285/report.md)|
+|R286　只在已知条件下校准提名风险（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r286/report.md)|
