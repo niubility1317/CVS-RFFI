@@ -8,11 +8,11 @@ from experiments.pamf_phase2_practical.scalr_pilot import runtime
 from experiments.pamf_phase2_practical.io import read,write,require
 from .budget_interface import POSITION,STAGES,panel,original,support,check,published
 from .budget_membership import device,take
-from . import budget_density as reference,budget_whitening
+from . import budget_density as reference,budget_whitening,budget_episode
 
 
 def method(c):
-    return {'budget_whitening':budget_whitening}[c['verifier']]
+    return {'budget_whitening':budget_whitening,'budget_episode':budget_episode}[c['verifier']]
 
 
 def reference_state(c,root):
@@ -71,7 +71,7 @@ def observations(root,d,ids):
     return tokens,(a,b)
 
 
-def replay(d,model,row,ids,features,views,method,out):
+def replay(c,d,model,row,ids,features,views,method,out):
     n=row['n']
     with np.load(d/f'pred-{n}.npz',allow_pickle=False) as f:
         require(np.array_equal(ids,f['ids']) and tuple(f['names'])==model.names
@@ -81,14 +81,19 @@ def replay(d,model,row,ids,features,views,method,out):
         old=f['scores'][:,reference.ARMS.index(reference.PRIMARY)]
     scores=[]
     evidence=[]
+    matched=method is budget_episode
+    history=method.frozen_control(c,d.parents[1],model,ids) if matched else None
+    def arguments(part):
+        return dict(historical=history[part]) if history is not None else {}
     tick=perf_counter()
     for i in range(0,len(ids),96):
         part=slice(i,i+96)
         batch=views(*(take(v,part) for v in features))
-        val,z=model.score(batch,proposal[part],old[part],space=POSITION)
+        val,z=model.score(batch,proposal[part],old[part],space=POSITION,**arguments(part))
         if not i:
             t=perf_counter()
-            single=model.score(tuple(v[:1] for v in batch),proposal[:1],old[:1],space=POSITION)
+            single=model.score(tuple(v[:1] for v in batch),proposal[:1],old[:1],space=POSITION,
+                               **arguments(slice(0,1)))
             row['B1_detector_s']=perf_counter()-t
             require(np.allclose(val[0],single[0][0],rtol=1.e-7,atol=1.e-7)
                     and np.allclose(z[0],single[1][0],rtol=1.e-7,atol=1.e-7),'Cross-packet coupling')
@@ -121,7 +126,7 @@ def run(path,config):
     states=enroll(c,root,d,views,engine,out)
     ids,features=observations(root,d,states[-1][0].ids)
     for bank,row in states:
-        replay(d,bank,row,ids,features,views,engine,out)
+        replay(c,d,bank,row,ids,features,views,engine,out)
     write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=engine.ARMS,primary=engine.PRIMARY,
               packets=len(ids),stages=[row for _,row in states],upstream=panel(c)))
     print('ALL_PREDICTIONS_FROZEN',flush=True)
