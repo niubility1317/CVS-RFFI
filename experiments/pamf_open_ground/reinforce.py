@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -114,6 +114,13 @@ ORDERED_ROWS[71]=list(EMPIRICAL)
 for key in EMPIRICAL:
     for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['pOwn54_e75']
+PAIRED_RADIOS={k+'_e75':v for k,v in measured_pairs.PLANS.items()}
+ORDERED_ROWS[75]=list(PAIRED_RADIOS)
+for name,vals in measured_pairs.PLANS.items():
+    key=name+'_e75'
+    parent=('tx' if vals[1]==1 else 'hyb')+('Pair' if name.endswith('G') else 'Base')+'_e75'
+    for table in (EMPIRICAL,MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
+        table[key]=table[parent]
 LONG_EPOCHS=25
 
 
@@ -153,15 +160,19 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                if cfg['rows']==ORDERED_ROWS[71]:
-                    require(cfg['empirical']==EMPIRICAL and cfg['empirical_seed']==empirical.SEED,
+                if cfg['rows']==ORDERED_ROWS[75]:
+                    require(cfg['measured_pairs']==PAIRED_RADIOS and cfg['measured_seed']==measured_pairs.DRAW,
+                            'Changed signal-space pairing plan')
+                if cfg['rows'] in (ORDERED_ROWS[71],ORDERED_ROWS[75]):
+                    expected_seed=measured_pairs.DRAW if cfg['rows']==ORDERED_ROWS[75] else empirical.SEED
+                    require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71]):
+                if cfg['rows'] in (ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71]):
+                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -417,6 +428,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
             if row in EMPIRICAL:
                 cfg.update(empirical=EMPIRICAL[row],empirical_seed=empirical.SEED)
+            if row in PAIRED_RADIOS:
+                cfg.update(measured_pairs=PAIRED_RADIOS[row],measured_seed=measured_pairs.DRAW,
+                           empirical_seed=measured_pairs.DRAW)
             if row in SCENE_GUARD:
                 cfg.update(scene_guard=SCENE_GUARD[row])
             if row in MEMBER:
@@ -426,7 +440,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             episodes=reference_open.OpenEpisodes(mode,source,steps,clean_fifths=fifths,exposure=EXPOSURE[row],track=track,
                                                 relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row),
                                                 scene_guard=SCENE_GUARD.get(row),pairs=RECIPROCAL.get(row),
-                                                empirical_plan=EMPIRICAL.get(row),
+                                                empirical_plan=EMPIRICAL.get(row),pairing_plan=PAIRED_RADIOS.get(row),
                                                 native_tau=threshold(array(clean).reshape(15,6,70,160))
                                                 if row in EMPIRICAL else None)
         else:

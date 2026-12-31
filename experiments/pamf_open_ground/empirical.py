@@ -69,7 +69,7 @@ def protect(own, rival, tau):
     return low + .5 * high, torch.stack((low, high, hit, lost)).detach()
 
 
-def objective(native, tau, plan):
+def objective(native, tau, plan, pairs=None):
     require(native.shape == (882, 160) and plan in PLANS.values(), 'Wrong native enrollment layout')
     _, known, novel = plan
     own, other = boundary.scores(native[:48])
@@ -77,7 +77,8 @@ def objective(native, tau, plan):
     q = F.normalize(native[90:162], dim=-1).reshape(12, 6, 160)
     supports = F.normalize(native[522:], dim=-1).reshape(12, 6, 5, 160)
     centers = F.normalize(supports.mean(2), dim=-1)
-    alternate = centers.reshape(6, 2, 6, 160).flip(1).reshape_as(centers)
+    from .measured_pairs import replacement
+    alternate = replacement(centers, pairs)
     match = (q * centers).sum(-1)
     rest = q @ centers.transpose(1, 2)
     distractor = rest.masked_fill(torch.eye(6, dtype=torch.bool, device=q.device), -torch.inf).amax(-1)

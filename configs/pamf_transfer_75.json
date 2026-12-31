@@ -1,0 +1,378 @@
+{
+  "run_id": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75",
+  "rows": [
+    "fullRand_e75",
+    "fullRandG_e75",
+    "fullNear_e75",
+    "fullNearG_e75",
+    "halfRand_e75",
+    "halfRandG_e75",
+    "halfNear_e75",
+    "halfNearG_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 6912,
+  "reserve_mib": 2048,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "fullRand_e75": 2026092701,
+    "fullRandG_e75": 2026092701,
+    "fullNear_e75": 2026092701,
+    "fullNearG_e75": 2026092701,
+    "halfRand_e75": 2026092701,
+    "halfRandG_e75": 2026092701,
+    "halfNear_e75": 2026092701,
+    "halfNearG_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "p60b": [
+      0.01,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "fullRand_e75": "p60b",
+    "fullRandG_e75": "p60b",
+    "fullNear_e75": "p60b",
+    "fullNearG_e75": "p60b",
+    "halfRand_e75": "p60b",
+    "halfRandG_e75": "p60b",
+    "halfNear_e75": "p60b",
+    "halfNearG_e75": "p60b"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "p60b": [
+      0.01,
+      0.006,
+      0,
+      false,
+      0.008
+    ]
+  },
+  "exposure": {
+    "fullRand_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fullRandG_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fullNear_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fullNearG_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "halfRand_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "halfRandG_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "halfNear_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "halfNearG_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ]
+  },
+  "clean_fifths": {
+    "fullRand_e75": 2,
+    "fullRandG_e75": 2,
+    "fullNear_e75": 2,
+    "fullNearG_e75": 2,
+    "halfRand_e75": 2,
+    "halfRandG_e75": 2,
+    "halfNear_e75": 2,
+    "halfNearG_e75": 2
+  },
+  "profile_seed": 2026123050,
+  "draw_seed": 2026123150,
+  "relative": {
+    "fullRand_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fullRandG_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fullNear_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fullNearG_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "halfRand_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "halfRandG_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "halfNear_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "halfNearG_e75": [
+      0.054,
+      0,
+      0
+    ]
+  },
+  "support_seed": 2026123053,
+  "track": {
+    "fullRand_e75": 1,
+    "fullRandG_e75": 1,
+    "fullNear_e75": 1,
+    "fullNearG_e75": 1,
+    "halfRand_e75": 1,
+    "halfRandG_e75": 1,
+    "halfNear_e75": 1,
+    "halfNearG_e75": 1
+  },
+  "member": {
+    "fullRand_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fullRandG_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fullNear_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fullNearG_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "halfRand_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "halfRandG_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "halfNear_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "halfNearG_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ]
+  },
+  "member_draw": 2026125059,
+  "member_channel": 2026125159,
+  "scene_guard": {
+    "fullRand_e75": [
+      0.054,
+      0
+    ],
+    "fullRandG_e75": [
+      0.054,
+      0
+    ],
+    "fullNear_e75": [
+      0.054,
+      0
+    ],
+    "fullNearG_e75": [
+      0.054,
+      0
+    ],
+    "halfRand_e75": [
+      0.054,
+      0
+    ],
+    "halfRandG_e75": [
+      0.054,
+      0
+    ],
+    "halfNear_e75": [
+      0.054,
+      0
+    ],
+    "halfNearG_e75": [
+      0.054,
+      0
+    ]
+  },
+  "empirical": {
+    "fullRand_e75": [
+      1,
+      0,
+      0
+    ],
+    "fullRandG_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "fullNear_e75": [
+      1,
+      0,
+      0
+    ],
+    "fullNearG_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "halfRand_e75": [
+      0.5,
+      0,
+      0
+    ],
+    "halfRandG_e75": [
+      0.5,
+      0.054,
+      0.018
+    ],
+    "halfNear_e75": [
+      0.5,
+      0,
+      0
+    ],
+    "halfNearG_e75": [
+      0.5,
+      0.054,
+      0.018
+    ]
+  },
+  "empirical_seed": 2026127575,
+  "measured_seed": 2026127575,
+  "measured_pairs": {
+    "fullRand_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "fullRandG_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "fullNear_e75": [
+      "phaseSpread",
+      1,
+      1
+    ],
+    "fullNearG_e75": [
+      "phaseSpread",
+      1,
+      1
+    ],
+    "halfRand_e75": [
+      "phaseSpread",
+      0.5,
+      0
+    ],
+    "halfRandG_e75": [
+      "phaseSpread",
+      0.5,
+      0
+    ],
+    "halfNear_e75": [
+      "phaseSpread",
+      0.5,
+      1
+    ],
+    "halfNearG_e75": [
+      "phaseSpread",
+      0.5,
+      1
+    ]
+  }
+}

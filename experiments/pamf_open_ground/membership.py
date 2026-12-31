@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -63,7 +63,14 @@ class Bank:
         parent = torch.arange(N, device=device) % 6
         mean = center + .75 * (cell[:, parent] - center)
         full = mean + original.delta
-        if empirical_plan is not None:
+        self.paired_index = None
+        if pairing_plan is not None:
+            from . import measured_pairs
+            require(before and self.enabled and empirical_plan is not None and
+                    pairing_plan[1]==empirical_plan[0], 'Incorrect paired radio configuration')
+            full,self.paired_index,statistics = measured_pairs.make(cell, original.delta, self.ids, pairing_plan)
+            original.info.update(statistics)
+        elif empirical_plan is not None:
             from . import empirical
             require(before and self.enabled and empirical_plan in empirical.PLANS.values(),
                     'Measured contrast requires pre-channel membership')
@@ -132,7 +139,7 @@ def task(probe, own, replacement, distractors, tau):
                         rejected.float().mean(), (accepted & rejected).float().mean()])
 
 
-def objective(z, tau, weights, mixed):
+def objective(z, tau, weights, mixed, pairs=None):
     _, rank, gate, flip = weights
     if not (rank or gate):
         require(z.shape == (522, 160), 'Wrong order-control shape')
@@ -144,7 +151,8 @@ def objective(z, tau, weights, mixed):
     if flip:
         # Fixed queries, other five references and support set. Relabel sibling pairs only.
         probe = probe.reshape(6, 2, 6, 160).flip(1).reshape(12, 6, 160)
-    alternate = center.reshape(6, 2, 6, 160).flip(1).reshape(12, 6, 160)
+    from .measured_pairs import replacement
+    alternate = replacement(center, pairs)
     values = [task(probe, center, alternate, center, tau)]
     if mixed:
         # Both types of gallery are clean here. Use both complementary choices per family.

@@ -2372,3 +2372,46 @@ def test_two_held_radio_positions_and_donors_are_disjoint():
     gaps=m.pair_fields(held)
     assert m.difference(gaps,gaps[::-1],m.PAIR_FIELDS)[1]==0.
     assert m.difference(gaps*1.02,gaps,m.PAIR_FIELDS)[1]>0
+
+
+def test_signal_proximity_replaces_only_the_counterpart_and_is_reciprocal():
+    from experiments.pamf_open_ground import measured_pairs as m
+    x=np.arange(72)
+    ids=np.stack([x,x[::-1]]).copy()
+    y=np.r_[np.arange(36),np.arange(36)+.01]
+    dd=abs(y[None,:]-y[:,None])
+    index,before,after=m.pairing(ids,dd)
+    assert after<.02 and before>5 and index.shape==(2,12,6)
+    for k in range(2):
+        assert np.array_equal(np.take_along_axis(index[k],index[k],axis=0),
+                              np.broadcast_to(np.arange(12)[:,None],(12,6)))
+        assert (index[k]!=np.arange(12)[:,None]).all()
+    ids[0,0]=ids[0,6]
+    with pytest.raises(ValueError):
+        m.pairing(ids,dd)
+
+
+def test_alternative_query_loss_and_model_seed_are_matched():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import membership, empirical, reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_75.json').read_text())
+    r.validate(cfg)
+    for row in cfg['rows']:
+        assert r.duration(row)==25 and r.parent_name(row)==r.parent_name('pOwn54_e75')
+        assert r.MEMBER[row]==r.MEMBER['pOwn54_e75']
+    for arg in (dict(measured_pairs={}),dict(measured_seed=0),dict(member={}),dict(steps=5560),dict(scene_guard={})):
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**arg))
+    z=torch.randn(882,160,requires_grad=True)
+    index=(torch.arange(12)^1)[:,None].expand(12,6)
+    for mix in (False,True):
+        args=(z,.97,[1,.162,0,0],mix)
+        torch.testing.assert_close(membership.objective(*args)[0],membership.objective(*args,index)[0])
+    plan=empirical.PLANS['hybPair']
+    torch.testing.assert_close(empirical.objective(z,.97,plan)[0],empirical.objective(z,.97,plan,index)[0])
+    partner=(torch.arange(12)^2)[:,None].expand(12,6)
+    a,_=membership.objective(z,.97,[1,.162,0,0],False,partner)
+    b,_=empirical.objective(z,.97,plan,partner)
+    (a+b).backward()
+    assert z.grad[90:162].norm()>0 and z.grad[522:].norm()>0 and z.grad[162:522].norm()==0

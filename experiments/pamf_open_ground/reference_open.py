@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -137,7 +137,7 @@ class OpenEpisodes:
         if member is not None:
             require(relative_weights is not None and not relative_weights[1] and wave is None,
                     'Unexpected second gallery')
-            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan)
+            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan)
 
         self.pairs=pairs
         if pairs is not None:
@@ -198,7 +198,9 @@ class OpenEpisodes:
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.member is not None:
-            loss,detail=membership.objective(z,tau,self.member,self.outsiders.mask[i])
+            index=self.outsiders.paired_index
+            partners=None if index is None else index[i]
+            loss,detail=membership.objective(z,tau,self.member,self.outsiders.mask[i],partners)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.scene_guard is not None:
@@ -206,7 +208,7 @@ class OpenEpisodes:
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.empirical_plan is not None:
-            loss,detail=empirical.objective(native,self.native_tau,self.empirical_plan)
+            loss,detail=empirical.objective(native,self.native_tau,self.empirical_plan,partners)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:
