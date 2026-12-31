@@ -1,0 +1,514 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261231-phase1-pagr-crossfit-wisig-m6-r01",
+  "group_id": "phase1-pagr-crossfit-wisig",
+  "display_name": "WiSig Main 完整留一接收机的单包策略",
+  "description": "仅从同侧 PGT2 和单包物理公式生成九波形。分别拟合全量及五套完全排除单一源 RX 的选择器，检验身份保护和开放余量。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAGR",
+    "proxy unknown",
+    "crossfit",
+    "WiSig Main"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261228-phase1-pagr-replay-control-wisig-lora-m6-r01",
+    "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261228-phase1-pagr-guard-wisig-m6-r01",
+    "20261228-phase1-pagr-response-wisig-m6-r01",
+    "20261228-phase1-pagr-inherit-wisig-m6-r01",
+    "20261228-phase1-pagr-inherit-wisig-m6-r02",
+    "20261229-phase1-pagr-choice-wisig-m6-r01",
+    "20261229-phase1-pagr-modal-wisig-m6-r01",
+    "20261229-phase1-pagr-carrier-wisig-m6-r01",
+    "20261229-phase1-pagr-consensus-wisig-m6-r01",
+    "20261229-phase1-pagr-periodic-wisig-m6-r01",
+    "20261230-phase1-pagr-rxout-wisig-m10-r02",
+    "20261230-phase1-pagr-stack-wisig-m6-r01",
+    "20261230-phase1-pagr-rank-wisig-m6-r01",
+    "20261230-phase1-pagr-anchor-wisig-m6-r01",
+    "20261230-phase1-pagr-blend-wisig-m6-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户明确继续强化恢复网络，双方分开训练和评分，沿用 PAMF 数据权限，按批发布多个版本，重视指纹和开集。",
+  "code": {
+    "commit": "b0e32cedfe006a932ed6820744ad18ec4d48e162",
+    "checkout": "E:/type10-7/code/worktrees/rec_teacher_20261228",
+    "environment": "N607 CVS-RFFI Python 3.10 PyTorch 2.1.0+cu121, FP32, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261231-phase1-pagr-crossfit-wisig-m6-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main",
+    "version": "WiSig Main F0 aligned [24,280)",
+    "representation": "complex64 256 at 25 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase1-pagr-blend-wisig-m6-r02/cycle14/wisig/source.npz and its same-side role_ids; F0-cross_rx 126000+F0-cross_both 42000 and aligned WiSig ids.npy",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "1080/27000 fixed V"
+    },
+    "train_ratio": 0.1,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/validation/wisig/panel.npz; runs/20261228-phase1-wisig-pgt2-crop24-m6-r01/generated.json",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "practical residual post_sync noeq [24,280)"
+  },
+  "permissions": {
+    "regime": "Phase1 source only",
+    "query_use": "Frozen seven views, no adaptation, separate truth-last score",
+    "external_method_exception": null,
+    "claim_scope": "本侧已曝光基准，全量按三读出平均。单恢复器种子，无目标适应。"
+  },
+  "checkpoint": {
+    "initialization": "Full and five independent fold policies from identical fresh initialization. Frozen same-side PGT2 and PAMF only. No prior policy or PEER.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth"
+    ],
+    "contract_check_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/frozen.json; /home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json; automation_reports/CV-SincNet/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/experiment.json; automation_reports/CV-SincNet/20261228-phase1-wisig-crop24-cde-m3-r01/experiment.json",
+    "provenance_verdict": "Matched source roles, parent PGT2 C0 single-stage recipe 4800 steps, 62400 exposures. target_reads=U_label_reads=0. Fixed designated deployment with historical benchmark exposure. E trained on aligned windows, historical LCF1 teacher on old window in previous training only. No old IQ or targets loaded. Previously registered same-side PGT2.",
+    "selection_rule": "Deployment and out-of-fold source V separately: six gain > 0, clean >= -0.5 pp, worst RX >= -2 pp, nonnegative changes in proxy margin, AUROC and OSCR; largest minimum gain, fixed order, fallback PGT2."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "REC / 20261231-phase1-pagr-crossfit-wisig-m6-r01",
+    "gpu_policy": "N607 4-7 preferred, all eight by actual capacity, OSR first. Smoke 4400 MiB. Dedicated queues.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261231-phase1-pagr-crossfit-wisig-m6-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+    "stop_rule": "Stop dispatch on nonzero task exit, incomplete mandatory output, illegal data, collision, wrong freeze/score input, nonfinite loss or launch failure. Preserve live jobs. Never stop on performance."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "finished.json",
+    "wisig/{arm}/teacher.pt",
+    "validation.json",
+    "predictions.npz",
+    "paired.csv",
+    "strata.csv",
+    "scored.json",
+    "wisig/PARENT/predictions.npz",
+    "wisig/PARENT/predicted.json",
+    "wisig/selected.json",
+    "wisig/merged.json",
+    "cycle15/wisig/complete.json",
+    "wisig/excluded.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "net",
+      "fix",
+      "harm",
+      "lost_reference_fixes",
+      "six mean",
+      "reader sd",
+      "time",
+      "memory",
+      "source proxy AUROC",
+      "source proxy OSCR",
+      "source correct accept at <=5% false accept"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "split",
+      "view",
+      "seed",
+      "TX",
+      "RX",
+      "day if applicable"
+    ],
+    "prediction_ref": "wisig/{arm}/predictions.npz",
+    "scorer_ref": "experiments/rec_teacher/evaluation.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-POINT",
+      "method": "逐动作正确性排序",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/POINT/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/POINT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-SET",
+      "method": "集合上下文排序",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/SET/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/SET",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-PROTECT",
+      "method": "父网误伤代价",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/PROTECT/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/PROTECT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-FINGER",
+      "method": "同包干净指纹距离",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/FINGER/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/FINGER",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-STABLE",
+      "method": "干净指纹与重放稳定",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/STABLE/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/STABLE",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-WAVE",
+      "method": "波形输入的稳定性对照",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/crossfit.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/WAVE/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Matched initialization by side. 01/02/03 frozen official readouts.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd .01, warmup 200 logical batches then cosine floor .1",
+      "lr": 0.001,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "Cycle 14; six visits of 1575 logical batches, one update per 5. 40 physical and 120 replay per logical batch.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/WAVE",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/fit-wisig-GATES.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json",
+        "excluded.json"
+      ]
+    },
+    {
+      "row_id": "wisig-PARENT",
+      "method": "同求解器冻结 PGT2",
+      "purpose": "baseline",
+      "config_ref": "experiments/rec_teacher/inherited.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/PARENT/predicted.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "same side native parent seed, fixed observed IQ, no support",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "no fit, 7 views x 3 frozen readers",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/wisig/PARENT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pagr-crossfit-wisig-m6-r01/logs/predict-wisig-clean.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_STAGE=crossfit REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "predictions.npz",
+        "predicted.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Fixed aligned same-side PGT2 and PAMF. Only guide 01 trains or validates the newly added policies. No target feedback."
+  ],
+  "registered_at": "2026-12-31T04:41:11+00:00"
+}
