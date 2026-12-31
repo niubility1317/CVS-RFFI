@@ -2,6 +2,18 @@
 
 2026-12-29 用户明确修正研究起点，先给出原版的地面代理开集和原目标域正式测试结果，后续直接在原版基础上优化、续训和强化训练。停止四类从零训练路线。
 
+## 12 月 31 日的阶段结论
+
+**Phase1 的源端首选为 pOwn54，当前完整系统保留原 PAMF E50。** pOwn54 的三种子原目标 clean 从 86.92% 升至 87.49%，星地六景均值从 70.58% 升至 71.14%。固定原地面映射与聚合系数的下游开发联测中，原 PAMF、pOwn54 原生、pOwn54 专用读出的五期平均 H 依次为 69.81%、68.80%、68.33%。原版默认定义保持。
+
+12 月 30 日恢复研究后，共完成 92 次 E50 至 E75 的独立续训，含匹配对照和追加种子。每次新增 5550 步，保留原骨干与六类默认分类头联合训练。每行七景各 168000 条，累计 108192000 条次，重复种子和场景共用物理样本。
+
+- [R63 三种子](../../automation_reports/CV-SincNet/20261231-phase1-pamf-protected-repeats-wisig-m12-r63/report.md)按已登记的源侧规则排序。[R66 复验](../../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/report.md)中，四个保护版通过 WiSig 条件的三种新任务。独立模拟器同族换库仍只有 2.79%（pOwn54）。[R65](../../automation_reports/CV-SincNet/20261231-phase1-pamf-analytic-membership-wisig-m8-r65/report.md)新增八版均未达扩种子要求。以上任务与早期 R47 的指标分别保留。
+- [R69 冻结推理接口](../PAMF_FROZEN_READERS_20261231.md)用于 OSR 组的真实未注册设备联测，限单种子与单接收机的开发面板。[R70](../../automation_reports/CV-SincNet/20261231-phase1-pamf-pgt2-membership-diagnostic-wisig-m3-r70/report.md)另在 Phase1 原窗口隔离核对历史 PGT2。两项仅作诊断，未回流训练或源端排序。
+- [Phase1 交互对照](../PAMF_OPEN_TRANSFER_20261231.html) · [真实注册转移和误拒分解](../PAMF_OPEN_REGISTRATION_20261231.html) · [P0 至 P2 问题与证据](../PAMF_OPEN_PRIORITIES_20261231.md)
+
+以下保留早期基线和按当时进度记录的试验过程。
+
 ## 固定的原始基线
 
 使用 [当前定义](../PAMF_METHOD_DEFINITION_20261027.md) 和 [机器可读配置](../../configs/pamf_current_method.json) 指定的 Main split、三视图 Tri-SIG-TIME SSL、六类默认联合头、160 维身份向量，固定时间排列 [0,5,3,6,2,1,4,7]。父版本为 [原始发布](../../automation_reports/CV-SincNet/20261027-phase1-pamf-repl-shuffled-views-m16-r02/results_analysis.md) 的 E50 最终学生，20+10+20，共 11100 步，原执行提交 3ff8f4b7e85b5608f5b45350aa18081499a7ef1d。N607 原始物理路径如下，每个种子严格配对。

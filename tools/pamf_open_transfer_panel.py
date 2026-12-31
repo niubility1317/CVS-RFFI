@@ -95,7 +95,7 @@ tr.sel{background:#e0f4ef}tr.base{background:#edf1f8}.scroll{overflow-x:auto}a{c
 </style></head><body><main>
 <header><div><div class="kicker">PAMF　/　PHASE 1　/　R62 + R66</div><h1>同一条信号，入库认对、移出拒绝</h1>
 <p>保持查询和五个注册位置不变，只替换本机位置。两次判决都正确才计成功。</p></div>
-<small>WiSig · 主划分<br>13 个版本 · 3 个模型种子 · 6 种星地场景<br>2026-12-31</small></header>
+<small>WiSig · 主划分<br>13 个版本 · 3 个模型种子 · 6 种星地场景<br>2026-12-31<br><a href="PAMF_OPEN_REGISTRATION_20261231.html">查看 20 台真实新增设备的联测 →</a></small></header>
 <div class="filters">
 <label>比较版本<select id="model"></select></label><label>对照版本<select id="base"></select></label>
 <label>模拟身份条件<select id="panel"><option value="fresh">新参数和供体</option><option value="half">身份偏移减半</option><option value="alternate">换非线性与记忆项</option><option value="development">原开发条件</option></select></label>

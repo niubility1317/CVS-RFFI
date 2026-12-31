@@ -1,0 +1,3 @@
+{"at": "2026-12-31T00:47:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T00:49:00+00:00", "status": "RUNNING", "note": "VERIFIED 保留 R64 首步显存失败记录，修复版归档核对及远端编译通过。调度 PID 3591283，首批实际子进程 PID/GPU 为 3591922/7、3592099/4、3592200/6、3592308/5。父进程、CWD、命令、GPU 与日志由 55 字节增至 2077 字节已核查，首 4 份原始 E50 无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T06:24:06+00:00", "status": "ANALYZED", "note": "VERIFIED 8 行完成 5550 次更新与七景评分。raw54 超过同权错配对照，未达模拟增量和真实条件保持。相对型 rel162 出现 R=100%、A=0，全部 8 行均不扩种子。", "evidence": ["results/metrics.csv"], "row_id": null}
