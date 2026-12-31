@@ -2173,3 +2173,24 @@ def test_single_packet_trace_keeps_four_windows_per_example():
     assert getattr(module,'len',None)==original
     for count in (1,5,84):
         torch.testing.assert_close(graph(samples[:count]),net(samples[:count]))
+
+
+def test_isolated_front_is_fixed_and_never_changes_controls():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import frozen_front as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_70.json').read_text())
+    r.validate(cfg)
+    for changes in ({'selection_allowed':True},{'role':'target'},{'diagnostic_only':False},
+                    {'window':'phase2_aligned'},{'front':'alternative'},{'claim':'clean'}):
+        with pytest.raises(ValueError):r.validate(dict(cfg,**changes))
+
+
+def test_recovery_uses_same_operation_only_on_practical_probes(monkeypatch):
+    from experiments.pamf_open_ground import frozen_front as r
+    x=np.arange(6*36*11*2*256,dtype=np.float32).reshape(6,36,11,2,256)
+    monkeypatch.setattr(r.synthetic,'synthesize',lambda *args:x.copy())
+    monkeypatch.setattr(r,'recover',lambda front,iq:iq+5.)
+    recovered=r.recover_analytic(None,123).reshape(x.shape)
+    assert np.array_equal(recovered[:,:,:5],x[:,:,:5])
+    assert np.array_equal(recovered[:,:,5:],x[:,:,5:]+5.)

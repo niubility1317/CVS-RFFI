@@ -1,0 +1,54 @@
+{
+  "run_id": "20261231-phase1-pamf-pgt2-membership-diagnostic-wisig-m3-r70",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "seeds": {
+    "front_s2026092701": 2026092701,
+    "front_s2026092702": 2026092702,
+    "front_s2026092703": 2026092703
+  },
+  "rows": [
+    "front_s2026092701",
+    "front_s2026092702",
+    "front_s2026092703"
+  ],
+  "methods": [
+    "E50",
+    "bound18",
+    "pOwn54"
+  ],
+  "model_seed": 2026092701,
+  "peak_mib": 3584,
+  "reserve_mib": 2048,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "panels": [
+    "fresh",
+    "half",
+    "alternate"
+  ],
+  "populations": [
+    2026126200,
+    2026126201,
+    2026126202,
+    2026126203,
+    2026126204,
+    2026126205,
+    2026126206,
+    2026126207,
+    2026126208,
+    2026126209,
+    2026126210,
+    2026126211
+  ],
+  "export": "20261231-phase1-pamf-frozen-batches-wisig-m3-r69",
+  "front": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+  "raw": [
+    "20261231-phase1-pamf-fresh-gallery-wisig-m3-r62",
+    "20261231-phase1-pamf-fresh-protected-wisig-m3-r66"
+  ],
+  "claim": "PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION",
+  "diagnostic_only": true,
+  "selection_allowed": false,
+  "window": "phase1_original"
+}
