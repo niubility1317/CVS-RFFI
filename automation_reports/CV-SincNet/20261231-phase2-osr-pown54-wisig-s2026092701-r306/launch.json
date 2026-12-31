@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-31T05:35:38+00:00",
+  "queued": "ACTIVE",
+  "pid": 3905408,
+  "started": true,
+  "log": 1205,
+  "3905408": {
+    "cwd": true,
+    "argv": [
+      "-u",
+      "-m",
+      "experiments.osr.launch",
+      "configs/osr_budget_306.json"
+    ],
+    "mib": 0
+  },
+  "3905445": {
+    "cwd": true,
+    "argv": [
+      "-u",
+      "-m",
+      "experiments.osr.budget_pown_pair",
+      "osr",
+      "configs/osr_budget_306.json"
+    ],
+    "mib": 530
+  },
+  "gpu": 2,
+  "uuid_match": true,
+  "progress": [
+    "START 3905445 osr 2",
+    "R69_READER_VERIFIED pOwn54 [5.960464477539063e-08, 5.960464477539063e-08, 0.0] 9.413509616251758e-08",
+    "DIFFERENTIAL_SMOKE_PASS [1024, 352, 160, 512]",
+    "READY_FOR_APPROVALS (4, 139) 4448"
+  ],
+  "has_error": false,
+  "log_growth": true
+}

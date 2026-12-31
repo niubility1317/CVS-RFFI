@@ -316,3 +316,6 @@
 |R302　逐名重算对接收证据的贡献（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r302/report.md)|
 |R303　同质量下的身份差异核验（单日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r303/report.md)|
 |R304　同质量下的身份差异核验（两日登记）|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-budget-wisig-s2026092701-r304/report.md)|
+|R305　原 PAMF E50 独立重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r305/report.md)|
+|R306　pOwn54 E75 仅原生读出|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r306/report.md)|
+|R307　pOwn54 E75 加 1% 专用开集读出|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r307/report.md)|

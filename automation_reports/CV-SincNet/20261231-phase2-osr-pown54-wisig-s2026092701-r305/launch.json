@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-31T05:39:58+00:00",
+  "queued": "ACTIVE",
+  "pid": 3905337,
+  "started": true,
+  "log": 2019,
+  "3905337": {
+    "cwd": true,
+    "argv": [
+      "-u",
+      "-m",
+      "experiments.osr.launch",
+      "configs/osr_budget_305.json"
+    ],
+    "mib": 0
+  },
+  "3911216": {
+    "cwd": true,
+    "argv": [
+      "-u",
+      "-m",
+      "experiments.osr.budget_pown_pair",
+      "osr",
+      "configs/osr_budget_305.json"
+    ],
+    "mib": 530
+  },
+  "gpu": 1,
+  "uuid_match": true,
+  "progress": [
+    "APPROVAL_MEASURED 6 120 34.20880827307701",
+    "ONBOARD_READY {'held_correct': 113, 'held_count': 120, 'fraction': 0.0, 'pooled_fraction': 0.11698563313589994, 'brier_base': [0.0",
+    "VERIFIER_READY 6 [618.1716425344348, 74.77022800594568, 509.2107057571411, 178.12255769968033, 687.3332634568214, 1380.27513399720",
+    "APPROVAL_MEASURED 8 40 11.497342669405043"
+  ],
+  "has_error": false,
+  "log_growth": true
+}

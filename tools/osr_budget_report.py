@@ -91,7 +91,12 @@ def render(folder):
         cost='统计四块的核验状态及成员校准，含各块所需登记特征。时延按四块单包串行用时与成员读出求和，复用块计入原测量。前端和提名另计。'
     elif 'base' in state['costs']:
         cost='仅统计新增校正，复用的父核验、上游和登记特征另计。'
-    out+=['',f"末期已知正确接收最低的设备为 {good['tx']}，A 为 {pct(good['A'])}%。未知拒识最低的设备为 {bad['tx']}，R 为 {pct(bad['R'])}%。并列时列出一台。每台 48 条。单包拒识读出一次测量为 {stats['B1_detector_s']*1000:.3f} ms，落盘状态 {stats['detector_bytes']} 字节。{cost}"]
+    latency=f"单包拒识读出一次测量为 {stats['B1_detector_s']*1000:.3f} ms"
+    if state['costs'].get('policy')=='R287':
+        latency=(f"末期 {stats['latency_count']} 条单包的拒识中位耗时为 {stats['B1_detector_s']*1000:.3f} ms，"
+                 f"端到端中位耗时为 {stats['B1_median_ms'][-1]:.3f} ms")
+        cost='大小统计末期拒识快照与四块证据文件，不含上游权重、登记 IQ 和分类状态。共享 GPU 只作耗时记录。'
+    out+=['',f"末期已知正确接收最低的设备为 {good['tx']}，A 为 {pct(good['A'])}%。未知拒识最低的设备为 {bad['tx']}，R 为 {pct(bad['R'])}%。并列时列出一台。每台 48 条。{latency}，落盘状态 {stats['detector_bytes']} 字节。{cost}"]
     with (folder/'report.md').open(encoding='utf8') as f:
         prior=f.read()
     if '## 结果与配对分析' not in prior:
