@@ -19,6 +19,9 @@ R28 = '20261229-phase1-pamf-original-e50-wisig-m8-r28'
 R58 = '20261231-phase1-pamf-channel-order-wisig-m3-r58'
 R59 = '20261231-phase1-pamf-prechannel-membership-wisig-m8-r59'
 R60 = '20261231-phase1-pamf-membership-repeats-wisig-m8-r60'
+R61 = '20261231-phase1-pamf-same-scene-guard-wisig-m8-r61'
+R63 = '20261231-phase1-pamf-protected-repeats-wisig-m12-r63'
+PROTECTED = ('pOwn54', 'pBoth54', 'pBoth162', 'bOwn54', 'bBoth54', 'bBoth162')
 SEEDS = {f'panel_s{sd}': sd for sd in range(SEED, SEED + 3)}
 ROWS = list(SEEDS)
 MODELS = ('E50', 'repl', 'hard54', 'post0', 'pre0', 'pre18', 'bound18')
@@ -28,6 +31,8 @@ POPULATIONS = list(range(2026126200, 2026126212))
 
 
 def parent(m, seed):
+    if m in PROTECTED:
+        return R61 + '/' + m + '_e75' if seed == SEED else R63 + f'/{m}_s{seed}_e75'
     if m == 'E50':
         return original.REUSE if seed == SEED else R28 + '/original_' + str(seed)
     if m == 'repl':
@@ -37,12 +42,12 @@ def parent(m, seed):
     return R59 + '/' + m + '_e75' if seed == SEED else R60 + f'/{m}_s{seed}_e75'
 
 
-def validate(cfg):
+def validate(cfg, methods=MODELS):
     require(cfg['role'] == 'V' and cfg['source_run'] == SOURCE_RUN and cfg['seeds'] == SEEDS
-            and cfg['methods'] == list(MODELS) and cfg['rows'] == ROWS and cfg['panels'] == list(PANELS)
+            and cfg['methods'] == list(methods) and cfg['rows'] == ROWS and cfg['panels'] == list(PANELS)
             and cfg['hardware'] == HARDWARE and cfg['populations'] == POPULATIONS
             and cfg['epochs'] == cfg['steps'] == 0 and cfg['positions'] == [110, 200]
-            and cfg['parents'] == {r: {m: parent(m, sd) for m in MODELS} for r, sd in SEEDS.items()},
+            and cfg['parents'] == {r: {m: parent(m, sd) for m in methods} for r, sd in SEEDS.items()},
             'Expected fixed E50/E75, new V positions and analytic families')
 
 
@@ -83,7 +88,7 @@ def fresh(source, ids):
 
 
 @torch.no_grad()
-def predict(row):
+def predict(row, methods=MODELS):
     begin = perf_counter()
     src = Path.cwd().parents[1]
     run = src / 'runs'
@@ -102,7 +107,7 @@ def predict(row):
     tau = threshold(array(z).reshape(15, 6, 70, 160))
     print('CHECKPOINT_SMOKE_PASS', row, os.getpid(), tau, flush=True)
     models = {}
-    for m in MODELS:
+    for m in methods:
         folder = run / parent(m, sd)
         field = 'native' if m in ('E50', 'repl') else 'open'
         if m == 'E50':
@@ -116,7 +121,9 @@ def predict(row):
     write(out / 'freeze.json', dict(row=row, seed=sd, models=models, target_reads=0, updates=0))
     source = source_rows(files, c, 'V')
     ids = c['role_ids']['V']
-    views = {'development': membership.validation(source, ids)}
+    views = {}
+    if 'E50' in methods or 'repl' in methods:
+        views['development'] = membership.validation(source, ids)
     views.update(fresh(source, ids))
     simulated = {}
     for pop in POPULATIONS:
@@ -143,13 +150,13 @@ def predict(row):
                                       populations=POPULATIONS, seconds=perf_counter() - begin))
 
 
-def score(row):
+def score(row, methods=MODELS):
     from tools.pamf_family_toggle import measure
     src = Path.cwd().parents[1]
     out = output(row)
     meta = read(out / 'freeze.json')
     pred = read(out / 'predicted.json')
-    require(pred['row'] == meta['row'] == row and pred['models'] == list(meta['models']) == list(MODELS)
+    require(pred['row'] == meta['row'] == row and pred['models'] == list(meta['models']) == list(methods)
             and pred['panels'] == list(PANELS) and pred['populations'] == POPULATIONS, 'Predictions missing')
     _, c, files = ground_context(src)
     _, order, _, _ = source_rows(files, c, 'V')

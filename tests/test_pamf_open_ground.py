@@ -2084,3 +2084,24 @@ def test_memory_bounded_open_preserves_paired_loss_gradient_and_eval_state():
     for p,g in zip(net.parameters(),gradients):
         torch.testing.assert_close(p.grad,g,rtol=2e-4,atol=1e-6)
     assert r.memory_bounded_open(net.eval(),x[:882],.01).shape==(882,160)
+
+
+def test_protected_fresh_panel_matches_exact_paired_models_without_development_reprediction():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import fresh_protected as fresh
+    root=Path(__file__).parents[1]/'configs'
+    cfg=json.loads((root/'pamf_transfer_66.json').read_text())
+    fresh.validate(cfg)
+    prior=json.loads((root/'pamf_transfer_62.json').read_text())
+    fresh.panel.validate(prior)
+    for key in ('seeds','hardware','panels','populations','positions','source_run'):
+        assert cfg[key]==prior[key]
+    for row,sd in cfg['seeds'].items():
+        parent=61 if sd==2026092701 else 63
+        training=json.loads((root/f'pamf_transfer_{parent}.json').read_text())
+        for m in cfg['methods']:
+            run,arm=cfg['parents'][row][m].split('/')
+            assert run==training['run_id'] and training['row_seeds'][arm]==sd
+    with pytest.raises(ValueError):
+        fresh.validate(dict(cfg,methods=prior['methods']))

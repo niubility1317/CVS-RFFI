@@ -1,0 +1,79 @@
+{
+  "run_id": "20261231-phase1-pamf-fresh-protected-wisig-m3-r66",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "panel_s2026092701",
+    "panel_s2026092702",
+    "panel_s2026092703"
+  ],
+  "seeds": {
+    "panel_s2026092701": 2026092701,
+    "panel_s2026092702": 2026092702,
+    "panel_s2026092703": 2026092703
+  },
+  "methods": [
+    "pOwn54",
+    "pBoth54",
+    "pBoth162",
+    "bOwn54",
+    "bBoth54",
+    "bBoth162"
+  ],
+  "panels": [
+    "development",
+    "fresh",
+    "half",
+    "alternate"
+  ],
+  "hardware": 2026126062,
+  "populations": [
+    2026126200,
+    2026126201,
+    2026126202,
+    2026126203,
+    2026126204,
+    2026126205,
+    2026126206,
+    2026126207,
+    2026126208,
+    2026126209,
+    2026126210,
+    2026126211
+  ],
+  "positions": [
+    110,
+    200
+  ],
+  "parents": {
+    "panel_s2026092701": {
+      "pOwn54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75",
+      "pBoth54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pBoth54_e75",
+      "pBoth162": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pBoth162_e75",
+      "bOwn54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/bOwn54_e75",
+      "bBoth54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/bBoth54_e75",
+      "bBoth162": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/bBoth162_e75"
+    },
+    "panel_s2026092702": {
+      "pOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pOwn54_s2026092702_e75",
+      "pBoth54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pBoth54_s2026092702_e75",
+      "pBoth162": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pBoth162_s2026092702_e75",
+      "bOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bOwn54_s2026092702_e75",
+      "bBoth54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bBoth54_s2026092702_e75",
+      "bBoth162": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bBoth162_s2026092702_e75"
+    },
+    "panel_s2026092703": {
+      "pOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pOwn54_s2026092703_e75",
+      "pBoth54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pBoth54_s2026092703_e75",
+      "pBoth162": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pBoth162_s2026092703_e75",
+      "bOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bOwn54_s2026092703_e75",
+      "bBoth54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bBoth54_s2026092703_e75",
+      "bBoth162": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/bBoth162_s2026092703_e75"
+    }
+  },
+  "peak_mib": 4096,
+  "reserve_mib": 2048,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0
+}
