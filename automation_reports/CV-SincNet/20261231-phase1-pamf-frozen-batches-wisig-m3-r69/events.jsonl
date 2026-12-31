@@ -1,0 +1,3 @@
+{"at": "2026-12-31T03:06:58+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T03:09:37+00:00", "status": "RUNNING", "note": "VERIFIED 两个旧导出问题修复后，归档单次校验和远端编译通过。PID 3734751 的三个子进程 PID/GPU 为 3734815/0、3734824/2、3734829/7。核实父进程、CWD、命令、实际 GPU 以及日志由 226 增至 24590 字节。三个原版 E50 的 L 无查询检查和所有九个模型的两套重载验证通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T03:10:14+00:00", "status": "ANALYZED", "note": "VERIFIED 三种子 E50、bound18 和 pOwn54 共 18 个 CPU/CUDA 推理文件。重载 1、5 和 84 包任务，最大前向绝对误差 4.158e-6，最大输入梯度相对误差 2.173e-6。本机 9 个 CPU 接口随机样本验证通过。", "evidence": ["results/metrics.csv"], "row_id": null}

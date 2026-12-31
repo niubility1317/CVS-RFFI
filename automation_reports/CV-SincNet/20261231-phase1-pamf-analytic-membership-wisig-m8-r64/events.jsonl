@@ -1,0 +1,2 @@
+{"at": "2026-12-30T21:52:27+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T00:45:43+00:00", "status": "FAILED", "note": "FAILED 调度 PID 3449092，raw18_e75 为唯一已启动行，PID 3478443，GPU 0。日志 LIVE 核实父进程、命令、CWD、GPU，日志从 58 字节增至 14640 字节。原始 E50 无查询检查和 6 个 WiSig 代理场景、60 个独立模拟设备池均已完成。第一次训练更新的额外 960 条分析合成输入前向中发生显存不足，当时仅剩 87.56 MiB。无 REPL_UPDATE、无训练完成权重、无 V 或目标预测。调度停止新派发并已退出。保留此根目录，用 20261231-phase1-pamf-analytic-membership-wisig-m8-r65 另行按原矩阵、角色和预算运行，改变激活内存策略与显存预留。", "evidence": ["report.md"], "row_id": null}

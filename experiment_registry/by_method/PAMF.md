@@ -70,3 +70,8 @@
 |PAMF E75 信道前反例与换库配对复验 R60|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-membership-repeats-wisig-m8-r60/report.md)|
 |PAMF E75 强换库训练的同景已知保护 R61|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/report.md)|
 |PAMF 新身份、低幅度与独立生成族验证 R62|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-gallery-wisig-m3-r62/report.md)|
+|PAMF E75 换库与已知保护的六版本配对复验 R63|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-protected-repeats-wisig-m12-r63/report.md)|
+|PAMF E75 独立模拟设备的双向注册与近邻拒识 R64|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-analytic-membership-wisig-m8-r64/report.md)|
+|PAMF 独立冻结推理模型与输入梯度复现 R67|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-frozen-readers-wisig-m3-r67/report.md)|
+|PAMF 独立冻结推理模型与输入梯度复现 R68|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-dynamic-readers-wisig-m3-r68/report.md)|
+|PAMF 独立冻结推理模型与输入梯度复现 R69|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-frozen-batches-wisig-m3-r69/report.md)|

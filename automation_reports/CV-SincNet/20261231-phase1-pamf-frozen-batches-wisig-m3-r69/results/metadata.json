@@ -1,0 +1,71 @@
+{
+  "run": "20261231-phase1-pamf-frozen-batches-wisig-m3-r69",
+  "labels": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "models": {
+    "2026092701": {
+      "E50": {
+        "threshold": 0.9541154982045909,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "bound18": {
+        "threshold": 0.9716133914126446,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      },
+      "pOwn54": {
+        "threshold": 0.9701154623336892,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      }
+    },
+    "2026092702": {
+      "E50": {
+        "threshold": 0.9714765134133455,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "bound18": {
+        "threshold": 0.9743729855809233,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      },
+      "pOwn54": {
+        "threshold": 0.972645441320765,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      }
+    },
+    "2026092703": {
+      "E50": {
+        "threshold": 0.9719858929918546,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "bound18": {
+        "threshold": 0.9735448881455928,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      },
+      "pOwn54": {
+        "threshold": 0.9722609113619255,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      }
+    }
+  },
+  "torch_version": "2.1.0+cu121",
+  "input_shape": [
+    "batch",
+    2,
+    256
+  ],
+  "input_dtype": "float32"
+}
