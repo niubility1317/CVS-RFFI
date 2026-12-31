@@ -213,9 +213,11 @@ def main():
         branch_audit.validate(cfg)
         expected=branch_audit.ROWS
         train_module='experiments.pamf_open_ground.branch_audit'
-    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json')
+    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json','pamf_transfer_72.json')
     if population:
-        if Path(sys.argv[1]).name=='pamf_transfer_70.json':
+        if Path(sys.argv[1]).name=='pamf_transfer_72.json':
+            from . import radio_realism as diagnostic
+        elif Path(sys.argv[1]).name=='pamf_transfer_70.json':
             from . import frozen_front as diagnostic
         elif Path(sys.argv[1]).name in ('pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json'):
             from . import frozen_packet as diagnostic

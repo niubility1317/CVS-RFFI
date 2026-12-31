@@ -2264,3 +2264,50 @@ def test_empirical_matrix_only_reuses_matched_e50():
                 ('steps',666),('row_seeds',{}),('target_counts',[168000])]:
         with pytest.raises(ValueError):
             r.validate(dict(cfg,**{k:v}))
+
+
+def test_leave_radio_out_signal_construction_only_observes_five():
+    from experiments.pamf_open_ground import radio_realism as a
+    rng=np.random.default_rng(4811)
+    def rand(shape):
+        return rng.normal(size=shape)+1j*rng.normal(size=shape)
+    all_iq=rand((1,1,1,256))+.02*rand((1,6,1,256))+.03*rand((15,6,300,256))
+    all_iq/=a.rms(all_iq)
+    with pytest.raises(ValueError):
+        a.construct(all_iq,a.DRAW)
+    v=all_iq[:,:5]
+    result=a.construct(v,a.DRAW)
+    assert set(result)==set(a.ARMS)-{'real'} and len(a.PAIRS)==120
+    for name,z in result.items():
+        assert z.shape==(15,30,6,256)
+        np.testing.assert_allclose(a.rms(z),1.,atol=2e-6)
+        d=a.describe(v[:,:,:5],z)
+        assert d.shape==(30,9) and np.isfinite(d).all()
+    # A measurement outside the five permitted devices has no influence.
+    all_iq[:,5]=500.
+    other=a.construct(all_iq[:,:5],a.DRAW)
+    for k,z in result.items():
+        np.testing.assert_array_equal(z,other[k])
+    empirical=v[:,:,5:75].mean(2)
+    _,dx=a.directions(empirical,a.DRAW,30)
+    np.testing.assert_allclose(a.rms(dx['emp']),a.rms(dx['escape60']),atol=1e-8)
+    tx=empirical-empirical.mean(1,keepdims=True)
+    dot=(dx['escape100']@tx.conj().transpose(0,2,1)).real
+    assert np.max(abs(dot))<1e-7
+    assert not np.array_equal(result['copy'],result['gain'])
+
+
+def test_realism_audit_requires_balanced_unevaluated_folds():
+    from experiments.pamf_open_ground import radio_realism as a
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_72.json').read_text())
+    a.validate(cfg)
+    for k,v in [('role','U_s'),('held',[2]),('steps',1),('arms',['emp']),('scenes',['clean'])]:
+        with pytest.raises(ValueError):
+            a.validate(dict(cfg,**{k:v}))
+    fields=np.random.default_rng(1234).random((6,30,9))
+    assert a.compare(fields,fields[::-1])[1]==0.
+    assert a.compare(fields,fields+.12)[1]>0
+    with pytest.raises(ValueError):
+        a.compare(fields,np.ones((4,30,9)))

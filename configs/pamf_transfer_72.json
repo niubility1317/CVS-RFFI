@@ -1,0 +1,45 @@
+{
+  "run_id": "20261231-phase1-pamf-radio-realism-wisig-s2026092701-r72",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "five_to_one"
+  ],
+  "arms": [
+    "real",
+    "copy",
+    "tone",
+    "emp",
+    "parent",
+    "isotropic",
+    "stable",
+    "gain",
+    "escape25",
+    "escape60",
+    "escape100"
+  ],
+  "peak_mib": 2048,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127272,
+  "held": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "replicas": 30,
+  "scenes": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ]
+}
