@@ -10,7 +10,7 @@ from common import BASE, DATA, N, K, VIEWS, check, read, save
 from rec_model import distance
 
 
-def episodes(h, tx, rx, *, open_stats=False):
+def episodes(h, tx, rx, *, open_stats=False, fold_embeddings=None):
     # For each RX, enroll on five distinct V records per retained TX on the other RXs.
     # Rotate the two withheld identities. No fitted class memory survives the call.
     h = F.normalize(h.float(),dim=1)
@@ -18,11 +18,16 @@ def episodes(h, tx, rx, *, open_stats=False):
     classes = sorted(set(tx.tolist()))
     positive, negative, unknown = [], [], []
     known, correct = [], []
-    for r in np.unique(rx):
+    if fold_embeddings is not None:
+        check(fold_embeddings.shape==(len(np.unique(rx)),*h.shape),"wrong source-fold panel")
+        fold_embeddings=F.normalize(fold_embeddings.float(),dim=-1)
+    for k,r in enumerate(np.unique(rx)):
+        # The same policy must produce every support and query embedding for this held RX.
+        panel=h if fold_embeddings is None else fold_embeddings[k]
         ids = [np.flatnonzero((tx==c)&(rx!=r))[:5].tolist() for c in classes]
-        p = F.normalize(h[torch.tensor(ids,device=h.device)].mean(1),dim=1)
+        p = F.normalize(panel[torch.tensor(ids,device=h.device)].mean(1),dim=1)
         take = np.flatnonzero(rx==r).tolist()
-        d = 1-h[take]@p.T
+        d = 1-panel[take]@p.T
         y = labels[take]
         for a,b in combinations(classes,2):
             mask = (y==a)|(y==b)

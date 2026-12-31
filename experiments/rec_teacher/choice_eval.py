@@ -3,8 +3,10 @@ import time
 import numpy as np
 import torch
 
-from common import BLEND, COMMITTEE, STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-if BLEND:
+from common import CROSSFIT, BLEND, COMMITTEE, STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if CROSSFIT:
+    from crossfit import A, ARMS, ROOT, Portfolio, load_gate, select
+elif BLEND:
     from blend import A, ARMS, ROOT, load, outputs as fixed_rows
 elif COMMITTEE:
     from committee import A, ARMS, ROOT, load, outputs as fixed_rows

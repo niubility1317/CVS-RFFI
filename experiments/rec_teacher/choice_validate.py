@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-from common import BLEND,PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import CROSSFIT,BLEND,PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
 if STACK:
     from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
@@ -61,7 +61,10 @@ def validate(port,gates,excluded=False):
                 if MODAL:
                     codes.append(x[:,128:])
                 gold=tensor(clean[i:i+step]).cuda()
-                take.append(torch.stack([g(x,p) for g in gates.values()],1))
+                if CROSSFIT and excluded:
+                    take.append(torch.stack([g.fold_actions(x) for g in gates.values()],1))
+                else:
+                    take.append(torch.stack([g(x,p) for g in gates.values()],1))
                 parts=[port.exact(t) for t in z.flatten(0,1).split(160 if SIDE=="wisig" else 64)]
                 logits,h=[torch.cat(t) for t in zip(*parts)]
                 check(torch.isfinite(logits).all() and torch.isfinite(h).all(),"invalid V")
@@ -80,6 +83,10 @@ def validate(port,gates,excluded=False):
             baseline=reference["open_margin"]
             for j,a in enumerate(gates):
                 ix=idx[:,j]
+                folds=None
+                if CROSSFIT and excluded:
+                    folds=h.gather(1,ix[:,:,None].expand(-1,-1,h.size(2))).transpose(0,1)
+                    ix=ix.gather(1,groups[:,None]).flatten()
                 good=select(hit,ix)
                 diff=good.long()-hit[:,0].long()
                 counts=[int(diff[groups==k].sum()) for k in range(5)]
@@ -91,7 +98,9 @@ def validate(port,gates,excluded=False):
                      fix=int((good&~hit[:,1]).sum()),harm=int((~good&hit[:,1]).sum()),
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
-                     parent_open_margin=baseline,**episodes(select(h,ix),tx,rx,open_stats=ANCHOR))
+                     parent_open_margin=baseline,**episodes(select(h,ix),tx,rx,open_stats=ANCHOR,fold_embeddings=folds))
+                if CROSSFIT:
+                    stats[a][view].update(crossfit=True)
                 if PHYSICAL:
                     from physics_bank import allowed
                     stats[a][view].update(physical=True,

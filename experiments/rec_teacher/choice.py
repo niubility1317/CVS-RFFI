@@ -3,14 +3,14 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from common import (PHYSICAL, BASE, CHOICE, RUN, SIDE, PROJECT, INHERITED_RUN, BATCHES,
+from common import (CROSSFIT, PHYSICAL, BASE, CHOICE, RUN, SIDE, PROJECT, INHERITED_RUN, BATCHES,
                     N, K, SEEDS, check, read)
 from inherited import PARENTS, foundation, load_recovery, rms
 from train import guidance
 
 ARMS = ("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
 ACTIONS = ("PGT2","raw","TC1","unit","ALL")
-A = 9 if PHYSICAL else len(ACTIONS)
+A = 9 if PHYSICAL or CROSSFIT else len(ACTIONS)
 W = A+11+8
 D = W+12
 READER = SEEDS[0] if SIDE=="wisig" else SEEDS[1]

@@ -4,12 +4,14 @@ import time
 import numpy as np
 import torch
 
-from common import (RANKING,STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
+from common import (CROSSFIT,RANKING,STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
 from choice import (A,ACTIONS,ARMS,D,Gate,PARENTS,Portfolio,READER,ROOT,UPDATE,load_gate,targets)
 if STACK:
     from stacked import (A,ACTIONS,ARMS,D,Gate,Portfolio,ROOT,UPDATE,load_gate,encode as stack_encode)
 if RANKING:
     from feature_ranking import encode as stack_encode
+if CROSSFIT:
+    from crossfit import A,ACTIONS,ARMS,D,Gate,Portfolio,ROOT,UPDATE,load_gate,encode as stack_encode
 from train import batches,checked,stream
 
 MICRO=160 if SIDE=="wisig" else 40
@@ -172,11 +174,14 @@ def fit():
         folder=ROOT/arm
         folder.mkdir()
         num=sum(p.numel() for p in gate.parameters())
-        params=num+sum(p.numel() for m in (portfolio.base,portfolio.update) for p in m.parameters())
+        deployed=sum(p.numel() for p in gate.nets[0].parameters()) if CROSSFIT else num
+        params=deployed+sum(p.numel() for m in (portfolio.base,portfolio.update) for p in m.parameters())
         cfg=dict(run=RUN,side=SIDE,arm=arm,seed=SEED,cycle=CYCLE,bank=str(source(SIDE,"ALL")),
                  start_step=0,trainable=num,total_steps=total,updates=step//STRIDE,reader=READER,
                  uses_reader=not gate.wave,parent=str(PARENTS[SIDE]/"final.pt"),update=str(UPDATE),
                  query_reads=0,u_tx_reads=0,precision="FP32")
+        if CROSSFIT:
+            cfg.update(exposure=gate.verify_exposure(),deployed_trainable=deployed)
         save(folder/"config.json",cfg)
         dump(folder/"teacher.pt",dict(run=RUN,side=SIDE,arm=arm,update=str(UPDATE),actions=ACTIONS,
                                       gate=gate.state_dict()))
