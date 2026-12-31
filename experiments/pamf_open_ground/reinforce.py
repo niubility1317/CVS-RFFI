@@ -105,6 +105,7 @@ for key,(parent,sd) in GUARD_REPEAT.items():
     ROW_SEEDS[key]=sd
 RECIPROCAL={m+'_e75':v for m,v in reciprocal.PLANS.items()}
 ORDERED_ROWS[64]=list(RECIPROCAL)
+ORDERED_ROWS[65]=ORDERED_ROWS[64]
 for key in RECIPROCAL:
     for table in (MEMBER,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['bound18_e75']

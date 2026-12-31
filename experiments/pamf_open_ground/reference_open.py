@@ -56,6 +56,27 @@ def capture(reader,iq,amount,q=None):
     return z,inject(z,response[0],q,amount)
 
 
+def memory_bounded_open(reader, iq, amount):
+    """Keep the entire episode for scoring, recompute only per-packet activations."""
+    from torch.utils.checkpoint import checkpoint
+    require(not reader.training, 'Auxiliary packets require fixed batch statistics')
+    q = basis(reader.core.id_backbone.cls_head.weight)
+
+    def chunk(x):
+        # The training hook restores train() before the main backward pass.
+        # Re-enter eval() on every recomputation, then restore the caller's mode.
+        prior = reader.training
+        if prior:
+            reader.eval()
+        try:
+            return capture(reader, x, amount, q)[1]
+        finally:
+            if prior:
+                reader.train()
+
+    return torch.cat([checkpoint(chunk, x, use_reentrant=False) for x in iq.split(240)])
+
+
 def guard_loss(z,tau,mode):
     _,wo,wk,flip=ALL_GUARDS[mode][:4]
     scores=field_teacher.geometry(z)
@@ -149,7 +170,10 @@ class OpenEpisodes:
             iq=torch.cat((iq,self.outsiders.batch(i)))
         if self.registration is not None:
             iq=torch.cat((iq,self.registration.batch(i)))
-        _,z=capture(reader,iq,self.amount)
+        if self.pairs is not None:
+            z=memory_bounded_open(reader,iq,self.amount)
+        else:
+            _,z=capture(reader,iq,self.amount)
         extra,h=field_teacher.loss(z[:90],teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
         if self.mode in ALL_GUARDS:
             term,detail=guard_loss(z[48:90],original_tau,self.mode)
@@ -175,7 +199,7 @@ class OpenEpisodes:
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:
-            _,pz=capture(reader,self.paired_bank.batch(i),self.amount)
+            pz=memory_bounded_open(reader,self.paired_bank.batch(i),self.amount)
             loss,detail=reciprocal.objective(pz,tau,self.pairs)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))

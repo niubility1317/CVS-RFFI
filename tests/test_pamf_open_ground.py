@@ -2050,3 +2050,37 @@ def test_pair_arms_match_bound18_and_separate_evaluation():
         r.validate(dict(cfg,pair_seed=cfg['fresh'][0]))
     with pytest.raises(ValueError):
         r.validate(dict(cfg,pair_tasks=6))
+
+
+def test_memory_bounded_open_preserves_paired_loss_gradient_and_eval_state():
+    from experiments.pamf_open_ground import reference_open as r, reciprocal as pair
+    from types import SimpleNamespace
+    class Reader(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.base=torch.nn.Sequential(torch.nn.Linear(17,160),torch.nn.BatchNorm1d(160),
+                                          torch.nn.Dropout(.25))
+            self.response_projection=torch.nn.Linear(17,160)
+            self.core=SimpleNamespace(id_backbone=SimpleNamespace(cls_head=torch.nn.Linear(160,6)))
+        def features(self,x):
+            return self.base(x)+.02*self.response_projection(x)
+    torch.manual_seed(8)
+    net=Reader().eval()
+    x=torch.randn(960,17)
+    before=net.base[1].running_mean.clone()
+    expected=r.capture(net,x,.01)[1]
+    loss,_=pair.objective(expected,.97,pair.PLANS['gateRel54'])
+    loss.backward()
+    gradients=[p.grad.clone() for p in net.parameters()]
+    net.zero_grad(set_to_none=True)
+    actual=r.memory_bounded_open(net,x,.01)
+    net.train()
+    trial,_=pair.objective(actual,.97,pair.PLANS['gateRel54'])
+    trial.backward()
+    assert net.training and net.base.training and not net.response_projection._forward_hooks
+    torch.testing.assert_close(net.base[1].running_mean,before)
+    torch.testing.assert_close(actual,expected)
+    torch.testing.assert_close(loss,trial)
+    for p,g in zip(net.parameters(),gradients):
+        torch.testing.assert_close(p.grad,g,rtol=2e-4,atol=1e-6)
+    assert r.memory_bounded_open(net.eval(),x[:882],.01).shape==(882,160)
