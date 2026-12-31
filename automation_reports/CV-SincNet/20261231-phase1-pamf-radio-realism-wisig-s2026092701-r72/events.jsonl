@@ -1,0 +1,3 @@
+{"at": "2026-12-31T07:42:59+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T07:43:45+00:00", "status": "RUNNING", "note": "VERIFIED 归档一致、远端编译通过。N607 调度 4095039，GPU 4 子进程 4095223，已核查父子关系、工作目录、命令行和显存，日志从 61 字节增加至 532 字节。原版 E50 无查询检查通过，实测 L 阈值 0.9541154982。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T07:50:43+00:00", "status": "ANALYZED", "note": "VERIFIED 六折、11 组、462 个诊断格完成。实测差异组合分布距离 0.1325，原解析方向 0.1749。无新方法达两对照和五次留折优先条件。", "evidence": ["results/metrics.csv"], "row_id": null}
