@@ -6,7 +6,7 @@ from collections import deque
 import numpy as np
 import torch
 
-from common import PERIODIC, MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
+from common import FAST_LORA, PERIODIC, MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
 
 
 def tensor(a):
@@ -82,6 +82,9 @@ def stream(side, arm, visit, offset):
 
 def guidance(api, side):
     ref, exact, projector = api.b.get_reader(side)
+    if FAST_LORA:
+        from lora_fast import FrontEnd
+        exact=FrontEnd(exact)
     ref.eval().requires_grad_(False)
     def project(x):
         return api.b.forward(ref,projector(x),side)

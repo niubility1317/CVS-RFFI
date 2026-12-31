@@ -4,7 +4,7 @@ import time
 
 import numpy as np
 
-from common import (BASE, RUN, ORIGINAL, SEEDS, VIEWS, CROP, REF, K, N, BATCHES,
+from common import (FAST_LORA, BASE, RUN, ORIGINAL, SEEDS, VIEWS, CROP, REF, K, N, BATCHES,
                     reader_api, check, read, save)
 
 GROUPS = {"cross_rx":126000,"cross_both":42000}
@@ -42,6 +42,10 @@ def observations(side,api):
 def batch_decisions(api,models,z,side):
     import torch
     check(torch.isfinite(z).all() and z.shape[1]==N[side],"invalid IQ")
+    if FAST_LORA:
+        from lora_fast import shared_decisions
+        check(side=="lora" and tuple(m[0] for m in models)==SEEDS,"wrong shared readouts")
+        return shared_decisions(api,models,z)
     return torch.stack([api.decide(model,enc(z),side) for _,model,enc in models],1).byte().cpu()
 
 

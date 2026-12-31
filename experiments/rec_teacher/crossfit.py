@@ -3,8 +3,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from common import (BASE,BATCHES,CROSSFIT,CYCLE,K,N,RUN,SIDE,STACK_ARMS,check,read,reader_api)
-from choice import A,D,W,READER,readout_features,select,targets,wave_features
+from common import (RELIABLE, BASE,BATCHES,CROSSFIT,CYCLE,K,N,RUN,SIDE,STACK_ARMS,check,read,reader_api)
+from choice import A,D as BASE_DIM,W,READER,readout_features,select,targets,wave_features
 from consensus import limit
 from feature_ranking import pair_loss
 from inherited import PARENTS,foundation,rms
@@ -12,6 +12,8 @@ from physics_bank import corrections
 from stacked import Portfolio as Prior
 from train import guidance
 
+from reliable import evidence, EXTRA, risk as reliable_risk
+D=BASE_DIM+EXTRA if RELIABLE else BASE_DIM
 ARMS=STACK_ARMS
 ACTIONS=("PGT2","raw","half","real","full","extend","TC1","CG","repeat")
 ROOT=BASE/SIDE
@@ -39,7 +41,8 @@ class Portfolio(Prior):
         logits,h=self.exact(waves.flatten(0,1))
         p=logits.softmax(-1).reshape(len(y),A,K[SIDE])
         h=h.reshape(len(y),A,-1)
-        result=waves,torch.cat((x,readout_features(p,h)),2),p
+        extra=(evidence(p,h,waves),) if RELIABLE else ()
+        result=waves,torch.cat((x,readout_features(p,h),*extra),2),p
         return (*result,h) if return_embedding else result
 
     def __call__(self,y):
@@ -77,7 +80,7 @@ def encode(port,cpu):
 class Policy(nn.Module):
     def __init__(self,arm):
         super().__init__()
-        self.width=W if arm=="WAVE" else D
+        self.width=W if arm=="WAVE" else BASE_DIM if arm=="STABLE" else D
         self.context=arm!="POINT"
         self.project=nn.Sequential(nn.Linear(self.width,96),nn.SiLU(),nn.Linear(96,64),nn.SiLU())
         self.value=nn.Sequential(nn.Linear(192 if self.context else 64,64),nn.SiLU(),nn.Linear(64,1))
@@ -90,6 +93,8 @@ class Policy(nn.Module):
 
 
 def risk(arm,scores,aux,w):
+    if RELIABLE:
+        return reliable_risk(arm,scores,aux,w)
     good,dist,spread=aux.unbind(-1)
     score=pair_loss("RANK",scores,aux[:,:,:2],w)
     if arm=="PROTECT":

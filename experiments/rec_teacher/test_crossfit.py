@@ -12,11 +12,11 @@ from crossfit import A,ACTIONS,ARMS,D,Gate,Portfolio,labels_for
 from test_rec import reject
 
 
-def exercise(folder,weight):
+def exercise(folder,weight,cycle=14):
     torch.manual_seed(421)
     torch.set_num_threads(2)
-    assert CROSSFIT and CYCLE==14 and len(ACTIONS)==A==9
-    assert source(SIDE,"ALL").parts[-2:]==("cycle14",SIDE)
+    assert CROSSFIT and CYCLE==cycle and len(ACTIONS)==A==9
+    assert source(SIDE,"ALL").parts[-2:]==(f"cycle{cycle}",SIDE)
     reject(lambda:source("wisig" if SIDE=="lora" else "lora","ALL"))
     from validation import episodes
     import numpy as np
@@ -77,7 +77,10 @@ def exercise(folder,weight):
         gate.exposure.fill_(6*BATCHES[SIDE]*32)
         gate.exposure[1:].fill_diagonal_(0)
         gate.verify_exposure()
-    got,_=shared_batch(api,[(i,None,lambda x:x) for i in range(3)],port,gates,y[:3])
+    from unittest.mock import patch
+    # Synthetic encoders are not the archived E112 closure. Its real path runs in smoke.
+    with patch("evaluation.FAST_LORA",False):
+        got,_=shared_batch(api,[(i,None,lambda x:x) for i in range(3)],port,gates,y[:3])
     assert got.shape==(3,7,3)
     print("PASS",SIDE,CYCLE,len(tasks),ARMS)
 

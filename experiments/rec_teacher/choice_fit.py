@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-from common import (CROSSFIT,RANKING,STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
+from common import (FAST_LORA,RELIABLE,CROSSFIT,RANKING,STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
 from choice import (A,ACTIONS,ARMS,D,Gate,PARENTS,Portfolio,READER,ROOT,UPDATE,load_gate,targets)
 if STACK:
     from stacked import (A,ACTIONS,ARMS,D,Gate,Portfolio,ROOT,UPDATE,load_gate,encode as stack_encode)
@@ -54,11 +54,19 @@ def encode(portfolio,cpu):
 
 def optimize(gates,opt,data):
     opt.zero_grad(set_to_none=True)
-    losses=torch.stack([g.loss(*data) for g in gates.values()])
+    if RELIABLE:
+        from reliable import grouped_examples,joint_loss
+        folds=grouped_examples(*data)
+        losses=torch.stack([joint_loss(g,folds) for g in gates.values()])
+    else:
+        losses=torch.stack([g.loss(*data) for g in gates.values()])
     losses.sum().backward()
+    norms=[]
     for g in gates.values():
         for net in g.nets:
-            torch.nn.utils.clip_grad_norm_(net.parameters(),2.,error_if_nonfinite=True)
+            norms.append(torch.nn.utils.clip_grad_norm_(net.parameters(),2.,error_if_nonfinite=not RELIABLE))
+    if RELIABLE:
+        check(torch.isfinite(torch.stack(norms)).all(),"invalid gradient norm")
     opt.step()
     return losses.detach()
 
@@ -96,6 +104,12 @@ def smoke():
         check(result.shape==(len(probe),7,3),"predictor shape")
         single=port(y[:1])
         check(single[0].shape==(1,A,N[SIDE]) and torch.isfinite(single[1]).all(),"B1 smoke")
+    if FAST_LORA:
+        from lora_fast import benchmark
+        check(torch.equal(port.exact(waves.flatten(0,1))[0],
+              api.b.forward(models[1][1],models[1][2](waves.flatten(0,1)),SIDE)[0]),
+              "different source guide")
+        save(ROOT/"frontend_benchmark.json",benchmark(api,models,probe))
     save(ROOT/"smoke.json",dict(side=SIDE,run=RUN,query_reads=0,peak_mib=peak(),losses=loss.tolist()))
     print("SMOKE PASS",SIDE,peak(),flush=True)
 
