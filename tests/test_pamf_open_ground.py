@@ -2105,3 +2105,44 @@ def test_protected_fresh_panel_matches_exact_paired_models_without_development_r
             assert run==training['run_id'] and training['row_seeds'][arm]==sd
     with pytest.raises(ValueError):
         fresh.validate(dict(cfg,methods=prior['methods']))
+
+
+def test_packaged_packet_has_no_training_data_and_preserves_gradients(tmp_path):
+    from experiments.pamf_open_ground import frozen_packet as p
+    from types import SimpleNamespace
+    class Reader(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net=torch.nn.Linear(512,160)
+            self.response_projection=torch.nn.Linear(512,160)
+            self.cls=torch.nn.Linear(160,6,bias=False)
+            self.core=SimpleNamespace(id_backbone=SimpleNamespace(cls_head=self.cls))
+        def features(self,x):
+            u=x.flatten(1)
+            return self.net(u)+.1*self.response_projection(u)
+        def classify_features(self,z):return self.cls(z)
+    x=torch.randn(91,2,256)
+    src=Reader().eval().requires_grad_(False)
+    for mixed in (False,True):
+        m=p.Packet(src,mixed).eval().requires_grad_(False)
+        f=tmp_path/('trace'+str(mixed)+'.pt')
+        torch.jit.save(torch.jit.trace(m,x[:1],check_trace=False),str(f))
+        test=torch.jit.load(str(f)).eval()
+        result=p.verify(m,test,x[1:])
+        assert max(result['max_errors'])<2e-4 and result['gradient_relative_error']<1e-3
+        z,opened,logits=test(x[:4])
+        torch.testing.assert_close(logits,src.classify_features(src.features(x[:4])))
+        torch.testing.assert_close(opened.norm(dim=1),torch.ones(4))
+
+
+def test_packet_frozen_ancestors_and_source_scope():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import frozen_packet as a
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_67.json').read_text())
+    a.validate(cfg)
+    with pytest.raises(ValueError):
+        a.validate(dict(cfg,role='V'))
+    cfg['parents'][a.ROWS[0]]['pOwn54']=cfg['parents'][a.ROWS[1]]['pOwn54']
+    with pytest.raises(ValueError):
+        a.validate(cfg)
