@@ -2146,3 +2146,22 @@ def test_packet_frozen_ancestors_and_source_scope():
     cfg['parents'][a.ROWS[0]]['pOwn54']=cfg['parents'][a.ROWS[1]]['pOwn54']
     with pytest.raises(ValueError):
         a.validate(cfg)
+
+
+def test_single_packet_trace_keeps_four_windows_per_example():
+    import sys
+    from experiments.pamf_open_ground.frozen_packet import trace_batch
+
+    class Timed(torch.nn.Module):
+        def forward(self,x):
+            p=x.reshape(-1,4,64)
+            t=torch.linspace(0,1,64,device=x.device)[None,:].expand(len(p)*4,-1)
+            return torch.cat((p.flatten(0,1),t),dim=1)
+    net=Timed()
+    samples=torch.randn(84,4,64)
+    module=sys.modules[__name__]
+    original=getattr(module,'len',None)
+    graph=trace_batch(net,samples[:1],module)
+    assert getattr(module,'len',None)==original
+    for count in (1,5,84):
+        torch.testing.assert_close(graph(samples[:count]),net(samples[:count]))

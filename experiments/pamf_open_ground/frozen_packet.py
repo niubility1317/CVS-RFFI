@@ -48,6 +48,18 @@ class Packet(torch.nn.Module):
         return native, opened, self.reader.classify_features(native)
 
 
+def trace_batch(net, example, sequence_module):
+    from unittest.mock import patch
+
+    def packet_count(x):
+        return x.size(0) if isinstance(x, torch.Tensor) else len(x)
+
+    # The original path signature expands coordinates over 4 * batch paths.
+    # Python len would become a literal four in a trace made from a single packet.
+    with torch.no_grad(), patch.object(sequence_module, 'len', packet_count, create=True):
+        return torch.jit.trace(net, example, check_trace=False)
+
+
 def slope(net, x):
     x = x.detach().clone().requires_grad_(True)
     f = net(x)[1]
@@ -103,6 +115,7 @@ def predict(row):
         specs[name] = dict(source=str(folder), tau=f['thresholds']['open'], epoch=75)
     write(out / 'freeze.json', dict(row=row, seed=seed, models=specs, updates=0,
                                     target_reads=0, V_reads=0, U_reads=0, classes=OLD))
+    from experiments.cvs_feature_sequence50 import features as sequence_module
     tests = []
     for name in MODELS:
         reader.to('cuda:0')
@@ -115,11 +128,13 @@ def predict(row):
             example = trace_input.to(device)
             with torch.no_grad():
                 net(example)
-                traced = torch.jit.trace(net, example, check_trace=False)
+                traced = trace_batch(net, example, sequence_module)
             target = out / (name + '.' + device.split(':')[0] + '.pt')
             torch.jit.save(traced, str(target))
             loaded = torch.jit.load(str(target), map_location=device).eval()
-            check = verify(net, loaded, inputs)
+            print('BUNDLE_CHECK', row, name, device, flush=True)
+            with torch.jit.optimized_execution(False):
+                check = verify(net, loaded, inputs)
             tests.append(dict(model=name, device=device, file=target.name,
                               size=target.stat().st_size, **check))
             del traced, loaded
