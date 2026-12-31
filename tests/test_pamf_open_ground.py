@@ -2339,3 +2339,36 @@ def test_six_fold_controls_require_the_right_prediction_root():
               dict(arms=['real']),dict(draw=0),dict(steps=5)):
         with pytest.raises(ValueError):
             v.validate(dict(c,**a))
+
+
+def test_two_held_radio_positions_and_donors_are_disjoint():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import radio_neighbors as m
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_74.json').read_text())
+    m.validate(c)
+    for bad in (dict(role='U_s'),dict(positions=[0,45]),dict(held=[[0,2]]),dict(arms=m.ARMS[:-1])):
+        with pytest.raises(ValueError):
+            m.validate(dict(c,**bad))
+    rng=np.random.default_rng(8297)
+    v=np.ones((15,6,45,256),complex)+.1*rng.normal(size=(15,6,45,256))
+    v=v+.02j*rng.normal(size=v.shape)
+    v=v/m.audit.rms(v)
+    with pytest.raises(ValueError):
+        m.make(v,m.START)
+    banks=m.make(v[:,:4],m.START)
+    assert set(banks)==set(m.ARMS)-{'real'}
+    for arm,z in banks.items():
+        assert z.shape==(15,8,6,256)
+        assert m.audit.describe(v[:,:4,:5],z).shape==(8,9)
+        assert m.pair_fields(z).shape==(4,4)
+        np.testing.assert_allclose(m.audit.rms(z),1.,atol=2.e-6)
+    held=m.two_real(v[:,4:])
+    np.testing.assert_array_equal(held[:,::2,5],v[:,4,5:24:6])
+    np.testing.assert_array_equal(held[:,1::2,5],v[:,5,5:24:6])
+    np.testing.assert_array_equal(banks['copy'][:,4:,5],v[:,:4,-1])
+    for q in range(8):
+        assert (q^1)%2!=q%2 and (q^1)//2==q//2
+    gaps=m.pair_fields(held)
+    assert m.difference(gaps,gaps[::-1],m.PAIR_FIELDS)[1]==0.
+    assert m.difference(gaps*1.02,gaps,m.PAIR_FIELDS)[1]>0
