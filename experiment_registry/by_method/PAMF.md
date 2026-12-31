@@ -80,3 +80,4 @@
 |PAMF E75 独立模拟设备的双向注册与近邻拒识 R65|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-analytic-membership-wisig-m8-r65/report.md)|
 |PAMF 六折留一发射机的虚拟身份真实性诊断 R72|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-radio-realism-wisig-s2026092701-r72/report.md)|
 |PAMF 实测差异的复系数、有限样本校正与短记忆指纹 R73|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-complex-radios-wisig-s2026092701-r73/report.md)|
+|PAMF 两台一起留出的虚拟身份复验 R74|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/report.md)|

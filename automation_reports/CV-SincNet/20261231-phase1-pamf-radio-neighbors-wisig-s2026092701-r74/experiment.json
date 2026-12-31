@@ -1,0 +1,228 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 两台一起留出的虚拟身份复验 R74",
+  "description": "每折保留四台构造，两台实测设备留出。独立的包位置及设备对差异复验。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261231-phase1-pamf-complex-radios-wisig-s2026092701-r73"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "ef1ce182aca8ceb25ac7e68262ecfb4b79e98eda",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "configs/pamf_transfer_74.json fifteen leave-two-transmitter generator folds within the single V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Frozen full six-class original shuffled E50 student, 2026092701.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "Original F0 main seed student, source L/U roles, 11100 updates, no target, hidden U truth or fitted head. Same native path as R28.",
+    "selection_rule": "One original reader, frozen L threshold. Generator fidelity uses only V waveform properties, independent of E50."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity subject to shared lock, 2048 MiB plus 1280 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/run.log",
+    "local_artifact_root": "local_artifacts/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=ef1ce182aca8ceb25ac7e68262ecfb4b79e98eda OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_74.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/pair<held>_<arm>.npz",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "normalized Wasserstein-1",
+      "iq and STF scatter/radius/nearest/repeat",
+      "outside",
+      "pair IQ/STF/tail spread and consistency",
+      "A",
+      "R",
+      "both",
+      "lost",
+      "correct"
+    ],
+    "dimensions": [
+      "fold",
+      "arm",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/<row>/pair<held>_<arm>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.radio_neighbors.score"
+  },
+  "rows": [
+    {
+      "row_id": "four_to_two",
+      "method": "radio_neighbors",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_74.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/four_to_two/freeze.json",
+      "data_overrides": {
+        "held": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "arms": [
+          "real",
+          "copy",
+          "tone",
+          "emp",
+          "isotropic",
+          "phaseSpread",
+          "oneTap",
+          "twoTap"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026127402,
+        "evaluation": 2026127400
+      },
+      "seed_notes": "One original seed. Draw 2026127400+10*pair, +1 physical coefficients, +2 donors, +3 phase, +4 second direction. Simulator 2026122901 with matching virtual IDs.",
+      "k": 5,
+      "scenario": "4 reference + paired decoy plus 1 removed/returned, across 120 RX/day directions. Clean and six practical.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 15 folds, 8 proxy radios or two held devices with 4 replicates each, 15 cells, 5 supports and 1 query, 8 arms.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/four_to_two",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=ef1ce182aca8ceb25ac7e68262ecfb4b79e98eda OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_74.json",
+      "expected_artifacts": [
+        "four_to_two/freeze.json",
+        "four_to_two/predicted.json",
+        "four_to_two/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "All 15 four-to-two folds. V 255:300 only. Measured, repeated E50 registration and distributional distances are diagnostics only. Source only."
+  ],
+  "registered_at": "2026-12-31T08:01:37+00:00"
+}

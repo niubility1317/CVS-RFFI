@@ -1,0 +1,3 @@
+{"at": "2026-12-31T08:01:37+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T08:02:28+00:00", "status": "RUNNING", "note": "VERIFIED 归档一致、远端编译通过。调度 4129001，GPU 4 子进程 4129090，已核查父进程、工作目录、参数、显存和日志从 61 字节增长至 576 字节。原 E50 无查询检查通过，第一折的八个条件预测已落盘。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T08:05:36+00:00", "status": "ANALYZED", "note": "VERIFIED 15 个留二折与 8 个构造，840 条判别统计。phaseSpread 个体与配对综合距离 0.0695，唯一通过全部复验要求。", "evidence": ["results/metrics.csv"], "row_id": null}
