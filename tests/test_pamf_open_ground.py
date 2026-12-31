@@ -2415,3 +2415,57 @@ def test_alternative_query_loss_and_model_seed_are_matched():
     b,_=empirical.objective(z,.97,plan,partner)
     (a+b).backward()
     assert z.grad[90:162].norm()>0 and z.grad[522:].norm()>0 and z.grad[162:522].norm()==0
+
+
+def test_changing_roster_uses_disjoint_domains_and_balanced_roles(monkeypatch):
+    from experiments.pamf_open_ground import changing_roster as c
+    import json
+    from pathlib import Path
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_76.json').read_text())
+    c.validate(cfg)
+    for patch in (dict(role='U_s'),dict(parents={}),dict(steps=1),dict(shots=5),dict(stages=[6,26])):
+        with pytest.raises(ValueError):
+            c.validate(dict(cfg,**patch))
+    draws,order,scene=c.draw()
+    assert sorted(order.ravel())==list(range(90))
+    assert all(len(set(f.ravel()))==990 and f.max()<1182 for f in draws)
+    assert (scene[:,:,:,5:]==np.arange(6)).all()
+    for d,r in enumerate(c.sources()):
+        assert len(set(r//3))==4 and all(r//3!=(d//2)//3) and all(r%3!=(d//2)%3)
+    # The same 6 real + 30 proxy identities are queried at every enrollment prefix.
+    rng=np.random.default_rng(861)
+    x=rng.normal(size=(15,6,300,256))+1j*rng.normal(size=(15,6,300,256))
+    x/=c.radios.rms(x)
+    for style in c.STYLES:
+        z=c.construct(x,style,draws,order)
+        assert z.shape==(15,3,36,11,256)
+        np.testing.assert_array_equal(z[:,:,:6],x[:,:,70:103].reshape(15,6,3,11,256).transpose(0,2,1,3,4))
+        np.testing.assert_allclose(c.radios.rms(z),1.)
+    def sim(iq,take,rx,day,keys,sc):
+        assert len(set(keys))==len(keys)==len(iq)==17820
+        return iq[take]
+    monkeypatch.setattr(c,'simulate',sim)
+    matched=c.channels(z,np.arange(27000).reshape(15,6,300),np.zeros(27000),np.zeros(27000),
+                       ['sample'+str(j) for j in range(27000)],scene)
+    np.testing.assert_array_equal(matched,c.radios.packet(z))
+
+
+def test_changing_roster_joint_success_before_and_after_same_probe():
+    from experiments.pamf_open_ground import changing_roster as c
+    h=np.eye(36,160,dtype=np.float32)
+    data=np.concatenate([np.broadcast_to(h[None,None,:,None],(15,3,36,k,160)).reshape(-1,160)
+                         for k in (5,11)])
+    for tag in c.TAGS:
+        z=c.similarity(data,tag)
+        results=c.metrics(z,.5)
+        assert len(results)==5 and all(r['A']==r['R']==r['H']==r['auc']==r['oscr']==1 for r in results)
+        assert all(r['joint']==1 for r in results[1:])
+        assert sum(r['added'] for r in results[1:])==20*6*30*3
+        z[:,:,6,:,1]=.9
+        changed=c.metrics(z,.5)
+        assert changed[1]['pre_R']==changed[1]['joint']==.5
+        assert changed[1]['A']==changed[1]['post_A']==1
+        z[:,:,6,:,6]=.85
+        z[:,:,6,:,1]=.05
+        changed=c.metrics(z,.92)
+        assert changed[1]['post_loss']==.5 and changed[1]['post_A']==changed[1]['joint']==.5

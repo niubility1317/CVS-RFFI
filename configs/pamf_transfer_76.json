@@ -1,0 +1,79 @@
+{
+  "run_id": "20261231-phase1-pamf-changing-roster-wisig-m18-r76",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "changing"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127691,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "pOwn54",
+    "toneKeep",
+    "tonePair",
+    "hybBase",
+    "hybKeep",
+    "hybPair",
+    "txBase",
+    "txKeep",
+    "txPair",
+    "fullRand",
+    "fullRandG",
+    "fullNear",
+    "fullNearG",
+    "halfRand",
+    "halfRandG",
+    "halfNear",
+    "halfNearG"
+  ],
+  "parents": {
+    "pOwn54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75",
+    "toneKeep": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/toneKeep_e75",
+    "tonePair": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/tonePair_e75",
+    "hybBase": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/hybBase_e75",
+    "hybKeep": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/hybKeep_e75",
+    "hybPair": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/hybPair_e75",
+    "txBase": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/txBase_e75",
+    "txKeep": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/txKeep_e75",
+    "txPair": "20261231-phase1-pamf-empirical-identity-wisig-m8-r71/txPair_e75",
+    "fullRand": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullRand_e75",
+    "fullRandG": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullRandG_e75",
+    "fullNear": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullNear_e75",
+    "fullNearG": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullNearG_e75",
+    "halfRand": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/halfRand_e75",
+    "halfRandG": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/halfRandG_e75",
+    "halfNear": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/halfNear_e75",
+    "halfNearG": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/halfNearG_e75"
+  },
+  "styles": [
+    "tone",
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": 20
+}
