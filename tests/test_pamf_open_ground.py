@@ -1719,6 +1719,7 @@ def test_known_threshold_is_l_only_and_constant_inside_epoch(monkeypatch):
     from experiments.pamf_open_ground import reference_open as ro
     ep=ro.OpenEpisodes.__new__(ro.OpenEpisodes)
     ep.history=[]
+    ep.empirical_plan=None
     ep.calibration=None
     reader=SimpleNamespace(training=False)
     assert ep.current_threshold(reader,0,.946)==.946 and not ep.history
@@ -2194,3 +2195,72 @@ def test_recovery_uses_same_operation_only_on_practical_probes(monkeypatch):
     recovered=r.recover_analytic(None,123).reshape(x.shape)
     assert np.array_equal(recovered[:,:,:5],x[:,:,:5])
     assert np.array_equal(recovered[:,:,5:],x[:,:,5:]+5.)
+
+
+def test_measured_device_draws_and_receiver_equivariance():
+    from experiments.pamf_open_ground import empirical as e
+    w, active = e.coefficients(1728, .5)
+    np.testing.assert_allclose(w.sum(1), 0., atol=2e-14)
+    np.testing.assert_allclose((w*w).sum(1), 5/6, atol=2e-14)
+    np.testing.assert_allclose(w[np.arange(1728),np.arange(1728)%6], .625)
+    assert active.reshape(-1,6).sum(0).tolist()==[144]*6
+    rng=torch.Generator().manual_seed(1234)
+    cells=torch.randn((15,6,256),generator=rng,dtype=torch.complex64)
+    original=torch.randn((15,1728,256),generator=rng,dtype=torch.complex64)
+    base,info=e.profiles(cells,original,0)
+    center=cells.mean(1,keepdim=True)
+    expected=center+.75*(cells[:,torch.arange(1728)%6]-center)+original
+    torch.testing.assert_close(base,expected,atol=0,rtol=0)
+    assert info['empirical_profiles']==0
+    hybrid,d=e.profiles(cells,original,.5)
+    full,_=e.profiles(cells,original,1)
+    mask=torch.tensor(active.tolist())
+    torch.testing.assert_close(hybrid[:,mask],full[:,mask])
+    torch.testing.assert_close(hybrid[:,~mask],base[:,~mask])
+    assert d['empirical_profiles']==864 and d['nearest_min']>0.
+    shifted,_=e.profiles(cells+(.8-1.2j),original,1)
+    torch.testing.assert_close(shifted,full+(.8-1.2j))
+    with pytest.raises(ValueError):
+        e.profiles(cells[1:],original,.5)
+
+
+def test_native_guard_preserves_member_and_rejects_sibling():
+    from experiments.pamf_open_ground import empirical as e
+    own=torch.tensor([.92,.80,.99],requires_grad=True)
+    bad=torch.tensor([.86,.98,.5],requires_grad=True)
+    loss,stats=e.protect(own,bad,.95)
+    loss.backward()
+    assert own.grad[0]<0 and own.grad[1]==0 and bad.grad[1]>0
+    assert stats[2].item()==pytest.approx(1/3) and stats[3].item()==pytest.approx(1/3)
+    # Each of the 72 enrolled probes sees its own support and a paired replacement.
+    x=torch.eye(160)
+    z=torch.zeros(882,160)
+    z[:30]=x[:6].repeat_interleave(5,dim=0)
+    z[30:48]=x[:6].repeat_interleave(3,dim=0)
+    z[90:162]=x[:72]
+    z[522:]=x[:72].repeat_interleave(5,dim=0)
+    z[90]=.9*x[0]+.43589*x[90]
+    z.requires_grad_()
+    real,_=e.objective(z,.95,e.PLANS['hybKeep'])
+    joint,stat=e.objective(z,.95,e.PLANS['hybPair'])
+    assert real==0 and joint>0 and stat.numel()==len(e.COLUMNS)
+    joint.backward()
+    assert z.grad[90].norm()>0 and z.grad[162:522].norm()==0
+    with pytest.raises(ValueError):
+        e.objective(z[:-1],.95,e.PLANS['hybKeep'])
+
+
+def test_empirical_matrix_only_reuses_matched_e50():
+    from experiments.pamf_open_ground import reinforce as r
+    from pathlib import Path
+    import json
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_71.json').read_text())
+    r.validate(cfg)
+    assert len(cfg['rows'])==8
+    for row in cfg['rows']:
+        assert r.MEMBER[row]==r.MEMBER['pOwn54_e75'] and r.duration(row)==25
+        assert r.parent_name(row)==r.parent_name('pOwn54_e75')
+    for k,v in [('empirical',{}),('empirical_seed',0),('scene_guard',{}),('member',{}),
+                ('steps',666),('row_seeds',{}),('target_counts',[168000])]:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**{k:v}))

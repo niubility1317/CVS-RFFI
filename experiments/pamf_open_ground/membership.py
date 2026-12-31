@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights):
+    def __init__(self, source, original, mask, weights, empirical_plan=None):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -62,6 +62,13 @@ class Bank:
         center = cell.mean(1, keepdim=True)
         parent = torch.arange(N, device=device) % 6
         mean = center + .75 * (cell[:, parent] - center)
+        full = mean + original.delta
+        if empirical_plan is not None:
+            from . import empirical
+            require(before and self.enabled and empirical_plan in empirical.PLANS.values(),
+                    'Measured contrast requires pre-channel membership')
+            full, statistics = empirical.profiles(cell, original.delta, empirical_plan[0])
+            original.info.update(statistics)
         residual = (obs - cell[:, :, None]).flatten(1, 2)
         draws = make_draws()
         self.support = None
@@ -71,11 +78,11 @@ class Bank:
         d = torch.arange(15, device=device)[:, None]
         if self.enabled:
             noise = residual[d[:, :, None], put(draws[:, :, :5])]
-            self.support = packets(virtual.normalize((mean + original.delta)[:, :, None] + noise))
+            self.support = packets(virtual.normalize(full[:, :, None] + noise))
         for s, sc in enumerate(SCENES[1:]):
             donors = draws[:, :, s + 5]
             noise = residual[d, put(donors)]
-            base = (mean + original.delta if before else mean) + noise
+            base = (full if before else mean) + noise
             iq = array(packets(virtual.normalize(base))).reshape(-1, 2, 256)
             who = np.take_along_axis(order.reshape(15, 420), donors, axis=1).ravel()
             keys = [f'{ids[k]}:virtual:{j % N}' for j, k in enumerate(who)]

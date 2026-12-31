@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership, reciprocal
+from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership, reciprocal, empirical
 from .source import require
 from .metrics import threshold
 from .worker import array, tensor
@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,12 +127,17 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.empirical_plan=empirical_plan
+        self.native_tau=native_tau
+        if empirical_plan is not None:
+            require(track and member and scene_guard and native_tau is not None and pairs is None,
+                    'Unmatched empirical training')
         self.scene_guard=scene_guard
         self.member=member
         if member is not None:
             require(relative_weights is not None and not relative_weights[1] and wave is None,
                     'Unexpected second gallery')
-            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member)
+            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan)
 
         self.pairs=pairs
         if pairs is not None:
@@ -153,7 +158,9 @@ class OpenEpisodes:
                 value=initial
             else:
                 require(not reader.training,'L calibration requires frozen batch normalization')
-                _,opened,_=extract(reader,self.calibration,self.mode)
+                native,opened,_=extract(reader,self.calibration,self.mode)
+                if self.empirical_plan is not None:
+                    self.native_tau=threshold(array(native).reshape(15,6,70,160))
                 value=threshold(array(opened).reshape(15,6,70,160))
             self.history.append(float(value))
         return self.history[-1]
@@ -173,7 +180,7 @@ class OpenEpisodes:
         if self.pairs is not None:
             z=memory_bounded_open(reader,iq,self.amount)
         else:
-            _,z=capture(reader,iq,self.amount)
+            native,z=capture(reader,iq,self.amount)
         extra,h=field_teacher.loss(z[:90],teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
         if self.mode in ALL_GUARDS:
             term,detail=guard_loss(z[48:90],original_tau,self.mode)
@@ -196,6 +203,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.scene_guard is not None:
             loss,detail=membership.scene_guard(z,tau,self.scene_guard,self.outsiders.mask[i])
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.empirical_plan is not None:
+            loss,detail=empirical.objective(native,self.native_tau,self.empirical_plan)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:
