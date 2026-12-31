@@ -1,0 +1,3 @@
+{"at": "2026-12-31T00:49:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T03:07:29+00:00", "status": "RUNNING", "note": "VERIFIED R63 全部完成后调度，归档比较和远端编译通过。调度 PID 3719051，首两个 PID/GPU 为 3729316/0、3729323/2，父进程、CWD、实际命令和 GPU 及日志从 213 字节增至 1116 字节均已核实。前两份原始 E50 无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T03:24:07+00:00", "status": "ANALYZED", "note": "VERIFIED 6 配方 3 种子共 18 个模型完成。4 个版本通过三类 WiSig 代理保持条件。pOwn54 新供体换库 39.80%，相对 bound18 增加 9.89 个百分点。独立模拟同族换库 2.79%，增量 0.94 个百分点，明确转移目标未达。", "evidence": ["results/metrics.csv"], "row_id": null}

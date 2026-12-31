@@ -1,0 +1,271 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261231-phase1-pamf-fresh-protected-wisig-m3-r66",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 六个已知保护版本的跨生成条件复验 R66",
+  "description": "固定 R61 和 R63 的六种保护策略三个种子，使用 R62 配对面板，只做冻结验证。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261231-phase1-pamf-fresh-gallery-wisig-m3-r62",
+    "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+    "20261231-phase1-pamf-protected-repeats-wisig-m12-r63"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "394f01113bb53955d6dc05bd1809b5c8ed938752",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261231-phase1-pamf-fresh-protected-wisig-m3-r66-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "configs/pamf_transfer_66.json V pairs",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Read-only E50 and original E75, models matched separately by seed.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+      "20261231-phase1-pamf-protected-repeats-wisig-m12-r63"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 seeds 2026092701-03. R61 and R63 start from the paired original E50 and use L/U only, verified before V extraction.",
+    "selection_rule": "No updates or reselection. Keep frozen L thresholds."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity subject to shared lock, peak 4096 MiB plus 2048 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/run.log",
+    "local_artifact_root": "local_artifacts/20261231-phase1-pamf-fresh-protected-wisig-m3-r66",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=394f01113bb53955d6dc05bd1809b5c8ed938752 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_66.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<model>_<panel>.npy",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "auc",
+      "oscr",
+      "A",
+      "R",
+      "switch",
+      "higher",
+      "prefer"
+    ],
+    "dimensions": [
+      "seed",
+      "model",
+      "scene",
+      "reference",
+      "task",
+      "panel",
+      "query"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/<row>/<model>_<panel>.npy",
+    "scorer_ref": "experiments.pamf_open_ground.fresh_protected.score"
+  },
+  "rows": [
+    {
+      "row_id": "panel_s2026092701",
+      "method": "fresh_protected",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_66.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092701/freeze.json",
+      "data_overrides": {
+        "models": [
+          "pOwn54",
+          "pBoth54",
+          "pBoth162",
+          "bOwn54",
+          "bBoth54",
+          "bBoth162"
+        ],
+        "panels": [
+          "development",
+          "fresh",
+          "half",
+          "alternate"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": 2026126062
+      },
+      "seed_notes": "Paired E50 and E75. Hardware seed 2026126062 for new V. Matched donor/registration order 2026123151 and 2026123251. Independent populations 2026126200 to 2026126211.",
+      "k": 5,
+      "scenario": "Real/virtual/reciprocal and mixed galleries, paired toggles, three new panels and before development controls. Clean and six practical.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 90 profiles per panel paired across shifts. 432 independent analytic profiles. Frozen existing real V and development proxies as available.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=394f01113bb53955d6dc05bd1809b5c8ed938752 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_66.json",
+      "expected_artifacts": [
+        "panel_s2026092701/freeze.json",
+        "panel_s2026092701/predicted.json",
+        "panel_s2026092701/complete.json"
+      ]
+    },
+    {
+      "row_id": "panel_s2026092702",
+      "method": "fresh_protected",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_66.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092702/freeze.json",
+      "data_overrides": {
+        "models": [
+          "pOwn54",
+          "pBoth54",
+          "pBoth162",
+          "bOwn54",
+          "bBoth54",
+          "bBoth162"
+        ],
+        "panels": [
+          "development",
+          "fresh",
+          "half",
+          "alternate"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": 2026126062
+      },
+      "seed_notes": "Paired E50 and E75. Hardware seed 2026126062 for new V. Matched donor/registration order 2026123151 and 2026123251. Independent populations 2026126200 to 2026126211.",
+      "k": 5,
+      "scenario": "Real/virtual/reciprocal and mixed galleries, paired toggles, three new panels and before development controls. Clean and six practical.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 90 profiles per panel paired across shifts. 432 independent analytic profiles. Frozen existing real V and development proxies as available.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=394f01113bb53955d6dc05bd1809b5c8ed938752 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_66.json",
+      "expected_artifacts": [
+        "panel_s2026092702/freeze.json",
+        "panel_s2026092702/predicted.json",
+        "panel_s2026092702/complete.json"
+      ]
+    },
+    {
+      "row_id": "panel_s2026092703",
+      "method": "fresh_protected",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_66.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092703/freeze.json",
+      "data_overrides": {
+        "models": [
+          "pOwn54",
+          "pBoth54",
+          "pBoth162",
+          "bOwn54",
+          "bBoth54",
+          "bBoth162"
+        ],
+        "panels": [
+          "development",
+          "fresh",
+          "half",
+          "alternate"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": 2026126062
+      },
+      "seed_notes": "Paired E50 and E75. Hardware seed 2026126062 for new V. Matched donor/registration order 2026123151 and 2026123251. Independent populations 2026126200 to 2026126211.",
+      "k": 5,
+      "scenario": "Real/virtual/reciprocal and mixed galleries, paired toggles, three new panels and before development controls. Clean and six practical.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 90 profiles per panel paired across shifts. 432 independent analytic profiles. Frozen existing real V and development proxies as available.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/panel_s2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=394f01113bb53955d6dc05bd1809b5c8ed938752 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_66.json",
+      "expected_artifacts": [
+        "panel_s2026092703/freeze.json",
+        "panel_s2026092703/predicted.json",
+        "panel_s2026092703/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Fixed V positions 110:200 and common donor order, new identity parameters, paired half amplitude and alternate higher-order hardware. Same original V inputs and known queries, twelve new analytic populations. No U or target read, independent CPU scorer."
+  ],
+  "registered_at": "2026-12-31T00:49:39+00:00"
+}

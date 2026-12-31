@@ -8,7 +8,10 @@ ROOT = BASE / 'automation_reports' / 'CV-SincNet'
 R56 = '20261230-phase1-pamf-negative-repeats-wisig-m8-r56'
 R60 = '20261231-phase1-pamf-membership-repeats-wisig-m8-r60'
 R62 = '20261231-phase1-pamf-fresh-gallery-wisig-m3-r62'
-MODELS = ['E50', 'repl', 'hard54', 'post0', 'pre0', 'pre18', 'bound18']
+R63 = '20261231-phase1-pamf-protected-repeats-wisig-m12-r63'
+R66 = '20261231-phase1-pamf-fresh-protected-wisig-m3-r66'
+PROTECTED = ['pOwn54', 'pBoth54', 'pBoth162', 'bOwn54', 'bBoth54', 'bBoth162']
+MODELS = ['E50', 'repl', 'hard54', 'post0', 'pre0', 'pre18', 'bound18'] + PROTECTED
 SEEDS = ['2026092701', '2026092702', '2026092703']
 
 
@@ -23,19 +26,19 @@ def select(r, keys):
 
 def data():
     paired, simulated, classes = {}, {}, {}
-    for r in rows(R62, 'summary'):
+    for r in rows(R62, 'summary') + rows(R66, 'summary'):
         paired['/'.join(r[k] for k in ('model', 'seed', 'panel', 'reference'))] = select(
             r, 'proxy_switch real_switch g_mixed_auc g_real_A g_real_R proxy_same_parent_prefer '
                'proxy_replacement proxy_distractor proxy_low proxy_high '
                'real_replacement real_distractor real_low real_high g_reverse_auc g_proxy_auc')
-    for r in rows(R62, 'simulation_summary'):
+    for r in rows(R62, 'simulation_summary') + rows(R66, 'simulation_summary'):
         simulated['/'.join(r[k] for k in ('model', 'seed', 'phase'))] = select(
             r, 'auc oscr A R toggle_switch other_auc')
     scenes = ['clean', 'practical_high', 'practical_mid', 'practical_low_suburban',
               'practical_high_urban', 'practical_mid_urban', 'practical_low_urban', 'six']
-    for run in (R56, R60):
+    for run in (R56, R60, R63):
         raw = rows(run, 'metrics')
-        for m in (['hard54'] if run == R56 else [x for x in MODELS if x != 'hard54']):
+        for m in {R56: ['hard54'], R60: MODELS[:2] + MODELS[3:7], R63: PROTECTED}[run]:
             for sd in SEEDS:
                 group = {x['scene']: x for x in raw if x['model'] == m and x['model_seed'] == sd}
                 assert set(group) == set(scenes)
@@ -43,11 +46,30 @@ def data():
                     float(group['six']['S'])]
             classes[m + '/mean'] = [sum(col) / len(SEEDS)
                                     for col in zip(*(classes[m + '/' + s] for s in SEEDS))]
-    assert (len(paired), len(simulated), len(classes)) == (224, 56, 28)
+    assert (len(paired), len(simulated), len(classes)) == (416, 104, 52)
     for v in paired.values():
         assert abs(sum(v[6:10]) + v[0] - 100) < 1e-4
         assert abs(sum(v[10:14]) + v[1] - 100) < 1e-4
-    return json.dumps(dict(pair=paired, sim=simulated, acc=classes, models=MODELS),
+    scene_rows = {}
+    for run in (R62, R66):
+        for r in rows(run, 'toggle'):
+            if r['scene'] == 'clean' or r['query'] == 'proxy_same_parent':
+                continue
+            key = '/'.join(r[k] for k in ('method', 'seed', 'panel', 'reference', 'query'))
+            scene_rows.setdefault(key, {})[r['scene']] = float(r['switch'])
+    split = {}
+    for key, values in scene_rows.items():
+        assert len(values) == 6
+        split[key] = [round(values[x], 5) for x in scenes[1:7]]
+    for name in list(split):
+        if SEEDS[0] in name:
+            split[name.replace(SEEDS[0], 'mean')] = [
+                round(sum(x) / 3, 5) for x in zip(*(split[name.replace(SEEDS[0], sd)] for sd in SEEDS))]
+    assert len(split) == 2 * len(paired)
+    for key, p in paired.items():
+        for i, q in enumerate(('proxy', 'real')):
+            assert abs(sum(split[key + '/' + q]) / 6 - p[i]) < .0001
+    return json.dumps(dict(pair=paired, sim=simulated, acc=classes, models=MODELS, split=split),
                       ensure_ascii=False, allow_nan=False, separators=(',', ':'))
 
 
@@ -71,9 +93,9 @@ th{font-size:13px;color:#46606b;font-weight:500}th:first-child,td:first-child{te
 tr.sel{background:#e0f4ef}tr.base{background:#edf1f8}.scroll{overflow-x:auto}a{color:#00655c}footer{margin-top:25px}
 @media(max-width:800px){main{padding:18px 12px}.filters,.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}header{display:block}.card,section{padding:12px}.seg{font-size:11px}}
 </style></head><body><main>
-<header><div><div class="kicker">PAMF　/　PHASE 1　/　R62</div><h1>同一条信号，入库认对、移出拒绝</h1>
+<header><div><div class="kicker">PAMF　/　PHASE 1　/　R62 + R66</div><h1>同一条信号，入库认对、移出拒绝</h1>
 <p>保持查询和五个注册位置不变，只替换本机位置。两次判决都正确才计成功。</p></div>
-<small>WiSig · 主划分<br>3 个模型种子 · 6 种星地场景<br>2026-12-31</small></header>
+<small>WiSig · 主划分<br>13 个版本 · 3 个模型种子 · 6 种星地场景<br>2026-12-31</small></header>
 <div class="filters">
 <label>比较版本<select id="model"></select></label><label>对照版本<select id="base"></select></label>
 <label>模拟身份条件<select id="panel"><option value="fresh">新参数和供体</option><option value="half">身份偏移减半</option><option value="alternate">换非线性与记忆项</option><option value="development">原开发条件</option></select></label>
@@ -84,12 +106,14 @@ tr.sel{background:#e0f4ef}tr.base{background:#edf1f8}.scroll{overflow-x:auto}a{c
 <section><div class="legend" id="legend"></div><div id="errors"></div><p class="label">每行合计 100%。先检查替换者与其他五台的排名，再看本机是否过线，以及从库中移出后是否仍有设备过线。两次都正确的部分标为绿色。</p></section>
 <h2>同一批新身份，比较四种注册方式</h2><p>混合库为三真三虚，真实库为六台实测设备，反向库为六台虚拟设备对实测未知，虚拟库两侧均由模拟设备构成。各列单位为 %。</p>
 <section class="scroll" id="gallery"></section>
+<h2>哪个场景的换库最难</h2><p>同一模型上下两行分别显示虚拟和实测查询。下表列出六个星地场景的换库成功率（%）。</p>
+<section class="scroll" id="scene"></section>
 <h2>另一套模拟器 · 432 台设备</h2><p>12 个独立参数群体，18 对同族设备一组。每次登记一台近邻，另一台作为未知。固定使用星地查询，仅随模型种子切换。</p>
 <section class="scroll" id="analytic"></section>
 <h2>七景原目标分类与地面 S</h2><p>默认分类头，每景 168000 条目标记录。最后一列为源 V 同景 S，即本机达标且其余五台均低于阈值。各列单位为 %，仅随模型种子切换。</p>
 <section class="scroll" id="target"></section>
-<footer><p>E50 是原始三视图 PAMF，repl 沿用原方法至 E75，hard54 是旧顺序反例。post0 与 pre0 对照身份偏移在信道后或前加入。pre18 加入双向换库排序，bound18 再加入阈值两侧约束。所有 E75 均从对应 E50 独立续训。新模拟条件使用源 V 的独立供体，三种条件共用物理样本。真实六台均为原训练可见设备。</p>
-<a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-gallery-wisig-m3-r62/report.md">验证协议和结果</a> · <a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-membership-repeats-wisig-m8-r60/report.md">三种子训练报告</a> · <a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-channel-order-wisig-m3-r58/report.md">生成顺序对照</a>
+<footer><p>E50 是原始三视图 PAMF，repl 沿用原方法至 E75，hard54 是旧顺序反例。post0 与 pre0 对照身份偏移在信道后或前加入。pre18 加入双向换库排序，bound18 再加入阈值两侧约束。p 系列使用强排序，b 系列使用排序与两侧阈值，Own 保护已排对的本机，Both 还抑制最强错误身份。所有 E75 均从对应 E50 独立续训。新模拟条件使用源 V 的独立供体，三种条件共用物理样本。真实六台均为原训练可见设备。</p>
+<a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-gallery-wisig-m3-r62/report.md">原版与换库验证</a> · <a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/report.md">六种保护版本</a> · <a href="PAMF_OPEN_PRIORITIES_20261231.md">优先问题</a> · <a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-membership-repeats-wisig-m8-r60/report.md">三种子训练报告</a> · <a href="../automation_reports/CV-SincNet/20261231-phase1-pamf-channel-order-wisig-m3-r58/report.md">生成顺序对照</a>
 </footer></main>
 <script>
 const data=__DATA__,el=x=>document.getElementById(x),fmt=x=>x.toFixed(2),opt=x=>'<option>'+x+'</option>';
@@ -97,7 +121,7 @@ const colors=['#006a58','#88492e','#b66c31','#506782','#775786'];
 const cat=['双向成功','输给替换者','输给其余五台','本机未过线','出库仍过线'];
 el('legend').innerHTML=cat.map((x,i)=>'<span><i style="background:'+colors[i]+'"></i>'+x+'</span>').join('');
 for(let id of ['model','base'])el(id).innerHTML=data.models.map(opt).join('');
-el('model').value='bound18';el('base').value='pre0';
+el('model').value='pOwn54';el('base').value='bound18';
 function render(){
  const m=el('model').value,b=el('base').value,s=el('seed').value,p=el('panel').value,r=el('ref').value;
  const pair=x=>data.pair[[x,s,p,r].join('/')],first=pair(m),second=pair(b);
@@ -112,6 +136,11 @@ function render(){
  }).join('')).join('');
  function table(id,keys,row){el(id).innerHTML='<table><thead><tr><th>版本</th>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+data.models.map(x=>'<tr class="'+(x===m?'sel':x===b?'base':'')+'"><td>'+x+'</td>'+row(x).map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
  table('gallery',['虚拟换库','真实换库','同亲本二选一','混合 AUROC','反向 AUROC','虚拟 AUROC','真实 A','真实 R'],x=>[0,1,5,2,14,15,3,4].map(i=>pair(x)[i]));
+ const headings=['郊区高','郊区中','郊区低','城区高','城区中','城区低'];
+ el('scene').innerHTML='<table><thead><tr><th>版本 / 查询</th>'+headings.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+[m,b].map(x=>['proxy','real'].map(k=>{
+  const values=data.split[[x,s,p,r,k].join('/')];
+  return '<tr class="'+(x===m?'sel':'base')+'"><td>'+x+' · '+(k==='real'?'真实':'虚拟')+'</td>'+values.map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>';
+ }).join('')).join('')+'</tbody></table>';
  table('analytic',['同族 AUROC','OSCR','A','R','同族换库','异族 AUROC'],x=>data.sim[x+'/'+s+'/practical']);
  table('target',['干净','郊区高','郊区中','郊区低','城区高','城区中','城区低','六景均值','地面 S'],x=>data.acc[x+'/'+s]);
 }
