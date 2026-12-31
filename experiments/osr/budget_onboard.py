@@ -135,20 +135,26 @@ def fit_gate(snapshot,sid,folder,verifier,views,fields,grad,closed,block_results
 
 class Onboard:
     """Register caller-supplied approved deltas in a new directory. No query reads."""
+    def configure(self,c,rt):
+        require(c['verifier']=='budget_onboard' and panel(c)==TWO_DAYS,'Wrong R288 registration')
+        self.dev,self.rule=replay.device(c,rt,self.api)
+        self.readout=native.Readout(self.api,self.dev,c['batch'])
+        self.response=diff.Reader(self.dev[0],c)
+
+    def verification_views(self,active,received):
+        return active.combined.support
+
     def __init__(self,config,directory):
         self.config,rt,self.root=runtime(config)
         c=self.config
         check(c)
-        require(c['verifier']=='budget_onboard' and panel(c)==TWO_DAYS
-                and c['axis_ref']=='20261226-phase2-osr-continual-wisig-s2026092701-r47'
+        require(c['axis_ref']=='20261226-phase2-osr-continual-wisig-s2026092701-r47'
                 and c['source_bank']=='20261029-phase3-star-representation-s2026092701-r01'
                 and c['pair_seed']==2026122618,'Incompatible ground parameters')
         params=front.basis(self.root,c)
         self.initial=tuple(rt['old_classes'])
         self.api=published(rt['project'],c,'scalr_pooled_run')
-        self.dev,self.rule=replay.device(c,rt,self.api)
-        self.readout=native.Readout(self.api,self.dev,c['batch'])
-        self.response=diff.Reader(self.dev[0],c)
+        self.configure(c,rt)
         self.response.smoke()
         self.dest=Path(directory)
         self.dest.mkdir(exist_ok=False)
@@ -194,7 +200,7 @@ class Onboard:
         require(active.names==snap.names and active.ids==snap.ids,'Upstream support mismatch')
         active.save_delta(self.dest/f'support-{n-6}.npz',*pair)
         ready=perf_counter()
-        gate,stats=fit_gate(snap,sid,self.dest,self.osr,active.combined.support,
+        gate,stats=fit_gate(snap,sid,self.dest,self.osr,self.verification_views(active,received),
                             stack(self.physical),stack(self.gradients),closed,results)
         system=service.System(self.readout,self.response,classifier,gate)
         files=[self.dest/f'{k}-{n}.npz' for k in ('osr','fields','response','reliability','snapshot')]

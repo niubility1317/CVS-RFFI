@@ -23,13 +23,15 @@ ARMS=(PRIMARY,'r267_replay','without_physics','anchor_lr')
 
 class Readout:
     """Same packet, one restoration, one C8 pass on each path."""
-    def __init__(self,api,dev,batch):
+    def __init__(self,api,dev,batch,*,nomination_reader=None):
         self.api,self.dev,self.batch=api,dev,batch
+        self.nomination_reader=nomination_reader
 
     def __call__(self,iq):
         reader,bridge,net,columns=self.dev
         rec=front.restore(net,iq,self.batch)
         pair=[]
+        nominations=[]
         native=[]
         def encode(x,restored):
             f,extra=front.parent.encode(reader,x,'cuda:0',self.batch)
@@ -37,6 +39,10 @@ class Readout:
             # coordinate system. The verifier's two-path mapping is separate.
             mapped=bridge.transform(f,restored=False,old_columns=columns)
             pair.append(dict(mapped,observed_iq=iq))
+            if self.nomination_reader is not None:
+                # The optional OSR-only readout must not modify SCALR's native inputs.
+                closed=self.api.dual.mapping(self.nomination_reader,bridge,None,columns,x,self.batch)
+                nominations.append(dict(closed,observed_iq=iq))
             if not restored:
                 native.append(native_views(f,f)[:,:8].reshape(len(x),-1))
             else:
@@ -46,7 +52,7 @@ class Readout:
         require(len(pair)==2 and len(native)==1,'Unexpected encoding paths')
         fields=front.paired(iq,rec)
         raw=np.column_stack((native[0],iq.reshape(len(iq),512)))
-        return (descriptors,fields,raw),self.api.protected.views(*pair),tuple(pair)
+        return (descriptors,fields,raw),self.api.protected.views(*pair),tuple(nominations or pair)
 
 
 @dataclass(frozen=True)

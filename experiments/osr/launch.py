@@ -28,7 +28,7 @@ REGISTERED_EVALUATIONS={'budget_blocks','budget_robust','budget_oob','budget_tem
                         'budget_stratified','budget_replicates','budget_supplement','budget_propensity',
                         'budget_quotient','budget_endpoint','budget_information','budget_set_model','budget_fast',
                         'budget_differential','budget_service','budget_committee','budget_metric','budget_onboard',
-                        'budget_transfer_set','budget_influence_set','budget_quality_pairs'}
+                        'budget_transfer_set','budget_influence_set','budget_quality_pairs','budget_pown_pair'}
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
@@ -63,8 +63,12 @@ def claim(path,preferred):
     while True:
         cards,_ = devices()
         order = [preferred,1-preferred]
+        if CFG.get('verifier')=='budget_pown_pair':
+            order = [CFG['preferred_gpu'],0,1]
         if not COMPENSATED or CFG.get('elastic_gpu'):
             order += sorted(range(2,8),key=lambda i:-cards[i][1])
+        if CFG.get('verifier')=='budget_pown_pair':
+            order = list(dict.fromkeys(order))
         for gpu in order:
             if cards[gpu][1] < PEAK[path]+MARGIN:
                 continue

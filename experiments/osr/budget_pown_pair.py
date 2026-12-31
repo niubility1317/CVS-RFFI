@@ -1,0 +1,209 @@
+"""One frozen ground recognizer per row. Rebuild R148/R120 and R287 from approvals only."""
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from experiments.pamf_phase2_practical.io import read, require, write
+from experiments.pamf_phase2_practical.scalr_pilot import runtime
+from . import budget_onboard as onboard, budget_service as service, budget_differential as diff
+from .budget_interface import FIRST, POSITION, check, panel, support
+
+SOURCE = '20261027-phase1-pamf-repl-shuffled-views-m16-r02'
+TAIL = '20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75'
+EXPORT = '20261231-phase1-pamf-frozen-batches-wisig-m3-r69'
+PREFIX = '20261231-phase2-osr-pown54-wisig-s2026092701-r'
+ROWS = {305: ('E50', None, 0), 306: ('pOwn54', TAIL, 0), 307: ('pOwn54', TAIL, .01)}
+PRIMARY = 'held_utility'
+ARMS = (PRIMARY, 'direct_hit', 'signature', 'field', 'anchor_lr')
+
+
+def validate(c):
+    check(c)
+    require(c['verifier']=='budget_pown_pair' and panel(c)==c['replay']==FIRST
+            and c['policy']=='R287' and c['source_run']==SOURCE and c['export_run']==EXPORT
+            and c['batch']==64 and c['directions']==16 and c['microbatch']==4
+            and c['sensitivity_seed']==2026123019
+            and (c['ground'],c['ground_row'],c['open_fraction'])==
+            {PREFIX+str(k):v for k,v in ROWS.items()}.get(c['run_id'])
+            and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
+            'Wrong paired source, readout, registration or prior detector')
+
+
+def lineage(z, done, source, contract, seed):
+    cfg=done['config']
+    require(z['row']==cfg['open_extension']=='pOwn54_e75' and z['seed']==cfg['model_seed']==seed
+            and z['base']==SOURCE and z['epoch']==75 and z['updates']==16650
+            and z['parent_source']==str(source) and z['target_reads']==0 and not z['U_truth_read']
+            and done['ancestors']==[str(source)] and done['status']=='SOURCE_FROZEN'
+            and done['updates']==5550 and not done['target_access'] and not done['U_truth_read']
+            and done['head_fit_updates']==0 and read(done['source_contract'])==contract,
+            'pOwn54 ancestry, roles or supervision mismatch')
+
+
+def load_extension(reader, folder, source, contract, seed):
+    lineage(read(folder/'freeze.json'),read(folder/'source/complete.json'),source,contract,seed)
+    # Same strict reader extraction as the R69 export, including the original trained head.
+    ckpt=torch.load(folder/'source/final_ssdg.pth',map_location='cpu',weights_only=False)
+    require(ckpt['run_id']==folder.parent.name and ckpt['candidate_id']==folder.name
+            and ckpt['epoch']==25 and ckpt['args']['baseline_ckpt']==str(source/'final_ssdg.pth'),
+            'Wrong continuation checkpoint')
+    prefix='id_backbone.encoder.'
+    reader.load_state_dict({k[len(prefix):]:v for k,v in ckpt['model'].items()
+                            if k.startswith(prefix)},strict=True)
+    reader.eval().requires_grad_(False)
+
+
+def opened(z,r,q):
+    """R69's orthogonal 1% response component. Native classification remains separate."""
+    x=F.normalize(z.float(),dim=1)
+    t=F.normalize(x-(x@q)@q.T,dim=1,eps=1.e-7)
+    v=r.float()-(r.float()@q)@q.T
+    v=F.normalize(v-(v*t).sum(1,keepdim=True)*t,dim=1,eps=1.e-7)
+    return math.sqrt(.99)*x+math.sqrt(.01)*v
+
+
+class OpenReader(torch.nn.Module):
+    """Expose the same branch hooks and input derivatives as the native encoder."""
+    def __init__(self,reader):
+        super().__init__()
+        self.model=reader
+        w=reader.core.id_backbone.cls_head.weight.detach().float()
+        require(w.shape==(6,160),'Expected the original six-class head')
+        self.register_buffer('q',torch.linalg.qr(w.T,mode='reduced').Q)
+        self.eval().requires_grad_(False)
+
+    @property
+    def core(self):
+        return self.model.core
+
+    @property
+    def sequence_pool(self):
+        return self.model.sequence_pool
+
+    def features(self,x):
+        response=[]
+        with self.model.response_projection.register_forward_hook(lambda m,i,o:response.append(o)):
+            z=self.model.features(x)
+        require(len(response)==1 and z.shape==response[0].shape==(len(x),160),'Missing reference output')
+        out=opened(z,response[0],self.q)
+        # The native tensor is attached to this call's result only, never to reader state.
+        out.native_id=z
+        return out
+
+    def classify_features(self,value):
+        return self.model.classify_features(value.native_id)
+
+
+def check_export(reader, osr, folder, label, parent, seed, classes):
+    """Test the real network on synthetic input before opening any support or query."""
+    manifest=read(folder/'freeze.json')
+    require(manifest['seed']==seed and manifest['updates']==manifest['target_reads']==0
+            and manifest['models'][label]['source']==str(parent) and manifest['classes']==list(classes),
+            'Unmatched R69 export')
+    bundle=torch.jit.load(str(folder/(label+'.cuda.pt')),map_location='cuda:0').eval()
+    x=torch.linspace(-1.,1.,2*2*256,device='cuda:0').reshape(2,2,256)
+    x=torch.sin(x**2*97)+torch.cos(x*163)
+    x.requires_grad_(True)
+    with torch.jit.optimized_execution(False):
+        native,reference,logits=bundle(x)
+        z=reader.features(x)
+        actual=osr.features(x)
+        expected=reference if osr is not reader else native
+        scores=osr.classify_features(actual)
+        errors=[float((a.detach()-b.detach()).abs().max()) for a,b in
+                ((z,native),(actual,expected),(scores,logits))]
+        proj=torch.linspace(-1.,1.,160,device=x.device)
+        ga,gb=[torch.autograd.grad((F.normalize(a,dim=1)*proj).sum(),x)[0]
+               for a in (actual,expected)]
+        ratio=float((ga-gb).norm()/gb.norm().clamp_min(1.e-12))
+    require(np.isfinite(errors+[ratio]).all() and max(errors)<=2.e-4 and ratio<=.001
+            and bool(gb.norm()>0) and torch.equal(scores.argmax(1),logits.argmax(1)),
+            f'Model output or derivative differs from independent R69 export: {errors}, {ratio}')
+    print('R69_READER_VERIFIED',label,errors,ratio,flush=True)
+    return dict(output_errors=errors,input_gradient_relative_error=ratio)
+
+
+class Trial(onboard.Onboard):
+    def __init__(self,config):
+        c,_,root=runtime(config)
+        validate(c)
+        super().__init__(config,root/'registry')
+        self.approvals=support(root.parent,c)
+
+    def configure(self,c,rt):
+        # _freeze checks E50 and the frozen R42 transformation, without reading ground packets.
+        self.dev,self.rule=onboard.replay.device(c,rt,self.api)
+        reader=self.dev[0]
+        seed=c['seed']
+        source=Path(rt['PAMF_sources'][str(seed)])
+        runs=self.root.parent
+        require(source==runs/SOURCE/'F'/f'main_split-repl-shuffled_time-3view-s{seed}'/'source',
+                'Incorrect E50 parent')
+        model=source
+        if c['ground_row']:
+            model=runs/c['ground_row']
+            load_extension(reader,model,source,read(rt['source_contract']),seed)
+        split=bool(c['open_fraction'])
+        osr=OpenReader(reader) if split else reader
+        self.smoke=check_export(reader,osr,runs/EXPORT/f'reader_s{seed}',c['ground'],model,seed,self.initial)
+        self.readout=onboard.native.Readout(self.api,(osr,*self.dev[1:]),c['batch'],
+                                            nomination_reader=reader if split else None)
+        self.response=diff.Reader(osr,c)
+        self.extra=[]
+
+    def verification_views(self,active,received):
+        if not self.config['open_fraction']:
+            return active.combined.support
+        pair=self.api.dual.mapped(*self.readout.dev,received,5)
+        self.extra.append(self.api.protected.views(*pair))
+        views=onboard.stack(self.extra)
+        require(np.array_equal(views[0],active.combined.support[0])
+                and all(len(v)==len(active.ids) for v in views),'OSR supports shifted relative to SCALR')
+        return views
+
+    def register_next(self):
+        n,sid,names,ids,y,x=next(self.approvals)
+        require(sid==self.config['splits'][len(self.stats)] and
+                np.array_equal(y,np.repeat(np.arange(len(self.snapshot.names),n),20)),
+                'Unexpected enrollment order')
+        return self.register(names,ids,x)
+
+
+def predict(config):
+    trial=Trial(config)
+    c=trial.config
+    out,systems,keys,predictions,frontend,signature,elapsed=service.predict_frozen(trial)
+    for system,row,(p,a,scores) in zip(systems,trial.stats,predictions,strict=True):
+        n=row['n']
+        state=system.gate.packed
+        require(scores.shape==(len(keys),len(ARMS)) and np.isfinite(scores).all(),
+                'Missing or nonfinite R287 output')
+        with (out/f'pred-{n}.npz').open('xb') as f:
+            np.savez(f,ids=keys,arms=ARMS,names=state.names,sid=row['sid'],pred=p,anchor=a,
+                     support_ids=state.ids,scores=scores)
+    write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=ARMS,primary=PRIMARY,
+          ground=c['ground'],ground_row=c['ground_row'],open_fraction=c['open_fraction'],
+          source_run=SOURCE,export_run=EXPORT,smoke=trial.smoke,policy=c['policy'],
+          packets=len(keys),stages=trial.stats,upstream=FIRST,frontend_s=frontend,
+          signature_s=signature,full_s=elapsed,peak_mib=torch.cuda.max_memory_reserved()/2**20,
+          ms_order=['dual_frontend','R148','input_response','verification','all_osr','end_to_end']))
+    print('ALL_PREDICTIONS_FROZEN',c['ground'],c['open_fraction'],flush=True)
+
+
+def run(path,config):
+    c,_,root=runtime(config)
+    validate(c)
+    if path=='score':
+        from .budget_score import score
+        score(root,c,ARMS,PRIMARY)
+        return
+    require(path=='osr','Unexpected prediction task')
+    predict(config)
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])

@@ -175,10 +175,8 @@ def load_system(config,n=26):
         system=state.register_next()
     return system
 
-def audit(config,factory=Enrollment):
-    import torch
-    sequence=factory(config)
-    c=sequence.config
+def predict_frozen(sequence):
+    """Complete every prefix using only approved registrations and unlabeled packets."""
     out=sequence.root/'osr'
     out.mkdir()
     systems=[]
@@ -231,6 +229,14 @@ def audit(config,factory=Enrollment):
         print('NATIVE_SCORES',row['n'],row['classifier_and_gate_s'],row['B1_median_ms'],flush=True)
     elapsed=perf_counter()-t
     print('ALL_NATIVE_PREDICTIONS_FIXED',elapsed,flush=True)
+    return out,systems,keys,predictions,mid-t,signature_s,elapsed
+
+
+def audit(config,factory=Enrollment):
+    import torch
+    sequence=factory(config)
+    c=sequence.config
+    out,systems,keys,predictions,frontend_s,signature_s,elapsed=predict_frozen(sequence)
     # Only after the entire native run, align with previous predictions. No query label is read.
     for system,row,(p,a,fresh) in zip(systems,sequence.stats,predictions,strict=True):
         n=row['n']
@@ -251,7 +257,7 @@ def audit(config,factory=Enrollment):
                      support_ids=state.ids,scores=scores)
         print('MATCHED',row,flush=True)
     write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=ARMS,primary=PRIMARY,
-          packets=len(keys),stages=sequence.stats,upstream=TWO_DAYS,base=c['policy_run'],frontend_s=mid-t,
+          packets=len(keys),stages=sequence.stats,upstream=TWO_DAYS,base=c['policy_run'],frontend_s=frontend_s,
           signature_s=signature_s,full_s=elapsed,peak_mib=torch.cuda.max_memory_reserved()/2**20,
           ms_order=['dual_frontend','R148','input_response','verification','all_osr','end_to_end']))
     print('ALL_PREDICTIONS_FROZEN',flush=True)
