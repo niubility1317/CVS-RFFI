@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import DOSE, BLEND, STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import METRIC, DOSE, BLEND, STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -29,6 +29,7 @@ def measured_reservation(measured):
 def choices(cards, apps, states, need):
     free = {g:cards[g][1]-MARGIN for g in ORDER}
     occupancy = dict.fromkeys(ORDER,0)
+    same = dict.fromkeys(ORDER,0)
     ready = []
     for line,state in states.items():
         jobs = state.get("jobs")
@@ -37,6 +38,8 @@ def choices(cards, apps, states, need):
         for r in entries:
             g = int(r["gpu"])
             occupancy[g] += 1
+            if state.get("run_id")==RUN:
+                same[g] += 1
             used = apps.get((cards[g][0],r.get("pid")),0)
             free[g] -= max(0,int(r["peak_mib"])-used)
         if line.upper().startswith("OSR"):
@@ -57,7 +60,7 @@ def choices(cards, apps, states, need):
         elif not protected:
             protected.add(max(free,key=free.get))
     return sorted((g for g in ORDER if g not in protected and free[g]>=need),
-                  key=lambda g:(occupancy[g],ORDER.index(g)))
+                  key=lambda g:(same[g],occupancy[g],ORDER.index(g)))
 
 
 def atomic(path, data):
@@ -139,6 +142,8 @@ def dispatch():
         key = bucket(stage,side,arm)
         if stage in ("score","cycle","merge"):
             return 0
+        if METRIC and stage=="smoke":
+            return 5120 if side=="lora" else 2048
         if DOSE and stage=="smoke":
             return 2816 if side=="lora" else 1920
         if BLEND and stage=="smoke":

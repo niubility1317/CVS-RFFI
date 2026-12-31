@@ -3,7 +3,7 @@ import time
 import numpy as np
 import torch
 
-from common import REFIT,FIELD_RUN,BATCHES,CYCLE,RUN,SIDE,SEEDS,check,read,reader_api,save,source
+from common import METRIC,REFIT,FIELD_RUN,BATCHES,CYCLE,RUN,SIDE,SEEDS,check,read,reader_api,save,source
 from inherited import PARENTS,foundation
 from train import batches,checked,guidance,stream,pair_info
 from choice_fit import dump,peak
@@ -95,7 +95,7 @@ def fit(arm):
     guide,_=guidance(api,SIDE)
     if REFIT:
         from refit_fit import initialize,update as advance,freeze
-        field,opt=initialize(arm)
+        field,opt=initialize(arm,guide)
     else:
         field,opt=create("PEER")
         advance=update
@@ -108,6 +108,8 @@ def fit(arm):
              u_tx_reads=0,query_reads=0)
     if REFIT:
         cfg.update(field_run=FIELD_RUN)
+    if METRIC:
+        cfg.update(support=guide.support.info,method="metric",guide_view="five-shot L across acquisition receivers")
     save(folder/"config.json",cfg)
     step=pairs=0
     stats=np.zeros(4)

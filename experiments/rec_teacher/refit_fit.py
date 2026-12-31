@@ -2,7 +2,7 @@
 import math
 import os
 import torch
-from common import (BATCHES,CYCLE,FIELD_RUN,RUN,SIDE,SEEDS,check,read,reader_api,save)
+from common import (METRIC,BATCHES,CYCLE,FIELD_RUN,RUN,SIDE,SEEDS,check,read,reader_api,save)
 from inherited import foundation
 from periodic import SEED,stages
 from refit import ARMS,FITS,ROOT,Portfolio,Renew,lineage,load,outputs
@@ -14,7 +14,10 @@ from train import batches,checked,guidance,pair_info
 from choice_fit import dump,peak
 
 
-def initialize(key):
+def initialize(key,guide):
+    if METRIC:
+        from metric_loss import build_support
+        guide.support=build_support(key,guide)
     torch.manual_seed(SEED)
     net=Renew(load_field(key).train().requires_grad_(True)).cuda()
     opt=torch.optim.AdamW([{"params":net.field.parameters()},{"params":net.risk.parameters()}],
@@ -26,10 +29,15 @@ def update(api,base,guide,net,opt,cpu,arm,step):
     y,x,extra,which,counts,labeled=keep_batch(cpu,arm)
     skip=omitted(arm)
     tx=cpu[3] if skip is None else cpu[3][cpu[4]!=skip]
+    if METRIC:
+        from metric_loss import objective as metric_objective
+        rx=cpu[4] if skip is None else cpu[4][cpu[4]!=skip]
     pairs=int((extra==0).sum())
     a,b,c=[torch.cuda.Event(enable_timing=True) for _ in range(3)]
     a.record()
-    y,x,extra,which,tx=[v.cuda(non_blocking=True) for v in (y,x,extra,which,tx)]
+    y,x,extra,which=[v.cuda(non_blocking=True) for v in (y,x,extra,which)]
+    if not METRIC:
+        tx=tx.cuda(non_blocking=True)
     y=y.reshape(len(x),3,-1)
     b.record()
     progress=step/(6*BATCHES[SIDE])
@@ -41,7 +49,10 @@ def update(api,base,guide,net,opt,cpu,arm,step):
         sl=slice(i,i+MICRO)
         inp=torch.cat((x[sl,None],y[sl]),1).flatten(0,1)
         parts=stages(api,base,inp)
-        loss,values=objective(net,parts,x[sl],tx[sl],extra[sl],which[sl],guide)
+        if METRIC:
+            loss,values=metric_objective(net,parts,x[sl],tx[sl],extra[sl],which[sl],guide,rx[sl],step)
+        else:
+            loss,values=objective(net,parts,x[sl],tx[sl],extra[sl],which[sl],guide)
         weight=len(x[sl])/len(x)
         (loss*weight).backward()
         rows.append(weight*values)
@@ -72,7 +83,7 @@ def smoke():
     api=reader_api(SIDE)
     base=foundation(SIDE,"cuda")
     guide,_=guidance(api,SIDE)
-    net,opt=initialize("FULL")
+    net,opt=initialize("FULL",guide)
     example=torch.cat((cpu[0],cpu[0]))[:PREDICT].cuda()
     old={k:load_field(k) for k in FITS}
     with torch.no_grad():
@@ -108,8 +119,12 @@ def validate_all():
         cfg=dict(f["source"],arm=a,fit=["cycle8-FULL" if prior else "FULL"],readout=a)
         if prior:
             cfg.update(trainable=0,total_steps=0,bank=None,reader=None)
+            if METRIC:
+                cfg.pop("support")
+                cfg.pop("guide_view")
+                cfg["method"]="cycle8-PEER"
         saved=dict(f,source=cfg)
-        if a not in ("RISK","GUARD"):
+        if a not in ("RISK","CLEAN","GUARD"):
             saved["params"]=559019+field_size
         if prior:
             saved.update(step=0,seconds=0.,peak_mib=0,observations=0,noise_pairs=0,

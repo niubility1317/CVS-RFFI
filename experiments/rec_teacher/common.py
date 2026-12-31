@@ -11,7 +11,8 @@ ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
 RUN = ORIGINAL.removesuffix("-r01")+"-r02"
 INHERITED_RUN = RUN
 DOSE=os.environ.get("REC_STAGE")=="dose"
-REFIT=DOSE or os.environ.get("REC_STAGE")=="refit"
+METRIC=os.environ.get("REC_STAGE")=="metric"
+REFIT=DOSE or METRIC or os.environ.get("REC_STAGE")=="refit"
 RELIABLE=os.environ.get("REC_STAGE")=="reliable"
 FAST_LORA=(REFIT or RELIABLE) and SIDE=="lora"
 CROSSFIT=RELIABLE or os.environ.get("REC_STAGE")=="crossfit"
@@ -106,6 +107,11 @@ if DOSE:
     PREVIOUS=RUN
     RUN=f"20261231-phase1-pagr-dose-{SIDE}-m6-r01"
     CYCLE=17
+if METRIC:
+    PREVIOUS=f"20261231-phase1-pagr-dose-{SIDE}-m6-r01"
+    RUN=f"20261231-phase1-pagr-metric-{SIDE}-m6-r01"
+    STACK_ARMS=("PRIOR","METRIC","HALF","REAL","CLEAN","GUARD")
+    CYCLE=18
 if COMMITTEE:
     STACK_ARMS=("VOTE","MAJOR","AGREE","MEDOID","MIX","SHRINK")
     PREVIOUS=f"20261230-phase1-pagr-rank-{SIDE}-m6-r01"

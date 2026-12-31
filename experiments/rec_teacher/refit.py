@@ -110,7 +110,7 @@ class Portfolio:
         if arm=="PRIOR":
             return z+self.old["FULL"](parts)
         d,a=self.new["FULL"](parts)
-        if arm=="RENEW":
+        if arm in ("RENEW","METRIC"):
             return z+d
         if arm=="HALF":
             return z+.5*d

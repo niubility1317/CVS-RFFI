@@ -1,5 +1,5 @@
 """N607 observed costs, unreflected growth and OSR preference. No live service calls."""
-from dispatch import MARGIN,choices,measured_reservation
+from dispatch import MARGIN,RUN,choices,measured_reservation
 
 def test():
     pred=measured_reservation(658)
@@ -19,6 +19,11 @@ def test():
     cards[6]=("6",4500)
     assert choices(cards,{},blocked,pred)==[6]
     assert choices(cards,{},{},pred)==[4,6]
+    crowded={"other":{"reservations":[dict(gpu=6,pid=1,peak_mib=1),dict(gpu=6,pid=2,peak_mib=1)]},
+             "self":dict(job=None,run_id=RUN,reservations=[dict(gpu=4,pid=3,peak_mib=1)])}
+    assert choices(cards,{},crowded,pred)==[6,4]
+    cards[6]=("6",0)
+    assert choices(cards,{},crowded,pred)==[4]
     print("PASS",pred,cache,fit,"card margin",MARGIN)
 
 
