@@ -52,9 +52,9 @@ def exposures(key):
     return [0 if k==skip else BATCHES[SIDE]*48 for k in range(5)]
 
 
-def lineage(key,d,f):
+def lineage(key,d,f,expected_run=RUN,expected_cycle=CYCLE):
     c=f["source"]
-    identity=(RUN,SIDE,key,CYCLE,FIELD_RUN,str(PARENTS[SIDE]/"final.pt"))
+    identity=(expected_run,SIDE,key,expected_cycle,FIELD_RUN,str(PARENTS[SIDE]/"final.pt"))
     check(REFIT and key in FITS and tuple(d[k] for k in ("run","side","arm","cycle","field_run","parent"))==identity
           and tuple(c[k] for k in ("run","side","arm","cycle","field_run","parent"))==identity
           and c["u_tx_reads"]==c["query_reads"]==f["query_reads"]==0
@@ -63,9 +63,9 @@ def lineage(key,d,f):
           and d["step"]==f["step"]==BATCHES[SIDE]*6,"invalid PEER renewal")
 
 
-def read_model(key):
-    d=torch.load(ROOT/key/"teacher.pt",map_location="cpu",weights_only=True)
-    lineage(key,d,read(ROOT/key/"frozen.json"))
+def read_model(key,root=ROOT,expected_run=RUN,expected_cycle=CYCLE):
+    d=torch.load(root/key/"teacher.pt",map_location="cpu",weights_only=True)
+    lineage(key,d,read(root/key/"frozen.json"),expected_run,expected_cycle)
     model=Renew(Field("PEER"))
     model.load_state_dict(d["net"],strict=True)
     return model.cuda().eval().requires_grad_(False)
@@ -149,5 +149,5 @@ def support_rows(port,raw,tx,rx,step):
         y=tensor(raw[idx]).cuda()
         waves=torch.cat([port.panels(x,key) for x in y.split(step)])
         feats=torch.cat([port.exact(x)[1] for x in waves.flatten(0,1).split(160 if SIDE=="wisig" else 64)])
-        panels.append((torch.tensor(idx.tolist(),dtype=torch.long,device=y.device),feats.reshape(len(idx),A,-1)))
+        panels.append((torch.tensor(idx.tolist(),dtype=torch.long,device=y.device),feats.reshape(len(idx),waves.size(1),-1)))
     return panels

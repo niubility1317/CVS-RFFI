@@ -1,5 +1,5 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import REFIT, BLEND, COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import DOSE, REFIT, BLEND, COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
@@ -13,7 +13,7 @@ def matrix():
     elif RXSCORE:
         arms=RX_ARMS
         freeze="smoke"
-    elif PERIODIC or BLEND:
+    elif PERIODIC or (BLEND and not DOSE):
         arms=STACK_ARMS if BLEND else RX_ARMS if RXOUT else PERIODIC_ARMS
         fits=arms if BLEND else arms[:6] if RXOUT else arms[:3]
         if REFIT:
@@ -51,7 +51,13 @@ def matrix():
 
 
 def execute(stage,arm):
-    if BLEND and stage in ("smoke","fit","validate"):
+    if DOSE and stage in ("smoke","cache","fit"):
+        from dose_fit import cache,fit,smoke
+        if stage=="cache":
+            cache(int(arm))
+        else:
+            (smoke if stage=="smoke" else fit)()
+    elif BLEND and stage in ("smoke","fit","validate"):
         if REFIT:
             from receiver_fit import fit
             from refit_fit import smoke,validate_all

@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import BLEND, STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import DOSE, BLEND, STACK, RXSCORE, RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -18,6 +18,12 @@ def snapshot():
     cards = {int(i):(uuid,int(free)) for i,uuid,free in query("gpu=index,uuid,memory.free")}
     apps = {(uuid,int(pid)):int(mem) for uuid,pid,mem in query("compute-apps=gpu_uuid,pid,used_memory")}
     return cards,apps
+
+
+def measured_reservation(measured):
+    # N607: process memory exceeds the torch peak by ~0.4 GiB for these paths.
+    # Keep 896 MiB per process plus 25% growth and the independent per-card MARGIN.
+    return max(1536,128*((5*int(measured)+4*896+511)//512))
 
 
 def choices(cards, apps, states, need):
@@ -133,11 +139,19 @@ def dispatch():
         key = bucket(stage,side,arm)
         if stage in ("score","cycle","merge"):
             return 0
+        if DOSE and stage=="smoke":
+            return 2816 if side=="lora" else 1920
         if BLEND and stage=="smoke":
             return 6500 if side=="lora" else 4400
-        if BLEND and stage in ("predict","validate"):
-            return max(4400,peaks.get(key,0))
-        if (RXSCORE and stage=="predict") or (STACK and stage!="smoke"):
+        if STACK and stage!="smoke":
+            start=read(BASE/side/"smoke.json")
+            if BLEND and stage in ("predict","validate"):
+                # Width and batch match the C13/C16 waveform path, not training with gradients.
+                estimate=start.get("inference_peak_mib",1024 if side=="lora" else 640)
+            else:
+                estimate=start["peak_mib"]
+            return max(measured_reservation(estimate),peaks.get(key,0))
+        if RXSCORE and stage=="predict":
             return max(3600,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2000,peaks.get(key,0))
         if (PERIODIC or CONSENSUS or CHOICE or MODAL) and stage!="smoke":
             return max(4800,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2400,peaks.get(key,0))
@@ -165,11 +179,11 @@ def dispatch():
 
     def update_peak(key,measured):
         # Includes the CUDA context, cuFFT workspaces and a validation/readout allowance.
-        new = max(4300,int(measured*1.25)+2400)
+        new = measured_reservation(measured) if STACK else max(4300,int(measured*1.25)+2400)
         peaks[key] = max(peaks.get(key,0),new)
         for _,r,_ in live.values():
             if r["bucket"]==key:
-                r["peak_mib"] = peaks[key]
+                r["peak_mib"] = max(r["peak_mib"],peaks[key])
 
     def reserve(name,job):
         stage,side,arm,_,output = job

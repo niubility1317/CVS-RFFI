@@ -47,7 +47,7 @@ def summary(side, data, dest):
             if "available" in r:
                 stages=("raw","unit","TC1","parent","FULL" if r.get("rxout") else "RPA" if r.get("periodic") else "FPR" if r.get("consensus") else "CONST" if r.get("carrier") else "IQ" if r.get("modal") else "ALL","final")
             if r.get("stacked"):
-                stages=("raw","real","half","parent","full" if r.get("crossfit") else "PEER","final")
+                stages=("raw","real","half","parent","full" if r.get("crossfit") else "RENEW" if r.get("dose") else "PEER","final")
             for name,array in (("accuracy",r["step_accuracy"]),("error",r["phase_aligned_error"])):
                 vals.update({f"{name}_{k}":v for k,v in zip(stages,array)})
             if "swap_self_correct_wrong_zero" in src:

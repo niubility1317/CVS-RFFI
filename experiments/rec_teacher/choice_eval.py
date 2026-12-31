@@ -3,8 +3,10 @@ import time
 import numpy as np
 import torch
 
-from common import REFIT, CROSSFIT, BLEND, COMMITTEE, STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-if REFIT:
+from common import DOSE, REFIT, CROSSFIT, BLEND, COMMITTEE, STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if DOSE:
+    from dose import A, ARMS, ROOT, load, outputs as fixed_rows
+elif REFIT:
     from refit import A, ARMS, ROOT, load, outputs as fixed_rows
 elif CROSSFIT:
     from crossfit import A, ARMS, ROOT, Portfolio, load_gate, select
