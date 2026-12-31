@@ -1,0 +1,3 @@
+{"at": "2026-12-31T03:28:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T03:29:24+00:00", "status": "RUNNING", "note": "VERIFIED 归档比较和远端编译通过。调度 PID 3756554，已核实首批 PID/GPU 3756586/0、3756602/2 及其父进程、命令、CWD、实际显存和日志从 146 字节增至 1938 字节。原冻结阈值和实际 L 检查通过，首两组已记录冻结状态。第三组按共享显存等待。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T03:55:50+00:00", "status": "ANALYZED", "note": "VERIFIED 9 个冻结读出与独立评分全部完成。pOwn54 接入 PGT2 后新供体、干净建库 A 提高 25.18 个百分点，R 降低 25.99 个百分点。仅作隔离的配对诊断，禁止用于选模和泛化结论。", "evidence": ["results/metrics.csv"], "row_id": null}

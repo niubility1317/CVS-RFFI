@@ -76,3 +76,4 @@
 |PAMF 独立冻结推理模型与输入梯度复现 R68|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-dynamic-readers-wisig-m3-r68/report.md)|
 |PAMF 独立冻结推理模型与输入梯度复现 R69|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-frozen-batches-wisig-m3-r69/report.md)|
 |PAMF 六个已知保护版本的跨生成条件复验 R66|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-fresh-protected-wisig-m3-r66/report.md)|
+|冻结版 PAMF 与 PAGR 的源域配对诊断 R70|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-pgt2-membership-diagnostic-wisig-m3-r70/report.md)|
