@@ -1,0 +1,3 @@
+{"at": "2026-12-31T07:53:30+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T07:54:17+00:00", "status": "RUNNING", "note": "VERIFIED 归档一致、远端编译通过。N607 调度 4113047，GPU 4 子进程 4113096，已核查父进程、CWD、命令行、显存及日志从 67 字节至 550 字节。原版 E50 无查询检查通过，复用 R72 原输出目录完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-31T08:00:01+00:00", "status": "ANALYZED", "note": "VERIFIED 六折、15 组、630 条诊断。phaseSpread 九项距离 0.08094，比原 tone 少 53.72%。前 3 种按方案进入留二复验。", "evidence": ["results/metrics.csv"], "row_id": null}
