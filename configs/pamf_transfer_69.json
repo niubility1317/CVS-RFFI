@@ -1,0 +1,43 @@
+{
+  "run_id": "20261231-phase1-pamf-frozen-batches-wisig-m3-r69",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701",
+    "reader_s2026092702",
+    "reader_s2026092703"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701,
+    "reader_s2026092702": 2026092702,
+    "reader_s2026092703": 2026092703
+  },
+  "methods": [
+    "E50",
+    "bound18",
+    "pOwn54"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "bound18": "20261231-phase1-pamf-prechannel-membership-wisig-m8-r59/bound18_e75",
+      "pOwn54": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75"
+    },
+    "reader_s2026092702": {
+      "bound18": "20261231-phase1-pamf-membership-repeats-wisig-m8-r60/bound18_s2026092702_e75",
+      "pOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pOwn54_s2026092702_e75"
+    },
+    "reader_s2026092703": {
+      "bound18": "20261231-phase1-pamf-membership-repeats-wisig-m8-r60/bound18_s2026092703_e75",
+      "pOwn54": "20261231-phase1-pamf-protected-repeats-wisig-m12-r63/pOwn54_s2026092703_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280
+}

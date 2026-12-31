@@ -48,7 +48,7 @@ class Packet(torch.nn.Module):
         return native, opened, self.reader.classify_features(native)
 
 
-def trace_batch(net, example, sequence_module):
+def trace_batch(net, example, sequence_module, sinc):
     from unittest.mock import patch
 
     def packet_count(x):
@@ -56,8 +56,15 @@ def trace_batch(net, example, sequence_module):
 
     # The original path signature expands coordinates over 4 * batch paths.
     # Python len would become a literal four in a trace made from a single packet.
+    def paired(iq):
+        # The historical forward_iq_pair casts the leading size to a Python int.
+        # Reuse the same frozen filters and convolution while keeping B symbolic.
+        z = sinc(iq.reshape(-1, 1, iq.size(-1)))
+        return z.reshape(iq.size(0), 2 * sinc.out_channels, z.size(-1))
+
     with torch.no_grad(), patch.object(sequence_module, 'len', packet_count, create=True):
-        return torch.jit.trace(net, example, check_trace=False)
+        with patch.object(sinc, 'forward_iq_pair', paired):
+            return torch.jit.trace(net, example, check_trace=False)
 
 
 def slope(net, x):
@@ -128,7 +135,7 @@ def predict(row):
             example = trace_input.to(device)
             with torch.no_grad():
                 net(example)
-                traced = trace_batch(net, example, sequence_module)
+                traced = trace_batch(net, example, sequence_module, reader.core.id_backbone.sinc)
             target = out / (name + '.' + device.split(':')[0] + '.pt')
             torch.jit.save(traced, str(target))
             loaded = torch.jit.load(str(target), map_location=device).eval()
