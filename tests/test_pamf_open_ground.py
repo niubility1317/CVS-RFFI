@@ -2311,3 +2311,31 @@ def test_realism_audit_requires_balanced_unevaluated_folds():
     assert a.compare(fields,fields+.12)[1]>0
     with pytest.raises(ValueError):
         a.compare(fields,np.ones((4,30,9)))
+
+
+def test_candidate_offsets_are_independent_of_common_receiver_and_size_corrected():
+    from experiments.pamf_open_ground import radio_variation as v
+    rng=np.random.default_rng(729)
+    tx=rng.normal(size=(15,5,256))+1j*rng.normal(size=(15,5,256))
+    common=rng.normal(size=(15,1,256))+1j*rng.normal(size=(15,1,256))
+    base=v.audit.coeff(5,30,487,True)@(tx-tx.mean(1,keepdims=True))
+    for method in v.VARIANTS:
+        value=v.direction(tx,487,30,method)
+        assert np.isfinite(value).all()
+        np.testing.assert_allclose(v.direction(tx+common,487,30,method),value,atol=1e-11)
+        if 'independent' not in method:
+            scale=1. if method=='phase' else np.sqrt(1.5)
+            np.testing.assert_allclose(v.audit.rms(value),scale*v.audit.rms(base))
+    assert v.direction(np.zeros((15,6,256),complex),487,1728,'phase').shape==(15,1728,256)
+
+
+def test_six_fold_controls_require_the_right_prediction_root():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import radio_variation as v
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_73.json').read_text())
+    v.validate(c)
+    for a in (dict(role='U_s'),dict(model_seed=123),dict(reuse='other'),dict(held=[1,5]),
+              dict(arms=['real']),dict(draw=0),dict(steps=5)):
+        with pytest.raises(ValueError):
+            v.validate(dict(c,**a))

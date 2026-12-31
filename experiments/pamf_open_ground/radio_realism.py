@@ -153,7 +153,7 @@ def unit_features(reader,z):
 
 
 @torch.no_grad()
-def predict(row):
+def predict(row, arms=ARMS, builder=construct, parent=None, reused=()):
     begin=perf_counter()
     root=Path.cwd().parents[1]
     out=output(row)
@@ -170,7 +170,7 @@ def predict(row):
     tau=threshold(array(raw).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),tau,flush=True)
     write(out/'freeze.json',dict(row=row,seed=SEED,model=SOURCE_RUN,tau=tau,
-          updates=0,target_reads=0,U_reads=0,arms=ARMS,folds=6,draw=DRAW))
+          updates=0,target_reads=0,U_reads=0,arms=arms,folds=6,draw=DRAW,baseline=parent,reused=list(reused)))
     x,order,rx,day=source_rows(files,c,'V')
     a=x[order]
     waves=a[...,0,:]+1j*a[...,1,:]
@@ -179,8 +179,10 @@ def predict(row):
     for held in range(6):
         kept=[k for k in range(6) if k!=held]
         known=waves[:,kept].astype(np.complex128)
-        radios=construct(known,DRAW+10*held)
-        radios['real']=waves[:,held,75:255].reshape(D,N,6,256)
+        radios=builder(known,DRAW+10*held)
+        if 'real' not in reused:
+            radios['real']=waves[:,held,75:255].reshape(D,N,6,256)
+        require(set(radios)==set(arms)-set(reused),'Incomplete generator arms')
         five=known[:,:,:5]
         real_centers=unit(unit_features(reader,five).mean(2))
         idx=order[:,held,80:255:6].ravel()
@@ -188,7 +190,9 @@ def predict(row):
         # Session metadata is public. Generator arms share channel draws, not held IQ or IDs.
         sess=np.repeat(order[:,kept[0],0],N)
         keys=[f'virtual-V-{held}-{i}' for i in range(D*N)]
-        for name in ARMS:
+        for name in arms:
+            if name in reused:
+                continue
             z=radios[name]
             stats=describe(five,z)
             own=unit(unit_features(reader,z[:,:,:5]).mean(2))
@@ -206,7 +210,7 @@ def predict(row):
             with (out/f'fold{held}_{name}.npz').open('xb') as f:
                 np.savez(f,stats=stats,registered=real_centers,own=own,queries=np.stack(q))
         print('FROZEN_PREDICTION',row,held,len(radios),round(perf_counter()-begin,2),flush=True)
-    write(out/'predicted.json',dict(row=row,arms=ARMS,scenes=SCENES,folds=6,
+    write(out/'predicted.json',dict(row=row,arms=arms,scenes=SCENES,folds=6,
           seconds=perf_counter()-begin,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
@@ -223,22 +227,31 @@ def compare(stats,truth):
     return dict(zip(FIELDS,distances.tolist())),float(distances.mean())
 
 
-def score(row):
+def score(row, arms=ARMS, parent=None, reused=()):
     out=output(row)
     f=read(out/'freeze.json')
     p=read(out/'predicted.json')
     require(f['row']==p['row']==row and p['scenes']==list(SCENES) and
-            p['arms']==f['arms']==ARMS and f['folds']==p['folds']==6 and
+            p['arms']==f['arms']==arms and f['folds']==p['folds']==6 and
+            f['baseline']==parent and f['reused']==list(reused) and
             f['updates']==f['target_reads']==f['U_reads']==0,'Incomplete radio diagnostic')
     tau=f['tau']
     left,right=np.array(PAIRS).T
     distances={}
     readings=[]
     per_fold=[]
-    for name in ARMS:
+    if parent:
+        prior=out.parents[1]/parent/ROWS[0]
+        first=read(prior/'freeze.json')
+        done=read(prior/'predicted.json')
+        require(all(first[k]==f[k] for k in ('draw','seed','model','folds')) and
+                abs(first['tau']-tau)<1e-6 and done['scenes']==p['scenes'] and
+                set(reused)<=set(done['arms']), 'Mismatched control predictions')
+    for name in arms:
+        folder=prior if name in reused else out
         stats=[]
         for held in range(6):
-            with np.load(out/f'fold{held}_{name}.npz',allow_pickle=False) as z:
+            with np.load(folder/f'fold{held}_{name}.npz',allow_pickle=False) as z:
                 ref,own,q=z['registered'],z['own'],z['queries']
                 stats.append(z['stats'])
             require(ref.shape==(D,5,160) and own.shape==(D,N,160) and q.shape==(7,D,N,160)

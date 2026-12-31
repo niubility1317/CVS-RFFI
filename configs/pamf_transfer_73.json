@@ -1,0 +1,50 @@
+{
+  "run_id": "20261231-phase1-pamf-complex-radios-wisig-s2026092701-r73",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "complex_radios"
+  ],
+  "arms": [
+    "real",
+    "copy",
+    "tone",
+    "emp",
+    "isotropic",
+    "spread",
+    "phase",
+    "phaseSpread",
+    "quad45",
+    "quad60",
+    "quad90",
+    "independent",
+    "independentSpread",
+    "oneTap",
+    "twoTap"
+  ],
+  "peak_mib": 2048,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127272,
+  "held": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "replicas": 30,
+  "scenes": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "reuse": "20261231-phase1-pamf-radio-realism-wisig-s2026092701-r72"
+}
