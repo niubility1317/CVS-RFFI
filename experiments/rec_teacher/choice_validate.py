@@ -4,13 +4,15 @@ import time
 import numpy as np
 import torch
 
-from common import CROSSFIT,BLEND,PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import REFIT,CROSSFIT,BLEND,PHYSICAL,ANCHOR,COMMITTEE,RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
 if STACK:
     from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
     if COMMITTEE:
         from committee import A
-    if BLEND:
+    if REFIT:
+        from refit import A,support_rows
+    elif BLEND:
         from blend import A
 elif RXOUT:
     from receiver import A,ARMS,ROOT,RECEIVERS,choose_receiver
@@ -81,12 +83,17 @@ def validate(port,gates,excluded=False):
             idx=torch.cat(take)
             reference=episodes(h[:,0],tx,rx,open_stats=ANCHOR)
             baseline=reference["open_margin"]
+            supports=support_rows(port,raw,tx,rx,step) if REFIT and excluded else None
             for j,a in enumerate(gates):
                 ix=idx[:,j]
                 folds=None
                 if CROSSFIT and excluded:
                     folds=h.gather(1,ix[:,:,None].expand(-1,-1,h.size(2))).transpose(0,1)
                     ix=ix.gather(1,groups[:,None]).flatten()
+                if supports is not None:
+                    folds=select(h,ix).unsqueeze(0).expand(len(supports),-1,-1).clone()
+                    for k,(rows,bank) in enumerate(supports):
+                        folds[k,rows]=select(bank,ix[rows])
                 good=select(hit,ix)
                 diff=good.long()-hit[:,0].long()
                 counts=[int(diff[groups==k].sum()) for k in range(5)]

@@ -6,7 +6,7 @@ from collections import deque
 import numpy as np
 import torch
 
-from common import FAST_LORA, PERIODIC, MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
+from common import REFIT, FAST_LORA, PERIODIC, MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
 
 
 def tensor(a):
@@ -65,7 +65,7 @@ def stream(side, arm, visit, offset):
         start = time.perf_counter()
         y,t = next(iterator)
         data = [a.pin_memory() for a in checked(side,y,t)]
-        if PERIODIC:
+        if PERIODIC or REFIT:
             data.extend(pair_info(t))
         if MODAL:
             data.append(tensor(t["scene"][:,0,0].astype(np.int64)))

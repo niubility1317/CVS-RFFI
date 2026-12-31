@@ -1,5 +1,5 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import BLEND, COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import REFIT, BLEND, COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
@@ -16,6 +16,8 @@ def matrix():
     elif PERIODIC or BLEND:
         arms=STACK_ARMS if BLEND else RX_ARMS if RXOUT else PERIODIC_ARMS
         fits=arms if BLEND else arms[:6] if RXOUT else arms[:3]
+        if REFIT:
+            fits=("FULL","XA","XB","XC","XD","XE")
         yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
         for arm in fits:
             yield "fit",SIDE,arm,smoke,root/arm/"frozen.json"
@@ -50,7 +52,11 @@ def matrix():
 
 def execute(stage,arm):
     if BLEND and stage in ("smoke","fit","validate"):
-        from blend_fit import smoke,fit,validate_all
+        if REFIT:
+            from receiver_fit import fit
+            from refit_fit import smoke,validate_all
+        else:
+            from blend_fit import smoke,fit,validate_all
         if stage=="fit":
             fit(arm)
         elif stage=="smoke":

@@ -10,10 +10,11 @@ ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
             "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
 RUN = ORIGINAL.removesuffix("-r01")+"-r02"
 INHERITED_RUN = RUN
+REFIT=os.environ.get("REC_STAGE")=="refit"
 RELIABLE=os.environ.get("REC_STAGE")=="reliable"
-FAST_LORA=RELIABLE and SIDE=="lora"
+FAST_LORA=(REFIT or RELIABLE) and SIDE=="lora"
 CROSSFIT=RELIABLE or os.environ.get("REC_STAGE")=="crossfit"
-BLEND=os.environ.get("REC_STAGE")=="blend"
+BLEND=REFIT or os.environ.get("REC_STAGE")=="blend"
 PHYSICAL=os.environ.get("REC_STAGE")=="physics"
 ANCHOR=CROSSFIT or BLEND or PHYSICAL or os.environ.get("REC_STAGE")=="anchor"
 RANKING=ANCHOR or os.environ.get("REC_STAGE")=="rank"
@@ -94,6 +95,11 @@ if RELIABLE:
     PREVIOUS=RUN
     RUN=f"20261231-phase1-pagr-reliable-{SIDE}-m6-r01"
     CYCLE=15
+if REFIT:
+    STACK_ARMS=("PRIOR","RENEW","HALF","REAL","RISK","GUARD")
+    PREVIOUS=f"20261231-phase1-pagr-reliable-{SIDE}-m6-r01"
+    RUN=f"20261231-phase1-pagr-refit-{SIDE}-m6-r01"
+    CYCLE=16
 if COMMITTEE:
     STACK_ARMS=("VOTE","MAJOR","AGREE","MEDOID","MIX","SHRINK")
     PREVIOUS=f"20261230-phase1-pagr-rank-{SIDE}-m6-r01"

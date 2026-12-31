@@ -3,7 +3,7 @@ import time
 import numpy as np
 import torch
 
-from common import BATCHES,CYCLE,RUN,SIDE,SEEDS,check,read,reader_api,save,source
+from common import REFIT,FIELD_RUN,BATCHES,CYCLE,RUN,SIDE,SEEDS,check,read,reader_api,save,source
 from inherited import PARENTS,foundation
 from train import batches,checked,guidance,stream,pair_info
 from choice_fit import dump,peak
@@ -93,7 +93,12 @@ def fit(arm):
     api=reader_api(SIDE)
     base=foundation(SIDE,"cuda")
     guide,_=guidance(api,SIDE)
-    field,opt=create("PEER")
+    if REFIT:
+        from refit_fit import initialize,update as advance,freeze
+        field,opt=initialize(arm)
+    else:
+        field,opt=create("PEER")
+        advance=update
     size=sum(p.numel() for p in field.parameters())
     total=COUNT*6
     cfg=dict(side=SIDE,arm=arm,fit=[arm],run=RUN,cycle=CYCLE,trainable=size,seed=SEED,
@@ -101,6 +106,8 @@ def fit(arm):
              micro=MICRO,reader=SEEDS[0 if SIDE=="wisig" else 1],precision="FP32",start_step=0,
              excluded_rx=None if skip is None else RECEIVERS[skip],receiver_order=RECEIVERS,
              u_tx_reads=0,query_reads=0)
+    if REFIT:
+        cfg.update(field_run=FIELD_RUN)
     save(folder/"config.json",cfg)
     step=pairs=0
     stats=np.zeros(4)
@@ -111,7 +118,7 @@ def fit(arm):
     for visit in range(6):
         for j,cpu,decode,wait in stream(SIDE,"ALL",visit,0):
             step+=1
-            values,events,n,seen,seen_l=update(api,base,guide,field,opt,cpu,arm,step)
+            values,events,n,seen,seen_l=advance(api,base,guide,field,opt,cpu,arm,step)
             timers.append(events)
             pairs+=n
             counts+=seen
@@ -135,6 +142,9 @@ def fit(arm):
                 tmp.replace(folder/"resume.pt")
         expected=[0 if k==skip else COUNT*8*(visit+1) for k in range(5)]
         check(counts.tolist()==expected and (labeled*10).tolist()==expected,"receiver exposure mismatch")
+    if REFIT:
+        freeze(arm,field,cfg,counts,labeled,pairs,time.perf_counter()-start,stats)
+        return
     state=dict(side=SIDE,run=RUN,arm=arm,parent=cfg["parent"],cycle=CYCLE,step=step,
                fields={arm:field.state_dict()},physical_counts={arm:counts.tolist()})
     check_state(state,arm)
