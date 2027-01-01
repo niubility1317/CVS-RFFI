@@ -19,6 +19,10 @@ def contrasts():
         for factor,name in enumerate(methods):
             bit=1<<factor
             yield ('R128' if origin==130 else 'R142'),'average',name,[(origin+v,origin+v-bit)for v in range(8)if v&bit]
+    for bit, factor in ((1,'Band-Flip'),(2,'field-tone'),(4,'sixteen-four')):
+        yield 'R152','average',factor,[(154+v,154+v-bit)for v in range(8)if v&bit]
+    for start, policy in ((154,'Flip4-Match'),(155,'Band4-Match')):
+        yield 'R152','average',policy,[(start,145),(start+2,147)]
     yield 'R138','pOwn54 nomination','brepel-pOwn54 verification',[(138,306)]
     yield 'R138','brepel nomination','brepel-pOwn54 verification',[(102,139)]
     yield 'R138','brepel verification','pOwn54-brepel nomination',[(138,102)]
