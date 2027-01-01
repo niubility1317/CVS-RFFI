@@ -1,4 +1,5 @@
 """Join frozen summaries only. No IQ, trial parameters, training or threshold fitting."""
+import json
 from collections import Counter
 from statistics import mean
 
@@ -69,3 +70,31 @@ def error_routes(summary, devices):
                        future=sum(int(x[registered]) for x in group if x["role"] == "future"),
                        permanent=sum(int(x[registered]) for x in group if x["role"] != "future"))
         assert totals[q["arm"], q["run"]] == int(q["false"])
+
+
+def screening_table(transfer, studies):
+    """Map R142 and R152's disjoint source audit to the correct single-model rows."""
+    output = []
+    for study, start in ((142, 144), (152, 154)):
+        assert len(studies[study]) == 8
+        for run, row in enumerate(studies[study], start):
+            current = transfer[run]
+            assert row['version'] == current['model'] + '_e75'
+            picks = json.loads(row['picks'])
+            assert sum(picks) == int(row['profiles']) == 1728 and int(row['count']) == 432
+            criterion = row['match'] if study == 152 else ('Match' if row['match'] == 'True' else 'First')
+            record = dict(run=run, phase1=study, method=current['model'], style=row['style'],
+                          criterion=criterion, choices=len(picks), retained_slots=sum(picks),
+                          proposals=len(picks)*1728, previews=len(picks)*1728*15*4, weight=float(row['balance']),
+                          tie_slots=row.get('tie_slots'), empty_slots=row.get('empty_slots'))
+            for key in ('ref_A', 'ref_R', 'ref_both', 'selected_A', 'selected_R', 'selected_both',
+                        'open_grad', 'native_grad', 'grad_cos'):
+                record[key] = float(row[key])
+            for key in ('ground_S', 'ground_A', 'ground_R', 'real_A', 'real_R', 'real_H'):
+                record[key] = current[key]
+            assert record['selected_both'] <= min(record['selected_A'], record['selected_R']) + 1e-7
+            if study == 152:
+                anchor = next(v for v in output if v['style'] == record['style'])
+                assert all(abs(anchor[k] - record[k]) < .001 for k in ('ref_A', 'ref_R', 'ref_both'))
+            output.append(record)
+    return output

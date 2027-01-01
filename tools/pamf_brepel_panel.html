@@ -22,6 +22,10 @@
 <section class="box" id="sourcebox"><div class="heading"><h2>地面开集指标与真实联测</h2><span class="chip dim">原生核验特征</span></div>
 <p class="note">地面验证只用 Phase1 的六台注册设备。跨接收机、跨日期比较，在六种模拟信道内等权平均。S 要求本机达到阈值且其余五台全部低于阈值。留二 R、A 按轮流移出两台、登记四台计算。模拟 R 另用独立模拟器生成的设备。</p>
 <div id="source" class="viewport sm"></div><p class="note">前三组地面结果使用对应核验器的原生特征和源域阈值。1% 行与原生行共用此诊断。右侧两列对应当前所选的真实联测读出，初始注册 6 台，真实未知 30 台。双方设备、判别规则及样本不同。</p></section>
+<section class="box" id="screenbox"><div class="heading"><h2>虚拟身份筛选能否迁移到真实发射机</h2><label>构造 <select id="style"><option value="field">field</option><option value="tone">tone</option></select></label></div>
+<p class="note">每个版本最终保留 1728 个身份，每步训练 432 条库外查询。前三个百分数来自固定 E50 和未参与筛选的源残差。联合率要求同一条虚拟查询入库后接对，移出后拒对。最右侧是 E75 经 PAGR、R148 与 OSR R287 的首期结果。</p>
+<div id="screenrows" class="viewport sm"></div>
+<p class="note">First 取第一个候选，Match 按本机占优和接近真实边界筛选，Flip 直接比较联合率，Band 加大近阈值反例的权重。权重列为 pOwn54 辅助损失系数。此表固定 R148，右上方提名器切换只影响其他联测表。</p></section>
 <section class="box"><div class="heading"><h2>首期 30 台真实未知设备</h2><span class="note">每格显示误收包数及相对对照的变化，绿色表示少误收</span></div><p id="txcaption"></p>
 <div id="routes"></div><div id="radios"></div><div id="votes"></div></section>
 <section class="box"><div class="heading"><h2>分场景与分日期的开集表现</h2><div class="heading"><label>注册台数 <select id="n"><option>6</option><option>8</option><option>11</option><option>16</option><option>26</option></select></label><label>查询日 <select id="date"><option value="">两天合计</option><option value="2021_03_15">3 月 15 日</option><option value="2021_03_23">3 月 23 日</option></select></label></div></div>
@@ -46,7 +50,7 @@ const primary=D.summary.filter(x=>x.arm==='R148');
 $('active').innerHTML=primary.map(x=>option(x.run,'R'+x.run+' · '+x.id)).join('');
 $('base').innerHTML=primary.filter(x=>[305,306,307,102,138].includes(x.run)).map(x=>option(x.run,'R'+x.run+' · '+x.id)).join('');
 $('filter').innerHTML=option('all','显示全部版本')+D.groups.filter(g=>primary.some(x=>x.kind===g)).map(g=>option(g,g)).join('');
-function reset(){ $('active').value='138';$('base').value='306';$('arm').value='R148';$('date').value='';$('n').value='6';$('filter').value='all';radio=null;update() }
+function reset(){ $('active').value='138';$('base').value='306';$('arm').value='R148';$('date').value='';$('n').value='6';$('filter').value='all';$('style').value='field';radio=null;update() }
 function update(){
  const arm=$('arm').value, model=Number($('active').value), baseline=Number($('base').value);
  const all=D.summary.filter(x=>x.arm===arm), a=all.find(x=>x.run===model), b=all.find(x=>x.run===baseline);
@@ -82,6 +86,11 @@ function update(){
    return tr(['R'+m.run,name,pct(q.ground_S),pct(q.ground_R),pct(q.ground_A),pct(q.ground_oscr),pct(q.sim_R),pct(q.sim_A),pct(m.R),pct(m.A)]);
   }));
  }
+ $('screenbox').hidden=!D.screening;
+ if(D.screening){
+  const chosen=D.screening.filter(v=>v.style===$('style').value);
+  $('screenrows').innerHTML=column(['版本','筛选','每槽候选','权重','虚拟接对','虚拟拒对','虚拟联合','地面 S','真实接对','真实拒识','首期 H'],chosen.map(v=>tr(['R'+v.run+' '+v.method,v.criterion,v.choices,'1/'+(1/v.weight),pct(v.selected_A),pct(v.selected_R),pct(v.selected_both),pct(v.ground_S),pct(v.real_A),pct(v.real_R),pct(v.real_H)],v.run===model?'class="highlight"':'')));
+ }
  const size=q=>records.filter(x=>Math.sign(x.d)===q).length;
  $('txcaption').innerHTML='相比 '+b.id+'，<b class="good">'+size(-1)+' 台少误收</b>，'+size(0)+' 台持平，<b class="bad">'+size(1)+' 台多误收</b>。选择设备查看错名去向。';
  if(!radio||!records.some(t=>t.tx===radio))radio=records.reduce((r,t)=>r.false>=t.false?r:t).tx;
@@ -92,7 +101,7 @@ function update(){
  const day=$('date').value,n=Number($('n').value);
  $('scenes').innerHTML=column(['场景','已知包','未知包','接对率','拒识率','拒识差','H','误拒率','AUROC','OSCR'],['all',...D.scenes.slice(1,7)].map((s,i)=>{const scope=day?(s==='all'?day:day+'/'+s):s,r=read(model,n,scope),z=read(baseline,n,scope);return tr([i?names[i]:'合计',r.known,r.unknown,pct(r.A),pct(r.R),r.R==null||z.R==null?'—':delta(r.R-z.R),pct(r.H),pct(r.FR),pct(r.auc),pct(r.oscr)])}));
 }
-['active','base','arm','filter','date','n'].forEach(i=>$(i).onchange=update);
+['active','base','arm','filter','date','n','style'].forEach(i=>$(i).onchange=update);
 $('reset').onclick=reset;
 reset();
 </script></html>
