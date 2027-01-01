@@ -91,7 +91,17 @@ CROSS = {
 CROSS_ROWS = {r:(f'{v[0]}_then_{v[3]}',v[1],0) for r,v in CROSS.items()}
 
 
+PROFILE_EXPORT = '20270102-phase1-pamf-profile-export-wisig-s2026092701-r143'
+PROFILE_SOURCE = '20270102-phase1-pamf-boundary-profile-wisig-m8-r142'
+PROFILE_NAMES = ('toneFirst16','toneMatch16','fieldFirst16','fieldMatch16',
+                 'toneFirst4','toneMatch4','fieldFirst4','fieldMatch4')
+PROFILE_ROWS = {JAN2_PREFIX+str(144+i):(name, f'{PROFILE_SOURCE}/{name}_e75', 0)
+                for i,name in enumerate(PROFILE_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in PROFILE_ROWS:
+        return PROFILE_EXPORT
     if c['run_id'] in CROSS:
         return CROSS[c['run_id']][2]
     if c['run_id'] in ROLE_ROWS:
@@ -119,7 +129,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 

@@ -146,3 +146,18 @@ def test_role_rows_and_two_frozen_recognizers_stay_distinct(monkeypatch):
             del wrong['second_reader']
             with pytest.raises(ValueError):
                 m.validate(wrong)
+
+
+def test_screened_identity_students_keep_the_same_native_operating_point(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    for n in range(144,152):
+        c=json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text())
+        m.validate(c)
+        assert report.PROFILE_GROUP[n]==(c['ground'],0)
+        assert c['run_id']==report.JAN2+str(n)
+        for patch in (dict(ground_row=m.TAIL),dict(export_run=m.ROLE_EXPORT),
+                      dict(open_fraction=.01),dict(replay='wrong'),dict(policy='other'),
+                      dict(seed=1),dict(second_reader=['pOwn54',m.TAIL,m.EXPORT])):
+            with pytest.raises(ValueError):
+                m.validate(dict(c,**patch))
