@@ -137,17 +137,66 @@ def closed_set(data,reports=None):
     return rows
 
 
+def source_bridge(rows,g,raw_data,reports):
+    import csv
+    raw=[]
+    for item in rows:
+        n=item['run']
+        rowid=next(s['runs'][str(n)]for s in g if str(n) in s['runs'])
+        status=json.loads(read(REPORTS/rowid/'results/status.json'))
+        info=status['costs']
+        name=info['ground']
+        kind='open' if info['open_fraction'] else 'native'
+        assert kind in ('native','open') and (n!=305 or name=='E50')
+        source=None
+        for job in ["20261231-phase1-pamf-changing-roster-wisig-m18-r76","20270101-phase1-pamf-native-roster-wisig-m10-r79","20270101-phase1-pamf-channel-roster-wisig-m10-r91","20270101-phase1-pamf-geometry-roster-wisig-m10-r96"]:
+            path=reports/job/'results/held_readouts.csv'
+            if not path.is_file():continue
+            with path.open(encoding='utf-8-sig')as f:
+                found=[z for z in csv.DictReader(f)if z['model']==name and z['readout']==kind]
+            if not found:continue
+            assert len(found)==1
+            a=found[0]
+            if source is None:source=(a,job)
+            else:assert all(abs(float(source[0][k])-float(a[k]))<1.e-7 for k in ('six_A','six_R','six_H','six_auc','six_oscr'))
+        assert source is not None
+        job0,ver=(info['ground_row'] or '20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/E50').split('/')
+        path=reports/job0/'results'/('metrics.csv'if n==305 else 'both_readouts.csv')
+        with path.open(encoding='utf-8-sig') as f:
+            masked=[x for x in csv.DictReader(f) if x['version']==ver and x['scene']=='six'and x.get('readout',kind)==kind]
+        assert len(masked)==1
+        direct=masked[0]
+        proxy,job=source
+        record=dict(run=n,method=item['method'],source=job0,source_roster=job,S=float(direct['S']),
+                    masked_R=float(direct['R']),masked_A=float(direct['A']),masked_auc=float(direct['auc']))
+        for k in ('R','A','H','auc','oscr'):
+            record['proxy_'+k]=float(proxy['six_'+k])
+            record['actual_'+k]=item[k]
+        acc={x['scene']:x['accuracy'] for x in raw_data if x['run']==n}
+        record['clean'],record['practical']=acc['clean'],acc['six']
+        raw.append(record)
+    for item in raw:
+        for k in ('S','masked_R','masked_A','proxy_H','actual_H','proxy_R','actual_R','proxy_A','actual_A','proxy_auc','actual_auc','clean','practical'):
+            item['delta_'+k]=item[k]-raw[0][k]
+    osr_csv(DOCS/'PAMF_REAL_SOURCE_20270101.csv',raw)
+
+
 def main():
     ns=[n for n in (81,85,93) if (DOCS/f'PAMF_TRUE_PAIRED_{n}.json').exists()]
     groups,roster,devices,cond,changes=slist(ns)
     data=dict(records=roster,devices=devices,known=groups[0]['initial_known'],changes=[],names={},
               scenes=[x for x in cond if x['scope']=='all' or x['n']==6],transitions=[])
+    enrolled={}
     for group in groups:
         assert group['initial_known']==data['known']
         data['names'].update(group['runs'])
         data['changes'].extend(dict(arm=x['arm'],run=x['run'],**x['changes']['false'])
                                for x in group['deltas'] if x['n']==6 and x['before']==305)
-        data['transitions'].extend(x for x in group['registration'] if x['run']<300 or group is groups[0])
+        for x in group['registration']:
+            key=(x['run'],x['arm'],x['n'])
+            assert enrolled.setdefault(key,x)==x
+    data['transitions']=list(enrolled.values())
+    assert len(enrolled)==len(roster)*4
     data['intervals']=[d for d in changes if d['n']==6 and d['baseline']==305]
     data['scenes']=[r for r in data['scenes'] if r['scope']=='all' or r['scope'].startswith('practical_')
                     or r['scope'] in ('2021_03_15','2021_03_23')]
@@ -156,6 +205,12 @@ def main():
     data['registered']=protection(data)
     osr_csv(DOCS/'PAMF_REAL_KNOWN_20270101.csv',data['registered'])
     data['raw']=closed_set(data,Path(sys.argv[1]) if len(sys.argv)>1 else None)
+    if len(sys.argv)>1:
+        source_bridge([z for z in roster if z['arm']=='R148'],groups,data['raw'],Path(sys.argv[1]))
+    with (DOCS/'PAMF_REAL_SOURCE_20270101.csv').open(encoding='utf-8-sig')as f:
+        data['source']={x['run']:{k:float(x[k]) for k in ('S','masked_R','proxy_R','proxy_A','proxy_auc')}
+                        for x in csv.DictReader(f)}
+    assert set(data['source'])==set(data['names'])
     html=PAGE.replace('__DATA__',json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     (DOCS/'PAMF_REAL_OPEN_20270101.html').write_text(html,encoding='utf-8')
     print('Verified rows',len(roster),len(devices),len(cond),len(changes))
@@ -196,6 +251,10 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <p>表中使用全部 30 台未知和 6 台已知。接对要求身份正确且系统接收。正确损失是原本提名正确却被拒的已知比例。H 为接对率和未知拒识率的调和均值。</p>
 <section class="scroll" id="summary"></section>
 <p class="hint" id="uncertainty"></p>
+<h2>地面指标能预测真实拒识吗</h2>
+<p>S 要求本机过线且另外五台均不过线。留二 R 临时移除两台已见设备。合成 R 在单一源验证集用 30 台虚拟身份计算。真实 R 用另外 30 台实测发射机计算。两边还存在信道、注册和判决规则差异。</p>
+<section class="scroll" id="bridge"></section>
+<p class="hint" id="reversal"></p>
 <h2>哪些发射机被认成了已知设备</h2>
 <div class="filters"><label>排列方式<select id="order"><option value="false">误收最多在前</option><option value="net">新增误收最多在前</option><option value="avoided">减少误收最多在前</option><option value="tx">按发射机编号</option></select></label><span class="small">右侧六列是误收后分到各已知设备的包数，颜色越深表示数量越多。</span></div>
 <section class="scroll" id="radios"></section>
@@ -212,7 +271,7 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <p>20 台从未注册转为已知，10 台始终留在库外。最后一列仅统计当期新增设备，要求上一期拒对且本期接对。</p>
 <section id="stages" class="scroll"></section>
 <p class="hint" id="tail"></p>
-<footer><nav><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_KNOWN_20270101.csv">六台已知误拒</a><a href="PAMF_REAL_PHASE1_20270101.csv">原目标七景</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
+<footer><nav><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_KNOWN_20270101.csv">六台已知误拒</a><a href="PAMF_REAL_SOURCE_20270101.csv">源域与真实未知</a><a href="PAMF_REAL_PHASE1_20270101.csv">原目标七景</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
 <p class="small">Full WiSig eq1，3 月 8 日每台 20 条登记。3 月 15 日与 23 日查询，25 MSps，已补偿 24 点，PGT2-E 与 R287。单接收机、单种子、已曝光开发面板，原映射和核验聚合系数未为新模型重训。设备抽样区间不涵盖模型种子及其他接收机的变异。显示值经四舍五入。</p></footer>
 </main>
 <script>
@@ -240,6 +299,11 @@ function render(){
  const old=Object.fromEntries(b.map(x=>[x.tx,x.false])),net=x=>x.false-old[x.tx];
  v.sort((x,y)=>({false:y.false-x.false,net:net(y)-net(x),avoided:net(x)-net(y),tx:x.tx.localeCompare(y.tx,'zh-CN',{numeric:true})})[el('order').value]);
  table('radios',['未知设备','后续身份','拒识率','原版误收','本版误收','变化',...data.known],v.map(x=>[x.tx,x.role==='future'?'后续注册':'始终未知',p(x.R),old[x.tx],x.false,'<span class="'+(net(x)>0?'bad':net(x)<0?'good':'')+'">'+signed(net(x))+'</span>',...data.known.map(t=>({z:x[t]}))]));
+ const src=n=>data.source[n];
+ const inversions=rows.filter(r=>src(r.run).proxy_R>src(305).proxy_R && r.R<base.R).length;
+ table('bridge',['版本','S','留二 R','合成 R','真实 R','合成 A','真实 A','合成 AUROC','真实 AUROC'],
+   rows.map(r=>{const x=src(r.run);return [r.method,...[x.S,x.masked_R,x.proxy_R,r.R,x.proxy_A,r.A,x.proxy_auc,r.auc].map(p)]}),rows.map(r=>r.run));
+ el('reversal').textContent='相对 E50，'+(rows.length-1)+' 种续训读出中有 '+inversions+' 种的合成 R 提高、真实 R 下降。原生与专用读出共享权重，按读出统计。';
  const known=n=>data.registered.filter(x=>x.arm===arm&&x.run===n);
  const beforeKnown=known(305),afterKnown=known(id);
  table('known',['设备','接对','错名放行','原版误拒','本版误拒','提名正确被拒','原版误收到此','本版误收到此'],data.known.map(tx=>{
