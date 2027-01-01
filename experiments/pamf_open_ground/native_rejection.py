@@ -10,8 +10,12 @@ COLUMNS = ['native_nonmember', 'native_highest', 'native_cross', 'native_member'
            'native_hit', 'native_false', 'native_pressure', 'native_cost']
 
 
-def objective(features, tau, plan):
-    require(features.shape==(882,160) and plan in PLANS.values(), 'Native rejection task mismatch')
+CHANNEL_COLUMNS = ['real_removed_cost','real_removed_R']
+
+
+def objective(features, tau, plan, matched=False):
+    require(features.shape==(882,160) and (plan in PLANS.values() or (matched and plan==['paired',.054])),
+            'Native rejection task mismatch')
     mode,weight=plan
     h=F.normalize(features,dim=1)
     real=F.normalize(h[:30].reshape(6,5,160).mean(1),dim=-1)
@@ -32,7 +36,19 @@ def objective(features, tau, plan):
     genuine=F.softplus(80*(tau+.002-actual))
     fresh=F.softplus(80*(tau+.002-own))
     keep=.5*((genuine*(actual>other)).mean()+(fresh*(own>wrong)).mean())
-    loss=weight*dict(pool=pool,upper=worst,rank=rank,joint=.5*(pool+keep))[mode]
+    if matched:
+        # Hold the other five measured slots fixed. Exclude this genuine probe's own
+        # radio and insert the matching virtual slot in each of 12 independent rosters.
+        q=h[30:48].reshape(6,3,160)
+        alternate=torch.einsum('isd,gid->gis',q,center)
+        absent=torch.maximum(other.unsqueeze(0),alternate)
+        removed=F.softplus(80*(absent-tau+.002)).mean()
+    if mode=='paired':
+        loss=weight*(.25*pool+.25*removed+.5*keep)
+    else:
+        loss=weight*dict(pool=pool,upper=worst,rank=rank,joint=.5*(pool+keep))[mode]
     stats=torch.stack([pool,worst,rank,keep,((actual>=tau)&(actual>other)).float().mean(),
                        (impostor>=tau).float().mean(),torch.sigmoid(margin).mean(),loss])
+    if matched:
+        stats=torch.cat((stats,torch.stack([removed,(absent<tau).float().mean()])))
     return loss,stats.detach()

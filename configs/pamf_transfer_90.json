@@ -1,0 +1,455 @@
+{
+  "run_id": "20270101-phase1-pamf-registered-channels-wisig-m8-r90",
+  "rows": [
+    "sOnly_e75",
+    "pVirtual_e75",
+    "pPair_e75",
+    "sPair_e75",
+    "pDual_e75",
+    "sDual_e75",
+    "pBoth_e75",
+    "sBoth_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 6912,
+  "reserve_mib": 2048,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "sOnly_e75": 2026092701,
+    "pVirtual_e75": 2026092701,
+    "pPair_e75": 2026092701,
+    "sPair_e75": 2026092701,
+    "pDual_e75": 2026092701,
+    "sDual_e75": 2026092701,
+    "pBoth_e75": 2026092701,
+    "sBoth_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "p60b": [
+      0.01,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "sOnly_e75": "p60b",
+    "pVirtual_e75": "p60b",
+    "pPair_e75": "p60b",
+    "sPair_e75": "p60b",
+    "pDual_e75": "p60b",
+    "sDual_e75": "p60b",
+    "pBoth_e75": "p60b",
+    "sBoth_e75": "p60b"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "p60b": [
+      0.01,
+      0.006,
+      0,
+      false,
+      0.008
+    ]
+  },
+  "exposure": {
+    "sOnly_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "pVirtual_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "pPair_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "sPair_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "pDual_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "sDual_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "pBoth_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "sBoth_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ]
+  },
+  "clean_fifths": {
+    "sOnly_e75": 2,
+    "pVirtual_e75": 2,
+    "pPair_e75": 2,
+    "sPair_e75": 2,
+    "pDual_e75": 2,
+    "sDual_e75": 2,
+    "pBoth_e75": 2,
+    "sBoth_e75": 2
+  },
+  "profile_seed": 2026123050,
+  "draw_seed": 2026123150,
+  "relative": {
+    "sOnly_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "pVirtual_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "pPair_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "sPair_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "pDual_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "sDual_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "pBoth_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "sBoth_e75": [
+      0.054,
+      0,
+      0
+    ]
+  },
+  "support_seed": 2026123053,
+  "track": {
+    "sOnly_e75": 1,
+    "pVirtual_e75": 1,
+    "pPair_e75": 1,
+    "sPair_e75": 1,
+    "pDual_e75": 1,
+    "sDual_e75": 1,
+    "pBoth_e75": 1,
+    "sBoth_e75": 1
+  },
+  "member": {
+    "sOnly_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "pVirtual_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "pPair_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "sPair_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "pDual_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "sDual_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "pBoth_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "sBoth_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ]
+  },
+  "member_draw": 2026125059,
+  "member_channel": 2026125159,
+  "scene_guard": {
+    "sOnly_e75": [
+      0.054,
+      0
+    ],
+    "pVirtual_e75": [
+      0.054,
+      0
+    ],
+    "pPair_e75": [
+      0.054,
+      0
+    ],
+    "sPair_e75": [
+      0.054,
+      0
+    ],
+    "pDual_e75": [
+      0.054,
+      0
+    ],
+    "sDual_e75": [
+      0.054,
+      0
+    ],
+    "pBoth_e75": [
+      0.054,
+      0
+    ],
+    "sBoth_e75": [
+      0.054,
+      0
+    ]
+  },
+  "empirical": {
+    "sOnly_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "pVirtual_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "pPair_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "sPair_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "pDual_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "sDual_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "pBoth_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "sBoth_e75": [
+      1,
+      0.054,
+      0.018
+    ]
+  },
+  "empirical_seed": 2026127575,
+  "measured_seed": 2026127575,
+  "measured_pairs": {
+    "sOnly_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "pVirtual_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "pPair_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "sPair_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "pDual_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "sDual_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "pBoth_e75": [
+      "phaseSpread",
+      1,
+      0
+    ],
+    "sBoth_e75": [
+      "phase10",
+      1,
+      0
+    ]
+  },
+  "native_rejection": {
+    "sOnly_e75": [
+      "joint",
+      0.054
+    ],
+    "pVirtual_e75": [
+      "joint",
+      0.054
+    ],
+    "pPair_e75": [
+      "joint",
+      0.054
+    ],
+    "sPair_e75": [
+      "joint",
+      0.054
+    ],
+    "pDual_e75": [
+      "paired",
+      0.054
+    ],
+    "sDual_e75": [
+      "paired",
+      0.054
+    ],
+    "pBoth_e75": [
+      "paired",
+      0.054
+    ],
+    "sBoth_e75": [
+      "paired",
+      0.054
+    ]
+  },
+  "support_channels": {
+    "sOnly_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "pVirtual_e75": [
+      "phaseSpread",
+      "virtual",
+      "joint"
+    ],
+    "pPair_e75": [
+      "phaseSpread",
+      "both",
+      "joint"
+    ],
+    "sPair_e75": [
+      "phase10",
+      "both",
+      "joint"
+    ],
+    "pDual_e75": [
+      "phaseSpread",
+      "original",
+      "paired"
+    ],
+    "sDual_e75": [
+      "phase10",
+      "original",
+      "paired"
+    ],
+    "pBoth_e75": [
+      "phaseSpread",
+      "both",
+      "paired"
+    ],
+    "sBoth_e75": [
+      "phase10",
+      "both",
+      "paired"
+    ]
+  },
+  "support_draw": 2027010190
+}

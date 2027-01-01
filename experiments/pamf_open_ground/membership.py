@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -86,6 +86,11 @@ class Bank:
         if self.enabled:
             noise = residual[d[:, :, None], put(draws[:, :, :5])]
             self.support = packets(virtual.normalize(full[:, :, None] + noise))
+        self.mixed=None
+        if mixed_support:
+            from .support_channels import virtual_support
+            self.mixed=virtual_support(self.support,source,draws[:,:,:5],CHANNEL)
+            print('MIXED_SUPPORT_READY',tuple(self.mixed.shape),flush=True)
         for s, sc in enumerate(SCENES[1:]):
             donors = draws[:, :, s + 5]
             noise = residual[d, put(donors)]
@@ -121,7 +126,8 @@ class Bank:
         q = self.queries[scene, b, ids]
         if not self.enabled:
             return q
-        support = self.support[a, ids[:ENROLLED]].reshape(-1, 2, 256)
+        refs=self.support if self.mixed is None or self.mask[i] else self.mixed
+        support = refs[a, ids[:ENROLLED]].reshape(-1, 2, 256)
         return torch.cat((q, support))
 
 

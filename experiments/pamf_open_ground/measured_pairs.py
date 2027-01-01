@@ -35,11 +35,14 @@ def pairing(ids, distance):
 
 def make(cells,original,ids,plan):
     from .radio_variation import direction
-    require(cells.shape==(15,6,256) and ids.shape==(5550,432) and plan in PLANS.values(),
+    from .radio_stability import PARAMS, direction as stable_direction
+    require(cells.shape==(15,6,256) and ids.shape==(5550,432) and
+            (plan in PLANS.values() or (plan[0] in PARAMS and plan[1:]==[1,0])),
             'Unexpected L-only role assignment')
     style,portion,near=plan
     mu=cells.mean(1,keepdim=True)
-    generated=direction(array(cells).astype(np.complex128),DRAW,1728,style)
+    generator=direction if style=='phaseSpread' else stable_direction
+    generated=generator(array(cells).astype(np.complex128),DRAW,1728,style)
     v=torch.utils.dlpack.from_dlpack(np.ascontiguousarray(generated,dtype=np.complex64)).to(cells.device)
     labels=torch.arange(1728,device=cells.device)%6
     rng=np.random.default_rng(DRAW+5)

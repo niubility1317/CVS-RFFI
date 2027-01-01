@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -126,6 +126,13 @@ ORDERED_ROWS[77]=list(NATIVE_REJECTION)
 for key in NATIVE_REJECTION:
     for table in (PAIRED_RADIOS,EMPIRICAL,MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['fullRandG_e75']
+MIXED_TRAINING={k+'_e75':v for k,v in support_channels.PLANS.items()}
+ORDERED_ROWS[90]=list(MIXED_TRAINING)
+for key,(style,refs,kind) in MIXED_TRAINING.items():
+    for table in (EMPIRICAL,MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
+        table[key]=table['joint54_e75']
+    PAIRED_RADIOS[key]=[style,1,0]
+    NATIVE_REJECTION[key]=[kind,.054]
 LONG_EPOCHS=25
 
 
@@ -165,21 +172,24 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
-                if cfg['rows']==ORDERED_ROWS[77]:
-                    require(cfg['native_rejection']==NATIVE_REJECTION,'Incorrect native loss')
-                if cfg['rows'] in (ORDERED_ROWS[75],ORDERED_ROWS[77]):
+                if cfg['rows']==ORDERED_ROWS[90]:
+                    require(cfg['support_channels']==MIXED_TRAINING and cfg['support_draw']==support_channels.DRAW,
+                            'Unexpected channel assignment')
+                if cfg['rows'] in (ORDERED_ROWS[77],ORDERED_ROWS[90]):
+                    require(cfg['native_rejection']=={r:NATIVE_REJECTION[r] for r in selected},'Incorrect native loss')
+                if cfg['rows'] in (ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90]):
                     require(cfg['measured_pairs']=={r:PAIRED_RADIOS[r] for r in selected} and cfg['measured_seed']==measured_pairs.DRAW,
                             'Changed signal-space pairing plan')
-                if cfg['rows'] in (ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77]):
+                if cfg['rows'] in (ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90]):
                     expected_seed=empirical.SEED if cfg['rows']==ORDERED_ROWS[71] else measured_pairs.DRAW
                     require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77]):
+                if cfg['rows'] in (ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77]):
+                if cfg['rows'] in (ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -435,6 +445,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
             if row in EMPIRICAL:
                 cfg.update(empirical=EMPIRICAL[row],empirical_seed=empirical.SEED)
+            if row in MIXED_TRAINING:
+                cfg.update(support_channels=MIXED_TRAINING[row],support_draw=support_channels.DRAW)
             if row in NATIVE_REJECTION:
                 cfg.update(native_rejection=NATIVE_REJECTION[row])
             if row in PAIRED_RADIOS:
@@ -450,6 +462,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                                                 relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row),
                                                 scene_guard=SCENE_GUARD.get(row),pairs=RECIPROCAL.get(row),
                                                 empirical_plan=EMPIRICAL.get(row),pairing_plan=PAIRED_RADIOS.get(row),native_plan=NATIVE_REJECTION.get(row),
+                                                support_plan=MIXED_TRAINING.get(row),
                                                 native_tau=threshold(array(clean).reshape(15,6,70,160))
                                                 if row in EMPIRICAL else None)
         else:
@@ -534,6 +547,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 columns[-1:-1]=empirical.COLUMNS
             if row in NATIVE_REJECTION:
                 columns[-1:-1]=native_rejection.COLUMNS
+                if row in MIXED_TRAINING:
+                    columns[-1:-1]=native_rejection.CHANNEL_COLUMNS
             if row in RECIPROCAL:
                 columns[-1:-1]=reciprocal.COLUMNS
                 write(folder/'pair_exposure.json',episodes.paired_bank.info)

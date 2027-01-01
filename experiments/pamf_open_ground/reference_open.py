@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -128,7 +128,16 @@ class OpenEpisodes:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
         self.native_plan=native_plan
-        if native_plan is not None:
+        self.mixed_real=None
+        self.support_plan=support_plan
+        if support_plan is not None:
+            from . import support_channels
+            require(support_plan in support_channels.PLANS.values() and pairing_plan==[support_plan[0],1,0]
+                    and native_plan==[support_plan[2],.054] and empirical_plan==empirical.PLANS['txPair']
+                    and clean_fifths==2, 'Incorrect mixed-gallery enrollment')
+            if support_plan[1]=='both':
+                self.mixed_real=support_channels.real_support(source,real.real.device)
+        elif native_plan is not None:
             require(empirical_plan==empirical.PLANS['txPair'] and pairing_plan==['phaseSpread',1,0]
                     and native_plan in native_rejection.PLANS.values(),'Expected fullRandG source task')
         self.empirical_plan=empirical_plan
@@ -141,7 +150,13 @@ class OpenEpisodes:
         if member is not None:
             require(relative_weights is not None and not relative_weights[1] and wave is None,
                     'Unexpected second gallery')
-            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan)
+            use_mixed=support_plan is not None and support_plan[1]!='original'
+            self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan,use_mixed)
+            if support_plan is not None:
+                count=steps-int(self.outsiders.mask.sum())
+                self.outsiders.info.update(reference_policy=support_plan[1],
+                    mixed_virtual_visits=count*360 if use_mixed else 0,
+                    mixed_real_visits=count*30 if self.mixed_real is not None else 0)
 
         self.pairs=pairs
         if pairs is not None:
@@ -177,6 +192,9 @@ class OpenEpisodes:
             extra,h=boundary.boundary_loss(z,'brepel',tau)
             return extra,torch.cat((h[:3],h[4:6],h.new_zeros(4),h[-1:]))
         iq,teacher=self.base.batch(i)
+        if self.mixed_real is not None and not self.base.base.mask[i]:
+            scene,a,_,g,_,_=self.base.base.plan[i]
+            iq=torch.cat((self.mixed_real[scene,a,:,g].flatten(0,1),iq[30:]))
         if self.outsiders is not None:
             iq=torch.cat((iq,self.outsiders.batch(i)))
         if self.registration is not None:
@@ -216,7 +234,7 @@ class OpenEpisodes:
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.native_plan is not None:
-            loss,detail=native_rejection.objective(native,self.native_tau,self.native_plan)
+            loss,detail=native_rejection.objective(native,self.native_tau,self.native_plan,self.support_plan is not None)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:

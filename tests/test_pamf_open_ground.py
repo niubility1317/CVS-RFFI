@@ -2570,3 +2570,65 @@ def test_source_stability_power_and_pair_controls():
             np.testing.assert_allclose(s.rms(x)/s.rms(base),np.sqrt((k+spread)/(k+1)))
             if share:
                 assert not np.allclose(x,base*np.sqrt((k+spread)/(k+1)))
+
+
+def test_matched_registered_conditions_preserve_packet_positions(monkeypatch):
+    from experiments.pamf_open_ground import support_channels as c
+    shape=(15,6,2,5)
+    z=c.assignments(shape,c.DRAW)
+    assert z.shape==shape and np.all(np.diff(np.sort(z,axis=-1),axis=-1)>0)
+    assert np.array_equal(z,c.assignments(shape,c.DRAW))
+    assert not np.array_equal(z,c.assignments(shape,c.DRAW+1))
+    n=z.size
+    x=np.broadcast_to(np.arange(n,dtype=np.float32)[:,None,None],(n,2,256))
+    def fake(arr,ii,rx,day,ids,scene,training_seed):
+        assert training_seed==119 and all(ids[k]==k for k in ii)
+        return arr[ii]*10+c.SCENES[1:].index(scene)
+    monkeypatch.setattr(c,'simulate',fake)
+    a=c.process(x,np.zeros(n),np.ones(n),list(range(n)),z,119)
+    np.testing.assert_array_equal(a[...,0,0],np.arange(n).reshape(shape)*10+z)
+    with pytest.raises(ValueError):
+        c.process(x,np.zeros(n),np.ones(n),list(range(n-1)),z,119)
+    with pytest.raises(ValueError):
+        c.assignments((5,6),c.DRAW)
+
+
+def test_paired_real_absence_is_not_a_genuine_penalty():
+    from experiments.pamf_open_ground import native_rejection as m
+    x=torch.randn(882,160,generator=torch.Generator().manual_seed(20270101))
+    refs=torch.eye(160)[:6]
+    x[:30]=refs.repeat_interleave(5,dim=0)
+    x[30:48]=refs.repeat_interleave(3,dim=0)
+    x[522:]=torch.eye(160)[6:12].repeat(12,1).repeat_interleave(5,dim=0)
+    normal,a=m.objective(x,.45,['joint',.054])
+    old,b=m.objective(x,.45,['joint',.054],True)
+    torch.testing.assert_close(normal,old)
+    torch.testing.assert_close(a,b[:-2])
+    assert b[-1]==1
+    # Replacing one real slot in all twelve rosters makes that label ambiguous only.
+    x[522:].reshape(12,6,5,160)[:,1,:,:]=refs[1]
+    x=x.requires_grad_()
+    loss,c=m.objective(x,.45,['paired',.054],True)
+    assert len(c)==len(m.COLUMNS)+len(m.CHANNEL_COLUMNS)
+    torch.testing.assert_close(c[-1],torch.tensor(5/6))
+    torch.testing.assert_close(loss,.054*(.25*c[0]+.25*c[-2]+.5*c[3]))
+    loss.backward()
+    assert x.grad[48:90].abs().sum()==0 and torch.isfinite(x.grad).all()
+    with pytest.raises(ValueError):
+        m.objective(x,.45,['paired',.054])
+
+
+def test_registered_channels_fixed_e50_plans():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_90.json').read_text())
+    r.validate(c)
+    for name in c['rows']:
+        assert r.ROW_SEEDS[name]==2026092701 and r.duration(name)==25
+        for table in (r.MEMBER,r.EMPIRICAL,r.SCENE_GUARD,r.EXPOSURE):
+            assert table[name]==table['joint54_e75']
+    for override in (dict(native_rejection={}),dict(measured_seed=11),dict(steps=1),dict(support_channels={}),
+                     dict(support_draw=1),dict(row_seeds={}),dict(measured_pairs={}),dict(guard={})):
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**override))
