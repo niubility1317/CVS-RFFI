@@ -94,7 +94,7 @@ def verify(net, bundle, inputs):
                 gradient_relative_error=max(gradients), batches=[1, 5, 84])
 
 
-def predict(row):
+def predict(row, models=MODELS, parents=None):
     seed = SEEDS[row]
     begin = perf_counter()
     root = Path.cwd().parents[1]
@@ -115,8 +115,9 @@ def predict(row):
     probe = torch.utils.dlpack.from_dlpack(np.ascontiguousarray(x[order[:, :, 0].ravel()]))
     trace_input = torch.utils.dlpack.from_dlpack(np.ascontiguousarray(x[order[0, 0, 1:2]]))
     specs = {'E50': dict(source=str(src), tau=original, epoch=50)}
-    for name in MODELS[1:]:
-        folder = root / 'runs' / fresh_gallery.parent(name, seed)
+    for name in models[1:]:
+        location = fresh_gallery.parent(name, seed) if parents is None else parents[name]
+        folder = root / 'runs' / location
         f = inspect(folder, src, seed, c)
         require(abs(f['initial_tau'] - original) < 1e-6, 'Original L threshold mismatch')
         specs[name] = dict(source=str(folder), tau=f['thresholds']['open'], epoch=75)
@@ -124,7 +125,7 @@ def predict(row):
                                     target_reads=0, V_reads=0, U_reads=0, classes=OLD))
     from experiments.cvs_feature_sequence50 import features as sequence_module
     tests = []
-    for name in MODELS:
+    for name in models:
         reader.to('cuda:0')
         if name != 'E50':
             load_tail(reader, Path(specs[name]['source']), src)
@@ -151,7 +152,7 @@ def predict(row):
                                        torch_version=str(torch.__version__)))
 
 
-def score(row):
+def score(row, models=MODELS):
     out = output(row)
     f = read(out / 'freeze.json')
     pred = read(out / 'predicted.json')
@@ -159,7 +160,7 @@ def score(row):
             all(f[k] == 0 for k in ('target_reads','V_reads','U_reads','updates')),
             'Invalid frozen packaging input')
     require([(x['model'], x['device']) for x in pred['tests']] ==
-            [(m, d) for m in MODELS for d in DEVICES], 'Missing export')
+            [(m, d) for m in models for d in DEVICES], 'Missing export')
     for item in pred['tests']:
         require(max(item['max_errors']) <= 2e-4 and item['gradient_relative_error'] <= 1e-3
                 and (out / item['file']).stat().st_size == item['size'] > 0,

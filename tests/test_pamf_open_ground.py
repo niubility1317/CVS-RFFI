@@ -2469,3 +2469,15 @@ def test_changing_roster_joint_success_before_and_after_same_probe():
         z[:,:,6,:,1]=.05
         changed=c.metrics(z,.92)
         assert changed[1]['post_loss']==.5 and changed[1]['post_A']==changed[1]['joint']==.5
+
+
+def test_open_registration_export_freezes_selected_student_and_seed():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import paired_export as e
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_78.json').read_text())
+    e.validate(c)
+    for patch in (dict(role='V'),dict(role='U_s'),dict(parents={}),dict(steps=1),
+                  dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**patch))
