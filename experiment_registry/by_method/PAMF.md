@@ -99,3 +99,6 @@
 |PAMF 同日程同机与跨机注册条件复验 R105|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/report.md)|
 |PAMF 虚拟身份、整包和局部响应迁移复验 R126|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-virtual-waveform-wisig-m3-r126/report.md)|
 |PAMF 实测波形与独立短训练字段的联合构造 R127|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-virtual-field-wisig-m3-r127/report.md)|
+|PAMF 原生 brepel 与 pOwn54 联合续训及虚拟身份构造 R108|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-brepel-pown-wisig-m8-r108/report.md)|
+|PAMF 边界与虚拟身份联合实验冻结模型 R109|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-brepel-pown-export-wisig-s2026092701-r109/report.md)|
+|PAMF R140 补齐 R108 源 V 换库与留二统计|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-brepel-v-score-wisig-m8-r140/report.md)|

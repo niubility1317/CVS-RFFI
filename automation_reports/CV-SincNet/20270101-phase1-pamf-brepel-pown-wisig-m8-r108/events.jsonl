@@ -1,0 +1,53 @@
+{"at": "2027-01-01T15:36:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "VERIFIED R108 发布归档单次比对、远端编译成功，调度 PID 1984856，首六行 PID/卡依次为 1984952/7、1984970/0、1985240/1、1985247/5、1985499/3、1985510/2，CWD、命令、父子关系、显存与日志由 125 增至 3585 字节。六行原始 E50 无查询检查通过，原生训练阈值 0.9541154982，两个 B0 对照待共享余量。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T15:39:25+00:00", "status": "RUNNING", "note": "原版权重检查通过，生成训练反例。", "evidence": ["report.md"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T15:44:12+00:00", "status": "RUNNING", "note": "原始 E50 核实通过，B0 对照已派发。", "evidence": ["report.md"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T15:44:12+00:00", "status": "RUNNING", "note": "原始 E50 核实通过，B0 对照已派发。", "evidence": ["report.md"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "TRAINING_COMPLETE", "note": "已核实 E75 学生及 5550 次追加步。", "evidence": ["report.md"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "七景目标与 V 全部预测已冻结。", "evidence": ["report.md"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:32:56+00:00", "status": "PARTIAL", "note": "VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评分全部完成。原始发布漏带 tools/pamf_registration_toggle.py，导致后续 8 行源 V 统计未写完。原目录保持，独立 R140 仅补齐缺失的源评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "stableB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "blendB100_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "stableB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "blendB50_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "stableB0_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "原预测评分完整，缺失 V 文件由 R140 独立补齐。", "evidence": ["results/phase1_seven.csv"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "E75 和七景数据已逐行核对，补评分来源见正文。", "evidence": ["results/fixed_comparison.csv"], "row_id": "blendB0_e75"}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "八行原始预测及独立补充全部完整。", "evidence": ["results/phase1_seven.csv"], "row_id": null}
+{"at": "2027-01-01T17:37:16+00:00", "status": "ANALYZED", "note": "8 行完成。8 个达到相对 pOwn54 的闭集参考。原始错误与 R140 补齐情况保留。", "evidence": ["results/fixed_comparison.csv"], "row_id": null}
