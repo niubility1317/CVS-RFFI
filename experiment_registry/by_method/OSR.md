@@ -353,3 +353,11 @@
 |PAMF R123 stableB0 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r123/report.md)|
 |PAMF R124 blendB0 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r124/report.md)|
 |PAMF R125 blendB0 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r125/report.md)|
+|PAMF R130 spreadBase 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r130/report.md)|
+|PAMF R131 spreadSwap 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r131/report.md)|
+|PAMF R132 spreadKeep 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r132/report.md)|
+|PAMF R133 spreadBoth 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r133/report.md)|
+|PAMF R134 fieldBase 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r134/report.md)|
+|PAMF R135 fieldSwap 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r135/report.md)|
+|PAMF R136 fieldKeep 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r136/report.md)|
+|PAMF R137 fieldBoth 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r137/report.md)|
