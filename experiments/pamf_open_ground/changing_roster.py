@@ -23,10 +23,10 @@ SEQUENCE = 2026127691
 TAGS = ['clean_support','mixed_support']
 
 
-def validate(c):
-    require(c['rows']==ROWS and c['source_run']==SOURCE_RUN and c['model_seed']==SEED and
-            c['role']=='V' and c['steps']==c['epochs']==0 and c['models']==MODELS
-            and c['parents']==EXTENSIONS and c['styles']==STYLES and c['draw']==SEQUENCE
+def validate(c, rows=ROWS, extensions=EXTENSIONS):
+    require(c['rows']==rows and c['source_run']==SOURCE_RUN and c['model_seed']==SEED and
+            c['role']=='V' and c['steps']==c['epochs']==0 and c['models']==['E50',*extensions]
+            and c['parents']==extensions and c['styles']==STYLES and c['draw']==SEQUENCE
             and c['stages']==STAGES and c['references']==TAGS and c['shots']==20
             and c['scenes']==list(SCENES[1:]), 'Changing-roster conditions or source authority changed')
 
@@ -76,9 +76,9 @@ def channels(records,order,rx,day,ids,scenes):
     return out
 
 
-def source_loader(root,source,c,tau):
+def source_loader(root,source,c,tau,extensions):
     paths={'E50':dict(source=str(source),thresholds={'native':tau})}
-    for key,ref in EXTENSIONS.items():
+    for key,ref in extensions.items():
         folder=root/'runs'/ref
         info=inspect(folder,source,SEED,c)
         require(abs(info['initial_tau']-tau)<1e-6 and set(info['thresholds'])=={'open','native'},
@@ -88,7 +88,8 @@ def source_loader(root,source,c,tau):
 
 
 @torch.no_grad()
-def predict(row):
+def predict(row,extensions=EXTENSIONS):
+    models=['E50',*extensions]
     started=perf_counter()
     out=output(row)
     out.mkdir()
@@ -104,7 +105,7 @@ def predict(row):
     raw,_=native_features(reader,x[order.ravel()])
     tau=threshold(array(raw).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),tau,flush=True)
-    paths=source_loader(root,source,c,tau)
+    paths=source_loader(root,source,c,tau,extensions)
     write(out/'freeze.json',dict(row=row,seed=SEED,models=paths,stages=STAGES,target_reads=0,
           updates=0,U_reads=0,styles=STYLES,references=TAGS,draw=SEQUENCE))
     x,order,rx,day=source_rows(files,c,'V')
@@ -120,7 +121,7 @@ def predict(row):
         received=channels(records,order,rx,day,c['role_ids']['V'],scenes)
         panels[style]=np.concatenate((clean,received))
         print('ROSTER_RADIOS',style,len(received),flush=True)
-    for key in MODELS:
+    for key in models:
         if key!='E50':
             load_tail(reader,Path(paths[key]['source']),source)
         for style,iq in panels.items():
@@ -133,7 +134,7 @@ def predict(row):
             with (out/f'{key}_{style}.npz').open('xb') as file:
                 np.savez(file,**fields)
         print('FROZEN_PREDICTION',key,len(panels),round(perf_counter()-started,2),flush=True)
-    write(out/'predicted.json',dict(row=row,models=MODELS,styles=STYLES,stages=STAGES,
+    write(out/'predicted.json',dict(row=row,models=models,styles=STYLES,stages=STAGES,
           seconds=perf_counter()-started,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
@@ -192,15 +193,15 @@ def metrics(sim,tau):
     return rows
 
 
-def score(row):
+def score(row,models=MODELS):
     out=output(row)
     f=read(out/'freeze.json')
     p=read(out/'predicted.json')
-    require(p['row']==row==f['row'] and list(f['models'])==p['models']==MODELS and
+    require(p['row']==row==f['row'] and list(f['models'])==p['models']==models and
             p['styles']==f['styles']==STYLES and p['stages']==f['stages']==STAGES and
             f['updates']==f['target_reads']==f['U_reads']==0, 'Missing frozen model entries')
     results=[]
-    for name in MODELS:
+    for name in models:
         cut=f['models'][name]['thresholds']
         for style in STYLES:
             with np.load(out/f'{name}_{style}.npz',allow_pickle=False) as a:

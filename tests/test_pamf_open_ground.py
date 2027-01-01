@@ -2518,3 +2518,16 @@ def test_native_rejection_matches_frozen_full_radio_schedule():
                      dict(row_seeds={}),dict(empirical={}),dict(guard={})):
         with pytest.raises(ValueError):
             r.validate(dict(c,**override))
+
+
+def test_native_roster_preserves_disjoint_roles_and_all_new_readers():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import native_roster as r, reinforce
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_79.json').read_text())
+    r.validate(cfg)
+    assert set(p.split('/')[1] for k,p in cfg['parents'].items() if k!='fullRandG')==set(reinforce.NATIVE_REJECTION)
+    for patch in (dict(rows=['changing']),dict(role='L_s'),dict(parents={}),dict(steps=1),
+                  dict(styles=['phaseSpread']),dict(shots=5),dict(models=cfg['models'][:-1])):
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**patch))

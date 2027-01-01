@@ -1,0 +1,63 @@
+{
+  "run_id": "20270101-phase1-pamf-native-roster-wisig-m10-r79",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "native_roster"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127691,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "fullRandG",
+    "pool18",
+    "pool54",
+    "pool162",
+    "upper18",
+    "upper54",
+    "rank54",
+    "joint54",
+    "joint162"
+  ],
+  "parents": {
+    "fullRandG": "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullRandG_e75",
+    "pool18": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/pool18_e75",
+    "pool54": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/pool54_e75",
+    "pool162": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/pool162_e75",
+    "upper18": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/upper18_e75",
+    "upper54": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/upper54_e75",
+    "rank54": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/rank54_e75",
+    "joint54": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/joint54_e75",
+    "joint162": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/joint162_e75"
+  },
+  "styles": [
+    "tone",
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": 20
+}
