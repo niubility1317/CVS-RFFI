@@ -1,0 +1,43 @@
+{
+  "run_id": "20270101-phase1-pamf-brepel-pown-export-wisig-s2026092701-r109",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneB100",
+    "stableB100",
+    "blendB100",
+    "toneB50",
+    "stableB50",
+    "blendB50",
+    "stableB0",
+    "blendB0"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneB100": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/toneB100_e75",
+      "stableB100": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/stableB100_e75",
+      "blendB100": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/blendB100_e75",
+      "toneB50": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/toneB50_e75",
+      "stableB50": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/stableB50_e75",
+      "blendB50": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/blendB50_e75",
+      "stableB0": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/stableB0_e75",
+      "blendB0": "20270101-phase1-pamf-brepel-pown-wisig-m8-r108/blendB0_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280
+}

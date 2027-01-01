@@ -2975,3 +2975,18 @@ def test_transfer_waveform_matches_eight_arm_stable_profile():
     v,stats=b.stable_profiles(torch.from_numpy(x),torch.zeros(15,1728,256,dtype=torch.complex64),
                               1,torch.arange(432).expand(5550,-1))
     np.testing.assert_allclose(v.numpy(),reference,rtol=1.e-4,atol=1.e-5)
+
+
+def test_combined_export_matches_the_eight_independent_students():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import combined_export as e
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_109.json').read_text())
+    e.validate(c)
+    training=json.loads(Path("configs/pamf_transfer_108.json").read_text())
+    assert len(e.MODELS)==9 and list(e.PARENTS.values())==[training["run_id"]+"/"+r for r in training["rows"]]
+    assert all(v.endswith("/"+k+"_e75") for k,v in e.PARENTS.items())
+    for patch in (dict(role='V'),dict(role='U_s'),dict(parents={}),dict(steps=1),
+                  dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**patch))

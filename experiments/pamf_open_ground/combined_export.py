@@ -1,0 +1,29 @@
+"""Freeze every prespecified brepel and pOwn54 combination using L alone."""
+import sys
+
+from . import frozen_packet as packet
+from .source import SEED, SOURCE_RUN, require
+
+ROWS = [f'reader_s{SEED}']
+TRAINING = '20270101-phase1-pamf-brepel-pown-wisig-m8-r108'
+NAMES = ["toneB100", "stableB100", "blendB100", "toneB50",
+         "stableB50", "blendB50", "stableB0", "blendB0"]
+PARENTS = {name: f'{TRAINING}/{name}_e75' for name in NAMES}
+MODELS = ['E50', *PARENTS]
+
+
+def validate(c):
+    require(c['source_run']==SOURCE_RUN and c['role']=='L_s'
+            and c['rows']==ROWS and c['seeds']=={ROWS[0]:SEED} and c['model_seed']==SEED
+            and c['methods']==MODELS and c['parents']=={ROWS[0]:PARENTS}
+            and c['devices']==list(packet.DEVICES) and c['epochs']==c['steps']==0,
+            'Expected the entire R108 matrix and E50')
+
+
+if __name__=='__main__':
+    name = sys.argv[1]
+    require(name in ROWS, 'Unmatched export seed')
+    if sys.argv[2:]==['score']:
+        packet.score(name,MODELS)
+    else:
+        packet.predict(name,MODELS,PARENTS)
