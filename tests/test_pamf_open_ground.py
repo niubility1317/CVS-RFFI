@@ -3243,3 +3243,59 @@ def test_profile_export_has_all_students_and_no_extra_readout():
     for change in (dict(readout='open'),dict(parents={}),dict(methods=['E50']),dict(role='V')):
         with pytest.raises(ValueError):
             e.validate(dict(c,**change))
+
+
+def test_joint_events_require_rejection_and_success_on_the_same_pair():
+    from experiments.pamf_open_ground import profile_screen as p
+    known=torch.eye(10)[:6].expand(15,-1,-1)
+    probes=torch.stack([torch.eye(10)[0],torch.eye(10)[7],torch.eye(10)[0]*.89+torch.eye(10)[8]*(1-.89**2)**.5])
+    probes=probes.expand(15,-1,-1)
+    # The clone always matches itself but is ineligible. The two non-clones both flip.
+    flip=p.evidence(probes,probes,known,.9,'Flip')
+    band=p.evidence(probes,probes,known,.9,'Band')
+    assert flip[:,0].tolist()==[0,1,1] and torch.equal(flip[:,0],flip[:,3])
+    assert band[0,0]==0 and 0<band[1,0]<band[2,0]<1
+    # Disjoint sets of successes must give zero, even when both rates are positive.
+    ref=torch.zeros(15,1,10)
+    ref[:,:,0]=.96
+    ref[:,:,9]=.28
+    query=torch.zeros_like(ref)
+    query[:,:,0]=.92
+    query[:,:,9]=(1-.92**2)**.5
+    query[:6]=torch.eye(10)[8]
+    z=p.evidence(ref,query,known,.9,'Flip')[0]
+    assert z[1]>0 and z[2]>0 and z[0]==z[3]==0
+
+
+def test_joint_winner_is_an_entire_profile_and_uses_fit_only():
+    from experiments.pamf_open_ground import profile_screen as p
+    for n in (4,16):
+        waves=[j*100+torch.arange(15).reshape(15,1,1).expand(15,3,1) for j in range(n)]
+        fit=[torch.zeros(3,6) for _ in range(n)]
+        fit[-1][0,0]=1
+        fit[2][1,0]=fit[-1][1,0]=.5
+        audit=[torch.full((3,6),float(n-j))for j in range(n)]
+        x,info=p.choose(waves,list(zip(fit,audit)),'Flip')
+        assert torch.equal(x[:,0],waves[-1][:,0]) and torch.equal(x[:,1],waves[2][:,1])
+        assert torch.equal(x[:,2],waves[0][:,2])
+        assert info['tie_count']==2 and info['all_zero']==1 and sum(info['picks'])==3
+        assert abs(info['audit_selected'][0]-(1+n-2+n)/3)<1e-5
+
+
+def test_joint_source_configuration_and_native_reader_boundaries():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import profile_screen as p, reinforce, joint_export
+    c=json.loads(Path('configs/pamf_transfer_152.json').read_text())
+    export=json.loads(Path('configs/pamf_transfer_153.json').read_text())
+    reinforce.validate(c)
+    joint_export.validate(export)
+    assert list(joint_export.PARENTS.values())==[c['run_id']+'/'+r for r in c['rows']]
+    assert all(p.ALL[k]==c['screen'][k] and p.ALL[k][2]==1/16 for k in c['rows'])
+    for changes in (dict(screen_choices=[16]),dict(screen=p.PLANS),dict(soft_teacher='target'),
+                    dict(exposure={}),dict(steps=444),dict(role_tau='truth'),dict(combination={})):
+        with pytest.raises(ValueError):
+            reinforce.validate(dict(c,**changes))
+    for changes in (dict(role='V'),dict(methods=['E50']),dict(parents={}),dict(readout='open')):
+        with pytest.raises(ValueError):
+            joint_export.validate(dict(export,**changes))

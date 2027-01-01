@@ -146,6 +146,7 @@ for key in COMBINED:
 EXCHANGE={**counterfactual.PLANS,**profile_screen.ROLES}
 ORDERED_ROWS[128]=list(counterfactual.PLANS)
 ORDERED_ROWS[142]=list(profile_screen.PLANS)
+ORDERED_ROWS[152]=list(profile_screen.JOINT)
 for key in EXCHANGE:
     for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['pOwn54_e75']
@@ -191,7 +192,10 @@ def validate(cfg):
                 if cfg['rows']==ORDERED_ROWS[142]:
                     require(cfg['screen']==profile_screen.PLANS and cfg['screen_seed']==profile_screen.SEED
                             and cfg['screen_choices']==4,'Wrong L-only screening')
-                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142]):
+                if cfg['rows']==ORDERED_ROWS[152]:
+                    require(cfg['screen']==profile_screen.JOINT and cfg['screen_seed']==profile_screen.SEED
+                            and cfg['screen_choices']==[4,16], 'Wrong source joint selector')
+                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142],ORDERED_ROWS[152]):
                     require(cfg['exchange']=={r:EXCHANGE[r] for r in selected} and cfg['counterfactual_draw']==counterfactual.DRAW
                             and cfg['soft_teacher']==counterfactual.TEACHER and cfg['parent_recipe']=='pOwn54'
                             and cfg['native_tau']=='E50_L_fixed' and cfg['role_tau']=='student_L_refresh'
@@ -216,12 +220,12 @@ def validate(cfg):
                     expected_seed=empirical.SEED if cfg['rows']==ORDERED_ROWS[71] else measured_pairs.DRAW
                     require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -478,8 +482,8 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
             if row in EMPIRICAL:
                 cfg.update(empirical=EMPIRICAL[row],empirical_seed=empirical.SEED)
             screen=None
-            if row in profile_screen.PLANS:
-                cfg.update(screen=profile_screen.PLANS[row],screen_seed=profile_screen.SEED)
+            if row in profile_screen.ALL:
+                cfg.update(screen=profile_screen.ALL[row],screen_seed=profile_screen.SEED)
                 screen=profile_screen.Screen(cfg['screen'],reader,clean)
             if row in EXCHANGE:
                 cfg.update(exchange=EXCHANGE[row],counterfactual_draw=counterfactual.DRAW,
@@ -593,7 +597,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                 columns[-1:-1]=membership.GUARD_COLUMNS
             if row in EXCHANGE:
                 columns[-1:-1]=brepel_pown.COLUMNS
-                if row in profile_screen.PLANS:
+                if row in profile_screen.ALL:
                     columns[-1:-1]=profile_screen.COLUMNS
                 columns[-1:-1]=counterfactual.COLUMNS
                 mask_count=int(episodes.base.base.mask.sum())

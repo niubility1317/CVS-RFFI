@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-joint-export-wisig-s2026092701-r153",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneFlip4",
+    "toneBand4",
+    "fieldFlip4",
+    "fieldBand4",
+    "toneFlip16",
+    "toneBand16",
+    "fieldFlip16",
+    "fieldBand16"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneFlip4": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/toneFlip4_e75",
+      "toneBand4": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/toneBand4_e75",
+      "fieldFlip4": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/fieldFlip4_e75",
+      "fieldBand4": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/fieldBand4_e75",
+      "toneFlip16": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/toneFlip16_e75",
+      "toneBand16": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/toneBand16_e75",
+      "fieldFlip16": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/fieldFlip16_e75",
+      "fieldBand16": "20270102-phase1-pamf-joint-screen-wisig-m8-r152/fieldBand16_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}
