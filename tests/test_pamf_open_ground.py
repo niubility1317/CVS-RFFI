@@ -2739,3 +2739,40 @@ def test_geometry_continuations_fork_e50_on_source_only():
                   dict(source_run='other'),dict(steps=1),dict(epochs=1),dict(native_rejection={})):
         with pytest.raises(ValueError):
             r.validate(dict(c,**patch))
+
+
+
+def test_geometry_roster_preserves_disjoint_roles_and_all_new_readers():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import geometry_roster as r, reinforce
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_96.json').read_text())
+    r.validate(cfg)
+    assert set(p.split('/')[1] for k,p in cfg['parents'].items() if k!='sOnly')==set(reinforce.ORDERED_ROWS[95])
+    for patch in (dict(rows=['changing']),dict(role='L_s'),dict(parents={}),dict(steps=1),
+                  dict(styles=['phaseSpread']),dict(shots=5),dict(models=cfg['models'][:-1])):
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**patch))
+
+def test_geometry_requires_l_threshold_recovery_and_real_role_guards():
+    from experiments.pamf_open_ground.source_selection import select_geometry
+    names=['E50','sOnly','best','closer','closest']
+    rows=[dict(model=k,readout='native',six_A=67,six_R=67,six_H=h,six_auc=79,six_oscr=65,
+               H=52,joint=14,old_loss=10,post_loss=6) for k,h in zip(names,[61,64,68,67,65])]
+    styles=[dict(model=k,readout='native',style=v,reference='mixed_support',
+                 six_H=64.) for k in names for v in ('oneTap','independentSpread')]
+    masked=[dict(version=k+'_e75',scene='six',readout='native',A=65.,R=67.)for k in names[1:]]
+    tau=dict(zip(names,[.95,.99,.985,.974,.96]))
+    assert select_geometry(rows,styles,masked,tau)=='closer'
+    assert [r['eligible']for r in rows]==[False,False,False,True,True]
+    rows[3]['post_loss']=8
+    assert select_geometry(rows,styles,masked,tau)=='closest'
+    rows[4]['old_loss']=12
+    assert select_geometry(rows,styles,masked,tau)=='closer'
+    assert not any(r['eligible'] for r in rows)
+    tau.update(closer=.988,closest=.982)
+    assert select_geometry(rows,styles,masked,tau)=='closest'
+    with pytest.raises(ValueError):
+        select_geometry(rows,styles,masked,dict(tau,E50=.99))
+    with pytest.raises(ValueError):
+        select_geometry(rows,styles,masked,dict(tau,sOnly=float('nan')))

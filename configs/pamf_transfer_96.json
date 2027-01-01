@@ -1,0 +1,63 @@
+{
+  "run_id": "20270101-phase1-pamf-geometry-roster-wisig-m10-r96",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "geometry_roster"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127691,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "sOnly",
+    "space18",
+    "space54",
+    "space162",
+    "axis18",
+    "axis54",
+    "axis162",
+    "both18",
+    "both54"
+  ],
+  "parents": {
+    "sOnly": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sOnly_e75",
+    "space18": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/space18_e75",
+    "space54": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/space54_e75",
+    "space162": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/space162_e75",
+    "axis18": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/axis18_e75",
+    "axis54": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/axis54_e75",
+    "axis162": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/axis162_e75",
+    "both18": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/both18_e75",
+    "both54": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95/both54_e75"
+  },
+  "styles": [
+    "tone",
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": 20
+}

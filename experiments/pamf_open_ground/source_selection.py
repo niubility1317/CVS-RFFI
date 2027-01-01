@@ -3,10 +3,10 @@ from statistics import mean
 from math import isfinite
 
 
-def select(primary,styles,masked):
+def _compare(primary,styles,masked,control):
     """In-place annotation, in preregistered order. Scores are percentage points."""
     names=[r['model'] for r in primary]
-    if (names[:2]!=['E50','joint54'] or len(set(names))!=len(names)
+    if (names[:2]!=['E50',control] or len(set(names))!=len(names)
             or not all(r['readout']=='native' for r in primary) or len(names)<3):
         raise ValueError('Unexpected source readers')
     obs={r['version'].removesuffix('_e75'):r for r in masked}
@@ -40,8 +40,37 @@ def select(primary,styles,masked):
         r['masked_kept']=r['model']!='E50' and min(r[k]-ref[k] for k in ('masked_A','masked_R'))>=-1
         r['eligible']=r['model'] not in names[:2] and r['held_A_R'] and r['registration_kept'] and (
             r['gain'] and r['mixed_kept'] and r['masked_kept'] and r['selection']>ref['selection'])
+
+
+def select(primary,styles,masked):
+    _compare(primary,styles,masked,'joint54')
     qualified=[r for r in primary[2:] if r['eligible']]
     name=max(qualified or primary[2:],key=lambda x:x['selection'])['model']
     for r in primary:
         r['selected']=r['model']==name
     return name
+
+
+def select_geometry(primary,styles,masked,thresholds):
+    """Keep the R91 membership gates and independently check source angular drift."""
+    names=[r['model'] for r in primary]
+    if set(thresholds)!=set(names) or names[:2]!=['E50','sOnly']:
+        raise ValueError('Expected matched L thresholds and sOnly reference')
+    den=abs(thresholds['sOnly']-thresholds['E50'])
+    if den<1e-8 or not all(isfinite(z) and -1.<=z<=1. for z in thresholds.values()):
+        raise ValueError('Degenerate source reference distance')
+    _compare(primary,styles,masked,'sOnly')
+    for r in primary:
+        r['native_tau']=thresholds[r['model']]
+        r['D']=abs(r['native_tau']-thresholds['E50'])/den
+        r['geometry_kept']=r['D']<=.75
+        r['membership_kept']=r['eligible']
+        r['eligible']=r['membership_kept'] and r['geometry_kept']
+    new=primary[2:]
+    passed=[r for r in new if r['eligible']]
+    closer=[r for r in new if r['geometry_kept']]
+    chosen=(max(passed or closer,key=lambda x:x['selection']) if closer
+            else min(new,key=lambda x:x['D']))
+    for r in primary:
+        r['selected']=r is chosen
+    return chosen['model']
