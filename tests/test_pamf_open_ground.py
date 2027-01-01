@@ -2932,3 +2932,46 @@ def test_brepel_pown_labeled_split_and_balanced_rotation():
     assert torch.isfinite(full).all() and not torch.equal(full[:,idx],old[:,idx])
     with pytest.raises(ValueError):
         bp.stable_profiles(obs[:,:,:69],original,1,ids)
+
+
+def test_transfer_waveform_preserves_measured_phase_and_disjoint_roles():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import waveform_transfer as w,radio_neighbors as orig
+    c=json.loads(Path('configs/pamf_transfer_126.json').read_text())
+    w.validate(c)
+    for bad in (dict(role='U_s'),dict(positions={}),dict(held=[[0,1]]),dict(arms=w.ARMS[1:]),dict(epochs=1)):
+        with pytest.raises(ValueError):
+            w.validate(dict(c,**bad))
+    rng=np.random.default_rng(361)
+    x=1+.15*rng.normal(size=(15,4,45,256))+.13j*rng.normal(size=(15,4,45,256))
+    x=x/w.radio.rms(x)
+    center=x[:,:,:6]
+    phase=np.exp(.65j)
+    for mode in ('Gain','Local'):
+        np.testing.assert_allclose(w.transport(center*phase,center,1.02*center,mode),1.02*center*phase)
+        np.testing.assert_array_equal(w.transport(center*phase,center,center,mode),center*phase)
+    with pytest.raises(ValueError):
+        w.make(x[:,:3],w.DRAW)
+    a=w.make(x,w.DRAW)
+    b=orig.make(x,w.DRAW)
+    assert set(w.ARMS)==set(a)|{'real'}
+    for k in ('tone','phaseSpread'):
+        np.testing.assert_allclose(a[k],b[k],atol=1.e-6)
+    v=x.copy()
+    v[:,:,:5]=7
+    for name,bank in w.make(v,w.DRAW).items():
+        np.testing.assert_array_equal(a[name],bank)
+        np.testing.assert_allclose(w.radio.rms(bank),1.,rtol=1e-5)
+    assert not np.array_equal(a['stable'],a['stableLocal'])
+
+
+def test_transfer_waveform_matches_eight_arm_stable_profile():
+    from experiments.pamf_open_ground import waveform_transfer as w,brepel_pown as b
+    rng=np.random.default_rng(715)
+    x=1+.17*rng.normal(size=(15,6,70,256))+.1j*rng.normal(size=(15,6,70,256))
+    x=(x/w.radio.rms(x)).astype(np.complex64)
+    reference=x.mean(2).mean(1,keepdims=True)+w.direction(x,1728,b.SEED,'stable')
+    v,stats=b.stable_profiles(torch.from_numpy(x),torch.zeros(15,1728,256,dtype=torch.complex64),
+                              1,torch.arange(432).expand(5550,-1))
+    np.testing.assert_allclose(v.numpy(),reference,rtol=1.e-4,atol=1.e-5)
