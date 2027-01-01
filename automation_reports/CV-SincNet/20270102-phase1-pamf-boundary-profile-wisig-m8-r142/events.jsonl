@@ -1,0 +1,28 @@
+{"at": "2027-01-01T17:43:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T17:45:58+00:00", "status": "RUNNING", "note": "VERIFIED R142 的实际 Git 归档含 tools/pamf_registration_toggle.py，已本地独立导入并验证配置，远程归档相符、编译通过。调度 2151721，首两行 PID/卡为 2153015/6 和 2153614/4，父子、CWD、命令、显存和日志 70 到 1474 字节核实。E50 和 R61 教师检查通过，首组已开始生成候选。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T17:45:58+00:00", "status": "RUNNING", "note": "E50、R61 教师和首批身份已确认。", "evidence": ["report.md"], "row_id": "toneFirst16_e75"}
+{"at": "2027-01-01T17:45:58+00:00", "status": "RUNNING", "note": "E50、R61 教师和首批身份已确认。", "evidence": ["report.md"], "row_id": "toneMatch16_e75"}
+{"at": "2027-01-01T17:54:02+00:00", "status": "RUNNING", "note": "实测核验补记。fieldFirst16、fieldMatch16、toneFirst4 的 PID/卡为 2165822/3、2166115/2、2170822/5，均通过原生和教师核验与四组候选前向。", "evidence": ["report.md"], "row_id": "fieldFirst16_e75"}
+{"at": "2027-01-01T17:54:02+00:00", "status": "RUNNING", "note": "实测核验补记。fieldFirst16、fieldMatch16、toneFirst4 的 PID/卡为 2165822/3、2166115/2、2170822/5，均通过原生和教师核验与四组候选前向。", "evidence": ["report.md"], "row_id": "fieldMatch16_e75"}
+{"at": "2027-01-01T17:54:02+00:00", "status": "RUNNING", "note": "实测核验补记。fieldFirst16、fieldMatch16、toneFirst4 的 PID/卡为 2165822/3、2166115/2、2170822/5，均通过原生和教师核验与四组候选前向。", "evidence": ["report.md"], "row_id": "toneFirst4_e75"}
+{"at": "2027-01-01T18:17:22+00:00", "status": "RUNNING", "note": "实测进程与原始权重、首轮更新均已确认。", "evidence": ["report.md"], "row_id": "toneMatch4_e75"}
+{"at": "2027-01-01T18:17:22+00:00", "status": "RUNNING", "note": "实测进程与原始权重、首轮更新均已确认。", "evidence": ["report.md"], "row_id": "fieldFirst4_e75"}
+{"at": "2027-01-01T18:38:35+00:00", "status": "RUNNING", "note": "最后一行的原始权重、教师、身份筛选和首轮更新全部核实。", "evidence": ["report.md"], "row_id": "fieldMatch4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneFirst16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneFirst16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneMatch16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneMatch16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldFirst16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldFirst16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldMatch16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldMatch16_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneFirst4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneFirst4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneMatch4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneMatch4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldFirst4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldFirst4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldMatch4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldMatch4_e75"}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "八行原始预测及独立评分均完整。", "evidence": ["results/phase1_seven.csv"], "row_id": null}
+{"at": "2027-01-01T20:08:30+00:00", "status": "ANALYZED", "note": "8 行完成。8 个达到相对 pOwn54 的闭集参考。无缺项。", "evidence": ["results/fixed_comparison.csv"], "row_id": null}
