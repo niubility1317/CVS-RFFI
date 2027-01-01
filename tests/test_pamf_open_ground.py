@@ -2813,3 +2813,46 @@ def test_matched_continuation_controls_are_frozen_native_and_only_from_source(mo
         m.audit.source_loader(Path('.'),Path('E50'),{},.93,m.PARENTS)
     with pytest.raises(ValueError):
         m.audit.source_loader(Path('.'),Path('E50'),{},.95,m.PARENTS,native_only=True)
+
+
+def test_same_receiver_blocks_donors_and_held_days():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import same_receiver as rx
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_105.json').read_text())
+    rx.validate(cfg)
+    for p in (dict(role='U_s'),dict(readout='open'),dict(shots=[5]),dict(conditions=[]),
+              dict(steps=1),dict(models=['E50']),dict(parents={})):
+        with pytest.raises(ValueError):
+            rx.validate(dict(cfg,**p))
+    q,same,other=rx.layout()
+    assert len(q)==30 and other.shape==(30,4)
+    assert (same//3==q//3).all() and (same%3!=q%3).all()
+    assert (other//3!=q[:,None]//3).all() and (other%3==same[:,None]%3).all()
+    assert np.all(np.diff(np.sort(other,axis=1),axis=1)>0)
+    d,labels,scenes=rx.draw()
+    assert d.min()>=0 and d.max()<912 and labels.shape==(3,30)
+    assert len(np.unique(labels))==90 and np.all(np.diff(np.sort(d.reshape(45,-1),axis=1),axis=1)>0)
+    assert np.all(scenes[...,20:]==np.arange(6))
+    assert all(((scenes[...,:20]==j).sum(-1)>=3).all()for j in range(6))
+
+
+def test_same_receiver_real_mask_and_support_source():
+    from experiments.pamf_open_ground import same_receiver as rx
+    design=np.eye(160,dtype=np.float32)
+    values=np.broadcast_to(design[None,None,:36,None,:],(15,3,36,26,160)).copy()
+    clean=values[:,:,:,:20].copy()
+    def feature_bank():
+        return np.concatenate([clean.reshape(-1,160),values.reshape(-1,160)])
+    rows=list(rx.panels(feature_bank(),'mixed_support'))
+    assert len(rows)==17 and set(x[0]for x in rows)==set(rx.CONDITIONS)
+    same=rows[0][2]
+    assert all(x==1 for x in (rx.real_mask(same,.75)[k]for k in ('masked_A','masked_R','masked_H')))
+    assert all(x['A']==x['R']==1. for x in rx.prev.metrics(same,.75))
+    clean[:3,:,:,:20]=np.roll(clean[:3,:,:,:20],1,axis=2)
+    parts=list(rx.panels(feature_bank(),'clean_support'))
+    # Only the gallery of the first receiver is corrupted. Every query stays fixed.
+    assert (parts[0][2][:6,:,:,0,:].argmax(-1)!=np.arange(36)[None,None,:]).all()
+    assert (parts[0][2][6:,:,:,0,:].argmax(-1)==np.arange(36)[None,None,:]).all()
+    other=next(sim for tag,j,sim in parts if tag=='other20' and j==0)
+    assert (other[:6,:,:,0,:].argmax(-1)==np.arange(36)[None,None,:]).all()
