@@ -1,0 +1,67 @@
+{
+  "run": "20270102-phase1-pamf-joint-export-wisig-s2026092701-r153",
+  "labels": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "models": {
+    "2026092701": {
+      "E50": {
+        "threshold": 0.9541154982045909,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "toneFlip4": {
+        "threshold": 0.9696514605761561,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneBand4": {
+        "threshold": 0.969590892593096,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldFlip4": {
+        "threshold": 0.9681906224730085,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldBand4": {
+        "threshold": 0.9650274441344864,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneFlip16": {
+        "threshold": 0.969611170895428,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneBand16": {
+        "threshold": 0.969612555107249,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldFlip16": {
+        "threshold": 0.9656696633090127,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldBand16": {
+        "threshold": 0.9656631835656971,
+        "epoch": 75,
+        "feature": "unit_native"
+      }
+    }
+  },
+  "torch_version": "2.1.0+cu121",
+  "input_shape": [
+    "batch",
+    2,
+    256
+  ],
+  "input_dtype": "float32"
+}
