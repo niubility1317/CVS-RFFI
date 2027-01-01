@@ -2856,3 +2856,79 @@ def test_same_receiver_real_mask_and_support_source():
     assert (parts[0][2][6:,:,:,0,:].argmax(-1)==np.arange(36)[None,None,:]).all()
     other=next(sim for tag,j,sim in parts if tag=='other20' and j==0)
     assert (other[:6,:,:,0,:].argmax(-1)==np.arange(36)[None,None,:]).all()
+
+
+def test_brepel_pown_l_only_matrix_and_prechannel_contract():
+    import copy
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads(Path("configs/pamf_transfer_108.json").read_text())
+    assert len(cfg['rows'])==8 and cfg['rows']==r.ORDERED_ROWS[108]
+    assert set(map(tuple,cfg['combination'].values()))=={(p,b) for p in (0,.5,1)
+                                                          for b in (0,.5,1) if p or b}
+    r.validate(cfg)
+    for row in cfg['rows']:
+        for t in (r.MEMBER,r.SCENE_GUARD,r.EXPOSURE,r.ROW_SEEDS,r.TRACKED,r.RELATIVE,r.LONG_PLAN):
+            assert t[row]==t['pOwn54_e75']
+        assert r.parent_name(row)==r.parent_name('brepel_e75')
+    for k,value in [('native_tau','V'),('stable_seed',0),('source_run','other')]:
+        bad=copy.deepcopy(cfg)
+        bad[k]=value
+        with pytest.raises(ValueError):
+            r.validate(bad)
+    for k in ['combination','scene_guard','member','exposure']:
+        bad=copy.deepcopy(cfg)
+        bad[k][bad['rows'][0]][0]=-1
+        with pytest.raises(ValueError):
+            r.validate(bad)
+
+
+def test_brepel_pown_native_reuses_probes_and_rebuilds_only_clean_support():
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground import brepel_pown as bp,boundary
+    class Reader:
+        training=False
+        def features(self,x):
+            assert x.shape==(30,2,256)
+            return x[:,0,:160]
+    ref=SimpleNamespace(real=torch.randn(6,15,6,2,5,2,256),plan=boundary.plan(6),mask=[False,True])
+    for i in range(2):
+        x=boundary.pack(ref.real, ref.plan[i])[:,0,:160].clone()
+        native=torch.randn(882,160)
+        native[30:48]=x[30:]
+        if not i:
+            native[:30]=x[:30]
+        native.requires_grad_()
+        cost,stats=bp.native_loss(Reader(),native,ref,i,.28,.5)
+        expected=.5*boundary.boundary_loss(x,'brepel',.28)[0]
+        assert torch.allclose(cost,expected) and len(stats)==len(bp.COLUMNS)
+        cost.backward()
+        assert native.grad[30:48].norm()>0 and native.grad[48:].count_nonzero()==0
+        assert bool(native.grad[:30].count_nonzero())==(i==0)
+    with pytest.raises(ValueError):
+        bp.native_loss(Reader(),native,ref,0,None,1)
+
+
+def test_brepel_pown_labeled_split_and_balanced_rotation():
+    from experiments.pamf_open_ground import brepel_pown as bp
+    from experiments.pamf_open_ground.virtual import normalize
+    rng=torch.Generator().manual_seed(13)
+    obs=normalize(torch.ones(15,6,70,256,dtype=torch.complex64)+
+                  torch.randn(1,6,1,256,generator=rng,dtype=torch.complex64)*.2+
+                  torch.randn(15,6,70,256,generator=rng,dtype=torch.complex64)*.12)
+    original=torch.zeros(15,1728,256,dtype=obs.dtype)
+    ids=torch.arange(432).expand(5550,-1)
+    full,st=bp.stable_profiles(obs,original,.5,ids)
+    idx=torch.as_tensor(bp.assignment(.5))
+    assert st['stable_per_family']==[144]*6 and np.allclose(st['stable_rms'],np.sqrt(7/5),rtol=1e-5)
+    cell=obs.mean(2)
+    mu=cell.mean(1,keepdim=True)
+    old=mu+.75*(cell[:,torch.arange(1728)%6]-mu)+original
+    assert torch.equal(full[:,~idx],old[:,~idx])
+    all_new,all_stats=bp.stable_profiles(obs,original,1,ids)
+    assert torch.equal(full[:,idx],all_new[:,idx]) and all_stats['stable_visits']==5550*432
+    assert all_stats['stable_enrolled']==5550*72 and all(0<=s<=1 for s in st['local_shrink'])
+    assert torch.isfinite(full).all() and not torch.equal(full[:,idx],old[:,idx])
+    with pytest.raises(ValueError):
+        bp.stable_profiles(obs[:,:,:69],original,1,ids)

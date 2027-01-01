@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -64,7 +64,13 @@ class Bank:
         mean = center + .75 * (cell[:, parent] - center)
         full = mean + original.delta
         self.paired_index = None
-        if pairing_plan is not None:
+        if stable_fraction:
+            from .brepel_pown import stable_profiles
+            require(before and self.enabled and empirical_plan is None and pairing_plan is None,
+                    'Stable identities require the pOwn54 pre-channel task')
+            full, statistics = stable_profiles(obs, original.delta, stable_fraction, self.ids)
+            original.info.update(statistics)
+        elif pairing_plan is not None:
             from . import measured_pairs
             require(before and self.enabled and empirical_plan is not None and
                     pairing_plan[1]==empirical_plan[0], 'Incorrect paired radio configuration')
