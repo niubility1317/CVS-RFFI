@@ -89,3 +89,6 @@
 |PAMF 原生拒识六台起始和逐期注册复验 R79|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-roster-wisig-m10-r79/report.md)|
 |PAMF 全量虚拟身份与原生拒识冻结模型 R80|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-export-wisig-s2026092701-r80/report.md)|
 |PAMF 跨接收机稳定度与发射机间差异联合复验 R89|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-radio-stability-wisig-m3-r89/report.md)|
+|PAMF 虚拟身份稳定性、混合信道建库与双向拒识 R90|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-registered-channels-wisig-m8-r90/report.md)|
+|PAMF 混合信道注册六台起始和逐期注册复验 R91|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-channel-roster-wisig-m10-r91/report.md)|
+|PAMF 混合建库实验冻结模型 R92|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-channel-export-wisig-s2026092701-r92/report.md)|

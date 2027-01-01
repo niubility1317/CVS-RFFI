@@ -1,0 +1,3 @@
+{"at": "2027-01-01T08:26:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T08:27:29+00:00", "status": "RUNNING", "note": "VERIFIED N607 归档一次核对一致、编译通过，调度 PID 1539868、GPU 5 进程 1539886，父子关系、CWD、命令和实际 GPU 占用 394 MiB 已按运行记录核查，日志由 73 增至 7726 字节，原版无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T08:29:24+00:00", "status": "ANALYZED", "note": "VERIFIED R92 原始 E50 和 sOnly 的四个推理文件完成单包、批量、梯度和默认头核对。", "evidence": ["results/metrics.csv"], "row_id": null}
