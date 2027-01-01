@@ -56,7 +56,18 @@ GEOMETRY_ROWS = {
 }
 
 
+CONTROL_EXPORT = '20270101-phase1-pamf-control-readers-wisig-m2-r100'
+CONTROL_ROWS = {
+    NEW_PREFIX+'101': ('repl', '20261229-phase1-pamf-e75-long-open-wisig-m8-r44/repl_e75', 0),
+    NEW_PREFIX+'102': ('brepel', '20261229-phase1-pamf-e75-long-open-wisig-m8-r44/brepel_e75', 0),
+    NEW_PREFIX+'103': ('mix0', '20261230-phase1-pamf-wisig-negative-volume-m8-r50/mix0_e75', 0),
+    NEW_PREFIX+'104': ('ex432', '20261230-phase1-pamf-wisig-negative-volume-m8-r50/ex432_e75', 0),
+}
+
+
 def expected_export(c):
+    if c['run_id'] in CONTROL_ROWS:
+        return CONTROL_EXPORT
     if c['run_id'] in GEOMETRY_ROWS:
         return GEOMETRY_EXPORT
     if c['run_id'] in CHANNEL_ROWS:
@@ -73,7 +84,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
