@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAMF | 真实未知发射机与目标域识别</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#192e40;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}main,header .wrap{max-width:1500px;margin:auto;padding:0 3vw}header{color:white;background:#102e40;border-bottom:4px solid #28af9a;padding:24px 0 21px}.top,.heading,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.kicker{font-weight:650;letter-spacing:2px;color:#9ed9d8;font-size:12px}h1{font-size:clamp(22px,2.5vw,34px);letter-spacing:.5px;line-height:1.3;margin:12px 0}h2{font-size:18px;margin:0}h3{font-size:15px;margin:5px 0 12px}p{margin:6px 0}header p{color:#cee1ea}main{padding-bottom:30px}.toolbar{margin:20px 0 16px;justify-content:flex-start}.toolbar label{display:inline-flex;gap:8px;align-items:center;color:#4d6678}.toolbar #active{max-width:320px}select,button{border-radius:6px;padding:8px 12px;border:1px solid #c9d5dc;background:#fff;color:#12384a;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#168979}select:focus-visible,button:focus-visible{outline:3px solid #58cdbe}.menu{margin-left:auto}.box,.card{border-radius:12px;border:1px solid #dce5ea;background:white;box-shadow:0 2px 4px #18344c04}.box{padding:18px;margin-bottom:16px;min-width:0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.card{padding:15px 17px;min-width:0}.card b{font-size:clamp(23px,2.2vw,32px);display:block;font-weight:645;margin:2px 0;letter-spacing:-.6px;line-height:1.35}.note,small,.help{color:#546b7d;font-size:13px}.good{color:#007963}.bad{color:#ad461f}.quiet{color:#5f7380}.chip{border-radius:10px;background:#e1f4ee;color:#006e59;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap}.chip.dim{background:#eef1f4;color:#536875}.insight{border-left:3px solid #09836f;padding:8px 13px;background:#e6f3f1;color:#173b45;margin-bottom:16px}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.viewport{overflow:auto;max-height:450px;margin:12px 0}.viewport.sm{max-height:none}.matrix{border-spacing:0;border-collapse:separate;width:100%;font-size:13px;white-space:nowrap}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #e6ecee}th{position:sticky;top:0;color:#385268;background:#edf3f6;font-weight:600;z-index:2}td:first-child,th:first-child{text-align:left}td:first-child{position:sticky;left:0;background:inherit;z-index:1}th:first-child{left:0;z-index:3}tbody tr{background:white}tbody tr.highlight{background:#dff4ef;color:#103c36;font-weight:600}tbody tr.ref{background:#edf4fd}#matrix tbody tr{cursor:pointer}#matrix tbody tr:hover{background:#e3f0f4}.rowbutton{padding:0;background:none;color:inherit;font-weight:600;border:none;letter-spacing:.1px}.rowbutton span{display:inline-block;width:43px;text-align:left;font-size:12px;font-weight:500;color:#5a7784}.small-chart{display:block;width:100%;height:auto;max-height:235px}.legend{display:inline-flex;gap:14px;align-items:center;font-size:12px;color:#445d6b}.legend span:before{display:inline-block;content:"";width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}.txs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:8px 0 13px}.tx{padding:7px;min-width:0;text-align:center;line-height:1.5;font-size:12px;border:1px solid #d7e0e4;border-radius:7px}.tx strong{font-size:17px;display:block}.tx:hover,.tx:focus{border-color:#547586}.tx.selected{outline:2px solid #143d51}.labels{display:flex;gap:16px;flex-wrap:wrap}.label{flex:1;min-width:120px}.track{height:7px;background:#e6edf0;border-radius:4px;margin-top:4px;overflow:hidden}.fill{height:100%;background:#ac542c}.foot{font-size:13px;color:#496271;padding:1px 6px 24px}.foot b{color:#264252}.dash{padding-left:14px;margin:4px 0}.dash li{margin:5px 0}@media(max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr;gap:0}.txs{grid-template-columns:repeat(5,1fr)}.menu{margin-left:0}}@media(max-width:560px){.box{padding:12px}.card{padding:10px}.cards{gap:8px}.txs{grid-template-columns:repeat(3,1fr)}.toolbar label,select{max-width:100%;min-width:0}.toolbar #active{max-width:245px}th,td{padding:8px}.note,small,.help{font-size:12px}}
+</style>
+<header><div class="wrap"><div class="top"><div class="kicker">PAMF　/　WiSig　/　开集识别</div><div>2027.01.02　·　历史开发联测</div></div>
+<h1>真实未知发射机的拒识与已注册设备保护</h1><p>同一接收机 RX1-20　·　6 台初始注册　·　30 台真实未知　·　每台 48 个查询包　·　20 包注册　·　PAGR PGT2-E ＋ OSR R287</p></div></header>
+<main>
+<div class="toolbar"><label>当前方法<select id="active" aria-label="当前方法"></select></label><label>对照<select id="base"></select></label><label>提名器<select id="arm"><option>R148</option><option>R120</option></select></label><button class="menu" id="reset">恢复初始对照</button></div>
+<div class="cards" id="cards" aria-live="polite"></div><div id="verdict" class="insight"></div>
+<section class="box"><div class="heading"><h2>全部版本的同条件结果</h2><select id="filter" aria-label="版本组"></select></div>
+<p class="note">点选任意一行即可查看设备明细。百分数按样本计，误拒和错名按包计。表格遵循预定实验顺序。</p>
+<div class="viewport" id="matrix"></div>
+<p class="note">“达标”仅指本轮首期与闭集保护参考。相对 pOwn54 原生读出，clean 和六景均值各下降不超过 0.30 个百分点，单景下降不超过 1 个百分点，真实未知拒识率提高，已知接对不减，误拒不增。五期和分场景要求另看。</p></section>
+<div class="split">
+<section class="box"><div class="heading"><h2>从 6 台注册到 26 台</h2><div class="legend"><span style="--c:#117961">未知拒识</span><span style="--c:#3566ae">已知接对</span></div></div>
+<div id="plot"></div><div class="viewport sm" id="enrol"></div><p class="note" id="future"></p></section>
+<section class="box"><div class="heading"><h2>原目标域闭集识别</h2><span class="chip dim">每景 168000 条</span></div><p class="note">直接使用提名侧 PAMF 的原六类头。表中差值为相对当前对照的百分点变化。</p><div id="domain" class="viewport sm"></div><p class="note">每景合并跨接收机 126000 条与跨接收机和日期 42000 条。六景均值不含 clean。双模型分工复用提名侧历史成绩。</p></section>
+</div>
+<section class="box"><div class="heading"><h2>首期 30 台真实未知设备</h2><span class="note">每格显示误收包数及相对对照的变化，绿色表示少误收</span></div><p id="txcaption"></p>
+<div id="radios"></div><div id="votes"></div></section>
+<section class="box"><div class="heading"><h2>分场景与分日期的开集表现</h2><div class="heading"><label>注册台数 <select id="n"><option>6</option><option>8</option><option>11</option><option>16</option><option>26</option></select></label><label>查询日 <select id="date"><option value="">两天合计</option><option value="2021_03_15">3 月 15 日</option><option value="2021_03_23">3 月 23 日</option></select></label></div></div>
+<div class="viewport sm" id="scenes"></div><p class="note">同一物理包只使用一份已校时的星地模拟接收记录。各场景使用不同的物理记录，各期重复使用同一批查询。分母随注册表变化。</p></section>
+<div class="foot"><h3>如何读这份报告</h3><ul class="dash">
+<li>已知接对率 A 表示在所有已知查询中，身份正确且获准通过的比例。未知拒识率 R 表示在所有未注册查询中被拒绝的比例。H 是 A 和 R 的调和均值。五期均值为各期等权。</li>
+<li>区间按发射机分层配对重采样 5000 次。只显示实际做了配对计算的组合，反向比较会反转符号和端点。该区间未包含跨种子和跨接收机差异。</li>
+<li>箭头前的模型负责提名，后面的模型负责核验。1% 指专用读出的正交分量。B50、B100 指原生边界的半强度、全强度。Swap 轮换实测与合成设备的注册角色，Keep 使用冻结 pOwn54 的源域软标签，Both 同时启用两者。</li>
+<li>所有版本使用同一种子 2026092701。目标真值仅用于独立评分。PAGR PGT2-E 有历史开发面板选版记录，整条联测链仅用于该面板的配对比较。真实设备身份来自 WiSig，星地信道为模拟叠加。</li>
+</ul></div>
+</main>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id), f=(v,d=2)=>v==null?'—':Number(v).toFixed(d), pct=v=>v==null?'—':f(v)+'%', sig=(v,d=2)=>(v>1e-7?'+':'')+f(v,d);
+const delta=(v,d=2,sign=1)=>'<span class="'+(Math.abs(v)<1e-7?'quiet':v*sign>0?'good':'bad')+'">'+sig(v,d)+'</span>';
+const option=(id,s)=>'<option value="'+id+'">'+s+'</option>';
+const column=(head,body)=>'<table class="matrix"><thead><tr>'+head.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table>';
+const tr=(cells,extra='')=>'<tr '+extra+'>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const names=['clean','郊区高仰角','郊区中仰角','郊区低仰角','城市高仰角','城市中仰角','城市低仰角','星地六景均值'];
+let radio=null;
+const primary=D.summary.filter(x=>x.arm==='R148');
+$('active').innerHTML=primary.map(x=>option(x.run,'R'+x.run+' · '+x.id)).join('');
+$('base').innerHTML=primary.filter(x=>[305,306,307,102,138].includes(x.run)).map(x=>option(x.run,'R'+x.run+' · '+x.id)).join('');
+$('filter').innerHTML=option('all','显示全部版本')+D.groups.filter(g=>primary.some(x=>x.kind===g)).map(g=>option(g,g)).join('');
+function reset(){ $('active').value='138';$('base').value='306';$('arm').value='R148';$('date').value='';$('n').value='6';$('filter').value='all';radio=null;update() }
+function update(){
+ const arm=$('arm').value, model=Number($('active').value), baseline=Number($('base').value);
+ const all=D.summary.filter(x=>x.arm===arm), a=all.find(x=>x.run===model), b=all.find(x=>x.run===baseline);
+ const cut=(k,n=6)=>{const q=D.paired.find(x=>x.arm===arm&&x.key===k&&x.n===n&&((x.run===model&&x.baseline===baseline)||(x.run===baseline&&x.baseline===model)));if(!q)return '';const v=q.run===model?[q.low,q.high]:[-q.high,-q.low];return '　95% 区间 '+sig(v[0])+' 至 '+sig(v[1])};
+ $('cards').innerHTML=[['首期未知拒识率',a.R,a.R-b.R,a.rejected+' / 1440 拒对'],['首期已知接对率',a.A,a.A-b.A,a.good+' / 288 接对'],['首期综合 H',a.H,a.H-b.H,'误拒 '+a.denied+' 包，错名 '+a.wrong+' 包'],['五期平均 H',a.mean_H,a.mean_H-b.mean_H,'注册前后都判对 '+a.add_both+' / 960']].map(x=>'<div class="card"><div class="note">'+x[0]+'</div><b>'+pct(x[1])+'</b>'+delta(x[2])+' 个百分点<br><small>'+x[3]+'</small></div>').join('');
+ $('verdict').innerHTML='<b>'+a.id+'</b> 对比 '+b.id+'　·　未知误收 '+delta(a.false-b.false,0,-1)+' 条，已知误拒 '+delta(a.denied-b.denied,0,-1)+' 条，错名 '+delta(a.wrong-b.wrong,0,-1)+' 条。<br>拒识率差 '+delta(a.R-b.R)+' 个百分点'+cut('R')+'　｜　首期 H 差 '+delta(a.H-b.H)+' 个百分点'+cut('H');
+ let filtered=all.filter(x=>$('filter').value==='all'||x.kind===$('filter').value);
+ $('matrix').innerHTML=column(['版本','网络数','clean','六景均值','未知拒识','已知接对','误拒','错名','首期 H','五期 H','AUROC','OSCR','注册前后','首期与闭集'],filtered.map(r=>tr(['<button class="rowbutton" type="button"><span>R'+r.run+'</span>'+r.id+'</button>',r.networks,pct(r.clean),pct(r.six),pct(r.R),pct(r.A),r.denied,r.wrong,pct(r.H),pct(r.mean_H),pct(r.auc),pct(r.oscr),pct(r.transition),'<span class="chip '+(r.joint?'':'dim')+'">'+(r.run===306?'基准':r.joint?'达标':'—')+'</span>'],'data-row="'+r.run+'" class="'+(r.run===model?'highlight':r.run===baseline?'ref':'')+'"')));
+ $('matrix').querySelectorAll('tr[data-row]').forEach(row=>row.onclick=()=>{$('active').value=row.dataset.row;update()});
+ const read=(r,n,s)=>D.stages.find(x=>x.run===r&&x.arm===arm&&x.n===n&&x.scope===s);
+ const S=[6,8,11,16,26].map(n=>read(model,n,'all'));
+ $('enrol').innerHTML=column(['设备数','已知 / 未知','A','R','H','误拒率'],S.map(q=>tr([q.n,q.known+' / '+q.unknown,pct(q.A),pct(q.R),pct(q.H),pct(q.FR)])));
+ $('future').innerHTML='首期对后续注册的 20 台拒对 '+a.future+' / 960，对持续未知的 10 台拒对 '+a.permanent+' / 480。新增设备注册后有 '+a.add_post_A+' / 960 包接对。';
+ const x=i=>54+118*i,y=v=>182-v*1.6;let svg='<svg class="small-chart" viewBox="0 0 576 213" role="img" aria-label="五期接对率和拒识率">';
+ for(let v=0;v<=100;v+=25)svg+='<path d="M42 '+y(v)+'H548" stroke="#e0e9ee"/><text x="32" y="'+(y(v)+4)+'" text-anchor="end" fill="#658192" font-size="12">'+v+'</text>';
+ for(const [key,color] of [['R','#117961'],['A','#3566ae']]){
+  svg+='<polyline stroke="'+color+'" stroke-width="2.5" fill="none" points="'+S.map((r,i)=>x(i)+','+y(r[key])).join(' ')+'"/>';
+  S.forEach((r,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(r[key])+'" r="4.5" fill="'+color+'"><title>'+r.n+' 台 '+key+' '+pct(r[key])+'</title></circle>'})}
+ S.forEach((r,i)=>svg+='<text x="'+x(i)+'" y="204" text-anchor="middle" fill="#526675" font-size="13">'+r.n+' 台</text>');
+ $('plot').innerHTML=svg+'</svg>';
+ const at=(r,s)=>D.closed.find(x=>x.run===r&&x.scene===s);
+ $('domain').innerHTML=column(['场景','准确率','对照','差值','宏 F1'],D.scenes.map((s,i)=>{const r=at(model,s),t=at(baseline,s);return tr([names[i],pct(r.accuracy),pct(t.accuracy),delta(r.accuracy-t.accuracy),pct(r.macro_F1)])}));
+ const tx=r=>D.devices.filter(x=>x.run===r&&x.arm===arm), tx0=tx(baseline);
+ const records=tx(model).map(t=>({...t,d:t.false-tx0.find(x=>x.tx===t.tx).false}));
+ const size=q=>records.filter(x=>Math.sign(x.d)===q).length;
+ $('txcaption').innerHTML='相比 '+b.id+'，<b class="good">'+size(-1)+' 台少误收</b>，'+size(0)+' 台持平，<b class="bad">'+size(1)+' 台多误收</b>。选择设备查看错名去向。';
+ if(!radio||!records.some(t=>t.tx===radio))radio=records.reduce((r,t)=>r.false>=t.false?r:t).tx;
+ $('radios').innerHTML=['future','permanent'].map(role=>'<h3>'+(role==='future'?'后续注册的 20 台':'持续未知的 10 台')+'</h3><div class="txs">'+records.filter(t=>t.role===role).map(t=>'<button data-tx="'+t.tx+'" class="tx '+(radio===t.tx?'selected':'')+'" style="background:'+(t.d?'rgba('+(t.d>0?'216,102,58':'26,158,121')+','+Math.min(.25,.05+Math.abs(t.d)*.015)+')':'#f5f7f9')+'">'+t.tx+'<strong>'+t.false+' / 48</strong>'+delta(t.d,0,-1)+' 包</button>').join('')+'</div>').join('');
+ const selected=records.find(t=>t.tx===radio);
+ $('votes').innerHTML='<h3>设备 '+radio+' 的误收去向 · 已拒对 '+selected.rejected+' 条</h3><div class="labels">'+['14-10','14-7','20-15','20-19','6-15','8-20'].map(k=>'<div class="label">'+k+'　'+selected[k]+' 包<div class="track"><div class="fill" style="width:'+100*selected[k]/Math.max(1,selected.false)+'%"></div></div></div>').join('')+'</div>';
+ $('radios').querySelectorAll('[data-tx]').forEach(el=>el.onclick=()=>{radio=el.dataset.tx;update()});
+ const day=$('date').value,n=Number($('n').value);
+ $('scenes').innerHTML=column(['场景','已知包','未知包','接对率','拒识率','拒识差','H','误拒率','AUROC','OSCR'],['all',...D.scenes.slice(1,7)].map((s,i)=>{const scope=day?(s==='all'?day:day+'/'+s):s,r=read(model,n,scope),z=read(baseline,n,scope);return tr([i?names[i]:'合计',r.known,r.unknown,pct(r.A),pct(r.R),r.R==null||z.R==null?'—':delta(r.R-z.R),pct(r.H),pct(r.FR),pct(r.auc),pct(r.oscr)])}));
+}
+['active','base','arm','filter','date','n'].forEach(i=>$(i).onchange=update);
+$('reset').onclick=reset;
+reset();
+</script></html>
