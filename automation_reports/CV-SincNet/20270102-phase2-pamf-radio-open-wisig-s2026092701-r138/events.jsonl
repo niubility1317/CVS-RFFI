@@ -1,0 +1,3 @@
+{"at": "2027-01-01T16:10:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T16:11:24+00:00", "status": "RUNNING", "note": "VERIFIED 传输、编译和双 E75 无查询复现通过，调度 2051755，子进程 2051787，GPU 4，父子关系、CWD、完整参数正确，日志从 115 字节增长到 1376 字节。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T16:49:21+00:00", "status": "ANALYZED", "note": "VERIFIED 5 个注册阶段均已独立评分。初始 30 台真实未知共 1440 条，拒对 915 条，误收 525 条。已知接对 227/288。仅同包开发联测。", "evidence": ["results/summary.csv"], "row_id": null}

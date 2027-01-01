@@ -1,0 +1,489 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "held_utility",
+  "P0_development": false,
+  "strict_min_above_80": false,
+  "minima": {
+    "held_utility": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.8004857772435846,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7801482371794826,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6794982574676353,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6739083101275545,
+        "known": 58,
+        "unknown": 281
+      }
+    },
+    "direct_hit": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7820429353632428,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.76742788461538,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6319569643222751,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.623815702852408,
+        "known": 58,
+        "unknown": 281
+      }
+    },
+    "signature": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.7992354433760632,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7794871794871749,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6794982574676353,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6739083101275545,
+        "known": 58,
+        "unknown": 281
+      }
+    },
+    "field": {
+      "all": {
+        "n": 6,
+        "subset": "all",
+        "auc": 0.7985026041666616,
+        "known": 288,
+        "unknown": 1440
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7820379273504228,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6588564378441213,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6519330605828608,
+        "known": 58,
+        "unknown": 281
+      }
+    },
+    "anchor_lr": {
+      "all": {
+        "n": 26,
+        "subset": "all",
+        "auc": 0.800215344551277,
+        "known": 1248,
+        "unknown": 480
+      },
+      "date": {
+        "n": 26,
+        "subset": "2021_03_23",
+        "auc": 0.7802884615384569,
+        "known": 624,
+        "unknown": 240
+      },
+      "scene": {
+        "n": 6,
+        "subset": "practical_low_urban",
+        "auc": 0.6794982574676353,
+        "known": 106,
+        "unknown": 555
+      },
+      "joint": {
+        "n": 6,
+        "subset": "2021_03_23/practical_low_urban",
+        "auc": 0.6739083101275545,
+        "known": 58,
+        "unknown": 281
+      }
+    }
+  },
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 5,
+  "costs": {
+    "run": "20270102-phase2-pamf-radio-open-wisig-s2026092701-r139",
+    "space": "pamf2701-r42-raw-pgt2e-24-r148",
+    "arms": [
+      "held_utility",
+      "direct_hit",
+      "signature",
+      "field",
+      "anchor_lr"
+    ],
+    "primary": "held_utility",
+    "ground": "brepel_then_pOwn54",
+    "ground_row": "20261229-phase1-pamf-e75-long-open-wisig-m8-r44/brepel_e75",
+    "open_fraction": 0,
+    "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "export_run": "20270101-phase1-pamf-control-readers-wisig-m2-r100",
+    "smoke": {
+      "output_errors": [
+        2.9802322387695312e-08,
+        2.9802322387695312e-08,
+        1.1920928955078125e-07
+      ],
+      "input_gradient_relative_error": 8.97428478197071e-08,
+      "second": {
+        "output_errors": [
+          5.960464477539063e-08,
+          5.960464477539063e-08,
+          0.0
+        ],
+        "input_gradient_relative_error": 1.0324021815222295e-07
+      },
+      "verification_reader": [
+        "pOwn54",
+        "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75",
+        "20261231-phase1-pamf-frozen-batches-wisig-m3-r69"
+      ]
+    },
+    "policy": "R287",
+    "packets": 1728,
+    "stages": [
+      {
+        "held_correct": 113,
+        "held_count": 120,
+        "fraction": 0.0,
+        "pooled_fraction": 0.3828641869766809,
+        "brier_base": [
+          0.06694502584191271,
+          0.07405512404744982
+        ],
+        "brier_full": [
+          0.06144328957955226,
+          0.0877270043372881
+        ],
+        "brier_shrunk": [
+          0.06694502584191271,
+          0.07405512404744982
+        ],
+        "n": 6,
+        "sid": "osr-24-r244-k20-c6",
+        "count": 120,
+        "new_count": 120,
+        "measure_s": 13.439441313035786,
+        "upstream_wall_s": 28.622831522487104,
+        "parallel_registration_s": 28.831959451548755,
+        "final_calibration_s": 5.343179094605148,
+        "register_wall_s": 47.614580292254686,
+        "detector_bytes": 29997338,
+        "classifier_and_gate_s": 18.189898878335953,
+        "B1_detector_s": 0.33367419289425015,
+        "B1_median_ms": [
+          640.4910534620285,
+          37.75700135156512,
+          238.68009028956294,
+          94.99410260468721,
+          333.67419289425015,
+          1011.9222477078438
+        ],
+        "B1_p95_ms": [
+          669.9643504805863,
+          37.766719749197364,
+          238.7057678308338,
+          95.30147705227137,
+          333.95588980056345,
+          1041.104129422456
+        ],
+        "latency_count": 2,
+        "B1_proposal_changes": 0,
+        "B1_gate_changes": 0,
+        "B1_max_margin_error": 2.7985401840346924e-07
+      },
+      {
+        "held_correct": 143,
+        "held_count": 160,
+        "fraction": 0.0,
+        "pooled_fraction": 0.0,
+        "brier_base": [
+          0.11619936706427318,
+          0.11697338866635194
+        ],
+        "brier_full": [
+          0.1794073781608869,
+          0.13999812045488608
+        ],
+        "brier_shrunk": [
+          0.11619936706427318,
+          0.11697338866635194
+        ],
+        "n": 8,
+        "sid": "osr-24-r244-k20-c8",
+        "count": 160,
+        "new_count": 40,
+        "measure_s": 4.847079494036734,
+        "upstream_wall_s": 134.0203015273437,
+        "parallel_registration_s": 134.1255935477093,
+        "final_calibration_s": 2.0250031547620893,
+        "register_wall_s": 140.9976766295731,
+        "detector_bytes": 39992794,
+        "classifier_and_gate_s": 33.8960524732247,
+        "B1_detector_s": 0.4758604923263192,
+        "B1_median_ms": [
+          545.7781567238271,
+          108.63552149385214,
+          276.08291432261467,
+          199.77757800370455,
+          475.8604923263192,
+          1130.2741705439985
+        ],
+        "B1_p95_ms": [
+          609.4832104165107,
+          109.41845327615738,
+          297.29154082015157,
+          201.00077260285616,
+          498.2923134230077,
+          1170.7644713576883
+        ],
+        "latency_count": 2,
+        "B1_proposal_changes": 0,
+        "B1_gate_changes": 0,
+        "B1_max_margin_error": 3.429544270794338e-07
+      },
+      {
+        "held_correct": 199,
+        "held_count": 220,
+        "fraction": 0.31287620050774345,
+        "pooled_fraction": 0.3669538935466237,
+        "brier_base": [
+          0.11086881961325216,
+          0.07859134399709915
+        ],
+        "brier_full": [
+          0.1283483974508238,
+          0.08166498993921273
+        ],
+        "brier_shrunk": [
+          0.10629670641076694,
+          0.07298844372143068
+        ],
+        "n": 11,
+        "sid": "osr-24-r244-k20-c11",
+        "count": 220,
+        "new_count": 60,
+        "measure_s": 7.596978629939258,
+        "upstream_wall_s": 234.646670807153,
+        "parallel_registration_s": 234.77638178505003,
+        "final_calibration_s": 3.046948790550232,
+        "register_wall_s": 245.4203096581623,
+        "detector_bytes": 54973202,
+        "classifier_and_gate_s": 50.388495289720595,
+        "B1_detector_s": 0.5366554534994066,
+        "B1_median_ms": [
+          491.2485731765628,
+          154.31096078827977,
+          258.84088641032577,
+          277.8145670890808,
+          536.6554534994066,
+          1182.2149874642491
+        ],
+        "B1_p95_ms": [
+          546.9308760948479,
+          154.53508659265935,
+          259.339894214645,
+          278.453360311687,
+          536.7952389176935,
+          1237.8129499964416
+        ],
+        "latency_count": 2,
+        "B1_proposal_changes": 0,
+        "B1_gate_changes": 0,
+        "B1_max_margin_error": 2.1820941764616464e-07
+      },
+      {
+        "held_correct": 279,
+        "held_count": 320,
+        "fraction": 0.4377204734176536,
+        "pooled_fraction": 0.6038225587566819,
+        "brier_base": [
+          0.12234214867637656,
+          0.07812865952642259
+        ],
+        "brier_full": [
+          0.10377179561474344,
+          0.081592030764738
+        ],
+        "brier_shrunk": [
+          0.10315067057967944,
+          0.07280123300698983
+        ],
+        "n": 16,
+        "sid": "osr-24-r244-k20-c16",
+        "count": 320,
+        "new_count": 100,
+        "measure_s": 14.160549527034163,
+        "upstream_wall_s": 359.1892847660929,
+        "parallel_registration_s": 359.374828979373,
+        "final_calibration_s": 5.869788719341159,
+        "register_wall_s": 379.40516768582165,
+        "detector_bytes": 79923718,
+        "classifier_and_gate_s": 73.12889483571053,
+        "B1_detector_s": 0.6302726189605892,
+        "B1_median_ms": [
+          661.7954298853874,
+          208.99300230666995,
+          256.17814902216196,
+          374.0944699384272,
+          630.2726189605892,
+          1501.0610511526465
+        ],
+        "B1_p95_ms": [
+          674.0836905315518,
+          209.75182480178773,
+          256.5424005500972,
+          374.81420594267547,
+          630.6281034369022,
+          1514.4636187702417
+        ],
+        "latency_count": 2,
+        "B1_proposal_changes": 0,
+        "B1_gate_changes": 0,
+        "B1_max_margin_error": 2.0228931675927986e-07
+      },
+      {
+        "held_correct": 438,
+        "held_count": 520,
+        "fraction": 0.8428039657809506,
+        "pooled_fraction": 0.8538313731979094,
+        "brier_base": [
+          0.11084530298525877,
+          0.11089168290453003
+        ],
+        "brier_full": [
+          0.07055255951538837,
+          0.08326610004030995
+        ],
+        "brier_shrunk": [
+          0.06950936476812587,
+          0.08227042232432635
+        ],
+        "n": 26,
+        "sid": "osr-24-r244-k20-c26",
+        "count": 520,
+        "new_count": 200,
+        "measure_s": 28.749382498674095,
+        "upstream_wall_s": 616.947771416977,
+        "parallel_registration_s": 617.2572192074731,
+        "final_calibration_s": 12.979416052810848,
+        "register_wall_s": 658.9860182125121,
+        "detector_bytes": 129801694,
+        "classifier_and_gate_s": 111.28015164844692,
+        "B1_detector_s": 0.7803291697055101,
+        "B1_median_ms": [
+          631.4800544641912,
+          288.3311794139445,
+          252.76288855820894,
+          525.839208625257,
+          780.3291697055101,
+          1696.9578694552183
+        ],
+        "B1_p95_ms": [
+          737.9159928765148,
+          297.499683778733,
+          278.7288217805326,
+          543.9684434328228,
+          812.1619178447872,
+          1833.7629733607173
+        ],
+        "latency_count": 12,
+        "B1_proposal_changes": 0,
+        "B1_gate_changes": 0,
+        "B1_max_margin_error": 2.6494390156783787e-07
+      }
+    ],
+    "upstream": "20261230-phase2-osr-budget-wisig-s2026092701-r244",
+    "frontend_s": 43.55780545901507,
+    "signature_s": 108.70443742815405,
+    "full_s": 469.4150351881981,
+    "peak_mib": 150.0,
+    "ms_order": [
+      "dual_frontend",
+      "R148",
+      "input_response",
+      "verification",
+      "all_osr",
+      "end_to_end"
+    ]
+  },
+  "capsule": "20261230-phase2-osr-budget-wisig-s2026092701-r244:RX1-20",
+  "split_ids": [
+    "osr-24-r244-k20-c6",
+    "osr-24-r244-k20-c8",
+    "osr-24-r244-k20-c11",
+    "osr-24-r244-k20-c16",
+    "osr-24-r244-k20-c26"
+  ],
+  "arms": [
+    "held_utility",
+    "direct_hit",
+    "signature",
+    "field",
+    "anchor_lr"
+  ],
+  "classifier": "R148",
+  "anchor": "R120",
+  "near_missing": [
+    8
+  ],
+  "classifier_shots": 20,
+  "osr_shots": 20
+}

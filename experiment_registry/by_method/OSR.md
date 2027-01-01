@@ -335,3 +335,5 @@
 |PAMF R102 brepel 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r102/report.md)|
 |PAMF R103 mix0 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r103/report.md)|
 |PAMF R104 ex432 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r104/report.md)|
+|PAMF R138 pOwn54_then_brepel 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r138/report.md)|
+|PAMF R139 brepel_then_pOwn54 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r139/report.md)|
