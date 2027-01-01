@@ -85,3 +85,6 @@
 |PAMF E75 实测复数虚拟身份与近邻换库 R75|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/report.md)|
 |PAMF 反例跨生成器转移与新增设备注册 R76|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-changing-roster-wisig-m18-r76/report.md)|
 |PAMF 两批源端首选的冻结模型 R78|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-paired-export-wisig-s2026092701-r78/report.md)|
+|PAMF 原生特征拒识与全量虚拟设备的角色保护 R77|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-rejection-wisig-m8-r77/report.md)|
+|PAMF 原生拒识六台起始和逐期注册复验 R79|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-roster-wisig-m10-r79/report.md)|
+|PAMF 全量虚拟身份与原生拒识冻结模型 R80|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-export-wisig-s2026092701-r80/report.md)|

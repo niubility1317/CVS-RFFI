@@ -1,0 +1,3 @@
+{"at": "2027-01-01T04:11:11+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T06:07:28+00:00", "status": "RUNNING", "note": "VERIFIED R77 八行全七景的独立预测评分均完成，已复核 5550 次更新和原 E50 继承。R79 发布归档一致、远端编译通过。调度 1324495，GPU 1 子进程 1324573；已核查实际父子、CWD、命令行、显存和日志 63 至 532 字节。原权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T06:12:25+00:00", "status": "ANALYZED", "note": "VERIFIED 760 个源端条件全量评分。按固定保护要求只选 joint54，和 fullRandG 锁定独立真实开集工程联测。", "evidence": ["results/metrics.csv"], "row_id": null}
