@@ -1,0 +1,3 @@
+{"at": "2026-12-31T08:08:16+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-31T08:09:03+00:00", "status": "RUNNING", "note": "VERIFIED 归档与远端单次 SHA 核对、编译通过，调度 PID 4142832。首批 fullRand、fullRandG 的 PID/GPU 为 4142934/0、4142940/2。已核实父子进程、目录、参数、GPU 显存、日志从 130 至 1061 字节，两行原 E50 无查询检查通过。余下六行按共享容量派发。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T03:57:48+00:00", "status": "ANALYZED", "note": "VERIFIED 8/8 完成。halfRandG 对应原七景 clean 87.42%、六景 72.37%。0 行达扩种子条件。按预设源侧评分以 halfRandG 接入工程比较。", "evidence": ["results/metrics.csv"], "row_id": null}

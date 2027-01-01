@@ -1,0 +1,3 @@
+{"at": "2026-12-31T08:16:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T03:54:47+00:00", "status": "RUNNING", "note": "VERIFIED 2027-01-01 两批 16 个兄弟版本已全部完成 E75 与原七景预测和评分。R76 归档传输比对一致，远端编译通过。调度 PID 1090660，子进程 1091127，GPU 0。父进程、路径、命令和显存核实，日志 53 至 511 字节。原版 E50 L 无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T04:02:09+00:00", "status": "ANALYZED", "note": "VERIFIED 18 个固定模型，35 个读出和 1400 条分组统计。5 行通过独立构造的双问题复验。按原规则两批均未过扩种子门槛，保留原工程联测。", "evidence": ["results/metrics.csv"], "row_id": null}

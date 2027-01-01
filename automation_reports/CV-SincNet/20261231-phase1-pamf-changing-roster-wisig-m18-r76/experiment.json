@@ -1,0 +1,202 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261231-phase1-pamf-changing-roster-wisig-m18-r76",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 反例跨生成器转移与新增设备注册 R76",
+  "description": "冻结 18 个首种子版本，在单一 V 上比较三批额外身份、四种生成方式、两种支持方式和五个登记前缀。仅源端。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+    "20261231-phase1-pamf-empirical-identity-wisig-m8-r71",
+    "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "f5d137293c247775ced307842d2ab4bc66d674a5",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261231-phase1-pamf-changing-roster-wisig-m18-r76-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "configs/pamf_transfer_76.json source V roles; all model weights selected on source rules before any downstream run",
+    "support_query_ref": "15 domains, two sets of four allowed enrollment cells x 5 clean or mixed-channel support, six source query probes per TX per domain",
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Frozen original E50 plus paired E75 continuations, same original 2026092701 student and published head.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+      "20261231-phase1-pamf-empirical-identity-wisig-m8-r71",
+      "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 same physical data and ancestry. R61/R71/R75 each branch from the original E50 with L/U only, no hidden truth, secondary head or target use. Validate actual frozen state before evaluation. No target result affects this roster.",
+    "selection_rule": "Fixed complete matrix. L cutoffs of each reader. Source-only first-seed study."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 according to capacity and shared claims, peak 2304 MiB plus 1280 MiB.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76/run.log",
+    "local_artifact_root": "local_artifacts/20261231-phase1-pamf-changing-roster-wisig-m18-r76",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=f5d137293c247775ced307842d2ab4bc66d674a5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_76.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "changing/freeze.json",
+    "changing/predicted.json",
+    "changing/<model>_<style>.npz",
+    "changing/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "R",
+      "H",
+      "W",
+      "loss",
+      "old_loss",
+      "old_A",
+      "post_loss",
+      "post_A",
+      "joint",
+      "auc",
+      "oscr",
+      "permanent_R"
+    ],
+    "dimensions": [
+      "model",
+      "readout",
+      "generator",
+      "reference",
+      "prefix"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76/changing/<model>_<style>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.changing_roster.score"
+  },
+  "rows": [
+    {
+      "row_id": "changing",
+      "method": "changing_roster",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_76.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76/changing/freeze.json",
+      "data_overrides": {
+        "models": [
+          "E50",
+          "pOwn54",
+          "toneKeep",
+          "tonePair",
+          "hybBase",
+          "hybKeep",
+          "hybPair",
+          "txBase",
+          "txKeep",
+          "txPair",
+          "fullRand",
+          "fullRandG",
+          "fullNear",
+          "fullNearG",
+          "halfRand",
+          "halfRandG",
+          "halfNear",
+          "halfNearG"
+        ],
+        "styles": [
+          "tone",
+          "phaseSpread",
+          "oneTap",
+          "independentSpread"
+        ],
+        "stages": [
+          6,
+          8,
+          11,
+          16,
+          26
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2026127691,
+        "evaluation": 2026127691
+      },
+      "seed_notes": "Matched student 2026092701. Donor, roster and exposure 2026127691; directions +1, tones +2, phase +4, secondary directions +5. Simulation uses original V seed.",
+      "k": 20,
+      "scenario": "Clean or practical support, fixed practical source probes. 6/8/11/16/26 known of 36 in each roster.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 3 virtual cohorts; 30 virtual plus 6 measured radios, 15 domains, 2 support rotations, 6 matched queries. 4 styles. No target test on this read-only diagnostic.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76/changing",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261231-phase1-pamf-changing-roster-wisig-m18-r76/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=f5d137293c247775ced307842d2ab4bc66d674a5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_76.json",
+      "expected_artifacts": [
+        "changing/freeze.json",
+        "changing/predicted.json",
+        "changing/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "36 identities including six exposed source radios. New 30 proxies and three support cohorts per construction. E50 and E75 immutable in the validation episode. Only complete frozen predictions go to the independent scorer."
+  ],
+  "registered_at": "2026-12-31T08:16:43+00:00"
+}

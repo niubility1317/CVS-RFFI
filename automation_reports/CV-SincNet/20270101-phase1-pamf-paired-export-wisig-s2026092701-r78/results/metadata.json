@@ -1,0 +1,37 @@
+{
+  "run": "20270101-phase1-pamf-paired-export-wisig-s2026092701-r78",
+  "labels": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "models": {
+    "2026092701": {
+      "E50": {
+        "threshold": 0.9541154982045909,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "tonePair": {
+        "threshold": 0.973015340103014,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      },
+      "halfRandG": {
+        "threshold": 0.9767904723552845,
+        "epoch": 75,
+        "feature": "orthogonal_1pct"
+      }
+    }
+  },
+  "torch_version": "2.1.0+cu121",
+  "input_shape": [
+    "batch",
+    2,
+    256
+  ],
+  "input_dtype": "float32"
+}

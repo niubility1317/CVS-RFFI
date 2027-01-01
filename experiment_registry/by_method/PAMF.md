@@ -81,3 +81,7 @@
 |PAMF 六折留一发射机的虚拟身份真实性诊断 R72|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-radio-realism-wisig-s2026092701-r72/report.md)|
 |PAMF 实测差异的复系数、有限样本校正与短记忆指纹 R73|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-complex-radios-wisig-s2026092701-r73/report.md)|
 |PAMF 两台一起留出的虚拟身份复验 R74|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-radio-neighbors-wisig-s2026092701-r74/report.md)|
+|PAMF E75 实测发射机差异与原生注册保护 R71|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-empirical-identity-wisig-m8-r71/report.md)|
+|PAMF E75 实测复数虚拟身份与近邻换库 R75|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/report.md)|
+|PAMF 反例跨生成器转移与新增设备注册 R76|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase1-pamf-changing-roster-wisig-m18-r76/report.md)|
+|PAMF 两批源端首选的冻结模型 R78|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-paired-export-wisig-s2026092701-r78/report.md)|
