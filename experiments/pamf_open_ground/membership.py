@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -64,7 +64,14 @@ class Bank:
         mean = center + .75 * (cell[:, parent] - center)
         full = mean + original.delta
         self.paired_index = None
-        if role_plan is not None:
+        draws = make_draws()
+        if screen is not None:
+            require(before and self.enabled and empirical_plan is None and pairing_plan is None
+                    and not stable_fraction and role_plan is not None and screen_tau is not None,
+                    'Expected screened pOwn54 enrollment')
+            full,statistics = screen.build(obs,original.delta,draws,screen_tau)
+            original.info.update(statistics)
+        elif role_plan is not None:
             from .counterfactual import generate
             require(before and self.enabled and empirical_plan is None and pairing_plan is None
                     and not stable_fraction, 'Unexpected alternate virtual generator')
@@ -89,7 +96,6 @@ class Bank:
             full, statistics = empirical.profiles(cell, original.delta, empirical_plan[0])
             original.info.update(statistics)
         residual = (obs - cell[:, :, None]).flatten(1, 2)
-        draws = make_draws()
         self.support = None
         self.queries = torch.empty(6, 15, N, 2, 256, device=device)
         def packets(z):

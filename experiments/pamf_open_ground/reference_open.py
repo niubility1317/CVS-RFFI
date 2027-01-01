@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,7 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.open_scale=screen.plan[2] if screen is not None else None
         self.exchange=None
         self.fixed_native=native_tau
         if role_plan is not None:
@@ -170,7 +171,7 @@ class OpenEpisodes:
             use_mixed=support_plan is not None and support_plan[1]!='original'
             self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan,use_mixed,
                                              stable_fraction=combination[0] if combination is not None else 0,
-                                             role_plan=role_plan)
+                                             role_plan=role_plan,screen=screen,screen_tau=native_tau)
             if support_plan is not None:
                 count=steps-int(self.outsiders.mask.sum())
                 self.outsiders.info.update(reference_policy=support_plan[1],
@@ -251,7 +252,12 @@ class OpenEpisodes:
         if self.combination is not None:
             from .brepel_pown import native_loss
             loss,detail=native_loss(reader,native,self.base.base,i,self.fixed_native,self.combination[1])
-            extra=extra+loss
+            if self.open_scale is not None:
+                from .profile_screen import balance
+                extra,audit=balance(extra,loss,native,i,self.open_scale)
+                detail=torch.cat((detail,audit))
+            else:
+                extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exchange is not None:
             loss,detail=self.exchange.step(reader,native,i,self.native_tau)

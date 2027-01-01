@@ -3155,3 +3155,78 @@ def test_v_score_recovery_rejects_cross_run_role_and_incomplete_inputs():
         for patch in (dict(epoch=74),dict(target_reads=1),dict(U_truth_read=True),dict(row='other')):
             with pytest.raises(ValueError):
                 cv.check_inputs(row,pred,dict(model,**patch))
+
+
+def test_screening_fixed_candidate_and_disjoint_donors():
+    from experiments.pamf_open_ground import profile_screen as p
+    draws=np.broadcast_to(np.arange(11),(15,80,11))
+    extra=p.extra_draws(draws)
+    assert extra.shape==(15,80,4) and extra.min()>=11 and extra.max()<420
+    assert (np.diff(np.sort(extra,axis=-1),axis=-1)>0).all()
+    waves=[torch.full((15,8,2),j)for j in range(4)]
+    scores=[torch.zeros(8,6)for _ in range(4)]
+    for k,v in enumerate(scores):
+        v[k::4,0]=1
+    audits=[torch.randn(8,6)for _ in range(4)]
+    chosen,log=p.choose(waves,list(zip(scores,audits)),True)
+    assert log['picks']==[2,2,2,2] and tuple(chosen.shape)==(15,8,2)
+    assert torch.equal(chosen[0,:,0],torch.arange(8)%4)
+    assert torch.equal(chosen,p.choose(waves,list(zip(scores,audits[::-1])),True)[0])
+    assert p.choose(waves,list(zip(scores,audits)),False)[1]['picks']==[8,0,0,0]
+
+
+def test_screen_matchability_penalizes_clone_and_unstable_identity():
+    from experiments.pamf_open_ground import profile_screen as p
+    def unit(z):
+        return torch.nn.functional.normalize(z,dim=-1)
+    known=torch.eye(10)[:6].expand(15,-1,-1)
+    refs=unit(torch.stack([known[0,0],torch.eye(10)[7],known[0,0]+torch.eye(10)[8]*.5]))
+    q=refs.clone()
+    q[1]=torch.eye(10)[9]
+    z=p.evidence(refs.expand(15,-1,-1),q.expand(15,-1,-1),known,.9)
+    assert z.shape==(3,6) and z[:,0].argmax().item()==2
+    assert z[2,3]==1 and z[0,3]==0 and z[1,3]==0
+
+
+def test_screen_gradient_probe_does_not_accumulate_or_change_update():
+    from experiments.pamf_open_ground import profile_screen as p
+    for step in (0,1,111):
+        x=torch.randn(882,160,requires_grad=True)
+        u=x[30:48].sum()
+        v=-2*x[30:48].sum()
+        y,s=p.balance(u,v,x,step,1/16)
+        assert x.grad is None and s.shape==(6,)
+        if step%111==0:
+            assert s[2]==1 and abs(s[-1].item()+1.)<1.e-5
+        else:
+            assert s[2:].sum()==0
+        y.backward()
+        assert torch.all(x.grad[30:48]==1/16-2) and x.grad[:30].count_nonzero()==0
+
+
+def test_screen_budget_and_no_target_contract():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import profile_screen as p,reinforce as r
+    cfg=json.loads(Path('configs/pamf_transfer_142.json').read_text())
+    r.validate(cfg)
+    assert len(cfg['rows'])==len(p.PLANS)==8
+    for plan in cfg['exchange'].values():
+        assert plan[1:]==[0,.25]
+    for q in [dict(screen={}),dict(screen_choices=3),dict(screen_seed=3),dict(soft_teacher='query'),
+              dict(steps=15),dict(parent_recipe='unknown'),dict(member={}),dict(role_tau='target')]:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**q))
+    with pytest.raises(ValueError):
+        p.Screen(p.PLANS[cfg['rows'][0]],torch.nn.Linear(160,160),torch.zeros(6300,160))
+
+
+def test_screen_release_helper_and_validation_imports():
+    import subprocess
+    import sys
+    from pathlib import Path
+    subprocess.run([sys.executable,'-B','-c',
+                    "from experiments.pamf_open_ground import reinforce as r; "
+                    "from tools.pamf_registration_toggle import panel; "
+                    "r.validate(r.read('configs/pamf_transfer_142.json'))"],
+                   cwd=Path(__file__).resolve().parents[1],check=True)
