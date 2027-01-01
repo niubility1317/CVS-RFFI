@@ -1,5 +1,6 @@
 """Build a self-contained comparison from frozen, already scored aggregate files."""
 import argparse
+from pamf_brepel_effects import calculate
 import csv
 import json
 from pathlib import Path
@@ -10,9 +11,9 @@ DOCS = ROOT / 'docs'
 SCENES = ['clean','practical_high','practical_mid','practical_low_suburban','practical_high_urban',
           'practical_mid_urban','practical_low_urban','six']
 LEGACY = [305,306,307,102]
-PHASE1 = {108:'20270101-phase1-pamf-brepel-pown-wisig-m8-r108',128:'20270102-phase1-pamf-balanced-roster-wisig-m8-r128'}
+PHASE1 = {108:'20270101-phase1-pamf-brepel-pown-wisig-m8-r108',128:'20270102-phase1-pamf-balanced-roster-wisig-m8-r128',142:'20270102-phase1-pamf-boundary-profile-wisig-m8-r142'}
 CROSS = {138:306,139:102}
-GROUPS = ['同源对照','双模型分工','边界与身份','换库与分类保护']
+GROUPS = ['同源对照','双模型分工','边界与身份','换库与分类保护','身份筛选与权重']
 
 
 def rows(path):
@@ -42,7 +43,7 @@ def numeric(row):
 def get_data(reports,only_controls=False):
     ids=LEGACY+[138,139]
     if not only_controls:
-        ids+=list(range(110,126))+list(range(130,138))
+        ids+=list(range(110,126))+list(range(130,138))+list(range(144,152))
     def history(kind):
         return [r for r in rows(DOCS/f'PAMF_REAL_{kind}_20270101.csv') if int(r['run']) in LEGACY]
     def path(n):
@@ -60,7 +61,7 @@ def get_data(reports,only_controls=False):
     closed=[]
     arms=('R148','R120')
     for run in ids:
-        group=0 if run in LEGACY else 1 if run in CROSS else 2 if run<130 else 3
+        group=0 if run in LEGACY else 1 if run in CROSS else 2 if run<130 else 3 if run<138 else 4
         if group<=1:
             origin=CROSS.get(run,run)
             targets={x['scene']:(float(x['accuracy']),float(x['f1'])) for x in base if int(x['run'])==origin}
@@ -69,7 +70,7 @@ def get_data(reports,only_controls=False):
         else:
             cfg=json.loads((ROOT/f'configs/osr_pamf_rx_{run}.json').read_text(encoding='utf-8-sig'))
             name=cfg['ground']
-            ref=108 if group==2 else 128
+            ref={2:108,3:128,4:142}[group]
             assert cfg['ground_row']==PHASE1[ref]+'/'+name+'_e75'
             targets={x['scene']:(float(x['target_acc']),float(x['target_macro_f1']))
                      for x in p1[ref] if x['model']==name}
@@ -113,6 +114,7 @@ def main():
     a=p.parse_args()
     data=get_data(a.reports,a.controls_only)
     a.dest.mkdir(parents=True,exist_ok=True)
+    write_csv(a.dest/'effects.csv',calculate(data['summary'],not a.controls_only))
     for name in ('summary','devices','closed','stages','paired'):
         write_csv(a.dest/(name+'.csv'),data[name])
     data['paired']=[q for q in data['paired']if q['n'] in (0,6) and q['key'] in ('A','R','H')]
