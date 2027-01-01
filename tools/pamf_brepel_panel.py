@@ -49,6 +49,8 @@ def get_data(reports,only_controls=False):
     def history(kind):
         return [r for r in rows(DOCS/f'PAMF_REAL_{kind}_20270101.csv') if int(r['run']) in LEGACY]
     def path(n):
+        if n >= 300:
+            return ROOT/'automation_reports/CV-SincNet'/f'20261231-phase2-osr-pown54-wisig-s2026092701-r{n}'/'results'
         prefix='20270101' if n<130 else '20270102'
         return ROOT/'automation_reports/CV-SincNet'/f'{prefix}-phase2-pamf-radio-open-wisig-s2026092701-r{n}'/'results'
     def merged(old,new):
@@ -60,6 +62,7 @@ def get_data(reports,only_controls=False):
     p1={k:rows(reports/v/'results/phase1_seven.csv')for k,v in PHASE1.items()} if not only_controls else {}
     base=history('PHASE1')
     result=[]
+    protection=[]
     closed=[]
     arms=('R148','R120')
     for run in ids:
@@ -80,11 +83,20 @@ def get_data(reports,only_controls=False):
         assert set(targets)==set(SCENES) and abs(targets['six'][0]-mean(targets[s][0] for s in SCENES[1:7]))<1e-7
         for scene in SCENES:
             closed.append(dict(run=run,model=title,scene=scene,accuracy=targets[scene][0],macro_F1=targets[scene][1]))
+        # The independent scorer already computed the tied-score envelope. No threshold is selected here.
+        original=json.loads((path(run)/'metrics.json').read_text(encoding='utf-8-sig'))
+        bounds={(x['arm'],x['n']):x for x in original if x['subset']=='all'}
         for arm in arms:
             stat,=[x for x in stats if x['run']==run and x['arm']==arm]
             radios=[x for x in tx if x['run']==run and x['arm']==arm]
             gates=[x for x in stage if x['run']==run and x['arm']==arm and x['scope']=='all']
             assert sorted(q['n'] for q in gates)==[6,8,11,16,26]
+            for item in gates:
+                saved=bounds[('held_utility' if arm=='R148' else 'anchor_lr',item['n'])]
+                assert all(abs(item[k]-saved[k]*100)<1.e-7 for k in ('A','R','B','C','loss','FR'))
+                item['rank_ceiling']=100*saved['upper_R']
+                protection.append(dict(run=run,method=title,arm=arm,n=item['n'],
+                                       **{k:item[k] for k in ('known','unknown','B','C','A','R','W','FR','loss','rank_ceiling')}))
             assert len(radios)==len(set(x['tx']for x in radios))==30 and all(x['rejected']+x['false']==48 for x in radios)
             assert sum(x['false']for x in radios)==stat['false'] and stat['rejected']+stat['false']==1440
             assert stat['good']+stat['wrong']+stat['denied']==288
@@ -105,7 +117,9 @@ def get_data(reports,only_controls=False):
         if q['run'] in ids and q['baseline']in ids and q['arm']in arms:
             effects.append(q)
     assert len(result)==len(ids)*2
-    return dict(summary=result,devices=tx,closed=closed,stages=stage,paired=effects,groups=GROUPS,scenes=SCENES)
+    for item in stage:
+        item.setdefault('rank_ceiling',None)
+    return dict(protection=protection,summary=result,devices=tx,closed=closed,stages=stage,paired=effects,groups=GROUPS,scenes=SCENES)
 
 
 def main():
@@ -117,7 +131,7 @@ def main():
     data=get_data(a.reports,a.controls_only)
     a.dest.mkdir(parents=True,exist_ok=True)
     write_csv(a.dest/'effects.csv',calculate(data['summary'],not a.controls_only))
-    for name in ('summary','devices','closed','stages','paired'):
+    for name in ('summary','devices','closed','stages','paired','protection'):
         write_csv(a.dest/(name+'.csv'),data[name])
     write_csv(a.dest/'error_routes.csv',list(error_routes(data['summary'],data['devices'])))
     if not a.controls_only:
