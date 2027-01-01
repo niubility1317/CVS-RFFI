@@ -101,3 +101,25 @@ def test_nonmembers_are_the_30_real_radios_outside_six(monkeypatch):
     states[8][1][6*48+1]=-1
     items=check.registration(y,states)
     assert items[0]['both']==94 and sum(z['both']for z in items)==958
+
+
+def test_combined_registration_has_distinct_readers_and_exact_panel(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    configs={n:json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text()) for n in range(110,126)}
+    assert len(m.COMBINED_ROWS)==16 and len(set(c['ground_row'] for c in configs.values()))==8
+    for n,c in configs.items():
+        m.validate(c)
+        assert report.COMBINED_GROUP[n]==(c['ground'],c['open_fraction'])
+        assert c['open_fraction']==(.01 if n%2 else 0) and c['ground_row'].endswith('/'+c['ground']+'_e75')
+        assert c['ground_row']==configs[n^1]['ground_row']
+        for patch in (dict(ground_row=configs[110 if n>=112 else 112]['ground_row']),
+                      dict(export_run=m.CONTROL_EXPORT),dict(replay='wrong'),dict(shots=5),
+                      dict(open_fraction=.01-c['open_fraction']),dict(ground='E50'),
+                      dict(splits=c['splits'][:-1]),dict(scope='target_tuned'),dict(build_support=True)):
+            with pytest.raises(ValueError):
+                m.validate(dict(c,**patch))
+        refs=report.combination_controls(n)
+        assert 102 in refs and n not in refs
+        assert all(configs[r]['open_fraction']==c['open_fraction'] for r in refs if r!=102)
+    assert {110,114,118,122,102}==set(report.combination_controls(112))

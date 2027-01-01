@@ -14,6 +14,24 @@ SECOND_GROUP={85:('fullRandG',0),86:('fullRandG',.01),87:('joint54',0),88:('join
 CHANNEL_GROUP={93:('sOnly',0),94:('sOnly',.01)}
 GEOMETRY_GROUP={98:('axis162',0),99:('axis162',.01)}
 CONTROL_GROUP={101:('repl',0),102:('brepel',0),103:('mix0',0),104:('ex432',0)}
+COMBINED_NAMES=('toneB100','stableB100','blendB100','toneB50',
+                'stableB50','blendB50','stableB0','blendB0')
+COMBINED_GROUP={110+2*j+k:(m,fraction) for j,m in enumerate(COMBINED_NAMES)
+                for k,fraction in enumerate((0,.01))}
+
+
+def combination_controls(i):
+    # Match either generator or native boundary strength. The original toneB0 is R306/307.
+    name,portion=COMBINED_GROUP[i]
+    style,dose=name.rsplit('B',1)
+    refs=[102]
+    for n,(method,readout) in COMBINED_GROUP.items():
+        a,b=method.rsplit('B',1)
+        if n!=i and readout==portion and (a==style or b==dose):
+            refs.append(n)
+    return tuple(refs)
+
+
 PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
 
 
@@ -67,6 +85,8 @@ def analyze(root,group):
         matched=CHANNEL_GROUP
     if 101 in group:
         matched={87:SECOND_GROUP[87],93:CHANNEL_GROUP[93],98:GEOMETRY_GROUP[98]}
+    if 110 in group:
+        matched={102:CONTROL_GROUP[102]}
     names={**RUNS,**{i:PREFIX+str(i) for i in (*matched,*group)}}
     methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**matched,**group}
     status={i:read(root/r/'summary/status.json') for i,r in names.items()}
@@ -119,6 +139,8 @@ def analyze(root,group):
                 before=(*before,i-5)
             if i in CONTROL_GROUP:
                 before=(*before,*{101:(87,93,98),102:(101,),103:(101,102),104:(101,103)}[i])
+            if i in COMBINED_GROUP:
+                before=(*before,*combination_controls(i))
             for ref in before:
                 for n in (*STAGES,0):
                     changes=compare(y,n,rows[n][ref][arm],rows[n][i][arm]) if n else None
@@ -128,4 +150,4 @@ def analyze(root,group):
 
 
 if __name__=='__main__':
-    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP}[int(sys.argv[2])]),allow_nan=False))
+    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP,110:COMBINED_GROUP}[int(sys.argv[2])]),allow_nan=False))
