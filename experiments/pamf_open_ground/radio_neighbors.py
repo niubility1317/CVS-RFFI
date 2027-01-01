@@ -69,7 +69,7 @@ def two_real(z):
 
 
 @torch.no_grad()
-def predict(row):
+def predict(row,arms=ARMS,maker=make,position=(255,300),draw=START):
     clock=perf_counter()
     out=output(row)
     out.mkdir()
@@ -86,17 +86,17 @@ def predict(row):
     tau=threshold(array(raw).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),tau,flush=True)
     write(out/'freeze.json',dict(row=row,seed=SEED,model=SOURCE_RUN,tau=tau,updates=0,
-          target_reads=0,U_reads=0,arms=ARMS,folds=FOLDS,draw=START,positions=[255,300]))
+          target_reads=0,U_reads=0,arms=arms,folds=FOLDS,draw=draw,positions=position))
     x,order,rx,day=source_rows(files,c,'V')
     require(order.shape==(15,6,300),'Expected original source V positions')
-    ix=order[:,:,255:300]
+    ix=order[:,:,slice(*position)]
     a=x[ix]
     waves=a[...,0,:]+1j*a[...,1,:]
     waves=waves/audit.rms(waves)
     for j,held in enumerate(FOLDS):
         keep=[k for k in range(6) if k not in held]
         known=waves[:,keep].astype(np.complex128)
-        data=make(known,START+j*10)
+        data=maker(known,draw+j*10)
         data['real']=two_real(waves[:,list(held)])
         ids=ix[:,list(held),5:24:6].transpose(0,2,1).reshape(-1)
         require(len(ids)==len(np.unique(ids))==15*N, 'Real packet pairing changed')
@@ -104,7 +104,7 @@ def predict(row):
         centers=unit(audit.unit_features(reader,five).mean(2))
         sess=np.repeat(ix[:,keep[0],0],N)
         keys=[f'pair-V-{j}-{i}' for i in range(15*N)]
-        for arm in ARMS:
+        for arm in arms:
             z=data[arm]
             stats=audit.describe(five,z)
             pair=pair_fields(z)
@@ -119,7 +119,7 @@ def predict(row):
             with (out/f'pair{j}_{arm}.npz').open('xb') as f:
                 np.savez(f,stats=stats,pair=pair,centers=centers,own=own,query=np.stack(query))
         print('FROZEN_PREDICTION',row,j,len(data),round(perf_counter()-clock,2),flush=True)
-    write(out/'predicted.json',dict(row=row,arms=ARMS,scenes=SCENES,folds=FOLDS,
+    write(out/'predicted.json',dict(row=row,arms=arms,scenes=SCENES,folds=FOLDS,
           seconds=perf_counter()-clock,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
@@ -133,19 +133,19 @@ def difference(x,y,fields):
     return dict(zip(fields,gap.tolist())),float(gap.mean())
 
 
-def score(row):
+def score(row,arms=ARMS):
     out=output(row)
     f=read(out/'freeze.json')
     p=read(out/'predicted.json')
     require(f['row']==p['row']==row and p['scenes']==list(SCENES) and
-            p['arms']==f['arms']==ARMS and f['folds']==p['folds']==list(map(list,FOLDS))
+            p['arms']==f['arms']==arms and f['folds']==p['folds']==list(map(list,FOLDS))
             and f['updates']==f['target_reads']==f['U_reads']==0,'Incomplete predictions')
     left,right=np.array(audit.PAIRS).T
     tau=f['tau']
     dist={}
     decisions=[]
     omissions=[]
-    for arm in ARMS:
+    for arm in arms:
         signal=[]
         pairs=[]
         for j,held in enumerate(FOLDS):

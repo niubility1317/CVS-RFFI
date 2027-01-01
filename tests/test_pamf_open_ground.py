@@ -2543,3 +2543,30 @@ def test_native_registration_export_freezes_selected_student_and_seed():
                   dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
         with pytest.raises(ValueError):
             e.validate(dict(c,**patch))
+
+
+def test_source_stability_power_and_pair_controls():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import radio_stability as s, radio_neighbors as baseline
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_89.json').read_text())
+    s.validate(c)
+    for bad in (dict(role='U_s'),dict(positions={}),dict(held=[[0,1]]),dict(arms=s.ARMS[1:]),dict(steps=1)):
+        with pytest.raises(ValueError):
+            s.validate(dict(c,**bad))
+    rng=np.random.default_rng(989)
+    v=1.+.1*rng.normal(size=(15,6,45,256))+.08j*rng.normal(size=(15,6,45,256))
+    v/=s.rms(v)
+    with pytest.raises(ValueError):
+        s.make(v,s.DRAW)
+    banks=s.make(v[:,:4],s.DRAW)
+    assert set(banks)==set(s.PARAMS)
+    np.testing.assert_array_equal(banks['phaseSpread'],baseline.make(v[:,:4],s.DRAW)['phaseSpread'])
+    for k,n in [(4,8),(6,12)]:
+        cell=v[:,:k,5:33].mean(2)
+        base=s.direction(cell,s.DRAW,n,'phaseSpread')
+        for name,(spread,share) in s.PARAMS.items():
+            x=s.direction(cell,s.DRAW,n,name)
+            np.testing.assert_allclose(s.rms(x)/s.rms(base),np.sqrt((k+spread)/(k+1)))
+            if share:
+                assert not np.allclose(x,base*np.sqrt((k+spread)/(k+1)))
