@@ -2531,3 +2531,15 @@ def test_native_roster_preserves_disjoint_roles_and_all_new_readers():
                   dict(styles=['phaseSpread']),dict(shots=5),dict(models=cfg['models'][:-1])):
         with pytest.raises(ValueError):
             r.validate(dict(cfg,**patch))
+
+
+def test_native_registration_export_freezes_selected_student_and_seed():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import native_export as e
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_80.json').read_text())
+    e.validate(c)
+    for patch in (dict(role='V'),dict(role='U_s'),dict(parents={}),dict(steps=1),
+                  dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**patch))
