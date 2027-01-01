@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20270101-phase2-pamf-radio-open-wisig-s2026092701-r84",
+  "group_id": "phase2-pamf-real-wisig-open",
+  "display_name": "PAMF R84 halfRandG 开集核验 真实 WiSig 未注册设备联测",
+  "description": "六台注册时以原六类之外的三十台 WiSig 实测设备为主要未知，固定 R287、R148 和 R120，配对核实未知拒识和已知损失。",
+  "kind": "cvs",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "PAMF",
+    "halfRandG",
+    "R287",
+    "R148",
+    "R120",
+    "PAGR",
+    "crop24",
+    "WiSig"
+  ],
+  "comparison_group_id": "pamf-20270101-F0-20shot-r287",
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261230-phase2-osr-budget-wisig-s2026092701-r244",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+    "20270101-phase1-pamf-paired-export-wisig-s2026092701-r78",
+    "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求继续深入优化 PAMF 并接入真实未注册 WiSig 发射机联测。N607 全卡可用，按共享锁实际余量派发，保护其他任务。",
+  "code": {
+    "commit": "8dde39373322f68e2d2bed368ad4fe302a7200c7",
+    "checkout": "E:/type10-7/code/worktrees/pamf_x_osr_20261231",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84-release"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "Full WiSig eq1, p2_min_v1, crop24. R97 validated query. K20 supplemental support used only after VALIDATED_ONCE.",
+    "representation": "one 25 MHz practical RX [24,280), float32 (2,256)",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md sections 4,5 + docs/goals/GOAL_OSR.md",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r244/private/extra_support.json + /home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r02/private/mapping.json (builder only)",
+    "label_map_ref": "Phase1 F0 source_contract.classes. Phase2 registered prefixes only.",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0,
+      "support": 520,
+      "query": 1728
+    },
+    "train_ratio": "K20, original K5 then 15 unseen target RX 1-20 enrollment records per device. No source records.",
+    "capsule_id": "20261230-phase2-osr-budget-wisig-s2026092701-r244:RX1-20",
+    "split_id": [
+      "osr-24-r244-k20-c6",
+      "osr-24-r244-k20-c8",
+      "osr-24-r244-k20-c11",
+      "osr-24-r244-k20-c16",
+      "osr-24-r244-k20-c26"
+    ],
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r244/open_capsule/manifest.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-budget-wisig-s2026092701-r244/open_capsule + /home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/query.npz",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Enrolled labels only. Single practical packet at a time. Fit before query. Score only after all predictions.",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "EXPOSED_HISTORICAL_DIAGNOSTIC_ONLY. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION"
+  },
+  "checkpoint": {
+    "initialization": "frozen",
+    "sources": [
+      "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261228-phase1-wisig-crop24-cde-m3-r01",
+      "20261230-phase2-scalr-protected-budget-wisig-s2026092701-r148",
+      "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+      "20270101-phase1-pamf-paired-export-wisig-s2026092701-r78",
+      "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75"
+    ],
+    "contract_check_ref": "report.md, trisig_source.validate_done, budget_pown_pair.lineage, paired frozen export and dual.load_pgt2",
+    "provenance_verdict": "PAGR PGT2-E inherited a development-panel-selected readout. CHECKPOINT_TARGET_CONTAMINATED for clean generalization. Descriptive paired diagnostic only.",
+    "selection_rule": "halfRandG 开集核验 frozen by source rules. Compare only. No target-based reordering or refit. Preserve current R42, R47 and R287."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "N607 GPU 3 preferred, 0..7 shared lock, 3584 + 3072 MiB.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84/run.log",
+    "local_artifact_root": "local_artifacts/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_pamf_rx_84.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "osr/complete.json",
+    "osr/pred-*.npz",
+    "osr/osr-*.npz",
+    "summary/{metrics,devices,dates_by_scene,status,triage}.json",
+    "registry/registered-*.json",
+    "registry/support-*.npz",
+    "registry/block-*/{base,plane,clock}-*.npz",
+    "registry/{osr,snapshot,fields,response,reliability}-*.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84/osr/pred-*.npz",
+    "scorer_ref": "experiments.osr.budget_score"
+  },
+  "rows": [
+    {
+      "row_id": "OSR-osr",
+      "method": "PAMF R84 halfRandG 开集核验 真实 WiSig 未注册设备联测",
+      "purpose": "primary",
+      "config_ref": "configs/osr_pamf_rx_84.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84-release/configs/osr_pamf_rx_84.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026123011,
+        "evaluation": null
+      },
+      "seed_notes": "F0 E50 2026092701. R02/R97 original IDs, extra support 2026123011, tokens 2026123012. Prior mixture and channel seeds unchanged. R47 frozen coefficient table 2026122618. Sensitivity projections 2026123019. E75 inherits same E50 seed when applicable.",
+      "k": 20,
+      "scenario": "six-way practical MIX",
+      "optimizer": "Frozen base models. All registration-specific OSR calibration rebuilt from the current target prefix.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "六台注册时以原六类之外的三十台 WiSig 实测设备为主要未知，固定 R287、R148 和 R120，配对核实未知拒识和已知损失。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84/osr",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_pamf_rx_84.json",
+      "expected_artifacts": [
+        "osr/complete.json",
+        "osr/pred-*.npz",
+        "osr/osr-*.npz",
+        "summary/{metrics,devices,dates_by_scene,status,triage}.json",
+        "registry/registered-*.json",
+        "registry/support-*.npz",
+        "registry/block-*/{base,plane,clock}-*.npz",
+        "registry/{osr,snapshot,fields,response,reliability}-*.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "K20 approval only. This row uses no raw source, no previous registry or targets for tuning. The final comparison reads truth only after all fixed predictions."
+  ],
+  "registered_at": "2027-01-01T04:08:07+00:00"
+}

@@ -319,3 +319,7 @@
 |R305　原 PAMF E50 独立重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r305/report.md)|
 |R306　pOwn54 E75 仅原生读出|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r306/report.md)|
 |R307　pOwn54 E75 加 1% 专用开集读出|managed_run|[打开](../../automation_reports/CV-SincNet/20261231-phase2-osr-pown54-wisig-s2026092701-r307/report.md)|
+|PAMF R81 tonePair 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r81/report.md)|
+|PAMF R82 tonePair 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r82/report.md)|
+|PAMF R83 halfRandG 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r83/report.md)|
+|PAMF R84 halfRandG 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84/report.md)|

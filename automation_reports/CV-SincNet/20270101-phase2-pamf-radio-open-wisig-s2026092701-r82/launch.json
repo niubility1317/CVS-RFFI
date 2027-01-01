@@ -1,0 +1,39 @@
+{
+  "name": "20270101-phase2-pamf-radio-open-wisig-s2026092701-r82",
+  "start": {
+    "pid": 1117721,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase2-pamf-radio-open-wisig-s2026092701-r82-release",
+    "run_id": "20270101-phase2-pamf-radio-open-wisig-s2026092701-r82"
+  },
+  "cmd": [
+    "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.osr.launch",
+    "configs/osr_pamf_rx_82.json",
+    ""
+  ],
+  "live": [
+    {
+      "pid": 1117826,
+      "ppid": 1117721,
+      "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase2-pamf-radio-open-wisig-s2026092701-r82-release",
+      "args": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.osr.budget_pown_pair",
+        "osr",
+        "configs/osr_pamf_rx_82.json",
+        ""
+      ],
+      "gpu": 0,
+      "uuid": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "mib": 256,
+      "log_bytes": 114
+    }
+  ],
+  "bytes": 1279,
+  "smoke": true,
+  "complete": false
+}

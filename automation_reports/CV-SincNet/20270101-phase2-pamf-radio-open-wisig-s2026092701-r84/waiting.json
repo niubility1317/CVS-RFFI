@@ -1,0 +1,20 @@
+{
+  "name": "20270101-phase2-pamf-radio-open-wisig-s2026092701-r84",
+  "start": {
+    "pid": 1117723,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase2-pamf-radio-open-wisig-s2026092701-r84-release",
+    "run_id": "20270101-phase2-pamf-radio-open-wisig-s2026092701-r84"
+  },
+  "cmd": [
+    "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.osr.launch",
+    "configs/osr_pamf_rx_84.json",
+    ""
+  ],
+  "live": [],
+  "bytes": 68,
+  "smoke": false,
+  "complete": false
+}
