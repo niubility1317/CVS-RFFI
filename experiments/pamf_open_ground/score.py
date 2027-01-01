@@ -8,16 +8,16 @@ from .metrics import evaluate
 from .source import ground_context, source_rows, read, require, write
 
 
-def run(row):
+def run(row, *, stored=None):
     tic = perf_counter()
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
-    done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    pred_dir=out if stored is None else stored
+    done, model = read(pred_dir/'predicted.json'),read(pred_dir/'freeze.json')
     require(done['row']==model['row']==row and len(done['views'])==7,'Incomplete source predictions')
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
     original=row.startswith('original_')
-    pred_dir=out
     if original:
         from .original import ROWS, REUSE, SOURCE_RUN
         expected_source=REUSE if row==ROWS[0] else None

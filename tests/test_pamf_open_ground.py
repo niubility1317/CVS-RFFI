@@ -3134,3 +3134,24 @@ def test_balanced_export_has_all_students_and_no_extra_readout():
     for change in (dict(readout='open'),dict(parents={}),dict(methods=['E50']),dict(role='V')):
         with pytest.raises(ValueError):
             e.validate(dict(c,**change))
+
+
+def test_v_score_recovery_rejects_cross_run_role_and_incomplete_inputs():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import complete_validation as cv
+    for n in [140,141]:
+        cfg=json.loads(Path(f'configs/pamf_transfer_{n}.json').read_text())
+        cv.validate(cfg)
+        for patch in (dict(role='target'),dict(parent='other'),dict(epochs=1),dict(rows=cfg['rows'][:-1])):
+            with pytest.raises(ValueError):
+                cv.validate(dict(cfg,**patch))
+        row=cfg['rows'][0]
+        pred=dict(row=row,validation_updates=0,views=[[s,1800 if i else 27000] for i,s in enumerate(cv.SCENES)])
+        model=dict(row=row,seed=cv.SEED,base=cv.SOURCE_RUN,epoch=75,updates=16650,U_truth_read=False,target_reads=0)
+        cv.check_inputs(row,pred,model)
+        with pytest.raises(ValueError):
+            cv.check_inputs(row,dict(pred,views=pred['views'][:-1]),model)
+        for patch in (dict(epoch=74),dict(target_reads=1),dict(U_truth_read=True),dict(row='other')):
+            with pytest.raises(ValueError):
+                cv.check_inputs(row,pred,dict(model,**patch))
