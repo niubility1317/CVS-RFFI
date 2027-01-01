@@ -76,7 +76,26 @@ COMBINED_ROWS = {
 }
 
 
+JAN2_PREFIX = '20270102-phase2-pamf-radio-open-wisig-s2026092701-r'
+ROLE_EXPORT = '20270102-phase1-pamf-balanced-export-wisig-s2026092701-r129'
+ROLE_SOURCE = '20270102-phase1-pamf-balanced-roster-wisig-m8-r128'
+ROLE_NAMES = ('spreadBase','spreadSwap','spreadKeep','spreadBoth',
+              'fieldBase','fieldSwap','fieldKeep','fieldBoth')
+ROLE_ROWS = {JAN2_PREFIX+str(130+i):(name, f'{ROLE_SOURCE}/{name}_e75', 0)
+             for i,name in enumerate(ROLE_NAMES)}
+BREPEL = CONTROL_ROWS[NEW_PREFIX+'102'][1]
+CROSS = {
+    JAN2_PREFIX+'138': ('pOwn54', TAIL, EXPORT, 'brepel', BREPEL, CONTROL_EXPORT),
+    JAN2_PREFIX+'139': ('brepel', BREPEL, CONTROL_EXPORT, 'pOwn54', TAIL, EXPORT),
+}
+CROSS_ROWS = {r:(f'{v[0]}_then_{v[3]}',v[1],0) for r,v in CROSS.items()}
+
+
 def expected_export(c):
+    if c['run_id'] in CROSS:
+        return CROSS[c['run_id']][2]
+    if c['run_id'] in ROLE_ROWS:
+        return ROLE_EXPORT
     if c['run_id'] in COMBINED_ROWS:
         return COMBINED_EXPORT
     if c['run_id'] in CONTROL_ROWS:
@@ -92,12 +111,15 @@ def expected_export(c):
 
 def validate(c):
     check(c)
+    extra=CROSS.get(c['run_id'])
+    require(c.get('second_reader')==(list(extra[3:]) if extra else None),
+            'Wrong independent verification reader')
     require(c['verifier']=='budget_pown_pair' and panel(c)==c['replay']==FIRST
             and c['policy']=='R287' and c['source_run']==SOURCE and c['export_run']==expected_export(c)
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
@@ -216,16 +238,26 @@ class Trial(onboard.Onboard):
         if c['ground_row']:
             model=runs/c['ground_row']
             load_extension(reader,model,source,read(rt['source_contract']),seed)
-        split=bool(c['open_fraction'])
-        osr=OpenReader(reader) if split else reader
-        self.smoke=check_export(reader,osr,runs/expected_export(c)/f'reader_s{seed}',c['ground'],model,seed,self.initial)
+        cross=CROSS.get(c['run_id'])
+        split=bool(c['open_fraction']) or cross is not None
+        osr=OpenReader(reader) if c['open_fraction'] else reader
+        label=cross[0] if cross else c['ground']
+        self.smoke=check_export(reader,osr,runs/expected_export(c)/f'reader_s{seed}',label,model,seed,self.initial)
+        if cross:
+            # Keep the native SCALR recognizer, PAGR and immutable mapping. Only verification changes.
+            tag,tail,export=cross[3:]
+            osr,_,_=self.api.dual._freeze(c,rt)
+            require(osr is not reader, 'Reused nomination reader for an independent verifier')
+            load_extension(osr,runs/tail,source,read(rt['source_contract']),seed)
+            self.smoke['second']=check_export(osr,osr,runs/export/f'reader_s{seed}',tag,runs/tail,seed,self.initial)
+            self.smoke['verification_reader']=[tag,tail,export]
         self.readout=onboard.native.Readout(self.api,(osr,*self.dev[1:]),c['batch'],
                                             nomination_reader=reader if split else None)
         self.response=diff.Reader(osr,c)
         self.extra=[]
 
     def verification_views(self,active,received):
-        if not self.config['open_fraction']:
+        if not self.config['open_fraction'] and self.config['run_id'] not in CROSS:
             return active.combined.support
         pair=self.api.dual.mapped(*self.readout.dev,received,5)
         self.extra.append(self.api.protected.views(*pair))

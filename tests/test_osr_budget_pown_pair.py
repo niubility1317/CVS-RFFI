@@ -123,3 +123,26 @@ def test_combined_registration_has_distinct_readers_and_exact_panel(monkeypatch)
         assert 102 in refs and n not in refs
         assert all(configs[r]['open_fraction']==c['open_fraction'] for r in refs if r!=102)
     assert {110,114,118,122,102}==set(report.combination_controls(112))
+
+
+def test_role_rows_and_two_frozen_recognizers_stay_distinct(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    for n in range(130,140):
+        c=json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text())
+        m.validate(c)
+        assert (report.ROLE_GROUP|report.CROSS_GROUP)[n]==(c['ground'],0)
+        assert c['run_id']==report.JAN2+str(n)
+        if n in (138,139):
+            assert c['second_reader'][1]!=c['ground_row']
+            assert c['ground_row']==(m.TAIL if n==138 else m.BREPEL)
+        for patch in (dict(second_reader=['pOwn54',m.TAIL,'wrong']),dict(ground_row='bad'),
+                      dict(export_run='unknown'),dict(open_fraction=.01),dict(build_support=True),
+                      dict(capsule='other'),dict(shots=5),dict(seed=1),dict(ground='E50')):
+            with pytest.raises(ValueError):
+                m.validate(dict(c,**patch))
+        if n>=138:
+            wrong=dict(c)
+            del wrong['second_reader']
+            with pytest.raises(ValueError):
+                m.validate(wrong)
