@@ -1,0 +1,184 @@
+{
+  "run_id": "20270101-phase1-pamf-virtual-field-wisig-m3-r127",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "early",
+    "middle",
+    "late"
+  ],
+  "arms": [
+    "real",
+    "phaseSpread",
+    "proj0field25",
+    "proj0field50",
+    "proj0field75",
+    "proj25field0",
+    "proj25field25",
+    "proj25field50",
+    "proj25field75",
+    "proj50field0",
+    "proj50field25",
+    "proj50field50",
+    "proj50field75",
+    "proj75field0",
+    "proj75field25",
+    "proj75field50",
+    "proj75field75"
+  ],
+  "peak_mib": 2048,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2027010126,
+  "held": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "replicas": 8,
+  "scenes": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "positions": {
+    "early": [
+      120,
+      165
+    ],
+    "middle": [
+      165,
+      210
+    ],
+    "late": [
+      210,
+      255
+    ]
+  },
+  "parameters": {
+    "proj0field25": [
+      0.0,
+      0.25
+    ],
+    "proj0field50": [
+      0.0,
+      0.5
+    ],
+    "proj0field75": [
+      0.0,
+      0.75
+    ],
+    "proj25field0": [
+      0.25,
+      0.0
+    ],
+    "proj25field25": [
+      0.25,
+      0.25
+    ],
+    "proj25field50": [
+      0.25,
+      0.5
+    ],
+    "proj25field75": [
+      0.25,
+      0.75
+    ],
+    "proj50field0": [
+      0.5,
+      0.0
+    ],
+    "proj50field25": [
+      0.5,
+      0.25
+    ],
+    "proj50field50": [
+      0.5,
+      0.5
+    ],
+    "proj50field75": [
+      0.5,
+      0.75
+    ],
+    "proj75field0": [
+      0.75,
+      0.0
+    ],
+    "proj75field25": [
+      0.75,
+      0.25
+    ],
+    "proj75field50": [
+      0.75,
+      0.5
+    ],
+    "proj75field75": [
+      0.75,
+      0.75
+    ]
+  },
+  "reference": "20270101-phase1-pamf-virtual-waveform-wisig-m3-r126"
+}

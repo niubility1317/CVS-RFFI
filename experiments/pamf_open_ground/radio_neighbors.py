@@ -69,7 +69,7 @@ def two_real(z):
 
 
 @torch.no_grad()
-def predict(row,arms=ARMS,maker=make,position=(255,300),draw=START):
+def predict(row,arms=ARMS,maker=make,position=(255,300),draw=START,reuse=None):
     clock=perf_counter()
     out=output(row)
     out.mkdir()
@@ -105,6 +105,11 @@ def predict(row,arms=ARMS,maker=make,position=(255,300),draw=START):
         sess=np.repeat(ix[:,keep[0],0],N)
         keys=[f'pair-V-{j}-{i}' for i in range(15*N)]
         for arm in arms:
+            if reuse and arm in reuse:
+                import shutil
+                name=f'pair{j}_{arm}.npz'
+                shutil.copyfile(reuse[arm]/name,out/name)
+                continue
             z=data[arm]
             stats=audit.describe(five,z)
             pair=pair_fields(z)
@@ -118,7 +123,7 @@ def predict(row,arms=ARMS,maker=make,position=(255,300),draw=START):
                 query.append(unit(array(feat)).reshape(15,N,160))
             with (out/f'pair{j}_{arm}.npz').open('xb') as f:
                 np.savez(f,stats=stats,pair=pair,centers=centers,own=own,query=np.stack(query))
-        print('FROZEN_PREDICTION',row,j,len(data),round(perf_counter()-clock,2),flush=True)
+        print('FROZEN_PREDICTION',row,j,len(arms),round(perf_counter()-clock,2),flush=True)
     write(out/'predicted.json',dict(row=row,arms=arms,scenes=SCENES,folds=FOLDS,
           seconds=perf_counter()-clock,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 

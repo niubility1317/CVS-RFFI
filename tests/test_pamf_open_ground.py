@@ -2990,3 +2990,30 @@ def test_combined_export_matches_the_eight_independent_students():
                   dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
         with pytest.raises(ValueError):
             e.validate(dict(c,**patch))
+
+def test_field_response_shift_and_held_packet_contract():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import field_profiles as v
+    c=json.loads(Path('configs/pamf_transfer_127.json').read_text())
+    v.validate(c)
+    for patch in (dict(role='U_s'),dict(held=[[1,2]]),dict(positions={}),dict(reference='different'),
+                  dict(steps=1),dict(parameters={}),dict(arms=['real'])):
+        with pytest.raises(ValueError):
+            v.validate(dict(c,**patch))
+    rng=np.random.default_rng(117)
+    x=1+.17*rng.normal(size=(15,4,45,256))+.13j*rng.normal(size=(15,4,45,256))
+    x=x/v.radio.rms(x)
+    cell=x[:,:,5:33].mean(2)
+    parts=v.components(cell,v.DRAW,8)
+    raw=v.variant(parts,[0,0])
+    np.testing.assert_array_equal(raw,v.radio_variation.direction(cell,v.DRAW,8,'phaseSpread'))
+    u=v.variant(parts,[.5,0])
+    np.testing.assert_allclose(v.radio.rms(raw),v.radio.rms(u))
+    np.testing.assert_allclose(raw[...,200:],v.variant(parts,[0,.5])[...,200:])
+    assert not np.array_equal(raw,u)
+    assert len(v.make(x,v.DRAW))==15 and v.ARMS[:2]==['real','phaseSpread']
+    with pytest.raises(ValueError):
+        v.components(cell[:,:3],v.DRAW,8)
+    with pytest.raises(ValueError):
+        v.make(x[:,:,:44],v.DRAW)
