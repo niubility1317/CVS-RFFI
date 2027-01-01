@@ -1,0 +1,29 @@
+{
+  "run_id": "20270101-phase1-pamf-channel-export-wisig-s2026092701-r92",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "sOnly"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "sOnly": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sOnly_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280
+}

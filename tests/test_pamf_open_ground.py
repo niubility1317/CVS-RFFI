@@ -2666,3 +2666,16 @@ def test_source_channels_guard_mixed_and_masked_membership_before_score():
         select(rows,styles[1:],masked)
     with pytest.raises(ValueError):
         select(rows,styles,masked+[dict(masked[0],scene='target')])
+
+
+
+def test_channel_registration_export_freezes_selected_student_and_seed():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import channel_export as e
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_92.json').read_text())
+    e.validate(c)
+    for patch in (dict(role='V'),dict(role='U_s'),dict(parents={}),dict(steps=1),
+                  dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**patch))
