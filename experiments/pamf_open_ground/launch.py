@@ -213,9 +213,11 @@ def main():
         branch_audit.validate(cfg)
         expected=branch_audit.ROWS
         train_module='experiments.pamf_open_ground.branch_audit'
-    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json','pamf_transfer_72.json','pamf_transfer_73.json','pamf_transfer_74.json','pamf_transfer_76.json','pamf_transfer_78.json','pamf_transfer_79.json','pamf_transfer_80.json','pamf_transfer_89.json','pamf_transfer_91.json','pamf_transfer_92.json','pamf_transfer_96.json','pamf_transfer_97.json')
+    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json','pamf_transfer_72.json','pamf_transfer_73.json','pamf_transfer_74.json','pamf_transfer_76.json','pamf_transfer_78.json','pamf_transfer_79.json','pamf_transfer_80.json','pamf_transfer_89.json','pamf_transfer_91.json','pamf_transfer_92.json','pamf_transfer_96.json','pamf_transfer_97.json','pamf_transfer_100.json')
     if population:
-        if Path(sys.argv[1]).name=='pamf_transfer_97.json':
+        if Path(sys.argv[1]).name=='pamf_transfer_100.json':
+            from . import matched_controls as diagnostic
+        elif Path(sys.argv[1]).name=='pamf_transfer_97.json':
             from . import geometry_export as diagnostic
         elif Path(sys.argv[1]).name=='pamf_transfer_96.json':
             from . import geometry_roster as diagnostic

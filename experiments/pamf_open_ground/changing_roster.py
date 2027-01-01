@@ -76,19 +76,21 @@ def channels(records,order,rx,day,ids,scenes):
     return out
 
 
-def source_loader(root,source,c,tau,extensions):
+def source_loader(root,source,c,tau,extensions,native_only=False):
     paths={'E50':dict(source=str(source),thresholds={'native':tau})}
     for key,ref in extensions.items():
         folder=root/'runs'/ref
         info=inspect(folder,source,SEED,c)
-        require(abs(info['initial_tau']-tau)<1e-6 and set(info['thresholds'])=={'open','native'},
+        expected={'native'} if native_only and key in ('repl','brepel') else {'open','native'}
+        require(abs(info['initial_tau']-tau)<1e-6 and set(info['thresholds'])==expected,
                 'Unmatched source enrollment cutoff')
-        paths[key]=dict(source=str(folder),thresholds=info['thresholds'])
+        thresholds={'native':info['thresholds']['native']} if native_only else info['thresholds']
+        paths[key]=dict(source=str(folder),thresholds=thresholds)
     return paths
 
 
 @torch.no_grad()
-def predict(row,extensions=EXTENSIONS):
+def predict(row,extensions=EXTENSIONS,*,native_only=False):
     models=['E50',*extensions]
     started=perf_counter()
     out=output(row)
@@ -105,7 +107,7 @@ def predict(row,extensions=EXTENSIONS):
     raw,_=native_features(reader,x[order.ravel()])
     tau=threshold(array(raw).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),tau,flush=True)
-    paths=source_loader(root,source,c,tau,extensions)
+    paths=source_loader(root,source,c,tau,extensions,native_only)
     write(out/'freeze.json',dict(row=row,seed=SEED,models=paths,stages=STAGES,target_reads=0,
           updates=0,U_reads=0,styles=STYLES,references=TAGS,draw=SEQUENCE))
     x,order,rx,day=source_rows(files,c,'V')
@@ -125,7 +127,7 @@ def predict(row,extensions=EXTENSIONS):
         if key!='E50':
             load_tail(reader,Path(paths[key]['source']),source)
         for style,iq in panels.items():
-            if key=='E50':
+            if key=='E50' or native_only:
                 raw,_=native_features(reader,iq)
                 fields={'native':array(raw)}
             else:

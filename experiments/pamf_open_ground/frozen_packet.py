@@ -94,7 +94,7 @@ def verify(net, bundle, inputs):
                 gradient_relative_error=max(gradients), batches=[1, 5, 84])
 
 
-def predict(row, models=MODELS, parents=None):
+def predict(row, models=MODELS, parents=None, *, native_only=False):
     seed = SEEDS[row]
     begin = perf_counter()
     root = Path.cwd().parents[1]
@@ -120,7 +120,7 @@ def predict(row, models=MODELS, parents=None):
         folder = root / 'runs' / location
         f = inspect(folder, src, seed, c)
         require(abs(f['initial_tau'] - original) < 1e-6, 'Original L threshold mismatch')
-        specs[name] = dict(source=str(folder), tau=f['thresholds']['open'], epoch=75)
+        specs[name] = dict(source=str(folder), tau=f['thresholds']['native' if native_only else 'open'], epoch=75)
     write(out / 'freeze.json', dict(row=row, seed=seed, models=specs, updates=0,
                                     target_reads=0, V_reads=0, U_reads=0, classes=OLD))
     from experiments.cvs_feature_sequence50 import features as sequence_module
@@ -129,7 +129,7 @@ def predict(row, models=MODELS, parents=None):
         reader.to('cuda:0')
         if name != 'E50':
             load_tail(reader, Path(specs[name]['source']), src)
-        net = Packet(reader, name != 'E50').eval().requires_grad_(False)
+        net = Packet(reader, name != 'E50' and not native_only).eval().requires_grad_(False)
         for device in DEVICES:
             net.to(device)
             inputs = probe.to(device)

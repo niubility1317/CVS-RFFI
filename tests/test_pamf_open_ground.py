@@ -2789,3 +2789,27 @@ def test_geometry_registration_export_freezes_selected_student_and_seed():
                   dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
         with pytest.raises(ValueError):
             e.validate(dict(c,**patch))
+
+
+def test_matched_continuation_controls_are_frozen_native_and_only_from_source(monkeypatch):
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import matched_controls as m
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_100.json').read_text())
+    m.validate(cfg)
+    for patch in (dict(readout='open'),dict(roles={}),dict(seeds={}),dict(parents={}),dict(role='U_s'),
+                  dict(steps=1),dict(stages=[6]),dict(shots=10),dict(devices=['cpu'])):
+        with pytest.raises(ValueError):
+            m.validate(dict(cfg,**patch))
+    def frozen(folder,source,seed,c):
+        values={'native':.95}
+        if folder.name in ('mix0_e75','ex432_e75'):
+            values['open']=.91
+        return dict(initial_tau=.93,thresholds=values)
+    monkeypatch.setattr(m.audit,'inspect',frozen)
+    paths=m.audit.source_loader(Path('.'),Path('E50'),{},.93,m.PARENTS,native_only=True)
+    assert list(paths)==m.MODELS and all(set(q['thresholds'])=={'native'} for q in paths.values())
+    with pytest.raises(ValueError):
+        m.audit.source_loader(Path('.'),Path('E50'),{},.93,m.PARENTS)
+    with pytest.raises(ValueError):
+        m.audit.source_loader(Path('.'),Path('E50'),{},.95,m.PARENTS,native_only=True)
