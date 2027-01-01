@@ -2776,3 +2776,16 @@ def test_geometry_requires_l_threshold_recovery_and_real_role_guards():
         select_geometry(rows,styles,masked,dict(tau,E50=.99))
     with pytest.raises(ValueError):
         select_geometry(rows,styles,masked,dict(tau,sOnly=float('nan')))
+
+
+
+def test_geometry_registration_export_freezes_selected_student_and_seed():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import geometry_export as e
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_97.json').read_text())
+    e.validate(c)
+    for patch in (dict(role='V'),dict(role='U_s'),dict(parents={}),dict(steps=1),
+                  dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**patch))
