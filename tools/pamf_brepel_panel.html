@@ -19,8 +19,11 @@
 <div id="plot"></div><div class="viewport sm" id="enrol"></div><p class="note" id="future"></p></section>
 <section class="box"><div class="heading"><h2>原目标域闭集识别</h2><span class="chip dim">每景 168000 条</span></div><p class="note">直接使用提名侧 PAMF 的原六类头。表中差值为相对当前对照的百分点变化。</p><div id="domain" class="viewport sm"></div><p class="note">每景合并跨接收机 126000 条与跨接收机和日期 42000 条。六景均值不含 clean。双模型分工复用提名侧历史成绩。</p></section>
 </div>
+<section class="box" id="sourcebox"><div class="heading"><h2>地面开集指标与真实联测</h2><span class="chip dim">原生核验特征</span></div>
+<p class="note">地面验证只用 Phase1 的六台注册设备。跨接收机、跨日期比较，在六种模拟信道内等权平均。S 要求本机达到阈值且其余五台全部低于阈值。留二 R、A 按轮流移出两台、登记四台计算。模拟 R 另用独立模拟器生成的设备。</p>
+<div id="source" class="viewport sm"></div><p class="note">前三组地面结果使用对应核验器的原生特征和源域阈值。1% 行与原生行共用此诊断。右侧两列对应当前所选的真实联测读出，初始注册 6 台，真实未知 30 台。双方设备、判别规则及样本不同。</p></section>
 <section class="box"><div class="heading"><h2>首期 30 台真实未知设备</h2><span class="note">每格显示误收包数及相对对照的变化，绿色表示少误收</span></div><p id="txcaption"></p>
-<div id="radios"></div><div id="votes"></div></section>
+<div id="routes"></div><div id="radios"></div><div id="votes"></div></section>
 <section class="box"><div class="heading"><h2>分场景与分日期的开集表现</h2><div class="heading"><label>注册台数 <select id="n"><option>6</option><option>8</option><option>11</option><option>16</option><option>26</option></select></label><label>查询日 <select id="date"><option value="">两天合计</option><option value="2021_03_15">3 月 15 日</option><option value="2021_03_23">3 月 23 日</option></select></label></div></div>
 <div class="viewport sm" id="scenes"></div><p class="note">同一物理包只使用一份已校时的星地模拟接收记录。各场景使用不同的物理记录，各期重复使用同一批查询。分母随注册表变化。</p></section>
 <div class="foot"><h3>如何读这份报告</h3><ul class="dash">
@@ -68,12 +71,23 @@ function update(){
  $('domain').innerHTML=column(['场景','准确率','对照','差值','宏 F1'],D.scenes.map((s,i)=>{const r=at(model,s),t=at(baseline,s);return tr([names[i],pct(r.accuracy),pct(t.accuracy),delta(r.accuracy-t.accuracy),pct(r.macro_F1)])}));
  const tx=r=>D.devices.filter(x=>x.run===r&&x.arm===arm), tx0=tx(baseline);
  const records=tx(model).map(t=>({...t,d:t.false-tx0.find(x=>x.tx===t.tx).false}));
+ const known=['14-10','14-7','20-15','20-19','6-15','8-20'];
+ const sum=(list,k)=>list.reduce((v,o)=>v+o[k],0);
+ $('routes').innerHTML='<h3>全部误收的去向 · 共 '+a.false+' 条</h3><div class="labels">'+known.map(k=>{const v=sum(records,k);return '<div class="label">'+k+'　'+v+' 条　'+delta(v-sum(tx0,k),0,-1)+'<div class="track"><div class="fill" style="width:'+100*v/Math.max(1,a.false)+'%"></div></div></div>'}).join('')+'</div>';
+ $('sourcebox').hidden=!D.source;
+ if(D.source){
+  $('source').innerHTML=column(['当前行','核验器','地面 S','留二 R','留二 A','留二 OSCR','模拟 R','模拟 A','真实 R','真实 A'],[a,b].map(m=>{
+   const name=({305:'E50',138:'brepel',139:'pOwn54'})[m.run]||m.id.split(' · ')[0];
+   const q=D.source[name];
+   return tr(['R'+m.run,name,pct(q.ground_S),pct(q.ground_R),pct(q.ground_A),pct(q.ground_oscr),pct(q.sim_R),pct(q.sim_A),pct(m.R),pct(m.A)]);
+  }));
+ }
  const size=q=>records.filter(x=>Math.sign(x.d)===q).length;
  $('txcaption').innerHTML='相比 '+b.id+'，<b class="good">'+size(-1)+' 台少误收</b>，'+size(0)+' 台持平，<b class="bad">'+size(1)+' 台多误收</b>。选择设备查看错名去向。';
  if(!radio||!records.some(t=>t.tx===radio))radio=records.reduce((r,t)=>r.false>=t.false?r:t).tx;
  $('radios').innerHTML=['future','permanent'].map(role=>'<h3>'+(role==='future'?'后续注册的 20 台':'持续未知的 10 台')+'</h3><div class="txs">'+records.filter(t=>t.role===role).map(t=>'<button data-tx="'+t.tx+'" class="tx '+(radio===t.tx?'selected':'')+'" style="background:'+(t.d?'rgba('+(t.d>0?'216,102,58':'26,158,121')+','+Math.min(.25,.05+Math.abs(t.d)*.015)+')':'#f5f7f9')+'">'+t.tx+'<strong>'+t.false+' / 48</strong>'+delta(t.d,0,-1)+' 包</button>').join('')+'</div>').join('');
  const selected=records.find(t=>t.tx===radio);
- $('votes').innerHTML='<h3>设备 '+radio+' 的误收去向 · 已拒对 '+selected.rejected+' 条</h3><div class="labels">'+['14-10','14-7','20-15','20-19','6-15','8-20'].map(k=>'<div class="label">'+k+'　'+selected[k]+' 包<div class="track"><div class="fill" style="width:'+100*selected[k]/Math.max(1,selected.false)+'%"></div></div></div>').join('')+'</div>';
+ $('votes').innerHTML='<h3>设备 '+radio+' 的误收去向 · 已拒对 '+selected.rejected+' 条</h3><div class="labels">'+known.map(k=>'<div class="label">'+k+'　'+selected[k]+' 包<div class="track"><div class="fill" style="width:'+100*selected[k]/Math.max(1,selected.false)+'%"></div></div></div>').join('')+'</div>';
  $('radios').querySelectorAll('[data-tx]').forEach(el=>el.onclick=()=>{radio=el.dataset.tx;update()});
  const day=$('date').value,n=Number($('n').value);
  $('scenes').innerHTML=column(['场景','已知包','未知包','接对率','拒识率','拒识差','H','误拒率','AUROC','OSCR'],['all',...D.scenes.slice(1,7)].map((s,i)=>{const scope=day?(s==='all'?day:day+'/'+s):s,r=read(model,n,scope),z=read(baseline,n,scope);return tr([i?names[i]:'合计',r.known,r.unknown,pct(r.A),pct(r.R),r.R==null||z.R==null?'—':delta(r.R-z.R),pct(r.H),pct(r.FR),pct(r.auc),pct(r.oscr)])}));

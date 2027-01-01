@@ -1,6 +1,7 @@
 """Build a self-contained comparison from frozen, already scored aggregate files."""
 import argparse
 from pamf_brepel_effects import calculate
+from pamf_brepel_transfer import change_table, collect_ground, error_routes, native_summary
 import csv
 import json
 from pathlib import Path
@@ -117,6 +118,12 @@ def main():
     write_csv(a.dest/'effects.csv',calculate(data['summary'],not a.controls_only))
     for name in ('summary','devices','closed','stages','paired'):
         write_csv(a.dest/(name+'.csv'),data[name])
+    write_csv(a.dest/'error_routes.csv',list(error_routes(data['summary'],data['devices'])))
+    if not a.controls_only:
+        data['source']=collect_ground({k:rows(a.reports/v/'results/fixed_comparison.csv') for k,v in PHASE1.items()})
+        transfer=native_summary(data['summary'],data['source'])
+        write_csv(a.dest/'transfer.csv',list(transfer.values()))
+        write_csv(a.dest/'contrasts.csv',list(change_table(transfer)))
     data['paired']=[q for q in data['paired']if q['n'] in (0,6) and q['key'] in ('A','R','H')]
     page=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     blob=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('</','<\\/')
