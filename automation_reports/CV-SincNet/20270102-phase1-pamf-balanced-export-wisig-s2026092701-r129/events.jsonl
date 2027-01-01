@@ -1,0 +1,4 @@
+{"at": "2027-01-01T17:48:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T17:48:58+00:00", "status": "RUNNING", "note": "VERIFIED 不可变归档核对和编译通过，调度 2160431，worker 2160516 在 GPU 4 运行。父进程、目录、参数、GPU 使用以及日志从 76 增至 505 字节经独立核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T17:49:00+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有冻结文件核实，独立评分完成。", "evidence": ["results/metrics.csv"], "row_id": null}
+{"at": "2027-01-01T17:49:00+00:00", "status": "ANALYZED", "note": "9 个源权重按 CPU 与 CUDA 分开核验，18 份导出通过。", "evidence": ["results/metrics.csv"], "row_id": null}

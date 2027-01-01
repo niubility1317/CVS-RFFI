@@ -1,0 +1,12 @@
+{"at": "2027-01-01T17:52:18+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T17:54:02+00:00", "status": "RUNNING", "note": "VERIFIED 带辅助模块的实际归档在本地独立导入正确，远端单归档比对和编译通过，进程 2173686，CWD、命令、源目录和 CPU 模式已核实。首行源 V 三份统计写出，日志 32 至 124 字节。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T17:59:06+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "spreadBase_e75"}
+{"at": "2027-01-01T17:59:06+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "spreadSwap_e75"}
+{"at": "2027-01-01T17:59:06+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "spreadKeep_e75"}
+{"at": "2027-01-01T17:59:06+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "spreadBoth_e75"}
+{"at": "2027-01-01T17:59:06+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "fieldBase_e75"}
+{"at": "2027-01-01T17:59:07+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "fieldSwap_e75"}
+{"at": "2027-01-01T17:59:07+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "fieldKeep_e75"}
+{"at": "2027-01-01T17:59:07+00:00", "status": "ANALYZED", "note": "源 V 两种读出与换库完整。", "evidence": ["results/metrics.csv"], "row_id": "fieldBoth_e75"}
+{"at": "2027-01-01T17:59:07+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED 所有八行独立统计完整。", "evidence": ["results/metrics.csv"], "row_id": null}
+{"at": "2027-01-01T17:59:07+00:00", "status": "ANALYZED", "note": "源 V 112 项、换库和角色切换全部补齐，无目标重评。", "evidence": ["results/metrics.csv"], "row_id": null}

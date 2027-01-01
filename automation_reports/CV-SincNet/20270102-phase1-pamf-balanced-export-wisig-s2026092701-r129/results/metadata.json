@@ -1,0 +1,67 @@
+{
+  "run": "20270102-phase1-pamf-balanced-export-wisig-s2026092701-r129",
+  "labels": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "models": {
+    "2026092701": {
+      "E50": {
+        "threshold": 0.9541154982045909,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "spreadBase": {
+        "threshold": 0.98168628281789,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "spreadSwap": {
+        "threshold": 0.9821672149185312,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "spreadKeep": {
+        "threshold": 0.9815637991148526,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "spreadBoth": {
+        "threshold": 0.9820515712666315,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldBase": {
+        "threshold": 0.9807399417926024,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldSwap": {
+        "threshold": 0.981310503320614,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldKeep": {
+        "threshold": 0.9806899450897864,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldBoth": {
+        "threshold": 0.9811687778561251,
+        "epoch": 75,
+        "feature": "unit_native"
+      }
+    }
+  },
+  "torch_version": "2.1.0+cu121",
+  "input_shape": [
+    "batch",
+    2,
+    256
+  ],
+  "input_dtype": "float32"
+}

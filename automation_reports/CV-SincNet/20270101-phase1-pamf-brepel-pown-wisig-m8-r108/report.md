@@ -127,3 +127,11 @@ VERIFIED 8 行 E50 续训至 E75，原目标 7 景预测和独立 truth-last 评
 VERIFIED。保留原调度终态 failed。8 次缺失工具异常和外层 incomplete 均由同一源端评分导入错误产生。独立 [R140 补评分](../20270102-phase1-pamf-brepel-v-score-wisig-m8-r140/report.md) 读取原 V 预测，补齐缺失的 3 种统计文件。原权重、目标七景预测和正式评分一律复用。所有实际错误记录见[全日志扫描](results/log_scan.json)，源评分从恢复目录读取。原始文件保留原路径，登记终态表达合并后的交付覆盖。
 
 [固定同条件比较](results/fixed_comparison.csv) · [原目标七景和宏 F1](results/phase1_seven.csv) · [目标分组](results/target_groups.csv) · [混淆矩阵](results/confusion.csv) · [原生和专用读出](results/both_readouts.csv) · [源实体分组](results/open_strata.csv) · [留二](results/open_pair.csv) · [虚拟身份](results/virtual_both.csv) · [换库统计](results/native_member_scores_switches.csv) · [反例覆盖](results/negative_exposure.csv) · [损失](results/auxiliary.csv) · [逐轮曲线](results/learning_curves.csv) · [执行代价](results/cost.csv)
+
+### 逐步记录复核
+
+核对原始压缩日志的每一步和全部逐轮 JSON。共读取 55500 条逐步记录和 250 条逐轮记录，包含原 pOwn54 和 brepel 两份同预算对照，每行固定 5550 次更新。所有有效损失及裁剪前范数为有限值。训练损失、有标签分类损失、半监督损失和准确率的逐步均值与逐轮值一致。八个新版本中，梯度范数超过上限 5 的比例为 1.66% 至 2.25%。启用裁剪的比例和超过上限的比例分列。训练框架统计的参数与实际部署的 232993 个参数适用范围不同。[逐轮分位、峰值与超过上限次数](results/step_summary.csv)
+
+### 同预算的机制比较
+
+把原生边界从关闭加到全强度，其他项保持相同。原解析身份、稳定身份、两者各半的原生地面留二 R 分别提高 1.46、1.44、1.44 个百分点，A 分别降低 3.24、3.13、3.28 个百分点。增加边界强度后，三种构造的同景 S 均降低。相对 pOwn54 既有的 1% 辅助目标，新增边界作用仍小。全强度三行平均新增代价为 0.0130 至 0.0137，既有换库代价为 0.1596 至 0.2075。下一步用 R142 的同一测量位置梯度核实相对作用。闭集精度稳定与换库后接对能力须分开观察。

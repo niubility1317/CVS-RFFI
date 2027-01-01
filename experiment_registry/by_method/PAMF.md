@@ -102,3 +102,6 @@
 |PAMF 原生 brepel 与 pOwn54 联合续训及虚拟身份构造 R108|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-brepel-pown-wisig-m8-r108/report.md)|
 |PAMF 边界与虚拟身份联合实验冻结模型 R109|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-brepel-pown-export-wisig-s2026092701-r109/report.md)|
 |PAMF R140 补齐 R108 源 V 换库与留二统计|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-brepel-v-score-wisig-m8-r140/report.md)|
+|PAMF 实测设备换库与 pOwn54 分类保护 R128|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-balanced-roster-wisig-m8-r128/report.md)|
+|PAMF 边界与虚拟身份联合实验冻结模型 R129|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-balanced-export-wisig-s2026092701-r129/report.md)|
+|PAMF R141 补齐 R128 源 V 换库与留二统计|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-balanced-v-score-wisig-m8-r141/report.md)|

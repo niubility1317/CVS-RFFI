@@ -1,0 +1,198 @@
+[
+  {
+    "run": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+    "lines": 8665,
+    "markers": {
+      "RESERVED": 8,
+      "START": 8,
+      "CHECKPOINT_SMOKE_PASS": 8,
+      "LIVE": 8,
+      "MEMBERSHIP_POOL": 48,
+      "REPL_UPDATE": 416,
+      "[LOSS-SAT-RAW]": 200,
+      "nonfinite_sat_cos": 200,
+      "nonfinite_p95": 200,
+      "nonfinite_p99": 200,
+      "nonfinite_tail_cvar": 200,
+      "nonfinite_proxy_vaccept": 200,
+      "[TRAIN]": 200,
+      "nonfinite_dom": 400,
+      "[VAL]": 200,
+      "[TEST]": 200,
+      "nonfinite_overall_tx": 200,
+      "[JOINT-METRIC]": 200,
+      "nonfinite_strict_udu": 200,
+      "nonfinite_receiver_floor": 200,
+      "nonfinite_sat_mean": 200,
+      "nonfinite_sat_floor": 200,
+      "nonfinite_sat_strict_mean": 200,
+      "nonfinite_sat_strict_floor": 200,
+      "FROZEN": 8,
+      "SOURCE_PRED": 56,
+      "FROZEN_PREDICTION": 112,
+      "SCORED": 8,
+      "MATRIX_COMPLETE": 1
+    },
+    "alerts": []
+  },
+  {
+    "run": "20261229-phase1-pamf-e75-long-open-wisig-m8-r44",
+    "lines": 8601,
+    "markers": {
+      "RESERVED": 8,
+      "START": 8,
+      "CHECKPOINT_SMOKE_PASS": 8,
+      "LIVE": 8,
+      "REPL_UPDATE": 416,
+      "[LOSS-SAT-RAW]": 200,
+      "nonfinite_sat_cos": 200,
+      "nonfinite_p95": 200,
+      "nonfinite_p99": 200,
+      "nonfinite_tail_cvar": 200,
+      "nonfinite_proxy_vaccept": 200,
+      "[TRAIN]": 200,
+      "nonfinite_dom": 400,
+      "[VAL]": 200,
+      "[TEST]": 200,
+      "nonfinite_overall_tx": 200,
+      "[JOINT-METRIC]": 200,
+      "nonfinite_strict_udu": 200,
+      "nonfinite_receiver_floor": 200,
+      "nonfinite_sat_mean": 200,
+      "nonfinite_sat_floor": 200,
+      "nonfinite_sat_strict_mean": 200,
+      "nonfinite_sat_strict_floor": 200,
+      "FROZEN": 8,
+      "SOURCE_PRED": 56,
+      "FROZEN_PREDICTION": 112,
+      "SCORED": 8,
+      "MATRIX_COMPLETE": 1
+    },
+    "alerts": []
+  },
+  {
+    "run": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128",
+    "lines": 8768,
+    "markers": {
+      "RESERVED": 8,
+      "START": 8,
+      "LIVE": 8,
+      "CHECKPOINT_SMOKE_PASS": 8,
+      "MEMBERSHIP_POOL": 48,
+      "REPL_UPDATE": 416,
+      "[LOSS-SAT-RAW]": 200,
+      "nonfinite_sat_cos": 200,
+      "nonfinite_p95": 200,
+      "nonfinite_p99": 200,
+      "nonfinite_tail_cvar": 200,
+      "nonfinite_proxy_vaccept": 200,
+      "[TRAIN]": 200,
+      "nonfinite_dom": 400,
+      "[VAL]": 200,
+      "[TEST]": 200,
+      "nonfinite_overall_tx": 200,
+      "[JOINT-METRIC]": 200,
+      "nonfinite_strict_udu": 200,
+      "nonfinite_receiver_floor": 200,
+      "nonfinite_sat_mean": 200,
+      "nonfinite_sat_floor": 200,
+      "nonfinite_sat_strict_mean": 200,
+      "nonfinite_sat_strict_floor": 200,
+      "FROZEN": 8,
+      "SOURCE_PRED": 56,
+      "FROZEN_PREDICTION": 112
+    },
+    "alerts": [
+      {
+        "line": 8264,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8275,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8360,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8371,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8631,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8642,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8643,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8654,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8679,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8690,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8713,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8724,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8733,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8744,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8745,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8756,
+        "kind": "message",
+        "detail": "ModuleNotFoundError: No module named 'tools'"
+      },
+      {
+        "line": 8757,
+        "kind": "message",
+        "detail": "Traceback (most recent call last):"
+      },
+      {
+        "line": 8768,
+        "kind": "message",
+        "detail": "ValueError: Incomplete matrix, see logs"
+      }
+    ]
+  }
+]
