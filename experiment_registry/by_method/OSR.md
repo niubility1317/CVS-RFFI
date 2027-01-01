@@ -327,3 +327,5 @@
 |PAMF R86 fullRandG 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r86/report.md)|
 |PAMF R87 joint54 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r87/report.md)|
 |PAMF R88 joint54 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r88/report.md)|
+|PAMF R93 sOnly 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r93/report.md)|
+|PAMF R94 sOnly 开集核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase2-pamf-radio-open-wisig-s2026092701-r94/report.md)|
