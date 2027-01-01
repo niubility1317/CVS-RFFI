@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -128,6 +128,9 @@ class OpenEpisodes:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
         self.native_plan=native_plan
+        self.geometry=geometry
+        if geometry is not None:
+            require(support_plan is not None and native_plan is not None,'Missing original support task')
         self.mixed_real=None
         self.support_plan=support_plan
         if support_plan is not None:
@@ -235,6 +238,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.native_plan is not None:
             loss,detail=native_rejection.objective(native,self.native_tau,self.native_plan,self.support_plan is not None)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.geometry is not None:
+            loss,detail=self.geometry.loss(iq[:48],native[:48])
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:

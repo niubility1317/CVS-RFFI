@@ -2679,3 +2679,63 @@ def test_channel_registration_export_freezes_selected_student_and_seed():
                   dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
         with pytest.raises(ValueError):
             e.validate(dict(c,**patch))
+
+
+def test_fixed_parent_protects_only_off_diagonal_separation_and_native_orientation():
+    from experiments.pamf_open_ground import parent_geometry as guard
+    p=torch.eye(160)[:6]
+    parent=torch.cat((p.repeat_interleave(5,dim=0),p.repeat_interleave(3,dim=0)))
+    same,stats=guard.objective(parent,parent,guard.PLANS['both54'])
+    assert same==0 and stats[2]==1 and stats[0]==1 and len(stats)==len(guard.COLUMNS)
+    rot=parent.roll(8,dims=1)
+    loss,rotated=guard.objective(rot,parent,guard.PLANS['axis54'])
+    torch.testing.assert_close(loss,torch.tensor(.54))
+    assert rotated[5]==0 and rotated[6]==1
+    # A common offset decreases all different-identity angular distances from 1 to .25.
+    x=parent.clone()
+    x[:,100]=3**.5
+    x.requires_grad_()
+    loss,reduced=guard.objective(x,parent,guard.PLANS['space54'])
+    torch.testing.assert_close(reduced[3],torch.tensor(.25))
+    torch.testing.assert_close(loss,torch.tensor(.054*80*.5))
+    loss.backward()
+    assert (x.grad.norm(dim=1)>0).all() and torch.isfinite(x.grad).all()
+    for a,b in [(x[:-1],parent),(x,x),(x,parent.repeat(2,1))]:
+        with pytest.raises(ValueError):
+            guard.objective(a,b,guard.PLANS['space54'])
+
+
+def test_teacher_requires_frozen_encoder_and_same_l_layout():
+    from experiments.pamf_open_ground import parent_geometry as g
+    class Encoder(torch.nn.Linear):
+        def features(self,x):
+            return self(x[:,0,:])
+    teacher=Encoder(256,160)
+    with pytest.raises(ValueError):
+        g.Teacher(teacher.eval(),g.PLANS['space54'])
+    fixed=g.Teacher(teacher.requires_grad_(False),g.PLANS['both18'])
+    x=torch.randn(48,2,256,requires_grad=True)
+    z=torch.randn(48,160,requires_grad=True)
+    value,stats=fixed.loss(x,z)
+    value.backward()
+    assert x.grad is None and teacher.weight.grad is None and not stats.requires_grad and z.grad.norm()>0
+    with pytest.raises(ValueError):
+        fixed.loss(x.repeat(2,1,1),z)
+    with pytest.raises(ValueError):
+        g.Teacher(teacher.train(),g.PLANS['space18'])
+
+
+def test_geometry_continuations_fork_e50_on_source_only():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r, parent_geometry as g
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_95.json').read_text())
+    r.validate(c)
+    for name in c['rows']:
+        assert r.ROW_SEEDS[name]==2026092701 and r.duration(name)==25
+        for table in (r.MEMBER,r.EMPIRICAL,r.PAIRED_RADIOS,r.NATIVE_REJECTION,r.MIXED_TRAINING,r.EXPOSURE):
+            assert table[name]==table[g.BASE+'_e75']
+    for patch in (dict(geometry={}),dict(geometry_base='other'),dict(support_channels={}),
+                  dict(source_run='other'),dict(steps=1),dict(epochs=1),dict(native_rejection={})):
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**patch))

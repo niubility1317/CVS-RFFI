@@ -1,0 +1,490 @@
+{
+  "run_id": "20270101-phase1-pamf-parent-geometry-wisig-m8-r95",
+  "rows": [
+    "space18_e75",
+    "space54_e75",
+    "space162_e75",
+    "axis18_e75",
+    "axis54_e75",
+    "axis162_e75",
+    "both18_e75",
+    "both54_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 6912,
+  "reserve_mib": 2048,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "space18_e75": 2026092701,
+    "space54_e75": 2026092701,
+    "space162_e75": 2026092701,
+    "axis18_e75": 2026092701,
+    "axis54_e75": 2026092701,
+    "axis162_e75": 2026092701,
+    "both18_e75": 2026092701,
+    "both54_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "p60b": [
+      0.01,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "space18_e75": "p60b",
+    "space54_e75": "p60b",
+    "space162_e75": "p60b",
+    "axis18_e75": "p60b",
+    "axis54_e75": "p60b",
+    "axis162_e75": "p60b",
+    "both18_e75": "p60b",
+    "both54_e75": "p60b"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "p60b": [
+      0.01,
+      0.006,
+      0,
+      false,
+      0.008
+    ]
+  },
+  "exposure": {
+    "space18_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "space54_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "space162_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "axis18_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "axis54_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "axis162_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "both18_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "both54_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ]
+  },
+  "clean_fifths": {
+    "space18_e75": 2,
+    "space54_e75": 2,
+    "space162_e75": 2,
+    "axis18_e75": 2,
+    "axis54_e75": 2,
+    "axis162_e75": 2,
+    "both18_e75": 2,
+    "both54_e75": 2
+  },
+  "profile_seed": 2026123050,
+  "draw_seed": 2026123150,
+  "relative": {
+    "space18_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "space54_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "space162_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "axis18_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "axis54_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "axis162_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "both18_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "both54_e75": [
+      0.054,
+      0,
+      0
+    ]
+  },
+  "support_seed": 2026123053,
+  "track": {
+    "space18_e75": 1,
+    "space54_e75": 1,
+    "space162_e75": 1,
+    "axis18_e75": 1,
+    "axis54_e75": 1,
+    "axis162_e75": 1,
+    "both18_e75": 1,
+    "both54_e75": 1
+  },
+  "member": {
+    "space18_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "space54_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "space162_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "axis18_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "axis54_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "axis162_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "both18_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "both54_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ]
+  },
+  "member_draw": 2026125059,
+  "member_channel": 2026125159,
+  "scene_guard": {
+    "space18_e75": [
+      0.054,
+      0
+    ],
+    "space54_e75": [
+      0.054,
+      0
+    ],
+    "space162_e75": [
+      0.054,
+      0
+    ],
+    "axis18_e75": [
+      0.054,
+      0
+    ],
+    "axis54_e75": [
+      0.054,
+      0
+    ],
+    "axis162_e75": [
+      0.054,
+      0
+    ],
+    "both18_e75": [
+      0.054,
+      0
+    ],
+    "both54_e75": [
+      0.054,
+      0
+    ]
+  },
+  "empirical": {
+    "space18_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "space54_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "space162_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "axis18_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "axis54_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "axis162_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "both18_e75": [
+      1,
+      0.054,
+      0.018
+    ],
+    "both54_e75": [
+      1,
+      0.054,
+      0.018
+    ]
+  },
+  "empirical_seed": 2026127575,
+  "measured_seed": 2026127575,
+  "measured_pairs": {
+    "space18_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "space54_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "space162_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "axis18_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "axis54_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "axis162_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "both18_e75": [
+      "phase10",
+      1,
+      0
+    ],
+    "both54_e75": [
+      "phase10",
+      1,
+      0
+    ]
+  },
+  "native_rejection": {
+    "space18_e75": [
+      "joint",
+      0.054
+    ],
+    "space54_e75": [
+      "joint",
+      0.054
+    ],
+    "space162_e75": [
+      "joint",
+      0.054
+    ],
+    "axis18_e75": [
+      "joint",
+      0.054
+    ],
+    "axis54_e75": [
+      "joint",
+      0.054
+    ],
+    "axis162_e75": [
+      "joint",
+      0.054
+    ],
+    "both18_e75": [
+      "joint",
+      0.054
+    ],
+    "both54_e75": [
+      "joint",
+      0.054
+    ]
+  },
+  "support_channels": {
+    "space18_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "space54_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "space162_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "axis18_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "axis54_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "axis162_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "both18_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ],
+    "both54_e75": [
+      "phase10",
+      "original",
+      "joint"
+    ]
+  },
+  "support_draw": 2027010190,
+  "geometry": {
+    "space18_e75": [
+      0.018,
+      0
+    ],
+    "space54_e75": [
+      0.054,
+      0
+    ],
+    "space162_e75": [
+      0.162,
+      0
+    ],
+    "axis18_e75": [
+      0,
+      0.18
+    ],
+    "axis54_e75": [
+      0,
+      0.54
+    ],
+    "axis162_e75": [
+      0,
+      1.62
+    ],
+    "both18_e75": [
+      0.018,
+      0.18
+    ],
+    "both54_e75": [
+      0.054,
+      0.54
+    ]
+  },
+  "geometry_base": "sOnly"
+}
