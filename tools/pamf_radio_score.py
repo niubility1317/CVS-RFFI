@@ -9,7 +9,8 @@ from osr_pown_pair_analysis import (ARMS, STAGES, RUNS, REFERENCE, SEED, REPS, r
                                    packet_row, estimates, sample_weights, tx_draws, paired, compare)
 
 OLD={'14-10','14-7','20-15','20-19','6-15','8-20'}
-GROUP={81:('tonePair',0),82:('tonePair',.01),83:('halfRandG',0),84:('halfRandG',.01)}
+FIRST_GROUP={81:('tonePair',0),82:('tonePair',.01),83:('halfRandG',0),84:('halfRandG',.01)}
+SECOND_GROUP={85:('fullRandG',0),86:('fullRandG',.01),87:('joint54',0),88:('joint54',.01)}
 PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
 
 
@@ -57,9 +58,9 @@ def initial(y,pred,score,roster):
     return dict(counts=counts,devices=devices)
 
 
-def analyze(root):
-    names={**RUNS,**{i:PREFIX+str(i) for i in GROUP}}
-    methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**GROUP}
+def analyze(root,group):
+    names={**RUNS,**{i:PREFIX+str(i) for i in group}}
+    methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**group}
     status={i:read(root/r/'summary/status.json') for i,r in names.items()}
     for i,r in status.items():
         assert r['complete'] and r['queries']==1728 and r['predictions']==5 and r['primary']=='held_utility'
@@ -97,11 +98,13 @@ def analyze(root):
             effects[i,0]={k:np.mean([effects[i,n][k] for n in STAGES],axis=0) for k in block}
             for n in (6,0):
                 out['estimates'].append(dict(run=i,arm=arm,n=n,metrics=estimates(effects[i,n])))
-        for i in GROUP:
+        for i in group:
             before=(305,306 if methods[i][1]==0 else 307)
             if methods[i][1]:
                 before=(*before,i-1)
                 assert all(np.array_equal(rows[n][i-1][arm][0],rows[n][i][arm][0]) for n in STAGES)
+            if i in (87,88):
+                before=(*before,i-2)
             for ref in before:
                 for n in (*STAGES,0):
                     changes=compare(y,n,rows[n][ref][arm],rows[n][i][arm]) if n else None
@@ -111,4 +114,4 @@ def analyze(root):
 
 
 if __name__=='__main__':
-    print(json.dumps(analyze(Path(sys.argv[1])),allow_nan=False))
+    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP}[int(sys.argv[2])]),allow_nan=False))

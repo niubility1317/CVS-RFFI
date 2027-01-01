@@ -67,10 +67,11 @@ def test_orthogonal_readout_preserves_native_logits_and_independent_gradients():
 
 
 def test_real_radio_comparisons_have_exact_source_row_and_no_state_reuse():
-    for run in (81,82,83,84):
+    for run in (81,82,83,84,85,86,87,88):
         cfg=json.loads(Path(f'configs/osr_pamf_rx_{run}.json').read_text())
         m.validate(cfg)
         for patch in (dict(ground_row=m.TAIL),dict(ground='E50'),dict(export_run=m.EXPORT),
+                      dict(export_run=m.NEW_EXPORT if run>=85 else m.SECOND_EXPORT),
                       dict(seed=1),dict(replay='other'),dict(scope='target_tuned'),
                       dict(open_fraction=.01-cfg['open_fraction']),dict(held_run='old')):
             with pytest.raises(ValueError):

@@ -32,7 +32,19 @@ NEW_ROWS = {
 }
 
 
+SECOND_EXPORT = '20270101-phase1-pamf-native-export-wisig-s2026092701-r80'
+SECOND = {"fullRandG":"20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/fullRandG_e75","joint54":"20270101-phase1-pamf-native-rejection-wisig-m8-r77/joint54_e75"}
+SECOND_ROWS = {
+    NEW_PREFIX+'85': ('fullRandG', SECOND['fullRandG'], 0),
+    NEW_PREFIX+'86': ('fullRandG', SECOND['fullRandG'], .01),
+    NEW_PREFIX+'87': ('joint54', SECOND['joint54'], 0),
+    NEW_PREFIX+'88': ('joint54', SECOND['joint54'], .01),
+}
+
+
 def expected_export(c):
+    if c['run_id'] in SECOND_ROWS:
+        return SECOND_EXPORT
     return NEW_EXPORT if c['run_id'] in NEW_ROWS else EXPORT
 
 
@@ -43,7 +55,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
