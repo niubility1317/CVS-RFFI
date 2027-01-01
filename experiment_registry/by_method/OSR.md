@@ -369,3 +369,11 @@
 |PAMF R149 toneMatch4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r149/report.md)|
 |PAMF R150 fieldFirst4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r150/report.md)|
 |PAMF R151 fieldMatch4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r151/report.md)|
+|PAMF R154 toneFlip4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r154/report.md)|
+|PAMF R155 toneBand4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r155/report.md)|
+|PAMF R156 fieldFlip4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r156/report.md)|
+|PAMF R157 fieldBand4 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r157/report.md)|
+|PAMF R158 toneFlip16 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r158/report.md)|
+|PAMF R159 toneBand16 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r159/report.md)|
+|PAMF R160 fieldFlip16 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r160/report.md)|
+|PAMF R161 fieldBand16 原生核验 真实 WiSig 未注册设备联测|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase2-pamf-radio-open-wisig-s2026092701-r161/report.md)|
