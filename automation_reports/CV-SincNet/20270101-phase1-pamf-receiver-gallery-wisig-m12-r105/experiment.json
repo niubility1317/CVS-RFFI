@@ -1,0 +1,212 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20270101-phase1-pamf-receiver-gallery-wisig-m12-r105",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 同日程同机与跨机注册条件复验 R105",
+  "description": "12 个冻结权重，仅比较源 V 同接收机跨日期、单个其他接收机与四个接收机混合建库。每种均用相同查询。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261229-phase1-pamf-e75-long-open-wisig-m8-r44",
+    "20261230-phase1-pamf-wisig-negative-volume-m8-r50",
+    "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+    "20261231-phase1-pamf-empirical-identity-wisig-m8-r71",
+    "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75",
+    "20270101-phase1-pamf-native-rejection-wisig-m8-r77",
+    "20270101-phase1-pamf-registered-channels-wisig-m8-r90",
+    "20270101-phase1-pamf-parent-geometry-wisig-m8-r95"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "369ac72b11e84621e694e3375fd8e425da5ada83",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "configs/pamf_transfer_105.json 15 domains of single source V, 3 cohorts, 3 waveform constructions.",
+    "support_query_ref": "20 or 5 disjoint references and six source queries per radio. All enrollment days differ from query day.",
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Frozen original E50 plus eleven E75 continuations.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261229-phase1-pamf-e75-long-open-wisig-m8-r44",
+      "20261230-phase1-pamf-wisig-negative-volume-m8-r50",
+      "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+      "20261231-phase1-pamf-empirical-identity-wisig-m8-r71",
+      "20261231-phase1-pamf-virtual-nearest-wisig-m8-r75",
+      "20270101-phase1-pamf-native-rejection-wisig-m8-r77",
+      "20270101-phase1-pamf-registered-channels-wisig-m8-r90",
+      "20270101-phase1-pamf-parent-geometry-wisig-m8-r95"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "All twelve same F0 physical contract, 2026092701, original student default head. Original 11100 and continuation plus 5550. No U labels, no target training or separate heads. All frozen sources checked in R69,78,80,92,97,100 and again at actual load.",
+    "selection_rule": "No weight ranking or threshold calibration based on test data. All primary native readers for the matched source protocol."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "N607 0..7 shared lock, one worker with 2304 + 1280 MiB reserved.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/run.log",
+    "local_artifact_root": "local_artifacts/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=369ac72b11e84621e694e3375fd8e425da5ada83 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_105.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "receiver_gallery/freeze.json",
+    "receiver_gallery/predicted.json",
+    "receiver_gallery/<model>_<style>.npy",
+    "receiver_gallery/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "A",
+      "R",
+      "H",
+      "auc",
+      "oscr",
+      "masked_A",
+      "masked_R",
+      "old_loss",
+      "post_loss",
+      "joint"
+    ],
+    "dimensions": [
+      "model",
+      "generator",
+      "reference",
+      "receiver_layout",
+      "shot_count",
+      "prefix"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/receiver_gallery/<model>_<style>.npy",
+    "scorer_ref": "experiments.pamf_open_ground.same_receiver.score"
+  },
+  "rows": [
+    {
+      "row_id": "receiver_gallery",
+      "method": "same_receiver",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_105.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/receiver_gallery/freeze.json",
+      "data_overrides": {
+        "models": [
+          "E50",
+          "repl",
+          "brepel",
+          "mix0",
+          "ex432",
+          "pOwn54",
+          "tonePair",
+          "halfRandG",
+          "fullRandG",
+          "joint54",
+          "sOnly",
+          "axis162"
+        ],
+        "styles": [
+          "phaseSpread",
+          "oneTap",
+          "independentSpread"
+        ],
+        "stages": [
+          6,
+          8,
+          11,
+          16,
+          26
+        ],
+        "layouts": [
+          "same5",
+          "other5",
+          "same20",
+          "other20",
+          "multi20"
+        ],
+        "shots": [
+          5,
+          20
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2027010105,
+        "evaluation": 2027010105
+      },
+      "seed_notes": "Original seed 2026092701. Roster and donors 2027010105, identity coefficients +1. Original V simulation seed 2026122901.",
+      "k": 20,
+      "scenario": "Five receiver layouts, clean/mixed supports, same 6 practical queries. 6/8/11/16/26 known.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. Twelve frozen models, 5 or 20 references, 15 domains, 2 dates per query domain. 3 styles and 3 cohorts. Source diagnostic only.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/receiver_gallery",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=369ac72b11e84621e694e3375fd8e425da5ada83 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_105.json",
+      "expected_artifacts": [
+        "receiver_gallery/freeze.json",
+        "receiver_gallery/predicted.json",
+        "receiver_gallery/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "V only. 3 cohorts of 6 seen radios and 30 generated radios. Same-date matched enrollment positions on dates other than query. No role or target updates."
+  ],
+  "registered_at": "2027-01-01T11:17:15+00:00"
+}

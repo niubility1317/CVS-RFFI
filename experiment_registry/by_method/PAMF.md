@@ -96,3 +96,4 @@
 |PAMF E50 角度约束的六台起始和逐期注册复验 R96|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-roster-wisig-m10-r96/report.md)|
 |PAMF 实测间隔约束实验冻结模型 R97|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-export-wisig-s2026092701-r97/report.md)|
 |PAMF 同预算续训和反例量对照 R100|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-control-readers-wisig-m2-r100/report.md)|
+|PAMF 同日程同机与跨机注册条件复验 R105|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/report.md)|

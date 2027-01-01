@@ -2,6 +2,16 @@
 
 2026-12-29 用户明确修正研究起点，先给出原版的地面代理开集和原目标域正式测试结果，后续直接在原版基础上优化、续训和强化训练。停止四类从零训练路线。
 
+## 2027 年 1 月 1 日的真实未知联测
+
+**继续保留原 PAMF E50。** 本轮的主要未知组为六台注册身份之外的 30 台真实 WiSig 发射机，合计 1440 条固定接收记录。原版 E50 拒对 899 条，已知接对 226/288。配对的实测边界历史对照 brepel 拒对 914 条，接对 227 条，拒识率差的 95% 区间跨零。所有 19 种读出均未达到完整分组要求。结论与原始报告见[优先问题](../PAMF_OPEN_PRIORITIES_20261231.md)和[真实联测总表](https://github.com/niubility1317/CVS-RFFI/blob/1ef6bfeea23d161dd679423c1ee33ad37743a5f5/docs/PAMF_REAL_RESULTS_20270101.md)。
+
+新增五批共 40 次首种子续训，从同一原三视图 E50 学生独立分叉。每行增加 25 轮和 5550 次更新，默认六类头与骨干共同训练，冻结后对每景 168000 条样本直接分类，再独立读取真值评分。累计 47040000 条次仅是模型与场景的重复曝光。40 份新权重均做了原七景，19 种真实联测读出对应 12 份权重，包括原版、源端确定的研究版本和历史机制对照。
+
+- [R71 解析与实测构造](../../automation_reports/CV-SincNet/20261231-phase1-pamf-empirical-identity-wisig-m8-r71/report.md)、[R75 配对与构造](../../automation_reports/CV-SincNet/20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/report.md) 和 [R77 原生拒识](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-rejection-wisig-m8-r77/report.md)。
+- [R90 注册参考条件](../../automation_reports/CV-SincNet/20270101-phase1-pamf-registered-channels-wisig-m8-r90/report.md)、[R95 实测间隔与方向](../../automation_reports/CV-SincNet/20270101-phase1-pamf-parent-geometry-wisig-m8-r95/report.md)。[R91](../../automation_reports/CV-SincNet/20270101-phase1-pamf-channel-roster-wisig-m10-r91/report.md) 与 [R96](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-roster-wisig-m10-r96/report.md) 选定的 sOnly、axis162 均只作工程诊断。
+- [R100 四份同预算对照](../../automation_reports/CV-SincNet/20270101-phase1-pamf-control-readers-wisig-m2-r100/report.md)和 [R105 不同接收机和参考条数](../../automation_reports/CV-SincNet/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/report.md)。R105 三个固定参照中仅一个达到追加实验条件，未新增该专项续训。
+
 ## 12 月 31 日的阶段结论
 
 **Phase1 的源端首选为 pOwn54，当前完整系统保留原 PAMF E50。** pOwn54 的三种子原目标 clean 从 86.92% 升至 87.49%，星地六景均值从 70.58% 升至 71.14%。固定原地面映射与聚合系数的下游开发联测中，原 PAMF、pOwn54 原生、pOwn54 专用读出的五期平均 H 依次为 69.81%、68.80%、68.33%。原版默认定义保持。

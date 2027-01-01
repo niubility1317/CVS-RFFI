@@ -1,0 +1,3 @@
+{"at": "2027-01-01T11:17:15+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T11:18:11+00:00", "status": "RUNNING", "note": "VERIFIED 发布归档与编译通过。调度 PID 1714397、GPU 4 子进程 1714426 的父子关系、工作目录、命令行和 376 MiB 显存已核对，日志从 69 增至 551 字节，E50 原版无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T11:25:50+00:00", "status": "ANALYZED", "note": "VERIFIED 12 份冻结原生模型，36 份预测、6120 条独立条件记录已完成。三个固定参照只有一个达到 2 个百分点的建库变化，不触发专项续训。", "evidence": ["results/metrics.csv"], "row_id": null}
