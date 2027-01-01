@@ -3017,3 +3017,107 @@ def test_field_response_shift_and_held_packet_contract():
         v.components(cell[:,:3],v.DRAW,8)
     with pytest.raises(ValueError):
         v.make(x[:,:,:44],v.DRAW)
+
+
+def test_counterfactual_matrix_keeps_brepel_and_known_teacher_contract():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import counterfactual as c,reinforce as r
+    cfg=json.loads(Path('configs/pamf_transfer_128.json').read_text())
+    r.validate(cfg)
+    assert c.PLANS==cfg['exchange'] and len(cfg['rows'])==8
+    assert len(set(tuple((tuple(a),b,z))for a,b,z in c.PLANS.values()))==8
+    for m in cfg['rows']:
+        assert r.parent_name(m)==r.parent_name('brepel_e75') and cfg['combination'][m]==[0,1]
+        for table in (r.MEMBER,r.SCENE_GUARD,r.EXPOSURE,r.TRACKED,r.RELATIVE,r.LONG_PLAN,r.ROW_SEEDS):
+            assert table[m]==table['pOwn54_e75']
+    for change in (dict(soft_teacher='other'),dict(exchange={}),dict(role_tau='target'),dict(native_tau='V'),
+                   dict(counterfactual_draw=0),dict(combination={}),dict(model_seed=0),dict(member={})):
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**change))
+
+
+def test_counterfactual_complementary_enrollment_and_identity_overlap():
+    from experiments.pamf_open_ground.counterfactual import roles
+    eye=torch.eye(160)
+    x=torch.zeros(882,160)
+    x[:30]=eye[:6].repeat_interleave(5,0)
+    x[30:48]=eye[:6].repeat_interleave(3,0)
+    x[90:162]=eye[6:78]
+    x[162:522]=eye[110]
+    x[522:]=eye[6:78].repeat_interleave(5,0)
+    x.requires_grad_()
+    loss,t=roles(x,x[:30],.5,0)
+    assert t[3]==t[4]==1
+    m=x.detach().clone()
+    m[90:162]=eye[:6].repeat(12,1)
+    m[522:]=m[90:162].repeat_interleave(5,0)
+    cost,details=roles(m,m[:30],.5,0)
+    assert details[3]==details[4]==0 and cost>loss
+    q=x.detach().clone()
+    q[162:522].reshape(12,5,6,160)[:,4]=eye[:6]
+    assert roles(q,q[:30],.5,0)[1][2]==t[2]
+    assert roles(q,q[:30],.5,1)[1][2]>t[2]
+    y=torch.randn_like(x,requires_grad=True)
+    loss,stats=roles(y,y[:30],.4,2)
+    loss.backward()
+    assert stats.shape==(5,) and y.grad.isfinite().all()
+    assert all(y.grad[a:b].norm()>0 for a,b in ((0,30),(30,48),(90,162),(162,522),(522,882)))
+    assert y.grad[48:90].count_nonzero()==0
+    with pytest.raises(ValueError):
+        roles(x[:522],x[:30],.5,0)
+
+
+def test_counterfactual_teacher_only_measured_correct_nomination():
+    from experiments.pamf_open_ground import counterfactual as c
+    eye=torch.eye(6)
+    labels=torch.cat((eye.repeat_interleave(5,0),eye.repeat_interleave(3,0)))
+    x=torch.zeros_like(labels,requires_grad=True)
+    teacher=labels*8
+    teacher[1]=teacher[5]
+    cost,detail=c.preserve(x,teacher)
+    assert abs(detail[0].item()-47/48)<1.e-6
+    cost.backward()
+    assert x.grad[1].count_nonzero()==0 and x.grad[0].norm()>0
+    with pytest.raises(ValueError):
+        c.preserve(x,teacher.requires_grad_())
+    with pytest.raises(ValueError):
+        c.preserve(x[:30],teacher[:30].detach())
+
+
+def test_counterfactual_both_arms_clean_and_same_scene_inputs():
+    from experiments.pamf_open_ground import counterfactual as c
+    from types import SimpleNamespace
+    class Model(torch.nn.Module):
+        def features(self,x):
+            return x[:,0,:160]
+        def classify_features(self,x):
+            return x[:,:6]
+    net=Model().eval()
+    ref=SimpleNamespace(real=torch.randn(6,15,6,2,5,2,256),
+                        clean=torch.randn(6,15,6,2,5,2,256),plan=c.boundary.plan(6),mask=[True,False])
+    for key,plan in c.PLANS.items():
+        mix=c.Counterfactual(plan,net if plan[2] else None,ref)
+        for step in (0,1):
+            z=torch.randn(882,160,requires_grad=True)
+            loss,stats=mix.step(net,z,step,.35)
+            assert len(stats)==len(c.COLUMNS)
+            assert (stats[-1]>0)==bool(plan[2]) and (stats[6]>0)==bool(plan[1])
+            if plan[1] or plan[2]:
+                loss.backward()
+                assert torch.isfinite(z.grad).all() and z.grad[30:48].norm()>0
+    with pytest.raises(ValueError):
+        c.Counterfactual(c.PLANS['spreadKeep_e75'],None,ref)
+    with pytest.raises(ValueError):
+        c.Counterfactual(c.PLANS['spreadBase_e75'],net,ref)
+
+
+def test_counterfactual_can_start_from_fresh_reinforce_import():
+    import subprocess
+    import sys
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    subprocess.run([sys.executable,'-B','-c',
+                    "from experiments.pamf_open_ground import reinforce as r; "
+                    "r.validate(r.read('configs/pamf_transfer_128.json'))"],
+                   cwd=root,check=True)

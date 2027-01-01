@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -64,7 +64,13 @@ class Bank:
         mean = center + .75 * (cell[:, parent] - center)
         full = mean + original.delta
         self.paired_index = None
-        if stable_fraction:
+        if role_plan is not None:
+            from .counterfactual import generate
+            require(before and self.enabled and empirical_plan is None and pairing_plan is None
+                    and not stable_fraction, 'Unexpected alternate virtual generator')
+            full, statistics = generate(cell,self.ids,role_plan)
+            original.info.update(statistics)
+        elif stable_fraction:
             from .brepel_pown import stable_profiles
             require(before and self.enabled and empirical_plan is None and pairing_plan is None,
                     'Stable identities require the pOwn54 pre-channel task')

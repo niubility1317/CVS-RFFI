@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown, counterfactual
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -143,6 +143,11 @@ ORDERED_ROWS[108]=list(COMBINED)
 for key in COMBINED:
     for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['pOwn54_e75']
+EXCHANGE=counterfactual.PLANS
+ORDERED_ROWS[128]=list(EXCHANGE)
+for key in EXCHANGE:
+    for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
+        table[key]=table['pOwn54_e75']
 LONG_EPOCHS=25
 
 
@@ -182,6 +187,12 @@ def validate(cfg):
                 if ordered:
                     require(cfg['relative']=={r:RELATIVE[r] for r in selected if r in RELATIVE} and cfg['support_seed']==relative.SUPPORT_SEED,
                             'Wrong reciprocal gallery plan')
+                if cfg['rows']==ORDERED_ROWS[128]:
+                    require(cfg['exchange']==EXCHANGE and cfg['counterfactual_draw']==counterfactual.DRAW
+                            and cfg['soft_teacher']==counterfactual.TEACHER and cfg['parent_recipe']=='pOwn54'
+                            and cfg['native_tau']=='E50_L_fixed' and cfg['role_tau']=='student_L_refresh'
+                            and cfg['combination']=={r:[0,1] for r in selected},
+                            'Wrong generator, teacher or role shift')
                 if cfg['rows']==ORDERED_ROWS[108]:
                     require(cfg['combination']==COMBINED and cfg['stable_seed']==brepel_pown.SEED
                             and cfg['parent_recipe']=='pOwn54' and cfg['native_tau']=='E50_L_fixed',
@@ -201,12 +212,12 @@ def validate(cfg):
                     expected_seed=empirical.SEED if cfg['rows']==ORDERED_ROWS[71] else measured_pairs.DRAW
                     require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -424,7 +435,7 @@ def extension(mode,bank,tau,stats,episodes):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
+def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_teacher=None):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -462,6 +473,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 cfg.update(wave=WAVE[row],wave_start=analytic_pool.START,wave_groups=analytic_pool.POOLS)
             if row in EMPIRICAL:
                 cfg.update(empirical=EMPIRICAL[row],empirical_seed=empirical.SEED)
+            if row in EXCHANGE:
+                cfg.update(exchange=EXCHANGE[row],counterfactual_draw=counterfactual.DRAW,
+                           soft_teacher=counterfactual.TEACHER if EXCHANGE[row][2] else None,
+                           combination=[0,1],fixed_native_tau=threshold(array(clean).reshape(15,6,70,160)))
             if row in COMBINED:
                 cfg.update(combination=COMBINED[row],stable_seed=brepel_pown.SEED,
                            fixed_native_tau=threshold(array(clean).reshape(15,6,70,160)))
@@ -484,10 +499,12 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                                                 relative_weights=RELATIVE.get(row),wave=WAVE.get(row),member=MEMBER.get(row),
                                                 scene_guard=SCENE_GUARD.get(row),pairs=RECIPROCAL.get(row),
                                                 empirical_plan=EMPIRICAL.get(row),pairing_plan=PAIRED_RADIOS.get(row),native_plan=NATIVE_REJECTION.get(row),
-                                                support_plan=MIXED_TRAINING.get(row),combination=COMBINED.get(row),
+                                                support_plan=MIXED_TRAINING.get(row),
+                                                combination=[0,1] if row in EXCHANGE else COMBINED.get(row),
+                                                role_plan=EXCHANGE.get(row),soft_teacher=soft_teacher,
                                                 geometry=parent_geometry.Teacher(reader,GEOMETRY[row]) if row in GEOMETRY else None,
                                                 native_tau=threshold(array(clean).reshape(15,6,70,160))
-                                                if row in EMPIRICAL or row in COMBINED else None)
+                                                if row in EMPIRICAL or row in COMBINED or row in EXCHANGE else None)
         else:
             episodes=reference_open.OpenEpisodes(mode,source,steps)
     elif mode in field_teacher.ROWS:
@@ -566,6 +583,14 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
                 columns[-1:-1]=membership.COLUMNS
             if row in SCENE_GUARD:
                 columns[-1:-1]=membership.GUARD_COLUMNS
+            if row in EXCHANGE:
+                columns[-1:-1]=brepel_pown.COLUMNS+counterfactual.COLUMNS
+                mask_count=int(episodes.base.base.mask.sum())
+                episodes.outsiders.info.update(combination=[0,1],native_extra_support=30*mask_count,
+                    clean_role_support=30*(steps-mask_count) if EXCHANGE[row][1] else 0,
+                    soft_teacher_inputs=10800 if EXCHANGE[row][2] else 0,
+                    soft_teacher_visits=48*steps if EXCHANGE[row][2] else 0,
+                    exchange_galleries=24*steps if EXCHANGE[row][1] else 0)
             if row in COMBINED:
                 columns[-1:-1]=brepel_pown.COLUMNS
                 episodes.outsiders.info.update(combination=COMBINED[row],
@@ -660,8 +685,17 @@ def run(row):
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     training_tau=threshold(array(other).reshape(15,6,70,160)) if mixing else initial
+    soft_teacher=None
+    if row in EXCHANGE and EXCHANGE[row][2]:
+        from experiments.pamf_repl_view_shuffle.source import load_reader
+        teacher_reader,_=load_reader(str(parent),contract,'cuda:0')
+        soft_teacher=counterfactual.load_teacher(teacher_reader,project,parent,contract,seed)
+        with torch.no_grad():
+            probe=soft_teacher.features(torch.utils.dlpack.from_dlpack(np.ascontiguousarray(samples[:6])).cuda())
+            require(probe.shape==(6,160) and bool(torch.isfinite(probe).all()),'Invalid pOwn54 teacher')
+        print('SOURCE_TEACHER_PASS',row,counterfactual.TEACHER,flush=True)
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,training_tau,(x,order,rx,day,contract['role_ids']['L_s']),reader,z)
+    weights,state=fit(out,row,parent,bank,training_tau,(x,order,rx,day,contract['role_ids']['L_s']),reader,z,soft_teacher)
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
     if method(row)=='repl':
@@ -718,7 +752,7 @@ def run(row):
             if row in MEMBER:
                 probes=membership.validation(source_rows(files,contract,'V'),contract['role_ids']['V'])
                 native,rep,_=reference_open.extract(reader,probes,mode)
-                if row in EMPIRICAL or row in COMBINED:
+                if row in EMPIRICAL or row in COMBINED or row in EXCHANGE:
                     with (out/'native_member_proxy.npy').open('xb') as f:
                         np.save(f,array(native).reshape(7,15,15,6,6,160))
                 with (out/'member_proxy.npy').open('xb') as f:
@@ -858,7 +892,7 @@ def score(row):
         write(out/'gallery_scores.json',dict(row=row,results=results))
         if row in MEMBER:
             write(out/'member_scores.json',membership.score(row,out,physical,freeze['thresholds']['open']))
-            if row in EMPIRICAL or row in COMBINED:
+            if row in EMPIRICAL or row in COMBINED or row in EXCHANGE:
                 write(out/'native_member_scores.json',membership.score(
                     row,out,physical,freeze['thresholds']['native'],field='native',
                     path=out/'native_member_proxy.npy'))
