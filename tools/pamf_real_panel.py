@@ -149,7 +149,7 @@ def source_bridge(rows,g,raw_data,reports):
         kind='open' if info['open_fraction'] else 'native'
         assert kind in ('native','open') and (n!=305 or name=='E50')
         source=None
-        for job in ["20261231-phase1-pamf-changing-roster-wisig-m18-r76","20270101-phase1-pamf-native-roster-wisig-m10-r79","20270101-phase1-pamf-channel-roster-wisig-m10-r91","20270101-phase1-pamf-geometry-roster-wisig-m10-r96"]:
+        for job in ["20261231-phase1-pamf-changing-roster-wisig-m18-r76","20270101-phase1-pamf-native-roster-wisig-m10-r79","20270101-phase1-pamf-channel-roster-wisig-m10-r91","20270101-phase1-pamf-geometry-roster-wisig-m10-r96","20270101-phase1-pamf-control-readers-wisig-m2-r100"]:
             path=reports/job/'results/held_readouts.csv'
             if not path.is_file():continue
             with path.open(encoding='utf-8-sig')as f:
@@ -182,7 +182,7 @@ def source_bridge(rows,g,raw_data,reports):
 
 
 def main():
-    ns=[n for n in (81,85,93) if (DOCS/f'PAMF_TRUE_PAIRED_{n}.json').exists()]
+    ns=[n for n in (81,85,93,98,101) if (DOCS/f'PAMF_TRUE_PAIRED_{n}.json').exists()]
     groups,roster,devices,cond,changes=slist(ns)
     data=dict(records=roster,devices=devices,known=groups[0]['initial_known'],changes=[],names={},
               scenes=[x for x in cond if x['scope']=='all' or x['n']==6],transitions=[])
@@ -235,10 +235,12 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 .key .orange{background:#c5643b}.matrix td{padding:6px 10px}.matrix td.hot{text-align:center;font-weight:500;border-inline:2px solid white}.matrix th:nth-last-child(-n+6){text-align:center}
 .hint{margin:10px 0 3px;font-size:13px;color:var(--sub)}.filters{display:flex;gap:10px 20px;align-items:end;flex-wrap:wrap;margin:11px 0}.filters label{min-width:150px}footer{border-top:1px solid var(--line);margin-top:25px;padding-top:16px}.legend{display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:760px){main{padding:18px 13px}.cards{grid-template-columns:1fr 1fr;gap:8px}.card,section{padding:12px}header{gap:5px}h2{font-size:19px}.tools{gap:10px}.tools>label{flex:1 1 125px}.tools>label:first-child{flex-basis:180px}.dline{grid-template-columns:1fr auto;gap:4px}.bar{grid-row:2;grid-column:1/-1}.scroll:before{content:'左右滑动查看整表';color:var(--sub);font-size:12px}th:first-child,td:first-child{position:sticky;left:0;background:white;max-width:162px}tr.chosen td:first-child{background:var(--wash)}tr.base td:first-child{background:#edf3f7}.filters label{min-width:125px;flex:1 1 135px}.card span{font-size:12px}}
+.plot{margin:12px 0 18px}.plotrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,27%);gap:24px;align-items:center}.plotbox{min-width:0;overflow:auto}.plot svg{display:block;width:100%;min-width:490px}.dot{cursor:pointer;stroke:#fff;stroke-width:1.6}.dot:hover,.dot:focus{stroke:var(--ink);stroke-width:3;outline:none}.plot aside{padding:7px 0 7px 19px;border-left:1px solid var(--line)}#plotread b{display:block;font-size:17px;color:var(--teal)}#plotread div{display:flex;justify-content:space-between;color:var(--ink2);gap:10px;margin:5px 0}#plotread strong{color:var(--ink)}@media(max-width:800px){.plotrow{grid-template-columns:1fr;gap:6px}.plot aside{border:0;padding:6px 0 0}.plot{padding:10px}}
 </style></head><body>
 <main><header><span>WISIG　/　PAMF × OSR　/　接收机 1-20</span><span>2027-01-01　·　种子 2026092701</span></header>
 <h1>只注册六台时，另外 30 台有多少信号被误收？</h1>
 <p>每台真实 WiSig 发射机提供 48 条查询，30 台未注册设备共 1440 条，原六台共 288 条。各方法独立建库，同一实测包共用一份模拟星地接收信号。</p>
+<p class="insight"><strong>六台注册时的真实未知</strong>　E50 拒对 899 条，实测同景边界对照 brepel 拒对 914 条。提升集中在少数设备，五期平均 H 仍以 E50 较高。在严格配对的数量实验中，每步多加 432 条反例后，未知误收反而增加 21 条。</p>
 <div class="tools">
 <label>对照原 PAMF E50<select id="model"></select></label>
 <label>提名方法<select id="arm"><option>R148</option><option>R120</option></select></label>
@@ -249,8 +251,23 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <p class="insight" id="paired"></p>
 <h2>首期同包对照</h2>
 <p>表中使用全部 30 台未知和 6 台已知。接对要求身份正确且系统接收。正确损失是原本提名正确却被拒的已知比例。H 为接对率和未知拒识率的调和均值。</p>
+<section class="plot">
+<div class="plotrow">
+<div class="plotbox">
+<div id="scatter"></div>
+</div>
+<aside>
+<label>横轴指标<select id="xmetric"><option value="A">真实已知接对率 A</option><option value="proxy_R">合成未知拒识率</option><option value="S">地面 S</option></select></label>
+<p class="hint">纵轴固定为 30 台真实未知的拒识率。虚线交点为 E50，右上区域的两项数值都更高。点击任一点切换对照。</p>
+<div id="plotread" aria-live="polite"></div>
+</aside>
+</div>
+</section>
 <section class="scroll" id="summary"></section>
 <p class="hint" id="uncertainty"></p>
+<h2>续训和额外反例各起了什么作用</h2>
+<p>四行都从原始 E50 续训 25 轮。repl 是原配方，brepel 加入实测 L 的同景正负对。mix0 和 ex432 都使用固定解析参考，唯一变化是每步额外使用 0 或 432 条 WiSig 条件反例。正值表示本版数值更高，误收和误拒越低越好。</p>
+<section class="scroll" id="ablations"></section>
 <h2>地面指标能预测真实拒识吗</h2>
 <p>S 要求本机过线且另外五台均不过线。留二 R 临时移除两台已见设备。合成 R 在单一源验证集用 30 台虚拟身份计算。真实 R 用另外 30 台实测发射机计算。两边还存在信道、注册和判决规则差异。</p>
 <section class="scroll" id="bridge"></section>
@@ -265,13 +282,13 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <p>每景 168000 条，原六类头直接分类。六种星地场景等权。这里不接恢复和 OSR，因此同一权重切换核验读出时结果相同。</p>
 <section class="scroll" id="direct"></section>
 <h2>两天和六种星地环境</h2>
-<p>固定六台注册。这里只比较同一天或同一种环境，所选的设备组筛选仅影响页首拒识、误收和设备明细。</p>
+<p>固定六台注册。同日或同景按实际出现的发射机等权。上方设备组筛选只影响页首未知统计与逐台误收去向。</p>
 <section id="scenes" class="scroll"></section>
 <h2>以后逐批登记，接收与拒识怎样变化</h2>
 <p>20 台从未注册转为已知，10 台始终留在库外。最后一列仅统计当期新增设备，要求上一期拒对且本期接对。</p>
 <section id="stages" class="scroll"></section>
 <p class="hint" id="tail"></p>
-<footer><nav><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_KNOWN_20270101.csv">六台已知误拒</a><a href="PAMF_REAL_SOURCE_20270101.csv">源域与真实未知</a><a href="PAMF_REAL_PHASE1_20270101.csv">原目标七景</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
+<footer><nav><a href="PAMF_REAL_RESULTS_20270101.md">研究结论与区间</a><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_KNOWN_20270101.csv">六台已知误拒</a><a href="PAMF_REAL_SOURCE_20270101.csv">源域与真实未知</a><a href="PAMF_REAL_PHASE1_20270101.csv">原目标七景</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
 <p class="small">Full WiSig eq1，3 月 8 日每台 20 条登记。3 月 15 日与 23 日查询，25 MSps，已补偿 24 点，PGT2-E 与 R287。单接收机、单种子、已曝光开发面板，原映射和核验聚合系数未为新模型重训。设备抽样区间不涵盖模型种子及其他接收机的变异。显示值经四舍五入。</p></footer>
 </main>
 <script>
@@ -282,9 +299,44 @@ const sum=(a,key)=>a.reduce((t,q)=>t+q[key],0);
 function table(id,labels,rows,ids=[]){
  el(id).innerHTML='<table class="'+(id==='radios'?'matrix':'')+'"><thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(ids[i]==+el('model').value?'chosen':ids[i]===305?'base':'')+'">'+r.map(x=>typeof x==='object'?'<td class="hot" style="background:rgb(174 60 21 / '+(x.z?Math.min(.92,.11+x.z/52):0)+');color:'+(x.z>23?'white':'#213c49')+'">'+(x.z||'·')+'</td>':'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
+function drawScatter(rows,base,current){
+ const axis=el('xmetric').value||'A', unit={A:'真实已知接对率 A',proxy_R:'合成未知拒识率',S:'地面 S'}[axis],value=r=>axis==='A'?r.A:data.source[r.run][axis];
+ const left=52,right=695,lo=292,hi=38;
+ const xs=rows.map(value),ys=rows.map(x=>x.R),xstep=axis==='A'?1:axis==='S'?3:5;
+ const x0=Math.floor((Math.min(...xs)-.45)/xstep)*xstep,x1=Math.ceil((Math.max(...xs)+.45)/xstep)*xstep;
+ const y0=2*Math.floor((Math.min(...ys)-.5)/2),y1=2*Math.ceil((Math.max(...ys)+.5)/2);
+ const X=x=>left+(x-x0)/(x1-x0)*(right-left),Y=y=>lo-(y-y0)/(y1-y0)*(lo-hi);
+ const xb=X(value(base)),yb=Y(base.R);
+ let out='<svg viewBox="0 0 720 347" xmlns="http://www.w3.org/2000/svg" aria-label="真实未知拒识率与'+unit+'的关系" role="group" font-size="12" fill="#455f66">';
+ out+='<rect x="'+xb+'" y="'+hi+'" width="'+(right-xb)+'" height="'+(yb-hi)+'" fill="#e1f3eb"/>';
+ const line=(x,y,x2,y2,ref=false)=>'<path d="M'+x+' '+y+' L'+x2+' '+y2+'" stroke="'+(ref?'#344f5a':'#dde5e7')+'" stroke-width="'+(ref?1.4:1)+'" '+(ref?'stroke-dasharray="5 5"':'')+'/>';
+ for(let x=x0;x<=x1;x+=xstep) out+=line(X(x),hi,X(x),lo)+'<text text-anchor="middle" x="'+X(x)+'" y="310">'+x+'%</text>';
+ for(let y=y0;y<=y1;y+=2)out+=line(left,Y(y),right,Y(y))+'<text text-anchor="end" x="43" y="'+(Y(y)+4)+'">'+y+'%</text>';
+ out+=line(xb,hi,xb,lo,true)+line(left,yb,right,yb,true)+'<text x="52" y="20" font-weight="bold">真实未知拒识率 R</text><text text-anchor="middle" x="373" y="336" font-weight="bold">'+unit+'</text>';
+ const z=r=>r.run===current.run?2:r.run===305?1:0;
+ for(const r of [...rows].sort((a,b)=>z(a)-z(b))){
+  const x=X(value(r)),y=Y(r.R),active=r.run===current.run,original=r.run===305;
+  const desc=r.method+' · R'+r.run+' ／ '+unit+' '+p(value(r))+' ／ 真实拒识 '+p(r.R);
+  const color=original?'#112e3c':active?'#c74620':'#278475';
+  if(active)out+='<circle cx="'+x+'" cy="'+y+'" r="11" stroke="#c74620" fill="none" stroke-width="1.5"/>';
+  out+='<circle class="dot" role="button" tabindex="0" aria-label="'+desc+'" data-run="'+r.run+'" cx="'+x+'" cy="'+y+'" r="'+(active||original?7.4:5.8)+'" fill="'+color+'"><title>'+desc+'</title></circle>';
+  if(active||original)out+='<text x="'+(x>625?x-13:x+13)+'" y="'+(y+(original?-12:19))+'" text-anchor="'+(x>625?'end':'start')+'" fill="'+color+'" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3">'+(original?'E50':'R'+r.run)+'</text>';
+ }
+ el('scatter').innerHTML=out+'</svg>';
+ el('plotread').innerHTML='<b>'+current.method+' · R'+current.run+'</b>'+[[unit,p(value(current))],['真实拒识率',p(current.R)],['真实误收',current.false+' 条'],['已知误拒',current.denied+' 条'],['首期联合 H',p(current.H)]].map(t=>'<div><span>'+t[0]+'</span><strong>'+t[1]+'</strong></div>').join('');
+}
+function pickDot(event){
+ if(event.type==='keydown' && !['Enter',' '].includes(event.key))return;
+ const dot=event.target.closest('[data-run]');if(!dot)return;
+ event.preventDefault();const n=dot.getAttribute('data-run');el('model').value=n;render();
+ if(event.type==='keydown')el('scatter').querySelector('[data-run="'+n+'"]').focus();
+}
+el('scatter').addEventListener('click',pickDot);
+el('scatter').addEventListener('keydown',pickDot);
 function render(){
  const arm=el('arm').value,id=+el('model').value,group=el('group').value;
  const rows=data.records.filter(x=>x.arm===arm), current=rows.find(x=>x.run===id), base=rows.find(x=>x.run===305);
+ drawScatter(rows,base,current);
  const radios=n=>data.devices.filter(x=>x.arm===arm&&x.run===n&&(group==='all'||group===x.role));
  const v=radios(id),b=radios(305),u=v.length*48,miss=sum(v,'false'),initial=sum(b,'false'),d=miss-initial;
  const master=data.known.map(tx=>[tx,sum(v,tx)]).sort((a,b)=>b[1]-a[1])[0];
@@ -299,6 +351,12 @@ function render(){
  const old=Object.fromEntries(b.map(x=>[x.tx,x.false])),net=x=>x.false-old[x.tx];
  v.sort((x,y)=>({false:y.false-x.false,net:net(y)-net(x),avoided:net(x)-net(y),tx:x.tx.localeCompare(y.tx,'zh-CN',{numeric:true})})[el('order').value]);
  table('radios',['未知设备','后续身份','拒识率','原版误收','本版误收','变化',...data.known],v.map(x=>[x.tx,x.role==='future'?'后续注册':'始终未知',p(x.R),old[x.tx],x.false,'<span class="'+(net(x)>0?'bad':net(x)<0?'good':'')+'">'+signed(net(x))+'</span>',...data.known.map(t=>({z:x[t]}))]));
+ const lookup=n=>rows.find(q=>q.run===n);
+ const diffPP=x=>(x>0?'+':'')+x.toFixed(2);
+ table('ablations',['实验差异','对照 → 新版','Δ误收条数','Δ误拒条数','Δ接对条数','ΔR（百分点）','ΔA（百分点）','ΔH（百分点）','ΔAUROC（百分点）'],
+ [[305,101,'原配方再训 25 轮'],[101,102,'实测同景边界'],[103,104,'每步多 432 条反例']].map(([i,j,name])=>{
+  const a=lookup(i),b=lookup(j);return [name,'R'+i+' → R'+j,...['false','denied','good'].map(k=>signed(b[k]-a[k])),...['R','A','H','auc'].map(k=>diffPP(b[k]-a[k]))];
+ }));
  const src=n=>data.source[n];
  const inversions=rows.filter(r=>src(r.run).proxy_R>src(305).proxy_R && r.R<base.R).length;
  table('bridge',['版本','S','留二 R','合成 R','真实 R','合成 A','真实 A','合成 AUROC','真实 AUROC'],
@@ -322,8 +380,8 @@ function render(){
  el('report').href='../automation_reports/CV-SincNet/'+data.names[id]+'/report.md';
 }
 el('model').innerHTML=data.records.filter(x=>x.arm==='R148').map(r=>'<option value="'+r.run+'">'+r.method+' · R'+r.run+'</option>').join('');
-el('model').value=data.names[93]?'93':data.names[87]?'87':'84';
-for(const id of ['model','arm','group','order'])el(id).addEventListener('change',render);
+el('model').value=data.names[98]?'98':data.names[93]?'93':data.names[87]?'87':'84';
+for(const id of ['model','arm','group','order','xmetric'])el(id).addEventListener('change',render);
 render();
 </script></body></html>
 """
