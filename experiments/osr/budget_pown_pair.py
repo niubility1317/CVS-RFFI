@@ -42,7 +42,16 @@ SECOND_ROWS = {
 }
 
 
+CHANNEL_EXPORT = '20270101-phase1-pamf-channel-export-wisig-s2026092701-r92'
+CHANNEL_ROWS = {
+    NEW_PREFIX+'93': ('sOnly', '20270101-phase1-pamf-registered-channels-wisig-m8-r90/sOnly_e75', 0),
+    NEW_PREFIX+'94': ('sOnly', '20270101-phase1-pamf-registered-channels-wisig-m8-r90/sOnly_e75', .01),
+}
+
+
 def expected_export(c):
+    if c['run_id'] in CHANNEL_ROWS:
+        return CHANNEL_EXPORT
     if c['run_id'] in SECOND_ROWS:
         return SECOND_EXPORT
     return NEW_EXPORT if c['run_id'] in NEW_ROWS else EXPORT
@@ -55,7 +64,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
