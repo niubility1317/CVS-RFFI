@@ -1,6 +1,7 @@
 """Render a standalone, aggregate-only comparison of genuine WiSig nonmembers."""
 from pathlib import Path
 import json
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DOCS=ROOT/'docs'
@@ -83,10 +84,61 @@ def osr_csv(file,rows):
 def cuts(groups,n,control,c='R148'):
  return next(x for grp in groups for x in grp['deltas']if x['run']==n and x['arm']==c and x['before']==control and x['n']==6)
 
+def protection(data):
+    rows=[]
+    for a in data['records']:
+        run,arm=a['run'],a['arm']
+        role='held_utility' if arm=='R148' else 'anchor_lr'
+        src=json.loads(read(REPORTS/data['names'][str(run)]/'results/devices.json'))
+        known=[x for x in src if x['n']==6 and x['arm']==role and x['role']=='old']
+        unknown=[x for x in data['devices'] if x['run']==run and x['arm']==arm]
+        assert len(known)==6 and {x['tx']for x in known}==set(data['known'])
+        block=[]
+        for x in known:
+            assert x['count']==48
+            good,top,accepted=[round(48*x[k]) for k in ('A','B','C')]
+            wrong,denied,lost=accepted-good,48-accepted,top-good
+            assert 0<=lost<=denied and 0<=wrong<=48
+            block.append(dict(run=run,method=a['method'],arm=arm,tx=x['tx'],count=48,
+                              good=good,wrong=wrong,denied=denied,lost=lost,
+                              assigned=sum(v[x['tx']] for v in unknown)))
+        for k in ('good','wrong','denied','lost'):
+            assert sum(z[k] for z in block)==a[k]
+        assert sum(z['assigned'] for z in block)==a['false']
+        rows.extend(block)
+    return rows
+
+
+def closed_set(data,reports=None):
+    dest=DOCS/'PAMF_REAL_PHASE1_20270101.csv'
+    if reports is not None:
+        combined=[]
+        for run,folder in data['names'].items():
+            cost=json.loads(read(REPORTS/folder/'results/status.json'))['costs']
+            key=cost['ground_row'] or '20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/E50'
+            original,version=key.split('/')
+            assert version.removesuffix('_e75')==cost['ground']
+            source=reports/original/'results/metrics.csv'
+            with source.open(encoding='utf-8-sig') as f:
+                group=[x for x in csv.DictReader(f) if x['version']==version and x['seed']=='2026092701']
+            assert len(group)==8 and len({v['scene'] for v in group})==8
+            for x in group:
+                acc=float(x['target_acc'])
+                assert abs(acc-(.75*float(x['target_rx'])+.25*float(x['target_both'])))<1e-7
+                combined.append(dict(run=int(run),model=cost['ground'],origin=original,version=version,
+                                     scene=x['scene'],accuracy=acc,f1=float(x['target_macro_f1'])))
+        osr_csv(dest,combined)
+    with dest.open(encoding='utf-8-sig')as fp:
+        rows=[dict(x,run=int(x['run']),accuracy=float(x['accuracy']),f1=float(x['f1']))for x in csv.DictReader(fp)]
+    assert len(rows)==len(data['names'])*8
+    for run in data['names']:
+        raw={r['scene']:r['accuracy'] for r in rows if r['run']==int(run)}
+        assert len(raw)==8 and abs(raw['six']-statistics.mean(v for k,v in raw.items() if k.startswith('practical_')))<1.e-7
+    return rows
+
+
 def main():
-    ns=[81]
-    if (DOCS/'PAMF_TRUE_PAIRED_85.json').exists():
-        ns.append(85)
+    ns=[n for n in (81,85,93) if (DOCS/f'PAMF_TRUE_PAIRED_{n}.json').exists()]
     groups,roster,devices,cond,changes=slist(ns)
     data=dict(records=roster,devices=devices,known=groups[0]['initial_known'],changes=[],names={},
               scenes=[x for x in cond if x['scope']=='all' or x['n']==6],transitions=[])
@@ -101,6 +153,9 @@ def main():
                     or r['scope'] in ('2021_03_15','2021_03_23')]
     for title,rows in [('SUMMARY',roster),('RADIOS',devices),('CONDITIONS',cond),('CHANGE',changes)]:
         osr_csv(DOCS/f'PAMF_REAL_{title}_20270101.csv',rows)
+    data['registered']=protection(data)
+    osr_csv(DOCS/'PAMF_REAL_KNOWN_20270101.csv',data['registered'])
+    data['raw']=closed_set(data,Path(sys.argv[1]) if len(sys.argv)>1 else None)
     html=PAGE.replace('__DATA__',json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     (DOCS/'PAMF_REAL_OPEN_20270101.html').write_text(html,encoding='utf-8')
     print('Verified rows',len(roster),len(devices),len(cond),len(changes))
@@ -144,6 +199,12 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <h2>哪些发射机被认成了已知设备</h2>
 <div class="filters"><label>排列方式<select id="order"><option value="false">误收最多在前</option><option value="net">新增误收最多在前</option><option value="avoided">减少误收最多在前</option><option value="tx">按发射机编号</option></select></label><span class="small">右侧六列是误收后分到各已知设备的包数，颜色越深表示数量越多。</span></div>
 <section class="scroll" id="radios"></section>
+<h2>六台已知设备有没有被误拒</h2>
+<p>每台 48 条实测查询。误拒包含所有被拒的已知包，其中“提名正确被拒”单列。最右两列统计全部 1440 条未注册查询中有多少误收到了对应身份。</p>
+<section class="scroll" id="known"></section>
+<h2>原目标域七景识别</h2>
+<p>每景 168000 条，原六类头直接分类。六种星地场景等权。这里不接恢复和 OSR，因此同一权重切换核验读出时结果相同。</p>
+<section class="scroll" id="direct"></section>
 <h2>两天和六种星地环境</h2>
 <p>固定六台注册。这里只比较同一天或同一种环境，所选的设备组筛选仅影响页首拒识、误收和设备明细。</p>
 <section id="scenes" class="scroll"></section>
@@ -151,7 +212,7 @@ th{color:var(--sub);font-size:13px;font-weight:500}td:first-child,th:first-child
 <p>20 台从未注册转为已知，10 台始终留在库外。最后一列仅统计当期新增设备，要求上一期拒对且本期接对。</p>
 <section id="stages" class="scroll"></section>
 <p class="hint" id="tail"></p>
-<footer><nav><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
+<footer><nav><a id="report">当前版本报告</a><a href="PAMF_REAL_SUMMARY_20270101.csv">汇总表</a><a href="PAMF_REAL_RADIOS_20270101.csv">逐设备误收去向</a><a href="PAMF_REAL_KNOWN_20270101.csv">六台已知误拒</a><a href="PAMF_REAL_PHASE1_20270101.csv">原目标七景</a><a href="PAMF_REAL_CONDITIONS_20270101.csv">全部分组</a><a href="PAMF_REAL_CHANGE_20270101.csv">配对区间</a></nav>
 <p class="small">Full WiSig eq1，3 月 8 日每台 20 条登记。3 月 15 日与 23 日查询，25 MSps，已补偿 24 点，PGT2-E 与 R287。单接收机、单种子、已曝光开发面板，原映射和核验聚合系数未为新模型重训。设备抽样区间不涵盖模型种子及其他接收机的变异。显示值经四舍五入。</p></footer>
 </main>
 <script>
@@ -179,6 +240,17 @@ function render(){
  const old=Object.fromEntries(b.map(x=>[x.tx,x.false])),net=x=>x.false-old[x.tx];
  v.sort((x,y)=>({false:y.false-x.false,net:net(y)-net(x),avoided:net(x)-net(y),tx:x.tx.localeCompare(y.tx,'zh-CN',{numeric:true})})[el('order').value]);
  table('radios',['未知设备','后续身份','拒识率','原版误收','本版误收','变化',...data.known],v.map(x=>[x.tx,x.role==='future'?'后续注册':'始终未知',p(x.R),old[x.tx],x.false,'<span class="'+(net(x)>0?'bad':net(x)<0?'good':'')+'">'+signed(net(x))+'</span>',...data.known.map(t=>({z:x[t]}))]));
+ const known=n=>data.registered.filter(x=>x.arm===arm&&x.run===n);
+ const beforeKnown=known(305),afterKnown=known(id);
+ table('known',['设备','接对','错名放行','原版误拒','本版误拒','提名正确被拒','原版误收到此','本版误收到此'],data.known.map(tx=>{
+  const a=afterKnown.find(q=>q.tx===tx),b=beforeKnown.find(q=>q.tx===tx);
+  return [tx,a.good,a.wrong,b.denied,a.denied,a.lost,b.assigned,a.assigned];
+ }));
+ const closed=(n,s)=>data.raw.find(x=>x.run===n&&x.scene===s);
+ table('direct',['场景','原版准确率','本版准确率','差值（百分点）','原版宏 F1','本版宏 F1'],['clean',...list.slice(2),'six'].map((s,j)=>{
+  const a=closed(id,s),b=closed(305,s),dif=a.accuracy-b.accuracy;
+  return [['干净',...cn.slice(2),'六景均值'][j],p(b.accuracy),p(a.accuracy),signed(+dif.toFixed(3)),p(b.f1),p(a.f1)];
+ }));
  function row(run,n,scope){return data.scenes.find(x=>x.run===run&&x.arm===arm&&x.n===n&&x.scope===scope)}
  table('scenes',['条件','未知条数','原版 R','本版 R','原版 A','本版 A','本版 H','本版 AUROC'],list.map((v,j)=>{const a=row(id,6,v),b=row(305,6,v);return[cn[j],a.unknown,...[b.R,a.R,b.A,a.A,a.H,a.auc].map(p)]}));
  table('stages',['已注册','已知条数','未知条数','接对率','拒识率','正确损失','原版 H','本版 H','新增前后都正确'],[6,8,11,16,26].map(n=>{const a=row(id,n,'all'),b=row(305,n,'all'),t=data.transitions.find(x=>x.run===id&&x.arm===arm&&x.n===n);return[n+' 台',a.known,a.unknown,...[a.A,a.R,a.loss,b.H,a.H].map(p),t?t.both+' / '+t.count:'—']}));
@@ -186,7 +258,7 @@ function render(){
  el('report').href='../automation_reports/CV-SincNet/'+data.names[id]+'/report.md';
 }
 el('model').innerHTML=data.records.filter(x=>x.arm==='R148').map(r=>'<option value="'+r.run+'">'+r.method+' · R'+r.run+'</option>').join('');
-el('model').value=data.names[87]?'87':'84';
+el('model').value=data.names[93]?'93':data.names[87]?'87':'84';
 for(const id of ['model','arm','group','order'])el(id).addEventListener('change',render);
 render();
 </script></body></html>
