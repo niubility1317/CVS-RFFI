@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership, reciprocal, empirical
+from . import boundary, field_teacher, outsiders, relative, analytic_pool, membership, reciprocal, empirical, native_rejection
 from .source import require
 from .metrics import threshold
 from .worker import array, tensor
@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,10 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.native_plan=native_plan
+        if native_plan is not None:
+            require(empirical_plan==empirical.PLANS['txPair'] and pairing_plan==['phaseSpread',1,0]
+                    and native_plan in native_rejection.PLANS.values(),'Expected fullRandG source task')
         self.empirical_plan=empirical_plan
         self.native_tau=native_tau
         if empirical_plan is not None:
@@ -209,6 +213,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.empirical_plan is not None:
             loss,detail=empirical.objective(native,self.native_tau,self.empirical_plan,partners)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.native_plan is not None:
+            loss,detail=native_rejection.objective(native,self.native_tau,self.native_plan)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.pairs is not None:

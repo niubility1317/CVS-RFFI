@@ -2481,3 +2481,40 @@ def test_open_registration_export_freezes_selected_student_and_seed():
                   dict(methods=['E50','pOwn54']),dict(model_seed=2026092702)):
         with pytest.raises(ValueError):
             e.validate(dict(c,**patch))
+
+
+def test_native_rejection_loss_and_hard_quartile_use_only_their_roles():
+    from experiments.pamf_open_ground import native_rejection as a
+    x=torch.randn(882,160,generator=torch.Generator().manual_seed(777))
+    x[:30]=torch.eye(160)[:6].repeat_interleave(5,dim=0)
+    x[30]=x[0]+.2*x[30]
+    x[90]=x[522:527].mean(0)+.01*x[90]
+    for arm,size in [('pool54',432),('upper54',108),('rank54',432),('joint54',432)]:
+        z=x.clone().requires_grad_()
+        loss,stats=a.objective(z,.2,a.PLANS[arm])
+        assert len(stats)==len(a.COLUMNS) and stats[1]>=stats[0] and stats[-1]==loss
+        loss.backward()
+        assert (z.grad[90:522].norm(dim=1)>0).sum()==size
+        assert z.grad[48:90].abs().sum()==0 and torch.isfinite(z.grad).all()
+        if arm=='joint54':
+            assert z.grad[522:].norm()>0 and z.grad[30:48].norm()>0
+        else:
+            assert z.grad[522:].norm()==0
+    with pytest.raises(ValueError):
+        a.objective(z[:-1],.95,a.PLANS['pool18'])
+
+
+def test_native_rejection_matches_frozen_full_radio_schedule():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r
+    c=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_77.json').read_text())
+    r.validate(c)
+    for name in c['rows']:
+        assert r.ROW_SEEDS[name]==2026092701 and r.duration(name)==25
+        for table in (r.MEMBER,r.EMPIRICAL,r.PAIRED_RADIOS,r.SCENE_GUARD,r.EXPOSURE):
+            assert table[name]==table['fullRandG_e75']
+    for override in (dict(native_rejection={}),dict(measured_seed=12),dict(steps=10),
+                     dict(row_seeds={}),dict(empirical={}),dict(guard={})):
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**override))
