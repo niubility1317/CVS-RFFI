@@ -99,7 +99,16 @@ PROFILE_ROWS = {JAN2_PREFIX+str(144+i):(name, f'{PROFILE_SOURCE}/{name}_e75', 0)
                 for i,name in enumerate(PROFILE_NAMES)}
 
 
+JOINT_EXPORT = '20270102-phase1-pamf-joint-export-wisig-s2026092701-r153'
+JOINT_SOURCE = '20270102-phase1-pamf-joint-screen-wisig-m8-r152'
+JOINT_NAMES = ('toneFlip4', 'toneBand4', 'fieldFlip4', 'fieldBand4', 'toneFlip16', 'toneBand16', 'fieldFlip16', 'fieldBand16')
+JOINT_ROWS = {JAN2_PREFIX+str(154+i):(name, f'{JOINT_SOURCE}/{name}_e75', 0)
+              for i,name in enumerate(JOINT_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in JOINT_ROWS:
+        return JOINT_EXPORT
     if c['run_id'] in PROFILE_ROWS:
         return PROFILE_EXPORT
     if c['run_id'] in CROSS:
@@ -129,7 +138,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 

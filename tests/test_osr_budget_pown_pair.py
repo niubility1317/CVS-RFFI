@@ -161,3 +161,19 @@ def test_screened_identity_students_keep_the_same_native_operating_point(monkeyp
                       dict(seed=1),dict(second_reader=['pOwn54',m.TAIL,m.EXPORT])):
             with pytest.raises(ValueError):
                 m.validate(dict(c,**patch))
+
+
+def test_joint_candidates_only_admit_frozen_native_readers(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    for i,name in enumerate(m.JOINT_NAMES):
+        n=154+i
+        q=json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text())
+        m.validate(q)
+        assert report.JOINT_GROUP[n]==(name,0)
+        assert q['run_id']==report.JAN2+str(n)
+        assert q['ground_row']==m.JOINT_SOURCE+'/'+name+'_e75' and q['export_run']==m.JOINT_EXPORT
+        for change in (dict(export_run=m.PROFILE_EXPORT),dict(ground_row=m.TAIL),dict(open_fraction=.01),
+                       dict(build_support=True),dict(policy='fit'),dict(shots=10),dict(capsule='other')):
+            with pytest.raises(ValueError):
+                m.validate(dict(q,**change))

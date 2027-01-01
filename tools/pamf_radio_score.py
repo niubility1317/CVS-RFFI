@@ -39,6 +39,8 @@ ROLE_GROUP={130+j:(name,0) for j,name in enumerate(ROLES)}
 PROFILES=('toneFirst16','toneMatch16','fieldFirst16','fieldMatch16',
           'toneFirst4','toneMatch4','fieldFirst4','fieldMatch4')
 PROFILE_GROUP={144+j:(name,0) for j,name in enumerate(PROFILES)}
+JOINT=('toneFlip4', 'toneBand4', 'fieldFlip4', 'fieldBand4', 'toneFlip16', 'toneBand16', 'fieldFlip16', 'fieldBand16')
+JOINT_GROUP={154+j:(name,0) for j,name in enumerate(JOINT)}
 CROSS_GROUP={138:('pOwn54_then_brepel',0),139:('brepel_then_pOwn54',0)}
 PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
 
@@ -95,7 +97,9 @@ def analyze(root,group):
         matched={87:SECOND_GROUP[87],93:CHANNEL_GROUP[93],98:GEOMETRY_GROUP[98]}
     if 110 in group or 130 in group or 138 in group or 144 in group:
         matched={102:CONTROL_GROUP[102]}
-    names={**RUNS,**{i:(JAN2 if 130<=i<=151 else PREFIX)+str(i) for i in (*matched,*group)}}
+    if 154 in group:
+        matched={102:CONTROL_GROUP[102],**{i:PROFILE_GROUP[i] for i in range(144,148)}}
+    names={**RUNS,**{i:(JAN2 if 130<=i<=161 else PREFIX)+str(i) for i in (*matched,*group)}}
     methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**matched,**group}
     status={i:read(root/r/'summary/status.json') for i,r in names.items()}
     for i,r in status.items():
@@ -154,6 +158,10 @@ def analyze(root,group):
                 before=(*before,102,*(130+((i-130)^b) for b in (1,2,4)))
             if i in PROFILE_GROUP:
                 before=(*before,102,*(144+((i-144)^b) for b in (1,2,4)))
+            if i in JOINT_GROUP:
+                # Same waveform family, original screening reference and identical 1/16 strength.
+                ref=144+((i-154)&2)
+                before=(*before,102,ref,ref+1,*(154+((i-154)^b) for b in (1,2,4)))
             if i in CROSS_GROUP:
                 fixed=306 if i==138 else 102
                 assert all(np.array_equal(rows[n][fixed][arm][0],rows[n][i][arm][0]) for n in STAGES)
@@ -167,4 +175,4 @@ def analyze(root,group):
 
 
 if __name__=='__main__':
-    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP,110:COMBINED_GROUP,130:ROLE_GROUP,138:CROSS_GROUP,144:PROFILE_GROUP}[int(sys.argv[2])]),allow_nan=False))
+    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP,110:COMBINED_GROUP,130:ROLE_GROUP,138:CROSS_GROUP,144:PROFILE_GROUP,154:JOINT_GROUP}[int(sys.argv[2])]),allow_nan=False))
