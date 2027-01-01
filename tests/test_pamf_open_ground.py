@@ -3230,3 +3230,16 @@ def test_screen_release_helper_and_validation_imports():
                     "from tools.pamf_registration_toggle import panel; "
                     "r.validate(r.read('configs/pamf_transfer_142.json'))"],
                    cwd=Path(__file__).resolve().parents[1],check=True)
+
+
+def test_profile_export_has_all_students_and_no_extra_readout():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import profile_export as e
+    c=json.loads(Path('configs/pamf_transfer_143.json').read_text())
+    a=json.loads(Path('configs/pamf_transfer_142.json').read_text())
+    e.validate(c)
+    assert list(e.PARENTS.values())==[a['run_id']+'/'+r for r in a['rows']]
+    for change in (dict(readout='open'),dict(parents={}),dict(methods=['E50']),dict(role='V')):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**change))

@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-profile-export-wisig-s2026092701-r143",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneFirst16",
+    "toneMatch16",
+    "fieldFirst16",
+    "fieldMatch16",
+    "toneFirst4",
+    "toneMatch4",
+    "fieldFirst4",
+    "fieldMatch4"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneFirst16": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/toneFirst16_e75",
+      "toneMatch16": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/toneMatch16_e75",
+      "fieldFirst16": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/fieldFirst16_e75",
+      "fieldMatch16": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/fieldMatch16_e75",
+      "toneFirst4": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/toneFirst4_e75",
+      "toneMatch4": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/toneMatch4_e75",
+      "fieldFirst4": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/fieldFirst4_e75",
+      "fieldMatch4": "20270102-phase1-pamf-boundary-profile-wisig-m8-r142/fieldMatch4_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}
