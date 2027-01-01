@@ -1,0 +1,63 @@
+{
+  "run_id": "20270101-phase1-pamf-channel-roster-wisig-m10-r91",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "channel_roster"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2026127691,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "joint54",
+    "sOnly",
+    "pVirtual",
+    "pPair",
+    "sPair",
+    "pDual",
+    "sDual",
+    "pBoth",
+    "sBoth"
+  ],
+  "parents": {
+    "joint54": "20270101-phase1-pamf-native-rejection-wisig-m8-r77/joint54_e75",
+    "sOnly": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sOnly_e75",
+    "pVirtual": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/pVirtual_e75",
+    "pPair": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/pPair_e75",
+    "sPair": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sPair_e75",
+    "pDual": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/pDual_e75",
+    "sDual": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sDual_e75",
+    "pBoth": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/pBoth_e75",
+    "sBoth": "20270101-phase1-pamf-registered-channels-wisig-m8-r90/sBoth_e75"
+  },
+  "styles": [
+    "tone",
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": 20
+}

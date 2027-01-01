@@ -2526,7 +2526,7 @@ def test_native_roster_preserves_disjoint_roles_and_all_new_readers():
     from experiments.pamf_open_ground import native_roster as r, reinforce
     cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_79.json').read_text())
     r.validate(cfg)
-    assert set(p.split('/')[1] for k,p in cfg['parents'].items() if k!='fullRandG')==set(reinforce.NATIVE_REJECTION)
+    assert set(p.split('/')[1] for k,p in cfg['parents'].items() if k!='fullRandG')==set(reinforce.ORDERED_ROWS[77])
     for patch in (dict(rows=['changing']),dict(role='L_s'),dict(parents={}),dict(steps=1),
                   dict(styles=['phaseSpread']),dict(shots=5),dict(models=cfg['models'][:-1])):
         with pytest.raises(ValueError):
@@ -2632,3 +2632,37 @@ def test_registered_channels_fixed_e50_plans():
                      dict(support_draw=1),dict(row_seeds={}),dict(measured_pairs={}),dict(guard={})):
         with pytest.raises(ValueError):
             r.validate(dict(c,**override))
+
+
+
+def test_channel_roster_preserves_disjoint_roles_and_all_new_readers():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import channel_roster as r, reinforce
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_91.json').read_text())
+    r.validate(cfg)
+    assert set(p.split('/')[1] for k,p in cfg['parents'].items() if k!='joint54')==set(reinforce.ORDERED_ROWS[90])
+    for patch in (dict(rows=['changing']),dict(role='L_s'),dict(parents={}),dict(steps=1),
+                  dict(styles=['phaseSpread']),dict(shots=5),dict(models=cfg['models'][:-1])):
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**patch))
+
+
+def test_source_channels_guard_mixed_and_masked_membership_before_score():
+    from experiments.pamf_open_ground.source_selection import select
+    names=['E50','joint54','dropReal','dropMixed','keep']
+    rows=[dict(model=k,readout='native',six_A=65,six_R=62,six_H=h,six_auc=79,six_oscr=65,
+               H=52,joint=14,old_loss=10,post_loss=6) for k,h in zip(names,[61,64,68,67,65])]
+    styles=[dict(model=k,readout='native',style=v,reference='mixed_support',
+                 six_H=63 if k=='dropMixed' else 64) for k in names for v in ('oneTap','independentSpread')]
+    masked=[dict(version=k+'_e75',scene='six',readout='native',A=62 if k=='dropReal' else 65,R=67)
+            for k in names[1:]]
+    assert select(rows,styles,masked)=='keep'
+    assert [r['eligible'] for r in rows]==[False,False,False,False,True]
+    rows[-1]['post_loss']=7.1
+    assert select(rows,styles,masked)=='dropReal'
+    assert not any(r['eligible'] for r in rows)
+    with pytest.raises(ValueError):
+        select(rows,styles[1:],masked)
+    with pytest.raises(ValueError):
+        select(rows,styles,masked+[dict(masked[0],scene='target')])
