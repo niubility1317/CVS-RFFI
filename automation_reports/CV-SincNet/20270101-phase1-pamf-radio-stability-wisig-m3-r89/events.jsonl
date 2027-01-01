@@ -1,0 +1,3 @@
+{"at": "2027-01-01T06:20:03+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T06:21:04+00:00", "status": "RUNNING", "note": "VERIFIED 共用归档与远程编译通过，调度 1343512。GPU 5、6、7 子进程依次为 1343587、1343592、1343597。已核实父子、CWD、参数、实际 GPU 和日志从 141 至 1488 字节，三份原 E50 检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T06:25:07+00:00", "status": "ANALYZED", "note": "VERIFIED 三段单一 V、45 折、585 组和 4095 项独立评分。phase10 波形距离减少 3.71%，仅四次剔除占优，作为机制对照，主构造仍用 phaseSpread。", "evidence": ["results/metrics.csv"], "row_id": null}

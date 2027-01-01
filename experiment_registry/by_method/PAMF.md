@@ -88,3 +88,4 @@
 |PAMF 原生特征拒识与全量虚拟设备的角色保护 R77|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-rejection-wisig-m8-r77/report.md)|
 |PAMF 原生拒识六台起始和逐期注册复验 R79|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-roster-wisig-m10-r79/report.md)|
 |PAMF 全量虚拟身份与原生拒识冻结模型 R80|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-native-export-wisig-s2026092701-r80/report.md)|
+|PAMF 跨接收机稳定度与发射机间差异联合复验 R89|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-radio-stability-wisig-m3-r89/report.md)|
