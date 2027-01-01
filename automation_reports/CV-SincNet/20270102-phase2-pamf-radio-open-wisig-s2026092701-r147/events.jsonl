@@ -1,0 +1,5 @@
+{"at": "2027-01-01T20:03:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T20:04:25+00:00", "status": "RUNNING", "note": "VERIFIED 传输、编译、原始权重和输入梯度无查询核对通过。调度 2314739，计算进程 2314833 在 GPU 3 使用 304 MiB，命令、父进程、目录与日志 112 至 1242 字节已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T20:47:21+00:00", "status": "PREDICTIONS_COMPLETE", "note": "五期预测均已封存。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T20:47:21+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED 五期注册、1728 包的五份冻结预测和独立评分文件已核对完成，物理观测和划分句柄一致。等待整组配对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T20:47:33+00:00", "status": "ANALYZED", "note": "VERIFIED 5 个注册阶段均已独立评分。初始 30 台真实未知共 1440 条，拒对 850 条，误收 590 条。已知接对 225/288。仅同包开发联测。", "evidence": ["results/summary.csv"], "row_id": null}
