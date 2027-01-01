@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-balanced-export-wisig-s2026092701-r129",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "spreadBase",
+    "spreadSwap",
+    "spreadKeep",
+    "spreadBoth",
+    "fieldBase",
+    "fieldSwap",
+    "fieldKeep",
+    "fieldBoth"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "spreadBase": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/spreadBase_e75",
+      "spreadSwap": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/spreadSwap_e75",
+      "spreadKeep": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/spreadKeep_e75",
+      "spreadBoth": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/spreadBoth_e75",
+      "fieldBase": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/fieldBase_e75",
+      "fieldSwap": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/fieldSwap_e75",
+      "fieldKeep": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/fieldKeep_e75",
+      "fieldBoth": "20270102-phase1-pamf-balanced-roster-wisig-m8-r128/fieldBoth_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}

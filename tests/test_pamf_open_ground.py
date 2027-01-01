@@ -3121,3 +3121,16 @@ def test_counterfactual_can_start_from_fresh_reinforce_import():
                     "from experiments.pamf_open_ground import reinforce as r; "
                     "r.validate(r.read('configs/pamf_transfer_128.json'))"],
                    cwd=root,check=True)
+
+
+def test_balanced_export_has_all_students_and_no_extra_readout():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import balanced_export as e
+    c=json.loads(Path('configs/pamf_transfer_129.json').read_text())
+    a=json.loads(Path('configs/pamf_transfer_128.json').read_text())
+    e.validate(c)
+    assert list(e.PARENTS.values())==[a['run_id']+'/'+r for r in a['rows']]
+    for change in (dict(readout='open'),dict(parents={}),dict(methods=['E50']),dict(role='V')):
+        with pytest.raises(ValueError):
+            e.validate(dict(c,**change))
