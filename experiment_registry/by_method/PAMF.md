@@ -92,3 +92,7 @@
 |PAMF 虚拟身份稳定性、混合信道建库与双向拒识 R90|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-registered-channels-wisig-m8-r90/report.md)|
 |PAMF 混合信道注册六台起始和逐期注册复验 R91|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-channel-roster-wisig-m10-r91/report.md)|
 |PAMF 混合建库实验冻结模型 R92|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-channel-export-wisig-s2026092701-r92/report.md)|
+|PAMF 原生特征角度保护与库外身份 R95|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-parent-geometry-wisig-m8-r95/report.md)|
+|PAMF E50 角度约束的六台起始和逐期注册复验 R96|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-roster-wisig-m10-r96/report.md)|
+|PAMF 实测间隔约束实验冻结模型 R97|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-export-wisig-s2026092701-r97/report.md)|
+|PAMF 同预算续训和反例量对照 R100|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-control-readers-wisig-m2-r100/report.md)|
