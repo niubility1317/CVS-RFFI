@@ -1,0 +1,114 @@
+"""Truth-side aggregates for immutable full WiSig predictions. No query fitting."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from osr_pown_pair_analysis import (ARMS, STAGES, RUNS, REFERENCE, SEED, REPS, read,
+                                   packet_row, estimates, sample_weights, tx_draws, paired, compare)
+
+OLD={'14-10','14-7','20-15','20-19','6-15','8-20'}
+GROUP={81:('tonePair',0),82:('tonePair',.01),83:('halfRandG',0),84:('halfRandG',.01)}
+PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
+
+
+def registration(y,states):
+    """Compare each physical packet before and after the first authorized enrollment."""
+    outcomes=[]
+    last=None
+    for n in STAGES:
+        pred,scores=states[n]
+        if last is not None:
+            mask=(y>=last)&(y<n)
+            prior=states[last][1]<0
+            correct=pred==y
+            passed=scores>=0
+            assert mask.sum()==(n-last)*48
+            outcomes.append(dict(n=n,count=int(mask.sum()),pre_R=int((mask&prior).sum()),
+                post_B=int((mask&correct).sum()),post_A=int((mask&correct&passed).sum()),
+                post_lost=int((mask&correct&~passed).sum()),both=int((mask&prior&correct&passed).sum())))
+        last=n
+    assert sum(r['count'] for r in outcomes)==960
+    return outcomes
+
+
+def initial(y,pred,score,roster):
+    """Only the six original devices are registered. All other 30 are real radios."""
+    assert len(roster)==len(set(roster))==36 and set(roster[:6])==OLD
+    assert np.array_equal(np.bincount(y,minlength=36),np.full(36,48))
+    accepted=score>=0
+    correct=pred==y
+    known=y<6
+    assert np.all((pred>=0)&(pred<6))
+    counts=dict(known=int(known.sum()),unknown=int((~known).sum()),
+                good=int((known&accepted&correct).sum()),wrong=int((known&accepted&~correct).sum()),
+                denied=int((known&~accepted).sum()),lost=int((known&correct&~accepted).sum()),
+                false=int((~known&accepted).sum()),rejected=int((~known&~accepted).sum()),
+                future=int(((y>=6)&(y<26)&~accepted).sum()),permanent=int(((y>=26)&~accepted).sum()))
+    assert counts['good']+counts['wrong']+counts['denied']==288
+    assert counts['false']+counts['rejected']==1440 and counts['future']+counts['permanent']==counts['rejected']
+    devices=[]
+    for i in range(6,36):
+        mask=(y==i)&accepted
+        votes=np.bincount(pred[mask].astype(int),minlength=6)
+        devices.append(dict(tx=roster[i],role='future' if i<26 else 'permanent',queries=48,
+                            accepted=int(mask.sum()),rejected=int(48-mask.sum()),votes=votes.tolist()))
+    return dict(counts=counts,devices=devices)
+
+
+def analyze(root):
+    names={**RUNS,**{i:PREFIX+str(i) for i in GROUP}}
+    methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**GROUP}
+    status={i:read(root/r/'summary/status.json') for i,r in names.items()}
+    for i,r in status.items():
+        assert r['complete'] and r['queries']==1728 and r['predictions']==5 and r['primary']=='held_utility'
+        assert r['capsule']==status[305]['capsule'] and r['split_ids']==status[305]['split_ids']
+        cost=r['costs']
+        assert cost['run']==names[i] and (cost['ground'],cost['open_fraction'])==methods[i]
+    rows={}
+    ids=None
+    for n in STAGES:
+        sig,control=packet_row(root/names[305],status[305],n)
+        assert ids is None or ids==sig[0]
+        ids=sig[0]
+        rows[n]={i:packet_row(root/names[i],status[i],n,sig)[1] for i in names if i!=305}
+        rows[n][305]=control
+    # All arms and all five stages are complete and exactly aligned before truth is joined.
+    truth=read(root/REFERENCE/'private/truth.json')
+    lookup={r['id']:r['y'] for r in truth['queries']}
+    assert set(ids)==set(lookup) and tuple(truth['roster'][:26])==sig[1]
+    y=np.asarray([lookup[z] for z in ids])
+    weights=np.vstack((np.ones(36),sample_weights(np.random.default_rng(SEED),REPS)))
+    actual={i:{(r['arm'],r['n']):r for r in read(root/name/'summary/metrics.json') if r['subset']=='all'}
+            for i,name in names.items()}
+    out=dict(runs=names,initial_known=truth['roster'][:6],seed=SEED,draws=REPS,
+             initial=[],registration=[],estimates=[],deltas=[])
+    for arm,key in ARMS.items():
+        effects={}
+        for i in names:
+            s={n:rows[n][i][arm] for n in STAGES}
+            out['initial'].append(dict(run=i,arm=arm,**initial(y,*s[6],truth['roster'])))
+            out['registration'].extend(dict(run=i,arm=arm,**r) for r in registration(y,s))
+            for n in STAGES:
+                block=tx_draws(y,n,*s[n],weights)
+                assert all(abs(a[0]-actual[i][key,n][k])<1e-9 for k,a in block.items())
+                effects[i,n]=block
+            effects[i,0]={k:np.mean([effects[i,n][k] for n in STAGES],axis=0) for k in block}
+            for n in (6,0):
+                out['estimates'].append(dict(run=i,arm=arm,n=n,metrics=estimates(effects[i,n])))
+        for i in GROUP:
+            before=(305,306 if methods[i][1]==0 else 307)
+            if methods[i][1]:
+                before=(*before,i-1)
+                assert all(np.array_equal(rows[n][i-1][arm][0],rows[n][i][arm][0]) for n in STAGES)
+            for ref in before:
+                for n in (*STAGES,0):
+                    changes=compare(y,n,rows[n][ref][arm],rows[n][i][arm]) if n else None
+                    out['deltas'].append(dict(run=i,before=ref,arm=arm,n=n,
+                        metrics=paired(effects[ref,n],effects[i,n]),changes=changes))
+    return out
+
+
+if __name__=='__main__':
+    print(json.dumps(analyze(Path(sys.argv[1])),allow_nan=False))

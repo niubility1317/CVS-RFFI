@@ -64,3 +64,36 @@ def test_orthogonal_readout_preserves_native_logits_and_independent_gradients():
         b=wrapper.features(x[1:])
         torch.testing.assert_close(wrapper.classify_features(a),enc.classify_features(native[:1]))
         torch.testing.assert_close(wrapper.classify_features(b),enc.classify_features(native[1:]))
+
+
+def test_real_radio_comparisons_have_exact_source_row_and_no_state_reuse():
+    for run in (81,82,83,84):
+        cfg=json.loads(Path(f'configs/osr_pamf_rx_{run}.json').read_text())
+        m.validate(cfg)
+        for patch in (dict(ground_row=m.TAIL),dict(ground='E50'),dict(export_run=m.EXPORT),
+                      dict(seed=1),dict(replay='other'),dict(scope='target_tuned'),
+                      dict(open_fraction=.01-cfg['open_fraction']),dict(held_run='old')):
+            with pytest.raises(ValueError):
+                m.validate(dict(cfg,**patch))
+
+
+def test_nonmembers_are_the_30_real_radios_outside_six(monkeypatch):
+    import numpy as np
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as check
+    y=np.repeat(np.arange(36),48)
+    roster=sorted(check.OLD)+[str(i) for i in range(30)]
+    pred=np.minimum(y,5)
+    score=np.where(y<6,1.,-1.)
+    score[6*48]=1
+    score[0]=-1
+    group=check.initial(y,pred,score,roster)
+    assert (group['counts']['unknown'],group['counts']['false'],group['counts']['lost'])==(1440,1,1)
+    assert group['devices'][0]['accepted']==1 and sum(x['rejected']for x in group['devices'])==1439
+    with pytest.raises(AssertionError):
+        check.initial(y,pred,score,roster[::-1])
+    states={n:(np.minimum(y,n-1),np.where(y<n,1.,-1.)) for n in check.STAGES}
+    states[6]=(pred,score)
+    states[8][1][6*48+1]=-1
+    items=check.registration(y,states)
+    assert items[0]['both']==94 and sum(z['both']for z in items)==958

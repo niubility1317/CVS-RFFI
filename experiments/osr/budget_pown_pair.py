@@ -21,31 +21,46 @@ PRIMARY = 'held_utility'
 ARMS = (PRIMARY, 'direct_hit', 'signature', 'field', 'anchor_lr')
 
 
+NEW_EXPORT = '20270101-phase1-pamf-paired-export-wisig-s2026092701-r78'
+NEW_PREFIX = '20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
+CURRENT = {"tonePair":"20261231-phase1-pamf-empirical-identity-wisig-m8-r71/tonePair_e75","halfRandG":"20261231-phase1-pamf-virtual-nearest-wisig-m8-r75/halfRandG_e75"}
+NEW_ROWS = {
+    NEW_PREFIX+'81': ('tonePair', CURRENT['tonePair'], 0),
+    NEW_PREFIX+'82': ('tonePair', CURRENT['tonePair'], .01),
+    NEW_PREFIX+'83': ('halfRandG', CURRENT['halfRandG'], 0),
+    NEW_PREFIX+'84': ('halfRandG', CURRENT['halfRandG'], .01),
+}
+
+
+def expected_export(c):
+    return NEW_EXPORT if c['run_id'] in NEW_ROWS else EXPORT
+
+
 def validate(c):
     check(c)
     require(c['verifier']=='budget_pown_pair' and panel(c)==c['replay']==FIRST
-            and c['policy']=='R287' and c['source_run']==SOURCE and c['export_run']==EXPORT
+            and c['policy']=='R287' and c['source_run']==SOURCE and c['export_run']==expected_export(c)
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            {PREFIX+str(k):v for k,v in ROWS.items()}.get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
 
-def lineage(z, done, source, contract, seed):
+def lineage(z, done, source, contract, seed, expected='pOwn54_e75'):
     cfg=done['config']
-    require(z['row']==cfg['open_extension']=='pOwn54_e75' and z['seed']==cfg['model_seed']==seed
+    require(z['row']==cfg['open_extension']==expected and z['seed']==cfg['model_seed']==seed
             and z['base']==SOURCE and z['epoch']==75 and z['updates']==16650
             and z['parent_source']==str(source) and z['target_reads']==0 and not z['U_truth_read']
             and done['ancestors']==[str(source)] and done['status']=='SOURCE_FROZEN'
             and done['updates']==5550 and not done['target_access'] and not done['U_truth_read']
             and done['head_fit_updates']==0 and read(done['source_contract'])==contract,
-            'pOwn54 ancestry, roles or supervision mismatch')
+            'E75 ancestry, roles or supervision mismatch')
 
 
 def load_extension(reader, folder, source, contract, seed):
-    lineage(read(folder/'freeze.json'),read(folder/'source/complete.json'),source,contract,seed)
+    lineage(read(folder/'freeze.json'),read(folder/'source/complete.json'),source,contract,seed,folder.name)
     # Same strict reader extraction as the R69 export, including the original trained head.
     ckpt=torch.load(folder/'source/final_ssdg.pth',map_location='cpu',weights_only=False)
     require(ckpt['run_id']==folder.parent.name and ckpt['candidate_id']==folder.name
@@ -103,7 +118,7 @@ def check_export(reader, osr, folder, label, parent, seed, classes):
     manifest=read(folder/'freeze.json')
     require(manifest['seed']==seed and manifest['updates']==manifest['target_reads']==0
             and manifest['models'][label]['source']==str(parent) and manifest['classes']==list(classes),
-            'Unmatched R69 export')
+            'Unmatched frozen export')
     bundle=torch.jit.load(str(folder/(label+'.cuda.pt')),map_location='cuda:0').eval()
     x=torch.linspace(-1.,1.,2*2*256,device='cuda:0').reshape(2,2,256)
     x=torch.sin(x**2*97)+torch.cos(x*163)
@@ -122,8 +137,8 @@ def check_export(reader, osr, folder, label, parent, seed, classes):
         ratio=float((ga-gb).norm()/gb.norm().clamp_min(1.e-12))
     require(np.isfinite(errors+[ratio]).all() and max(errors)<=2.e-4 and ratio<=.001
             and bool(gb.norm()>0) and torch.equal(scores.argmax(1),logits.argmax(1)),
-            f'Model output or derivative differs from independent R69 export: {errors}, {ratio}')
-    print('R69_READER_VERIFIED',label,errors,ratio,flush=True)
+            f'Model output or derivative differs from independent frozen export: {errors}, {ratio}')
+    print('FROZEN_READER_VERIFIED',label,errors,ratio,flush=True)
     return dict(output_errors=errors,input_gradient_relative_error=ratio)
 
 
@@ -149,7 +164,7 @@ class Trial(onboard.Onboard):
             load_extension(reader,model,source,read(rt['source_contract']),seed)
         split=bool(c['open_fraction'])
         osr=OpenReader(reader) if split else reader
-        self.smoke=check_export(reader,osr,runs/EXPORT/f'reader_s{seed}',c['ground'],model,seed,self.initial)
+        self.smoke=check_export(reader,osr,runs/expected_export(c)/f'reader_s{seed}',c['ground'],model,seed,self.initial)
         self.readout=onboard.native.Readout(self.api,(osr,*self.dev[1:]),c['batch'],
                                             nomination_reader=reader if split else None)
         self.response=diff.Reader(osr,c)
@@ -187,7 +202,7 @@ def predict(config):
                      support_ids=state.ids,scores=scores)
     write(out/'complete.json',dict(run=c['run_id'],space=POSITION,arms=ARMS,primary=PRIMARY,
           ground=c['ground'],ground_row=c['ground_row'],open_fraction=c['open_fraction'],
-          source_run=SOURCE,export_run=EXPORT,smoke=trial.smoke,policy=c['policy'],
+          source_run=SOURCE,export_run=expected_export(c),smoke=trial.smoke,policy=c['policy'],
           packets=len(keys),stages=trial.stats,upstream=FIRST,frontend_s=frontend,
           signature_s=signature,full_s=elapsed,peak_mib=torch.cuda.max_memory_reserved()/2**20,
           ms_order=['dual_frontend','R148','input_response','verification','all_osr','end_to_end']))
