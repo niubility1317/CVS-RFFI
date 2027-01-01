@@ -97,3 +97,5 @@
 |PAMF 实测间隔约束实验冻结模型 R97|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-geometry-export-wisig-s2026092701-r97/report.md)|
 |PAMF 同预算续训和反例量对照 R100|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-control-readers-wisig-m2-r100/report.md)|
 |PAMF 同日程同机与跨机注册条件复验 R105|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-receiver-gallery-wisig-m12-r105/report.md)|
+|PAMF 虚拟身份、整包和局部响应迁移复验 R126|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-virtual-waveform-wisig-m3-r126/report.md)|
+|PAMF 实测波形与独立短训练字段的联合构造 R127|managed_run|[打开](../../automation_reports/CV-SincNet/20270101-phase1-pamf-virtual-field-wisig-m3-r127/report.md)|

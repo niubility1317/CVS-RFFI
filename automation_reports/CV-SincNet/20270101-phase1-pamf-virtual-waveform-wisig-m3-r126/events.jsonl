@@ -1,0 +1,13 @@
+{"at": "2027-01-01T15:43:33+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T15:44:13+00:00", "status": "RUNNING", "note": "VERIFIED N607 归档相符，远端编译成功。调度 PID 1999595，early、middle、late 子进程依次为 1999617/卡 6、1999622/卡 4、1999627/卡 1。读回父子关系、GPU、路径、命令和 149 至 1508 字节日志。三个原 E50 无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T15:44:13+00:00", "status": "RUNNING", "note": "冻结原 E50 通过，正在生成四台构造的独立源 V 预测。", "evidence": ["report.md"], "row_id": "early"}
+{"at": "2027-01-01T15:44:13+00:00", "status": "RUNNING", "note": "冻结原 E50 通过，正在生成四台构造的独立源 V 预测。", "evidence": ["report.md"], "row_id": "middle"}
+{"at": "2027-01-01T15:44:13+00:00", "status": "RUNNING", "note": "冻结原 E50 通过，正在生成四台构造的独立源 V 预测。", "evidence": ["report.md"], "row_id": "late"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ARTIFACTS_COMPLETE", "note": "195 组冻结预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "early"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ANALYZED", "note": "15 折均已同条件复核。", "evidence": ["results/conditions.csv"], "row_id": "early"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ARTIFACTS_COMPLETE", "note": "195 组冻结预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "middle"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ANALYZED", "note": "15 折均已同条件复核。", "evidence": ["results/conditions.csv"], "row_id": "middle"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ARTIFACTS_COMPLETE", "note": "195 组冻结预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "late"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ANALYZED", "note": "15 折均已同条件复核。", "evidence": ["results/conditions.csv"], "row_id": "late"}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED 三段、585 组、4095 项判定。", "evidence": ["results/scenes.csv"], "row_id": null}
+{"at": "2027-01-01T15:49:14+00:00", "status": "ANALYZED", "note": "实测留对与 12 种构造的波形和换库已比较，无联合通过。", "evidence": ["results/choices.csv"], "row_id": null}

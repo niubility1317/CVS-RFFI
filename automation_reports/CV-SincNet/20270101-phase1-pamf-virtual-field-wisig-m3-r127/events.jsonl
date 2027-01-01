@@ -1,0 +1,13 @@
+{"at": "2027-01-01T15:51:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-01T15:52:10+00:00", "status": "RUNNING", "note": "VERIFIED 单归档核对与远端编译成功，调度 2012952，首组进程 2012986/卡 4、2012991/卡 6，CWD、完整参数、父子关系、GPU 和 102 至 999 字节日志均核实。两行原 E50 无查询检查通过，最后一段排队。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-01T15:52:10+00:00", "status": "RUNNING", "note": "实测 E50 检查通过，冻结同波形比较。", "evidence": ["report.md"], "row_id": "early"}
+{"at": "2027-01-01T15:52:10+00:00", "status": "RUNNING", "note": "实测 E50 检查通过，冻结同波形比较。", "evidence": ["report.md"], "row_id": "middle"}
+{"at": "2027-01-01T15:55:16+00:00", "status": "RUNNING", "note": "第三段在 2 号卡运行，原始 E50 检查通过。", "evidence": ["report.md"], "row_id": "late"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "255 组预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "early"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ANALYZED", "note": "15 折已按相同信道比较。", "evidence": ["results/conditions.csv"], "row_id": "early"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "255 组预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "middle"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ANALYZED", "note": "15 折已按相同信道比较。", "evidence": ["results/conditions.csv"], "row_id": "middle"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "255 组预测及独立评分完整。", "evidence": ["results/scenes.csv"], "row_id": "late"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ANALYZED", "note": "15 折已按相同信道比较。", "evidence": ["results/conditions.csv"], "row_id": "late"}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED 三段 765 组、5355 条场景结果。", "evidence": ["results/scenes.csv"], "row_id": null}
+{"at": "2027-01-01T16:01:26+00:00", "status": "ANALYZED", "note": "无联合通过，保留 phaseSpread，以 proj50field50 作对照。", "evidence": ["results/choices.csv"], "row_id": null}
