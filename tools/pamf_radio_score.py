@@ -12,6 +12,7 @@ OLD={'14-10','14-7','20-15','20-19','6-15','8-20'}
 FIRST_GROUP={81:('tonePair',0),82:('tonePair',.01),83:('halfRandG',0),84:('halfRandG',.01)}
 SECOND_GROUP={85:('fullRandG',0),86:('fullRandG',.01),87:('joint54',0),88:('joint54',.01)}
 CHANNEL_GROUP={93:('sOnly',0),94:('sOnly',.01)}
+GEOMETRY_GROUP={98:('axis162',0),99:('axis162',.01)}
 PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
 
 
@@ -61,6 +62,8 @@ def initial(y,pred,score,roster):
 
 def analyze(root,group):
     matched={i:SECOND_GROUP[i] for i in (87,88)} if 93 in group else {}
+    if 98 in group:
+        matched=CHANNEL_GROUP
     names={**RUNS,**{i:PREFIX+str(i) for i in (*matched,*group)}}
     methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**matched,**group}
     status={i:read(root/r/'summary/status.json') for i,r in names.items()}
@@ -109,6 +112,8 @@ def analyze(root,group):
                 before=(*before,i-2)
             if i in (93,94):
                 before=(*before,i-6)
+            if i in (98,99):
+                before=(*before,i-5)
             for ref in before:
                 for n in (*STAGES,0):
                     changes=compare(y,n,rows[n][ref][arm],rows[n][i][arm]) if n else None
@@ -118,4 +123,4 @@ def analyze(root,group):
 
 
 if __name__=='__main__':
-    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP}[int(sys.argv[2])]),allow_nan=False))
+    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP}[int(sys.argv[2])]),allow_nan=False))

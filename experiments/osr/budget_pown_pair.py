@@ -49,7 +49,16 @@ CHANNEL_ROWS = {
 }
 
 
+GEOMETRY_EXPORT = '20270101-phase1-pamf-geometry-export-wisig-s2026092701-r97'
+GEOMETRY_ROWS = {
+    NEW_PREFIX+'98': ('axis162', '20270101-phase1-pamf-parent-geometry-wisig-m8-r95/axis162_e75', 0),
+    NEW_PREFIX+'99': ('axis162', '20270101-phase1-pamf-parent-geometry-wisig-m8-r95/axis162_e75', .01),
+}
+
+
 def expected_export(c):
+    if c['run_id'] in GEOMETRY_ROWS:
+        return GEOMETRY_EXPORT
     if c['run_id'] in CHANNEL_ROWS:
         return CHANNEL_EXPORT
     if c['run_id'] in SECOND_ROWS:
@@ -64,7 +73,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
