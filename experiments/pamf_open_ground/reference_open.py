@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None,twenty_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,11 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.twenty_plan=twenty_plan
+        if twenty_plan is not None:
+            require(rank_plan is None and switch_plan is None and many_plan is None and repeat_plan is None
+                    and h_plan is None and role_plan is not None and track and screen is not None
+                    and clean_fifths==2 and native_tau is not None, 'Use K20 on screened ground episodes only')
         self.h=None
         if h_plan is not None:
             from .harmonic_open import Objective
@@ -201,7 +206,7 @@ class OpenEpisodes:
             self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan,use_mixed,
                                              stable_fraction=combination[0] if combination is not None else 0,
                                              role_plan=role_plan,screen=screen,screen_tau=native_tau,
-                                             same_scene=bool(switch_plan and switch_plan[0]),repeat_plan=repeat_plan)
+                                             same_scene=bool(switch_plan and switch_plan[0]),repeat_plan=repeat_plan,twenty_plan=twenty_plan)
             if support_plan is not None:
                 count=steps-int(self.outsiders.mask.sum())
                 self.outsiders.info.update(reference_policy=support_plan[1],
@@ -295,6 +300,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exchange is not None:
             loss,detail=self.exchange.step(reader,native,i,self.native_tau)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.twenty_plan is not None:
+            loss,detail=self.outsiders.twenty.step(reader,native,i,self.native_tau)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.h is not None:

@@ -3668,3 +3668,66 @@ def test_ground_h_projection_hooks_work_when_the_training_backbone_returns_a_ten
     assert torch.equal(value,sum(parts))
     assert all(torch.equal(part,getattr(backbone,k)(data)) for k,part in zip(PARTS,parts))
     assert all(not getattr(backbone,k)._forward_hooks for k in PARTS)
+
+
+def test_twenty_support_donors_and_receivers_are_disjoint_from_queries():
+    from experiments.pamf_open_ground import twenty_ground as k, membership, profile_screen, boundary, outsiders
+    draws=membership.make_draws()
+    plus=k.support_donors(draws)
+    reserved=np.concatenate([plus,draws[:,:,5:],profile_screen.extra_draws(draws)],-1)
+    assert np.array_equal(plus[:,:,:5],draws[:,:,:5])
+    assert reserved.shape==(15,1728,30) and (np.diff(np.sort(reserved,axis=-1),axis=-1)>0).all()
+    scenes=k.conditions((15,30,20),k.SEED)
+    assert all(np.isin((scenes==sc).sum(2),[3,4]).all()for sc in range(6))
+    plan=boundary.plan(5550)
+    actual=np.asarray([b for _,a,b,*_ in plan])
+    for same in [False,True]:
+        refs=k.cells(plan,same)
+        assert ((refs//3==actual//3)==same).all() and (refs%3!=actual%3).all()
+    ids,_=outsiders.design(plan,1728,432)
+    selected=ids[:,:72].reshape(5550,12,6)[np.arange(5550),np.arange(5550)%12]
+    assert np.bincount(selected.ravel(),minlength=1728).min()>0
+
+
+def test_twenty_real_and_virtual_registration_gradients_and_alignment():
+    from experiments.pamf_open_ground import twenty_ground as k
+    eye=torch.eye(160)
+    q=torch.cat((eye[72:78].repeat_interleave(5,0),eye[72:78].repeat_interleave(3,0),
+                 eye[78:120],eye[:72],eye[80:140].repeat(6,1),eye[:72].repeat_interleave(5,0)))
+    for start in [0,24,66]:
+        p=torch.cat([eye[72:78],eye[start:start+6]]).repeat_interleave(20,0)
+        loss,metrics=k.objective(q,p,start,.6)
+        assert len(metrics)==len(k.COLUMNS) and metrics[:-1].min()>.97
+        bad,other=k.objective(q,p,(start+6)%72,.6)
+        assert bad>loss and other[6]<.01 and other[0]>.97
+    g=torch.Generator().manual_seed(611)
+    z=torch.randn(882,160,generator=g,requires_grad=True)
+    y=torch.randn(240,160,generator=g,requires_grad=True)
+    loss,metrics=k.objective(z,y,24,.18)
+    qg,pg=torch.autograd.grad(loss,(z,y))
+    assert pg[:120].norm()>0 and pg[120:].norm()>0 and qg[30:48].norm()>0 and qg[90:522].norm()>0
+    assert qg[:30].norm()==qg[48:90].norm()==qg[522:].norm()==0
+    assert torch.isfinite(metrics).all()
+    with pytest.raises(ValueError):
+        k.objective(z,y[:-1],0,.18)
+
+
+def test_twenty_ground_source_matrix_and_frozen_outputs():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import twenty_export as e, twenty_challenge as v, reinforce as r
+    c,d,h=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (220,221,230)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=220)
+    for change in [dict(twenty_seed=1),dict(twenty_donor_seed=1),dict(twenty_plan={}),dict(twenty_coefficients=[]),
+                   dict(screen={}),dict(soft_teacher='V'),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,parents={}))
+    with pytest.raises(ValueError):
+        v.validate(dict(h,role='L_s'))

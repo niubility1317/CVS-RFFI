@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-twenty-export-wisig-s2026092701-r221",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneCross20Lite",
+    "toneCross20Full",
+    "fieldCross20Lite",
+    "fieldCross20Full",
+    "toneDay20Lite",
+    "toneDay20Full",
+    "fieldDay20Lite",
+    "fieldDay20Full"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneCross20Lite": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/toneCross20Lite_e75",
+      "toneCross20Full": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/toneCross20Full_e75",
+      "fieldCross20Lite": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/fieldCross20Lite_e75",
+      "fieldCross20Full": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/fieldCross20Full_e75",
+      "toneDay20Lite": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/toneDay20Lite_e75",
+      "toneDay20Full": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/toneDay20Full_e75",
+      "fieldDay20Lite": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/fieldDay20Lite_e75",
+      "fieldDay20Full": "20270102-phase1-pamf-twenty-ground-wisig-m8-r220/fieldDay20Full_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}
