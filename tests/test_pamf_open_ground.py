@@ -3582,3 +3582,89 @@ def test_repeated_source_matrix_and_frozen_outputs():
         e.validate(dict(d,role='V'))
     with pytest.raises(ValueError):
         v.validate(dict(h,role='L_s'))
+
+
+def test_ground_h_scores_require_correct_identity_and_reject_an_absent_match():
+    from experiments.pamf_open_ground import harmonic_open as a
+    v=torch.eye(160)
+    z=torch.cat((v[72:78].repeat_interleave(5,0),v[72:78].repeat_interleave(3,0),
+                 v[78:120],v[:72],v[80:140].repeat(6,1),v[:72].repeat_interleave(5,0)))
+    good,r=a.one(z,.6,False)
+    assert min(r[:5])>.97 and abs(r[5].item()-2*r[0].item()*r[2].item()/(r[0]+r[2]).item())<1.e-6
+    # Each virtual device becomes indistinguishable from the replacement of its own slot.
+    tied=z.clone()
+    tied[90:162]=v[72:78].repeat(12,1)
+    tied[522:]=tied[90:162].repeat_interleave(5,0)
+    cost,rt=a.one(tied,.6,True)
+    assert cost>good and torch.all(rt[:2]>.97) and torch.all(rt[2:4]<.025)
+    # Accepting a wrong label is not a correct acceptance.
+    wrong=z.clone()
+    wrong[30:48]=wrong[30:48].roll(3,0)
+    _,rw=a.one(wrong,.6,False)
+    assert rw[0]<.01 and rw[1]>.97
+    bg=z.clone()
+    bg[162:522]=v[72:78].repeat(60,1)
+    _,q=a.one(bg,.6,False)
+    assert torch.allclose(q[:4],r[:4]) and q[4]<r[4] and q[5]<r[5]
+
+
+def test_ground_h_joint_gradients_and_resolution_of_the_accept_reject_tradeoff():
+    from experiments.pamf_open_ground import harmonic_open as a
+    x,y=torch.tensor(.6,requires_grad=True),torch.tensor(.9,requires_grad=True)
+    h=a.harmonic(x,y)
+    lo,hi=torch.autograd.grad(h,(x,y))
+    assert abs(h.item()-.72)<1e-6 and lo>hi>0
+    g=torch.Generator().manual_seed(20270102)
+    z=[torch.randn(882,160,generator=g,requires_grad=True)for _ in range(4)]
+    obj=a.Objective([True,True])
+    obj.tau=[.15,.05,.2]
+    loss,stats=obj.compute(z[0],.12,z[1:])
+    assert len(stats)==len(a.COLUMNS) and 0<loss and torch.isfinite(stats).all()
+    assert torch.isclose(loss,.02*(stats[8]+stats[9]))
+    for grad in torch.autograd.grad(loss,z):
+        assert torch.isfinite(grad).all() and grad[48:90].norm()==0
+        assert all(grad[x:y].norm()>0 for x,y in [(0,30),(30,48),(90,162),(162,522),(522,882)])
+    with pytest.raises(ValueError):
+        a.one(z[0][:-1],.8,True)
+
+
+def test_ground_h_source_contract_and_readers():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import harmonic_export as e, harmonic_challenge as v, reinforce as r
+    c,d,h=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (208,209,218)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=208)
+    for change in [dict(h_branches=['logits']),dict(h_plan={}),dict(h_coefficients=[0]),dict(screen={}),
+                   dict(soft_teacher='V'),dict(track={}),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,parents={}))
+    with pytest.raises(ValueError):
+        v.validate(dict(h,role='L_s'))
+
+
+def test_ground_h_projection_hooks_work_when_the_training_backbone_returns_a_tensor():
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground.harmonic_open import Objective, PARTS
+    class Training(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.t_proj=torch.nn.Linear(3,160)
+            self.f_proj=torch.nn.Linear(3,160)
+            self.pa_proj=torch.nn.Linear(3,160)
+        def forward(self,x):
+            return self.t_proj(x)+self.f_proj(x)+self.pa_proj(x)
+    backbone=Training()
+    reader=SimpleNamespace(core=SimpleNamespace(id_backbone=backbone))
+    obj=Objective([True,True])
+    data=torch.randn(7,3)
+    value,parts=obj.views(reader,data,lambda:backbone(data))
+    assert torch.equal(value,sum(parts))
+    assert all(torch.equal(part,getattr(backbone,k)(data)) for k,part in zip(PARTS,parts))
+    assert all(not getattr(backbone,k)._forward_hooks for k in PARTS)

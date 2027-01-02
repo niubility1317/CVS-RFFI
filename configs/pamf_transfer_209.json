@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-harmonic-export-wisig-s2026092701-r209",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneHPool",
+    "toneHRole",
+    "fieldHPool",
+    "fieldHRole",
+    "toneHViewPool",
+    "toneHViewRole",
+    "fieldHViewPool",
+    "fieldHViewRole"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneHPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHPool_e75",
+      "toneHRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHRole_e75",
+      "fieldHPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHPool_e75",
+      "fieldHRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHRole_e75",
+      "toneHViewPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHViewPool_e75",
+      "toneHViewRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHViewRole_e75",
+      "fieldHViewPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHViewPool_e75",
+      "fieldHViewRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHViewRole_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}

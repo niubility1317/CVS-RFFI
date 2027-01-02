@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,13 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.h=None
+        if h_plan is not None:
+            from .harmonic_open import Objective
+            require(rank_plan is None and switch_plan is None and many_plan is None and repeat_plan is None
+                    and role_plan is not None and track and screen is not None and clean_fifths==2 and native_tau is not None,
+                    'Use only the matched screened episodes for the H objective')
+            self.h=Objective(h_plan)
         if repeat_plan is not None:
             require(rank_plan is None and switch_plan is None and many_plan is None and role_plan is not None
                     and screen is not None and clean_fifths==2 and native_tau is not None,
@@ -224,6 +231,8 @@ class OpenEpisodes:
                 if self.empirical_plan is not None or self.exchange is not None:
                     self.native_tau=threshold(array(native).reshape(15,6,70,160))
                 value=threshold(array(opened).reshape(15,6,70,160))
+            if self.h is not None and self.h.branch:
+                self.h.calibrate(reader,self.calibration)
             self.history.append(float(value))
         return self.history[-1]
 
@@ -244,6 +253,8 @@ class OpenEpisodes:
             iq=torch.cat((iq,self.registration.batch(i)))
         if self.pairs is not None:
             z=memory_bounded_open(reader,iq,self.amount)
+        elif self.h is not None and self.h.branch:
+            (native,z),branches=self.h.views(reader,iq,lambda:capture(reader,iq,self.amount))
         else:
             native,z=capture(reader,iq,self.amount)
         extra,h=field_teacher.loss(z[:90],teacher,self.teacher,tau,pull_weight=real_pull(self.mode))
@@ -284,6 +295,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exchange is not None:
             loss,detail=self.exchange.step(reader,native,i,self.native_tau)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.h is not None:
+            loss,detail=self.h.compute(native,self.native_tau,branches if self.h.branch else ())
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.many_plan is not None:

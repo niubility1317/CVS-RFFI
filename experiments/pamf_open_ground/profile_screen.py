@@ -3,7 +3,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, conditional_rank, matched_switch, many_radio, repeat_views
+from . import virtual, conditional_rank, matched_switch, many_radio, repeat_views, harmonic_open
 from .source import require
 
 SEED = 2027010242
@@ -11,7 +11,7 @@ PLANS = {f'{name}{key}{den}_e75':[name,screen,1/den] for den in (16,4)
          for name in ('tone','field') for key,screen in (('First',False),('Match',True))}
 JOINT = {f'{style}{rule}{n}_e75':[style,rule,1/16,n] for n in (4,16)
          for style in ('tone','field') for rule in ('Flip','Band')}
-ALL = {**PLANS, **JOINT, **conditional_rank.SCREENS, **matched_switch.SCREENS, **many_radio.SCREENS, **repeat_views.SCREENS}
+ALL = {**PLANS, **JOINT, **conditional_rank.SCREENS, **matched_switch.SCREENS, **many_radio.SCREENS, **repeat_views.SCREENS, **harmonic_open.SCREENS}
 ROLES = {k:[[.5,.5] if v[0]=='field' else [0,0],0,.25] for k,v in ALL.items()}
 COLUMNS = ['open_raw','open_scaled','grad_samples','open_grad','native_grad','grad_cosine']
 

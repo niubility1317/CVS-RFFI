@@ -1,0 +1,61 @@
+{
+  "run_id": "20270102-phase1-pamf-harmonic-panel-wisig-s2026092701-r218",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "model_seed": 2026092701,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "rows": [
+    "source_open_s2026092701"
+  ],
+  "models": [
+    "E50",
+    "toneHPool",
+    "toneHRole",
+    "fieldHPool",
+    "fieldHRole",
+    "toneHViewPool",
+    "toneHViewRole",
+    "fieldHViewPool",
+    "fieldHViewRole"
+  ],
+  "parents": {
+    "toneHPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHPool_e75",
+    "toneHRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHRole_e75",
+    "fieldHPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHPool_e75",
+    "fieldHRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHRole_e75",
+    "toneHViewPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHViewPool_e75",
+    "toneHViewRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/toneHViewRole_e75",
+    "fieldHViewPool": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHViewPool_e75",
+    "fieldHViewRole": "20270102-phase1-pamf-harmonic-wisig-m8-r208/fieldHViewRole_e75"
+  },
+  "positions": [
+    110,
+    180,
+    200,
+    290
+  ],
+  "panels": [
+    "tone",
+    "memory",
+    "rotated"
+  ],
+  "draw": 2027010282,
+  "populations": [
+    2027010300,
+    2027010301,
+    2027010302,
+    2027010303,
+    2027010304,
+    2027010305,
+    2027010306,
+    2027010307,
+    2027010308,
+    2027010309,
+    2027010310,
+    2027010311
+  ],
+  "readout": "native",
+  "peak_mib": 2048,
+  "reserve_mib": 1536
+}
