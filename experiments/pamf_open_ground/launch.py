@@ -213,9 +213,15 @@ def main():
         branch_audit.validate(cfg)
         expected=branch_audit.ROWS
         train_module='experiments.pamf_open_ground.branch_audit'
-    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json','pamf_transfer_72.json','pamf_transfer_73.json','pamf_transfer_74.json','pamf_transfer_76.json','pamf_transfer_78.json','pamf_transfer_79.json','pamf_transfer_80.json','pamf_transfer_89.json','pamf_transfer_91.json','pamf_transfer_92.json','pamf_transfer_96.json','pamf_transfer_97.json','pamf_transfer_100.json','pamf_transfer_105.json','pamf_transfer_126.json','pamf_transfer_109.json','pamf_transfer_127.json','pamf_transfer_129.json','pamf_transfer_143.json','pamf_transfer_153.json','pamf_transfer_163.json','pamf_transfer_173.json','pamf_transfer_182.json','pamf_transfer_185.json','pamf_transfer_194.json','pamf_transfer_197.json','pamf_transfer_206.json','pamf_transfer_209.json','pamf_transfer_218.json','pamf_transfer_221.json','pamf_transfer_230.json','pamf_transfer_231.json','pamf_transfer_233.json','pamf_transfer_242.json','pamf_transfer_243.json')
+    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json','pamf_transfer_51.json','pamf_transfer_52.json','pamf_transfer_58.json','pamf_transfer_62.json','pamf_transfer_66.json','pamf_transfer_67.json','pamf_transfer_68.json','pamf_transfer_69.json','pamf_transfer_70.json','pamf_transfer_72.json','pamf_transfer_73.json','pamf_transfer_74.json','pamf_transfer_76.json','pamf_transfer_78.json','pamf_transfer_79.json','pamf_transfer_80.json','pamf_transfer_89.json','pamf_transfer_91.json','pamf_transfer_92.json','pamf_transfer_96.json','pamf_transfer_97.json','pamf_transfer_100.json','pamf_transfer_105.json','pamf_transfer_126.json','pamf_transfer_109.json','pamf_transfer_127.json','pamf_transfer_129.json','pamf_transfer_143.json','pamf_transfer_153.json','pamf_transfer_163.json','pamf_transfer_173.json','pamf_transfer_182.json','pamf_transfer_185.json','pamf_transfer_194.json','pamf_transfer_197.json','pamf_transfer_206.json','pamf_transfer_209.json','pamf_transfer_218.json','pamf_transfer_221.json','pamf_transfer_230.json','pamf_transfer_231.json','pamf_transfer_233.json','pamf_transfer_242.json','pamf_transfer_243.json','pamf_transfer_245.json','pamf_transfer_254.json','pamf_transfer_255.json')
     if population:
-        if Path(sys.argv[1]).name=='pamf_transfer_243.json':
+        if Path(sys.argv[1]).name=='pamf_transfer_255.json':
+            from . import noise_roster as diagnostic
+        elif Path(sys.argv[1]).name=='pamf_transfer_254.json':
+            from . import noise_challenge as diagnostic
+        elif Path(sys.argv[1]).name=='pamf_transfer_245.json':
+            from . import noise_export as diagnostic
+        elif Path(sys.argv[1]).name=='pamf_transfer_243.json':
             from . import later_roster as diagnostic
         elif Path(sys.argv[1]).name=='pamf_transfer_242.json':
             from . import stage_challenge as diagnostic

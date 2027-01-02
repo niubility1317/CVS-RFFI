@@ -46,7 +46,7 @@ def iq(z):
 
 class Enrollment:
     @torch.no_grad()
-    def __init__(self,bank,source,full,residual,draws,plan,staged=False):
+    def __init__(self,bank,source,full,residual,draws,plan,staged=False,custom=None):
         x,order,rx,day,ids=source
         require(len(x)==len(ids)==6300 and order.shape==(15,6,70)
                 and plan in PLANS.values() and full.shape==(15,1728,256)
@@ -65,7 +65,9 @@ class Enrollment:
         scenes=conditions(donor.shape,SEED+2)
         self.radio=full.real.new_empty((15,1728,20,2,256))
         for a in range(15):
-            clean=array(iq(full[a,:,None]+residual[a,put(donor[a])]))
+            # Keep original slot keys solely to match channel realizations between arms.
+            delta=residual[a,put(donor[a])] if custom is None else torch.cat((custom[a,:,:5],custom[a,:,11:]),1)
+            clean=array(iq(full[a,:,None]+delta))
             k=order[a].reshape(-1)[donor[a].ravel()]
             keys=[f'{ids[j]}:radio20:{i//20}:{i%20}' for i,j in enumerate(k)]
             y=put(support_channels.process(clean,rx[k],day[k],keys,scenes[a],SEED))

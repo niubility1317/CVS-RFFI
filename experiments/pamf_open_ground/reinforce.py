@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown, counterfactual, profile_screen, conditional_rank, matched_switch, many_radio, repeat_views, harmonic_open, twenty_ground, stage_harmonic
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown, counterfactual, profile_screen, conditional_rank, matched_switch, many_radio, repeat_views, harmonic_open, twenty_ground, stage_harmonic, blind_residual
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -154,6 +154,7 @@ ORDERED_ROWS[196]=list(repeat_views.PLANS)
 ORDERED_ROWS[208]=list(harmonic_open.PLANS)
 ORDERED_ROWS[220]=list(twenty_ground.PLANS)
 ORDERED_ROWS[232]=list(stage_harmonic.PLANS)
+ORDERED_ROWS[244]=list(blind_residual.PLANS)
 for key in EXCHANGE:
     for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['pOwn54_e75']
@@ -240,7 +241,16 @@ def validate(cfg):
                             and cfg['stage_counts']==list(stage_harmonic.STAGES)
                             and cfg['twenty_donor_seed']==repeat_views.SEED and cfg['twenty_seed']==twenty_ground.SEED,
                             'Wrong source stage schedule or templates')
-                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142],ORDERED_ROWS[152],ORDERED_ROWS[162],ORDERED_ROWS[172],ORDERED_ROWS[184],ORDERED_ROWS[196],ORDERED_ROWS[208],ORDERED_ROWS[220],ORDERED_ROWS[232]):
+                if cfg['rows']==ORDERED_ROWS[244]:
+                    require(cfg['noise_plan']==blind_residual.PLANS and cfg['screen']==blind_residual.SCREENS
+                            and cfg['noise_seed']==blind_residual.SEED and cfg['noise_gate']==blind_residual.CUT
+                            and cfg['noise_read']=='U_s' and cfg['screen_choices']==[16] and cfg['screen_seed']==profile_screen.SEED
+                            and cfg['stage_plan']=={r:[True,p[1]]for r,p in blind_residual.PLANS.items()}
+                            and cfg['stage_coefficients']==stage_harmonic.COEFFICIENTS
+                            and cfg['stage_counts']==list(stage_harmonic.STAGES)
+                            and cfg['twenty_donor_seed']==repeat_views.SEED and cfg['twenty_seed']==twenty_ground.SEED,
+                            'Only the original unlabeled residual task can use this roster')
+                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142],ORDERED_ROWS[152],ORDERED_ROWS[162],ORDERED_ROWS[172],ORDERED_ROWS[184],ORDERED_ROWS[196],ORDERED_ROWS[208],ORDERED_ROWS[220],ORDERED_ROWS[232],ORDERED_ROWS[244]):
                     require(cfg['exchange']=={r:EXCHANGE[r] for r in selected} and cfg['counterfactual_draw']==counterfactual.DRAW
                             and cfg['soft_teacher']==counterfactual.TEACHER and cfg['parent_recipe']=='pOwn54'
                             and cfg['native_tau']=='E50_L_fixed' and cfg['role_tau']=='student_L_refresh'
@@ -265,12 +275,12 @@ def validate(cfg):
                     expected_seed=empirical.SEED if cfg['rows']==ORDERED_ROWS[71] else measured_pairs.DRAW
                     require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -488,7 +498,7 @@ def extension(mode,bank,tau,stats,episodes):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_teacher=None,rank_teacher=None):
+def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_teacher=None,rank_teacher=None,noise=None):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -527,6 +537,11 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
             if row in EMPIRICAL:
                 cfg.update(empirical=EMPIRICAL[row],empirical_seed=empirical.SEED)
             stage_plan=stage_harmonic.PLANS.get(row)
+            if row in blind_residual.PLANS:
+                plan=blind_residual.PLANS[row]
+                require(noise is not None and plan[0]==noise.pair, 'Missing blind residuals')
+                stage_plan=[True,plan[1]]
+                cfg.update(noise_plan=plan,noise_seed=blind_residual.SEED,noise_gate=blind_residual.CUT,noise_read='U_s')
             if stage_plan is not None:
                 cfg.update(stage_plan=stage_plan,twenty_seed=twenty_ground.SEED,stage_counts=list(stage_harmonic.STAGES),
                            stage_coefficients=stage_harmonic.COEFFICIENTS,twenty_donor_seed=repeat_views.SEED)
@@ -584,7 +599,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                                                 support_plan=MIXED_TRAINING.get(row),
                                                 combination=[0,1] if row in EXCHANGE else COMBINED.get(row),
                                                 role_plan=EXCHANGE.get(row),soft_teacher=soft_teacher,screen=screen,
-                                                rank_plan=rank_plan,rank_teacher=rank_teacher,switch_plan=switch_plan,many_plan=many_plan,repeat_plan=repeat_plan,h_plan=h_plan,twenty_plan=twenty_plan,stage_plan=stage_plan,
+                                                rank_plan=rank_plan,rank_teacher=rank_teacher,switch_plan=switch_plan,many_plan=many_plan,repeat_plan=repeat_plan,h_plan=h_plan,twenty_plan=twenty_plan,stage_plan=stage_plan,noise=noise,
                                                 geometry=parent_geometry.Teacher(reader,GEOMETRY[row]) if row in GEOMETRY else None,
                                                 native_tau=threshold(array(clean).reshape(15,6,70,160))
                                                 if row in EMPIRICAL or row in COMBINED or row in EXCHANGE else None)
@@ -677,7 +692,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                     columns[-1:-1]=matched_switch.COLUMNS
                 if row in many_radio.PLANS:
                     columns[-1:-1]=many_radio.COLUMNS
-                if row in stage_harmonic.PLANS:
+                if row in stage_harmonic.PLANS or row in blind_residual.PLANS:
                     columns[-1:-1]=stage_harmonic.COLUMNS
                 if row in twenty_ground.PLANS:
                     columns[-1:-1]=twenty_ground.COLUMNS
@@ -805,7 +820,8 @@ def run(row):
                 require(probe.shape==(6,160) and bool(torch.isfinite(probe).all()),'Invalid brepel teacher')
         print('SOURCE_RANK_PASS',row,conditional_rank.BREPEL,flush=True)
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,training_tau,(x,order,rx,day,contract['role_ids']['L_s']),reader,z,soft_teacher,rank_teacher)
+    noise=blind_residual.Noise(files,contract,reader,blind_residual.PLANS[row][0]) if row in blind_residual.PLANS else None
+    weights,state=fit(out,row,parent,bank,training_tau,(x,order,rx,day,contract['role_ids']['L_s']),reader,z,soft_teacher,rank_teacher,noise)
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
     if method(row)=='repl':

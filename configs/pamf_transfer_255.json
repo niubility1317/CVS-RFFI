@@ -1,0 +1,71 @@
+{
+  "run_id": "20270102-phase1-pamf-noise-roster-wisig-s2026092701-r255",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "receiver_gallery"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2027010105,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "toneUSingleLite",
+    "toneUSingleFull",
+    "fieldUSingleLite",
+    "fieldUSingleFull",
+    "toneUPairLite",
+    "toneUPairFull",
+    "fieldUPairLite",
+    "fieldUPairFull"
+  ],
+  "parents": {
+    "toneUSingleLite": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/toneUSingleLite_e75",
+    "toneUSingleFull": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/toneUSingleFull_e75",
+    "fieldUSingleLite": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/fieldUSingleLite_e75",
+    "fieldUSingleFull": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/fieldUSingleFull_e75",
+    "toneUPairLite": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/toneUPairLite_e75",
+    "toneUPairFull": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/toneUPairFull_e75",
+    "fieldUPairLite": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/fieldUPairLite_e75",
+    "fieldUPairFull": "20270102-phase1-pamf-virtual-noise-wisig-m8-r244/fieldUPairFull_e75"
+  },
+  "styles": [
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": [
+    5,
+    20
+  ],
+  "readout": "native",
+  "conditions": [
+    "same5",
+    "other5",
+    "same20",
+    "other20",
+    "multi20"
+  ]
+}

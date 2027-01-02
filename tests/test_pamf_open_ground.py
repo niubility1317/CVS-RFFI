@@ -3813,3 +3813,62 @@ def test_stage_ground_sources_and_roster_bindings():
                 obj.validate(dict(cfg,**w))
     with pytest.raises(ValueError):
         e.validate(dict(d,role='V'))
+
+
+def test_blind_residual_metadata_and_donors_are_never_transmitter_truth(tmp_path):
+    from experiments.pamf_open_ground import blind_residual as u
+    n=56700
+    ids=list(range(n))
+    cfg={'ids':np.arange(n),'rx_i':np.repeat([1,3,4,6,8],3*3780),
+         'day_i':np.tile(np.repeat([1,2,3],3780),5),
+         **{f:np.arange(n)for f in ('domain','eq_i','sig_i','base_index')}}
+    p=tmp_path/'meta.npz'
+    np.savez(p,**cfg)
+    with np.load(p,allow_pickle=False)as m:
+        cells=u.blind_metadata(m,ids)
+        assert np.array_equal(cells,np.repeat(np.arange(15),3780))
+        with pytest.raises(ValueError):
+            u.blind_metadata(m,ids[::-1])
+    np.savez(p,**cfg,y=np.zeros(n))
+    with np.load(p,allow_pickle=False)as m:
+        with pytest.raises(ValueError):
+            u.blind_metadata(m,ids)
+    pseudo=np.tile(np.arange(6),9450)
+    prob=np.ones(n)
+    prob[::7]=.9
+    bank,counts=u.group_pool(cells,pseudo,prob)
+    assert sum(counts)==(prob>=.95).sum() and np.unique(bank).size==bank.size and (prob[bank]>=.95).all()
+    assert np.all(cells[bank]==np.arange(15)[:,None,None,None])
+    slots=np.stack([np.random.default_rng(k).choice(420,26,replace=False)for k in range(15*50)]).reshape(15,50,26)
+    a,b=u.remap(bank,slots)
+    assert np.all(pseudo[a]==slots//70) and np.all(pseudo[b]==pseudo[a])
+    assert np.all(cells[a]==np.arange(15)[:,None,None]) and np.all(cells[b]==cells[a])
+    assert np.all(np.diff(np.sort(np.concatenate([a,b],axis=-1),axis=-1),axis=-1)>0)
+    slots[0,0,6]=slots[0,0,0]
+    with pytest.raises(ValueError):
+        u.remap(bank,slots)
+    with pytest.raises(ValueError):
+        u.group_pool(cells,pseudo,np.zeros(n))
+
+
+def test_blind_residual_plan_keeps_the_five_prefix_controls():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import noise_export as e, noise_challenge as v, noise_roster as a, reinforce as r
+    c,d,h,q=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (244,245,254,255)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    a.validate(q)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models']==q['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=244)
+    for change in [dict(noise_seed=0),dict(noise_plan={}),dict(noise_read='V'),dict(noise_gate=.5),
+                   dict(stage_plan={}),dict(stage_counts=[6]),dict(screen={}),dict(soft_teacher='V'),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    for obj,cfg in [(a,q),(v,h)]:
+        with pytest.raises(ValueError):
+            obj.validate(dict(cfg,role='U_s'))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,parents={}))

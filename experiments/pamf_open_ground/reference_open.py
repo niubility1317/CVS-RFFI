@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None,twenty_plan=None,stage_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None,twenty_plan=None,stage_plan=None,noise=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -210,7 +210,7 @@ class OpenEpisodes:
             self.outsiders=membership.Bank(source,self.outsiders,self.base.base.mask,member,empirical_plan,pairing_plan,use_mixed,
                                              stable_fraction=combination[0] if combination is not None else 0,
                                              role_plan=role_plan,screen=screen,screen_tau=native_tau,
-                                             same_scene=bool(switch_plan and switch_plan[0]),repeat_plan=repeat_plan,twenty_plan=twenty_plan,staged=stage_plan is not None)
+                                             same_scene=bool(switch_plan and switch_plan[0]),repeat_plan=repeat_plan,twenty_plan=twenty_plan,staged=stage_plan is not None,blind=noise)
             if support_plan is not None:
                 count=steps-int(self.outsiders.mask.sum())
                 self.outsiders.info.update(reference_policy=support_plan[1],
