@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-stage-export-wisig-s2026092701-r233",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "tonePath20Lite",
+    "tonePath20Full",
+    "fieldPath20Lite",
+    "fieldPath20Full",
+    "toneStay20Lite",
+    "toneStay20Full",
+    "fieldStay20Lite",
+    "fieldStay20Full"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "tonePath20Lite": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/tonePath20Lite_e75",
+      "tonePath20Full": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/tonePath20Full_e75",
+      "fieldPath20Lite": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/fieldPath20Lite_e75",
+      "fieldPath20Full": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/fieldPath20Full_e75",
+      "toneStay20Lite": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/toneStay20Lite_e75",
+      "toneStay20Full": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/toneStay20Full_e75",
+      "fieldStay20Lite": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/fieldStay20Lite_e75",
+      "fieldStay20Full": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232/fieldStay20Full_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}

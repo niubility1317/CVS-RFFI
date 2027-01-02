@@ -46,7 +46,7 @@ def iq(z):
 
 class Enrollment:
     @torch.no_grad()
-    def __init__(self,bank,source,full,residual,draws,plan):
+    def __init__(self,bank,source,full,residual,draws,plan,staged=False):
         x,order,rx,day,ids=source
         require(len(x)==len(ids)==6300 and order.shape==(15,6,70)
                 and plan in PLANS.values() and full.shape==(15,1728,256)
@@ -73,12 +73,17 @@ class Enrollment:
             print('SOURCE_K20_POOL',a,len(k),flush=True)
         require(self.real.shape==(15,6,20,2,256) and bool(self.radio.isfinite().all()),
                 'Missing K20 references')
-        selected=array(bank.ids)[:,:72].reshape(5550,12,6)[np.arange(5550),np.arange(5550)%12]
+        if staged:
+            from .stage_harmonic import offsets
+            columns=np.stack([offsets(i)for i in range(5550)])
+            selected=np.take_along_axis(array(bank.ids)[:,:72],columns,axis=1)
+        else:
+            selected=array(bank.ids)[:,:72].reshape(5550,12,6)[np.arange(5550),np.arange(5550)%12]
         freq=np.bincount(selected.ravel(),minlength=1728)
         require(freq.min()>0,'Unobserved virtual radio in K20 enrollment')
         bank.info.update(k20_plan=plan,k20_seed=SEED,k20_real_pool=1800,k20_radio_pool=518400,
-                         k20_real_visits=666000,k20_radio_visits=666000,
-                         k20_min=int(freq.min()),k20_max=int(freq.max()),k20_queries=33300)
+                         k20_real_visits=666000,k20_radio_visits=20*selected.size,
+                         k20_min=int(freq.min()),k20_max=int(freq.max()),k20_queries=selected.size)
 
     def step(self,reader,native,index,tau):
         ref,start=int(self.ref[index]),(index%12)*6

@@ -46,7 +46,7 @@ def make_draws():
 class Bank:
     rotation = None
 
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None, same_scene=False, repeat_plan=None, twenty_plan=None):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None, same_scene=False, repeat_plan=None, twenty_plan=None, staged=False):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -152,7 +152,7 @@ class Bank:
             from .twenty_ground import Enrollment
             require(self.enabled and before and screen is not None and not mixed_support
                     and not same_scene and repeat_plan is None,'Independent ground K20 supports required')
-            self.twenty=Enrollment(self,source,full,residual,draws,twenty_plan)
+            self.twenty=Enrollment(self,source,full,residual,draws,twenty_plan,staged)
         if repeat_plan is not None:
             from .repeat_views import build
             require(self.enabled and before and not mixed_support and not same_scene and screen is not None,

@@ -1,0 +1,499 @@
+{
+  "run_id": "20270102-phase1-pamf-stage-harmonic-wisig-m8-r232",
+  "rows": [
+    "tonePath20Lite_e75",
+    "tonePath20Full_e75",
+    "fieldPath20Lite_e75",
+    "fieldPath20Full_e75",
+    "toneStay20Lite_e75",
+    "toneStay20Full_e75",
+    "fieldStay20Lite_e75",
+    "fieldStay20Full_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 8704,
+  "reserve_mib": 2048,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "tonePath20Lite_e75": 2026092701,
+    "tonePath20Full_e75": 2026092701,
+    "fieldPath20Lite_e75": 2026092701,
+    "fieldPath20Full_e75": 2026092701,
+    "toneStay20Lite_e75": 2026092701,
+    "toneStay20Full_e75": 2026092701,
+    "fieldStay20Lite_e75": 2026092701,
+    "fieldStay20Full_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "p60b": [
+      0.01,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "tonePath20Lite_e75": "p60b",
+    "tonePath20Full_e75": "p60b",
+    "fieldPath20Lite_e75": "p60b",
+    "fieldPath20Full_e75": "p60b",
+    "toneStay20Lite_e75": "p60b",
+    "toneStay20Full_e75": "p60b",
+    "fieldStay20Lite_e75": "p60b",
+    "fieldStay20Full_e75": "p60b"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "p60b": [
+      0.01,
+      0.006,
+      0,
+      false,
+      0.008
+    ]
+  },
+  "exposure": {
+    "tonePath20Lite_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "tonePath20Full_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldPath20Lite_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldPath20Full_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "toneStay20Lite_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "toneStay20Full_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldStay20Lite_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldStay20Full_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ]
+  },
+  "clean_fifths": {
+    "tonePath20Lite_e75": 2,
+    "tonePath20Full_e75": 2,
+    "fieldPath20Lite_e75": 2,
+    "fieldPath20Full_e75": 2,
+    "toneStay20Lite_e75": 2,
+    "toneStay20Full_e75": 2,
+    "fieldStay20Lite_e75": 2,
+    "fieldStay20Full_e75": 2
+  },
+  "profile_seed": 2026123050,
+  "draw_seed": 2026123150,
+  "relative": {
+    "tonePath20Lite_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "tonePath20Full_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldPath20Lite_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldPath20Full_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "toneStay20Lite_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "toneStay20Full_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldStay20Lite_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldStay20Full_e75": [
+      0.054,
+      0,
+      0
+    ]
+  },
+  "support_seed": 2026123053,
+  "track": {
+    "tonePath20Lite_e75": 1,
+    "tonePath20Full_e75": 1,
+    "fieldPath20Lite_e75": 1,
+    "fieldPath20Full_e75": 1,
+    "toneStay20Lite_e75": 1,
+    "toneStay20Full_e75": 1,
+    "fieldStay20Lite_e75": 1,
+    "fieldStay20Full_e75": 1
+  },
+  "member": {
+    "tonePath20Lite_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "tonePath20Full_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldPath20Lite_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldPath20Full_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "toneStay20Lite_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "toneStay20Full_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldStay20Lite_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldStay20Full_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ]
+  },
+  "member_draw": 2026125059,
+  "member_channel": 2026125159,
+  "scene_guard": {
+    "tonePath20Lite_e75": [
+      0.054,
+      0
+    ],
+    "tonePath20Full_e75": [
+      0.054,
+      0
+    ],
+    "fieldPath20Lite_e75": [
+      0.054,
+      0
+    ],
+    "fieldPath20Full_e75": [
+      0.054,
+      0
+    ],
+    "toneStay20Lite_e75": [
+      0.054,
+      0
+    ],
+    "toneStay20Full_e75": [
+      0.054,
+      0
+    ],
+    "fieldStay20Lite_e75": [
+      0.054,
+      0
+    ],
+    "fieldStay20Full_e75": [
+      0.054,
+      0
+    ]
+  },
+  "combination": {
+    "tonePath20Lite_e75": [
+      0,
+      1
+    ],
+    "tonePath20Full_e75": [
+      0,
+      1
+    ],
+    "fieldPath20Lite_e75": [
+      0,
+      1
+    ],
+    "fieldPath20Full_e75": [
+      0,
+      1
+    ],
+    "toneStay20Lite_e75": [
+      0,
+      1
+    ],
+    "toneStay20Full_e75": [
+      0,
+      1
+    ],
+    "fieldStay20Lite_e75": [
+      0,
+      1
+    ],
+    "fieldStay20Full_e75": [
+      0,
+      1
+    ]
+  },
+  "parent_recipe": "pOwn54",
+  "native_tau": "E50_L_fixed",
+  "exchange": {
+    "tonePath20Lite_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "tonePath20Full_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "fieldPath20Lite_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "fieldPath20Full_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "toneStay20Lite_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "toneStay20Full_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "fieldStay20Lite_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "fieldStay20Full_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ]
+  },
+  "counterfactual_draw": 2027010228,
+  "soft_teacher": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75",
+  "role_tau": "student_L_refresh",
+  "screen": {
+    "tonePath20Lite_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "tonePath20Full_e75": [
+      "tone",
+      "Flip",
+      1.0,
+      16
+    ],
+    "fieldPath20Lite_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldPath20Full_e75": [
+      "field",
+      "Flip",
+      1.0,
+      16
+    ],
+    "toneStay20Lite_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "toneStay20Full_e75": [
+      "tone",
+      "Flip",
+      1.0,
+      16
+    ],
+    "fieldStay20Lite_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldStay20Full_e75": [
+      "field",
+      "Flip",
+      1.0,
+      16
+    ]
+  },
+  "screen_seed": 2027010242,
+  "screen_choices": [
+    16
+  ],
+  "stage_plan": {
+    "tonePath20Lite_e75": [
+      false,
+      false
+    ],
+    "tonePath20Full_e75": [
+      false,
+      true
+    ],
+    "fieldPath20Lite_e75": [
+      false,
+      false
+    ],
+    "fieldPath20Full_e75": [
+      false,
+      true
+    ],
+    "toneStay20Lite_e75": [
+      true,
+      false
+    ],
+    "toneStay20Full_e75": [
+      true,
+      true
+    ],
+    "fieldStay20Lite_e75": [
+      true,
+      false
+    ],
+    "fieldStay20Full_e75": [
+      true,
+      true
+    ]
+  },
+  "twenty_seed": 2027010220,
+  "stage_coefficients": [
+    0.04,
+    4.0,
+    0.5
+  ],
+  "twenty_donor_seed": 2027010296,
+  "stage_counts": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ]
+}

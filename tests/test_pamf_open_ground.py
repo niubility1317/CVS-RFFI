@@ -3731,3 +3731,85 @@ def test_twenty_ground_source_matrix_and_frozen_outputs():
         e.validate(dict(d,parents={}))
     with pytest.raises(ValueError):
         v.validate(dict(h,role='L_s'))
+
+
+def test_stage_harmonic_only_the_current_prefix_can_compete():
+    from experiments.pamf_open_ground import stage_harmonic as h
+    s=torch.zeros(450,26)
+    s[:18,:6]=torch.eye(6).repeat_interleave(3,0)
+    s[18:38,6:]=torch.eye(20)
+    base,ok=h.stage_loss(s,.6,True)
+    assert len(ok)==len(h.COLUMNS) and ok[:18].min()>.95
+    # The last new identity has strong similarity to an existing one before joining.
+    pre=s.clone()
+    pre[37,0]=.96
+    bad,stats=h.stage_loss(pre,.6,True)
+    assert bad>base and stats[15]<ok[15] and stats[17]<ok[17]
+    # A late entry can steal an early device only when the late one is present.
+    final=s.clone()
+    final[18,-1]=1.
+    _,after=h.stage_loss(final,.6,True)
+    assert torch.equal(after[:12],ok[:12]) and after[12]<ok[12]
+    assert after[15]==ok[15] and after[16]<ok[16]
+    false=s.clone()
+    false[38:,0]=1.
+    _,outsiders=h.stage_loss(false,.6,False)
+    assert torch.isclose(outsiders[13],torch.sigmoid(torch.tensor(-4.)))
+    assert outsiders[13]<outsiders[1]<ok[1]
+    with pytest.raises(ValueError):
+        h.stage_loss(s[:,:25],.6,True)
+
+
+def test_stage_queries_follow_enrollment_and_receive_gradients():
+    from types import SimpleNamespace
+    from experiments.pamf_open_ground import stage_harmonic as h
+    g=torch.Generator().manual_seed(8782)
+    z=torch.randn(882,160,generator=g,requires_grad=True)
+    class Reader(torch.nn.Module):
+        def features(self,x):
+            assert not self.training and not torch.is_grad_enabled()
+            return x[:,0,:160]
+    bank=SimpleNamespace(real=torch.randn(1,6,20,2,256,generator=g),
+                         radio=torch.randn(1,432,20,2,256,generator=g),
+                         ids=torch.arange(432).repeat(12,1),ref=np.zeros(12,dtype=int))
+    x,stats=h.step(bank,Reader().eval(),z,11,.2,True)
+    assert list(h.offsets(11))==list(range(66,72))+list(range(14))
+    idx=torch.as_tensor(h.offsets(11))
+    cat=torch.cat((bank.real[0],bank.radio[0,idx]))
+    normalize=torch.nn.functional.normalize
+    p=normalize(normalize(cat[:,:,0,:160],dim=-1).mean(1),dim=-1)
+    queries=torch.cat([z[30:48],z[156:162],z[90:156],z[162:522]])
+    explicit,_=h.stage_loss(normalize(queries,dim=1)@p.T,.2,True)
+    assert torch.allclose(x,explicit)
+    grad,=torch.autograd.grad(x,z)
+    assert torch.isfinite(grad).all() and torch.isfinite(stats).all()
+    assert grad[30:48].norm()>0 and grad[90:162].norm()>0 and grad[162:522].norm()>0
+    assert grad[:30].norm()==grad[48:90].norm()==grad[522:].norm()==0
+
+
+def test_stage_ground_sources_and_roster_bindings():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import stage_export as e, stage_challenge as v, reinforce as r
+    from experiments.pamf_open_ground import early_roster, later_roster
+    x,c,d,h,y=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (231,232,233,242,243)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=232)
+    for change in [dict(twenty_seed=1),dict(twenty_donor_seed=1),dict(stage_plan={}),dict(stage_counts=[6]),
+                   dict(screen={}),dict(soft_teacher='V'),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    early_roster.validate(x)
+    later_roster.validate(y)
+    assert len(x['models'])==19 and len(y['models'])==41 and set(x['models'])&set(y['models'])=={'E50'}
+    assert y['models'][-8:]==d['methods'][1:]
+    for obj,cfg in [(early_roster,x),(later_roster,y),(v,h)]:
+        for w in [dict(role='L_s'),dict(models=[]),dict(parents={}),dict(readout='open')]:
+            with pytest.raises(ValueError):
+                obj.validate(dict(cfg,**w))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,role='V'))
