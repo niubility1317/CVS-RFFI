@@ -1,0 +1,67 @@
+{
+  "run": "20270102-phase1-pamf-many-export-wisig-s2026092701-r185",
+  "labels": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "models": {
+    "2026092701": {
+      "E50": {
+        "threshold": 0.9541154982045909,
+        "epoch": 50,
+        "feature": "unit_native"
+      },
+      "toneManyRaw": {
+        "threshold": 0.9695984546186782,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneManyDelta": {
+        "threshold": 0.969651304766983,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldManyRaw": {
+        "threshold": 0.9677251582021622,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldManyDelta": {
+        "threshold": 0.9655782928697609,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneMixManyRaw": {
+        "threshold": 0.9722857616452033,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "toneMixManyDelta": {
+        "threshold": 0.9696695859827744,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldMixManyRaw": {
+        "threshold": 0.9701948649660306,
+        "epoch": 75,
+        "feature": "unit_native"
+      },
+      "fieldMixManyDelta": {
+        "threshold": 0.9656038658569228,
+        "epoch": 75,
+        "feature": "unit_native"
+      }
+    }
+  },
+  "torch_version": "2.1.0+cu121",
+  "input_shape": [
+    "batch",
+    2,
+    256
+  ],
+  "input_dtype": "float32"
+}

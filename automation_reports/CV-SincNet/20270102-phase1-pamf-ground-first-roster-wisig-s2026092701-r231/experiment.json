@@ -1,0 +1,209 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 地面五期虚拟注册 H 复核 R231",
+  "description": "原生冻结模型 19 份，源 V 按 6、8、11、16、26 台注册，分别复核 H 和新增身份登记前后成功率。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20270102-phase1-pamf-joint-screen-wisig-m8-r152",
+    "20270102-phase1-pamf-conditional-rank-wisig-m8-r162",
+    "20270102-phase1-pamf-matched-switch-wisig-m8-r172"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定继续训练地面 PAMF，最终 PAGR、OSR 联合 H 超过 80%。本行仅复核固定的源 V 开集能力，无目标、无训练或阈值拟合。",
+  "code": {
+    "commit": "ea2baa0916bd82910bf2bc4ea617761bc395a77b",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "configs/pamf_transfer_231.json 15 domains of single source V, 3 cohorts, 3 waveform constructions.",
+    "support_query_ref": "20 or 5 disjoint references and six source queries per radio. All enrollment days differ from query day.",
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Original E50 with 18 independently frozen E75 continuations.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20270102-phase1-pamf-joint-screen-wisig-m8-r152",
+      "20270102-phase1-pamf-conditional-rank-wisig-m8-r162",
+      "20270102-phase1-pamf-matched-switch-wisig-m8-r172"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "Main F0 role and physical source IDs verified. Model seed 2026092701. Original 11100 updates, each student from the same E50 plus 5550 updates. R61 and eligible R44 teachers used on matched clean labeled ground records and their views. No U truth, target fitting or separate head.",
+    "selection_rule": "No weight ranking or threshold calibration based on test data. All primary native readers for the matched source protocol."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "N607 0..7 shared lock, one worker with 2304 + 1280 MiB reserved.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/run.log",
+    "local_artifact_root": "local_artifacts/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=ea2baa0916bd82910bf2bc4ea617761bc395a77b OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_231.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "receiver_gallery/freeze.json",
+    "receiver_gallery/predicted.json",
+    "receiver_gallery/<model>_<style>.npy",
+    "receiver_gallery/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "A",
+      "R",
+      "H",
+      "auc",
+      "oscr",
+      "masked_A",
+      "masked_R",
+      "old_loss",
+      "post_loss",
+      "joint"
+    ],
+    "dimensions": [
+      "model",
+      "generator",
+      "reference",
+      "receiver_layout",
+      "shot_count",
+      "prefix"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/receiver_gallery/<model>_<style>.npy",
+    "scorer_ref": "experiments.pamf_open_ground.same_receiver.score"
+  },
+  "rows": [
+    {
+      "row_id": "receiver_gallery",
+      "method": "early_roster",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_231.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/receiver_gallery/freeze.json",
+      "data_overrides": {
+        "models": [
+          "E50",
+          "toneFlip16",
+          "fieldFlip16",
+          "toneColPair",
+          "toneColTail",
+          "fieldColPair",
+          "fieldColTail",
+          "toneColPairGuard",
+          "toneColTailGuard",
+          "fieldColPairGuard",
+          "fieldColTailGuard",
+          "tonePoolRank",
+          "tonePoolBoth",
+          "fieldPoolRank",
+          "fieldPoolBoth",
+          "toneSceneRank",
+          "toneSceneBoth",
+          "fieldSceneRank",
+          "fieldSceneBoth"
+        ],
+        "styles": [
+          "phaseSpread",
+          "oneTap",
+          "independentSpread"
+        ],
+        "stages": [
+          6,
+          8,
+          11,
+          16,
+          26
+        ],
+        "layouts": [
+          "same5",
+          "other5",
+          "same20",
+          "other20",
+          "multi20"
+        ],
+        "shots": [
+          5,
+          20
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2027010105,
+        "evaluation": 2027010105
+      },
+      "seed_notes": "Original seed 2026092701. Roster and donors 2027010105, identity coefficients +1. Original V simulation seed 2026122901.",
+      "k": 20,
+      "scenario": "Five receiver layouts, clean/mixed supports, same 6 practical queries. 6/8/11/16/26 known.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. 19 frozen readers. Matched 20 or 5 source enrollment packets, 15 domains, 2 dates, 3 generators and 3 cohorts per model. Source diagnostic.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/receiver_gallery",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=ea2baa0916bd82910bf2bc4ea617761bc395a77b OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_231.json",
+      "expected_artifacts": [
+        "receiver_gallery/freeze.json",
+        "receiver_gallery/predicted.json",
+        "receiver_gallery/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "V only. 3 cohorts of 6 seen radios and 30 generated radios. Same-date matched enrollment positions on dates other than query. No role or target updates."
+  ],
+  "registered_at": "2027-01-02T07:31:50+00:00"
+}

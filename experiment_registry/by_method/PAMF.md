@@ -114,3 +114,7 @@
 |PAMF 地面混合身份库与同包登记移出 R172|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-matched-switch-wisig-m8-r172/report.md)|
 |PAMF 原生特征开集对照冻结导出 R173|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-switch-export-wisig-s2026092701-r173/report.md)|
 |PAMF 冻结原生读出的地面独立换库复核 R182|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/report.md)|
+|PAMF 地面跨设备双向匹配与虚拟身份区分 R184|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-many-radio-wisig-m8-r184/report.md)|
+|PAMF 原生特征开集对照冻结导出 R185|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/report.md)|
+|PAMF 冻结原生读出的多设备训练独立换库复核 R194|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-many-radio-v-wisig-s2026092701-r194/report.md)|
+|PAMF 地面五期虚拟注册 H 复核 R231|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-ground-first-roster-wisig-s2026092701-r231/report.md)|

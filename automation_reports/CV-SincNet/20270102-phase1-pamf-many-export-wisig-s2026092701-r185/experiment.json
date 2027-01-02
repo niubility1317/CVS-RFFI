@@ -1,0 +1,167 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20270102-phase1-pamf-many-export-wisig-s2026092701-r185",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 原生特征开集对照冻结导出 R185",
+  "description": "原 E50 和 R184 的全部八个固定学生，原生读出，种子 2026092701。只复核 CPU 与 CUDA 前向和输入梯度。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20270102-phase1-pamf-many-radio-wisig-m8-r184"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求继续优化原 PAMF 开集能力，E50 到 E75，多方案并行、原目标七景和 PAGR＋OSR 真实未知联测。N607 按显存余量使用全部 GPU。",
+  "code": {
+    "commit": "48a4d27cde32e4fffb331ce8a2a759460e928bea",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270102-phase1-pamf-many-export-wisig-s2026092701-r185-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. Original L_s only.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "90 L packets separate from trace example; no V, U or target",
+    "support_query_ref": null,
+    "leo_config_ref": "None; clean L only."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "L-only serialization check. No open query, no remote deployment state, no classifier fit."
+  },
+  "checkpoint": {
+    "initialization": "E50 and E75 source only; no update",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20270102-phase1-pamf-many-radio-wisig-m8-r184",
+      "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "Full source E50, R184 +5550 steps, teacher on matched source L only, same physical roles, no target access, hidden U truth, no separate head.",
+    "selection_rule": "All eight fixed R184 students and the original E50. No target screening."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity under shared lock, peak 2304 MiB plus 1280 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/run.log",
+    "local_artifact_root": "local_artifacts/20270102-phase1-pamf-many-export-wisig-s2026092701-r185",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=48a4d27cde32e4fffb331ce8a2a759460e928bea OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_185.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<model>.<device>.pt",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "max_errors",
+      "gradient_relative_error",
+      "size"
+    ],
+    "dimensions": [
+      "seed",
+      "model",
+      "device"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/<row>/predicted.json",
+    "scorer_ref": "experiments.pamf_open_ground.frozen_packet.score"
+  },
+  "rows": [
+    {
+      "row_id": "reader_s2026092701",
+      "method": "many_export",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_185.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/reader_s2026092701/freeze.json",
+      "data_overrides": {
+        "models": [
+          "E50",
+          "toneManyRaw",
+          "toneManyDelta",
+          "fieldManyRaw",
+          "fieldManyDelta",
+          "toneMixManyRaw",
+          "toneMixManyDelta",
+          "fieldMixManyRaw",
+          "fieldMixManyDelta"
+        ],
+        "devices": [
+          "cuda:0",
+          "cpu"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": 2026123051
+      },
+      "seed_notes": "One matched original model seed per row, no update. Same validation records from L.",
+      "k": 5,
+      "scenario": "Cross-check packaged and eager forward and input derivatives.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 updates. Nine models, CPU and CUDA. One trace record and 90 L verification examples.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/reader_s2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-many-export-wisig-s2026092701-r185/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=48a4d27cde32e4fffb331ce8a2a759460e928bea OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_185.json",
+      "expected_artifacts": [
+        "reader_s2026092701/freeze.json",
+        "reader_s2026092701/predicted.json",
+        "reader_s2026092701/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R184 fixed native-only export. No V, U or target access, no new parameter updates. Training teachers do not enter inference."
+  ],
+  "registered_at": "2027-01-02T08:15:03+00:00"
+}
