@@ -162,7 +162,16 @@ NOISE_ROWS = {JAN2_PREFIX+str(246+i):(name, f'{NOISE_SOURCE}/{name}_e75', 0)
              for i,name in enumerate(NOISE_NAMES)}
 
 
+FINE_EXPORT = '20270102-phase1-pamf-orthogonal-export-wisig-s2026092701-r257'
+FINE_SOURCE = '20270102-phase1-pamf-orthogonal-wisig-m8-r256'
+FINE_NAMES = ('toneCenter10', 'toneCenter40', 'fieldCenter10', 'fieldCenter40', 'toneOrtho10', 'toneOrtho40', 'fieldOrtho10', 'fieldOrtho40')
+FINE_ROWS = {JAN2_PREFIX+str(258+i):(name, f'{FINE_SOURCE}/{name}_e75', 0)
+             for i,name in enumerate(FINE_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in FINE_ROWS:
+        return FINE_EXPORT
     if c['run_id'] in NOISE_ROWS:
         return NOISE_EXPORT
     if c['run_id'] in TRAJECTORY_ROWS:
@@ -210,7 +219,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS | MANY_ROWS | REPEAT_ROWS | HARMONIC_ROWS | TWENTY_ROWS | TRAJECTORY_ROWS | NOISE_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS | MANY_ROWS | REPEAT_ROWS | HARMONIC_ROWS | TWENTY_ROWS | TRAJECTORY_ROWS | NOISE_ROWS | FINE_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
