@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown, counterfactual, profile_screen, conditional_rank, matched_switch, many_radio, repeat_views, harmonic_open, twenty_ground, stage_harmonic, blind_residual, fine_identity
+from . import boundary, protection, clean_geometry, field_teacher, reference_open, outsiders, relative, analytic_pool, membership, reciprocal, empirical, measured_pairs, native_rejection, support_channels, parent_geometry, brepel_pown, counterfactual, profile_screen, conditional_rank, matched_switch, many_radio, repeat_views, harmonic_open, twenty_ground, stage_harmonic, blind_residual, fine_identity, keep_correct
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -156,6 +156,7 @@ ORDERED_ROWS[220]=list(twenty_ground.PLANS)
 ORDERED_ROWS[232]=list(stage_harmonic.PLANS)
 ORDERED_ROWS[244]=list(blind_residual.PLANS)
 ORDERED_ROWS[256]=list(fine_identity.PLANS)
+ORDERED_ROWS[268]=list(keep_correct.PLANS)
 for key in EXCHANGE:
     for table in (MEMBER,SCENE_GUARD,TRACKED,RELATIVE,EXPOSURE,LONG_PLAN,ROW_SEEDS):
         table[key]=table['pOwn54_e75']
@@ -242,6 +243,13 @@ def validate(cfg):
                             and cfg['stage_counts']==list(stage_harmonic.STAGES)
                             and cfg['twenty_donor_seed']==repeat_views.SEED and cfg['twenty_seed']==twenty_ground.SEED,
                             'Wrong source stage schedule or templates')
+                if cfg['rows']==ORDERED_ROWS[268]:
+                    require(cfg['keep_plan']==keep_correct.PLANS and cfg['keep_coefficients']==keep_correct.COEFFICIENTS
+                            and cfg['screen']==keep_correct.SCREENS and cfg['screen_choices']==[16] and cfg['screen_seed']==profile_screen.SEED
+                            and cfg['twenty_plan']=={r:[False,True]for r in keep_correct.PLANS}
+                            and cfg['twenty_coefficients']==twenty_ground.COEFFICIENTS
+                            and cfg['twenty_donor_seed']==repeat_views.SEED and cfg['twenty_seed']==twenty_ground.SEED,
+                            'Expected the protected full K20 training plan')
                 if cfg['rows']==ORDERED_ROWS[256]:
                     require(cfg['fine_plan']==fine_identity.PLANS and cfg['fine_slope']==fine_identity.SLOPE
                             and cfg['h_plan']=={k:[False,False] for k in fine_identity.PLANS}
@@ -258,7 +266,7 @@ def validate(cfg):
                             and cfg['stage_counts']==list(stage_harmonic.STAGES)
                             and cfg['twenty_donor_seed']==repeat_views.SEED and cfg['twenty_seed']==twenty_ground.SEED,
                             'Only the original unlabeled residual task can use this roster')
-                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142],ORDERED_ROWS[152],ORDERED_ROWS[162],ORDERED_ROWS[172],ORDERED_ROWS[184],ORDERED_ROWS[196],ORDERED_ROWS[208],ORDERED_ROWS[220],ORDERED_ROWS[232],ORDERED_ROWS[244],ORDERED_ROWS[256]):
+                if cfg['rows'] in (ORDERED_ROWS[128],ORDERED_ROWS[142],ORDERED_ROWS[152],ORDERED_ROWS[162],ORDERED_ROWS[172],ORDERED_ROWS[184],ORDERED_ROWS[196],ORDERED_ROWS[208],ORDERED_ROWS[220],ORDERED_ROWS[232],ORDERED_ROWS[244],ORDERED_ROWS[256],ORDERED_ROWS[268]):
                     require(cfg['exchange']=={r:EXCHANGE[r] for r in selected} and cfg['counterfactual_draw']==counterfactual.DRAW
                             and cfg['soft_teacher']==counterfactual.TEACHER and cfg['parent_recipe']=='pOwn54'
                             and cfg['native_tau']=='E50_L_fixed' and cfg['role_tau']=='student_L_refresh'
@@ -283,12 +291,12 @@ def validate(cfg):
                     expected_seed=empirical.SEED if cfg['rows']==ORDERED_ROWS[71] else measured_pairs.DRAW
                     require(cfg['empirical']=={r:EMPIRICAL[r] for r in selected} and cfg['empirical_seed']==expected_seed,
                             'Wrong identity mixture or native guard')
-                if cfg['rows'] in (ORDERED_ROWS[256],ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[268],ORDERED_ROWS[256],ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['scene_guard']=={r:SCENE_GUARD[r] for r in selected}, 'Wrong measured protection')
                 if cfg['rows']==ORDERED_ROWS[64]:
                     require(cfg['reciprocal']==RECIPROCAL and cfg['pair_seed']==analytic_pool.START
                             and cfg['pair_tasks']==reciprocal.GROUPS,'Incorrect paired analytic task')
-                if cfg['rows'] in (ORDERED_ROWS[256],ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
+                if cfg['rows'] in (ORDERED_ROWS[268],ORDERED_ROWS[256],ORDERED_ROWS[244],ORDERED_ROWS[232],ORDERED_ROWS[220],ORDERED_ROWS[208],ORDERED_ROWS[196],ORDERED_ROWS[184],ORDERED_ROWS[172],ORDERED_ROWS[162],ORDERED_ROWS[152],ORDERED_ROWS[142],ORDERED_ROWS[128],ORDERED_ROWS[108],ORDERED_ROWS[59],MEMBER_ROWS,ORDERED_ROWS[61],GUARD_ROWS,ORDERED_ROWS[64],ORDERED_ROWS[71],ORDERED_ROWS[75],ORDERED_ROWS[77],ORDERED_ROWS[90],ORDERED_ROWS[95]):
                     require(cfg['member']=={r:MEMBER[r] for r in selected} and cfg['member_draw']==membership.DRAW and
                             cfg['member_channel']==membership.CHANNEL,'Wrong membership bank')
                 if cfg['rows']==list(WAVE):
@@ -554,6 +562,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                 cfg.update(stage_plan=stage_plan,twenty_seed=twenty_ground.SEED,stage_counts=list(stage_harmonic.STAGES),
                            stage_coefficients=stage_harmonic.COEFFICIENTS,twenty_donor_seed=repeat_views.SEED)
             twenty_plan=twenty_ground.PLANS.get(row)
+            keep_plan=keep_correct.PLANS.get(row)
+            if keep_plan is not None:
+                twenty_plan=[False,True]
+                cfg.update(keep_plan=keep_plan,keep_coefficients=keep_correct.COEFFICIENTS)
             if twenty_plan is not None:
                 cfg.update(twenty_plan=twenty_plan,twenty_seed=twenty_ground.SEED,
                            twenty_coefficients=twenty_ground.COEFFICIENTS,twenty_donor_seed=repeat_views.SEED)
@@ -611,7 +623,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                                                 support_plan=MIXED_TRAINING.get(row),
                                                 combination=[0,1] if row in EXCHANGE else COMBINED.get(row),
                                                 role_plan=EXCHANGE.get(row),soft_teacher=soft_teacher,screen=screen,
-                                                rank_plan=rank_plan,rank_teacher=rank_teacher,switch_plan=switch_plan,many_plan=many_plan,repeat_plan=repeat_plan,h_plan=h_plan,twenty_plan=twenty_plan,stage_plan=stage_plan,noise=noise,fine_plan=fine_plan,
+                                                rank_plan=rank_plan,rank_teacher=rank_teacher,switch_plan=switch_plan,many_plan=many_plan,repeat_plan=repeat_plan,h_plan=h_plan,twenty_plan=twenty_plan,stage_plan=stage_plan,noise=noise,fine_plan=fine_plan,keep_plan=keep_plan,
                                                 geometry=parent_geometry.Teacher(reader,GEOMETRY[row]) if row in GEOMETRY else None,
                                                 native_tau=threshold(array(clean).reshape(15,6,70,160))
                                                 if row in EMPIRICAL or row in COMBINED or row in EXCHANGE else None)
@@ -706,8 +718,10 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None,soft_tea
                     columns[-1:-1]=many_radio.COLUMNS
                 if row in stage_harmonic.PLANS or row in blind_residual.PLANS:
                     columns[-1:-1]=stage_harmonic.COLUMNS
-                if row in twenty_ground.PLANS:
+                if row in twenty_ground.PLANS or row in keep_correct.PLANS:
                     columns[-1:-1]=twenty_ground.COLUMNS
+                if row in keep_correct.PLANS:
+                    columns[-1:-1]=keep_correct.COLUMNS
                 if row in harmonic_open.PLANS or row in fine_identity.PLANS:
                     columns[-1:-1]=harmonic_open.COLUMNS
                     history=episodes.h.history

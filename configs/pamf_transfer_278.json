@@ -1,0 +1,61 @@
+{
+  "run_id": "20270102-phase1-pamf-keep-panel-wisig-s2026092701-r278",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "model_seed": 2026092701,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "rows": [
+    "source_open_s2026092701"
+  ],
+  "models": [
+    "E50",
+    "toneZeroKeep",
+    "toneZeroSwap",
+    "fieldZeroKeep",
+    "fieldZeroSwap",
+    "toneOrbitKeep",
+    "toneOrbitSwap",
+    "fieldOrbitKeep",
+    "fieldOrbitSwap"
+  ],
+  "parents": {
+    "toneZeroKeep": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/toneZeroKeep_e75",
+    "toneZeroSwap": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/toneZeroSwap_e75",
+    "fieldZeroKeep": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/fieldZeroKeep_e75",
+    "fieldZeroSwap": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/fieldZeroSwap_e75",
+    "toneOrbitKeep": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/toneOrbitKeep_e75",
+    "toneOrbitSwap": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/toneOrbitSwap_e75",
+    "fieldOrbitKeep": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/fieldOrbitKeep_e75",
+    "fieldOrbitSwap": "20270102-phase1-pamf-keep-correct-wisig-m8-r268/fieldOrbitSwap_e75"
+  },
+  "positions": [
+    110,
+    180,
+    200,
+    290
+  ],
+  "panels": [
+    "tone",
+    "memory",
+    "rotated"
+  ],
+  "draw": 2027010282,
+  "populations": [
+    2027010300,
+    2027010301,
+    2027010302,
+    2027010303,
+    2027010304,
+    2027010305,
+    2027010306,
+    2027010307,
+    2027010308,
+    2027010309,
+    2027010310,
+    2027010311
+  ],
+  "readout": "native",
+  "peak_mib": 2048,
+  "reserve_mib": 1536
+}

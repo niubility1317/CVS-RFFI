@@ -3919,3 +3919,59 @@ def test_orthogonal_virtual_loss_reacts_to_permutation_and_excludes_class_direct
     assert full[1][8]==1 and full[1][2]==1
     with pytest.raises(ValueError):
         f.objective(z[:522],w,[True,.01])
+
+
+def test_protected_k20_plan_preserves_the_ground_contract():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import keep_export as e, keep_challenge as v, keep_roster as a, reinforce as r
+    c,d,h,q=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (268,269,278,279)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    a.validate(q)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models']==q['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=268)
+    for change in [dict(keep_plan={}),dict(keep_coefficients=[0.]),dict(twenty_plan={}),dict(twenty_seed=1),
+                   dict(screen={}),dict(soft_teacher='V'),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    for obj,cfg in [(a,q),(v,h)]:
+        with pytest.raises(ValueError):
+            obj.validate(dict(cfg,role='U_s'))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,parents={}))
+
+
+def test_protected_k20_keeps_only_correct_nominations_and_swaps_one_identity():
+    from experiments.pamf_open_ground import keep_correct as k
+    basis=torch.eye(160)
+    proto=basis[:12]
+    support=proto.repeat_interleave(20,dim=0)
+    p=torch.cat((proto[:6].repeat_interleave(3,dim=0),proto[6:]))
+    q=p.clone()
+    q[0]=.6*basis[0]+.8*basis[6]
+    q[1]=basis[1]
+    q=q[None].requires_grad_()
+    loss,stats=k.objective(q,support,.7,[False,False])
+    d=dict(zip(k.COLUMNS,stats.tolist()))
+    assert d['keep_real_B']==pytest.approx(17/18)
+    assert d['keep_real_lost']==pytest.approx(1/18)
+    assert d['keep_real_accept']==pytest.approx(16/18)
+    assert d['keep_real_reject']==pytest.approx(16/18)
+    assert d['keep_virtual_accept']==d['keep_virtual_reject']==1
+    loss.backward()
+    assert q.grad[0,0].norm()>0 and q.grad[0,1].norm()==0
+    pair,_=k.objective(q.detach(),support,.7,[False,True])
+    assert pair>loss and pair.item()==pytest.approx(loss.item()+.01*d['keep_absent'])
+    phase,_=k.objective(q.detach().repeat(8,1,1),support,.7,[True,True])
+    assert torch.allclose(pair,phase)
+    iq=torch.randn(24,2,256)
+    rot=k.rotations(iq).view(7,24,2,256)
+    assert torch.allclose(iq.square().sum(1).expand(7,-1,-1),rot.square().sum(2),atol=2e-6)
+    assert torch.allclose(rot[1,:,0],-iq[:,1],atol=1e-6)
+    with pytest.raises(ValueError):
+        k.objective(q.detach(),support,.7,[True,True])
+    with pytest.raises(ValueError):
+        k.objective(q.detach(),support[:120],.7,[False,False])
