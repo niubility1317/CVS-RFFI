@@ -3459,3 +3459,53 @@ def test_ground_challenge_scorer_preserves_switch_partitions(tmp_path,monkeypatc
     for v in done['results']:
         for col in ['real','proxy']:
             assert abs(sum(v[col][k] for k in ['replacement','distractor','low','high','switch'])-100)<1e-6
+
+
+def test_many_radio_matches_own_support_in_both_directions():
+    from experiments.pamf_open_ground import many_radio as a
+    v=torch.eye(160)
+    z=torch.cat((v[72:78].repeat_interleave(5,0),v[72:78].repeat_interleave(3,0),
+                 v[78:120],v[:72],v[80:140].repeat(6,1),v[:72].repeat_interleave(5,0)))
+    for plan in ([False,False],[True,False],[False,True],[True,True]):
+        good,detail=a.objective(z,plan)
+        assert len(detail)==len(a.COLUMNS) and detail[2:4].tolist()==[1.,1.]
+        swapped=z.clone()
+        swapped[90:162]=z[90:162].roll(1,dims=0)
+        bad,other=a.objective(swapped,plan)
+        assert bad>good and other[2:4].tolist()==[0.,0.]
+        # The 360 outsiders should affect only the reference-to-probe direction.
+        wrong=z.clone()
+        wrong[162:234]=v[:72]
+        cost,seen=a.objective(wrong,plan)
+        assert cost>good and seen[2:4].tolist()==[1.,0.] and seen[0]==detail[0]
+        assert seen[1]>detail[1]
+        if plan[0]:
+            # Equal probability on three true queries for each measured support.
+            assert torch.isclose(detail[9],torch.tensor(.5*np.log(3),dtype=z.dtype),atol=1.e-5)
+
+
+def test_many_radio_gradients_and_source_plan():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import many_radio as a, many_export as ex, reinforce as r
+    x=torch.randn(882,160,generator=torch.Generator().manual_seed(84),requires_grad=True)
+    for plan in ([False,False],[True,True]):
+        loss,stats=a.objective(x,plan)
+        grad,=torch.autograd.grad(loss,x)
+        assert torch.isfinite(grad).all() and grad[48:90].abs().sum()==0
+        assert (grad[:48].norm()>0).item()==plan[0] and bool(stats[9]>0)==plan[0]
+        assert all(grad[lo:hi].norm()>0 for lo,hi in [(90,162),(162,522),(522,882)])
+    c=json.loads(Path('configs/pamf_transfer_184.json').read_text())
+    e=json.loads(Path('configs/pamf_transfer_185.json').read_text())
+    r.validate(c)
+    ex.validate(e)
+    assert list(ex.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert all(set(c['rows']).isdisjoint(group) for n,group in r.ORDERED_ROWS.items() if n!=184)
+    for change in [dict(screen={}),dict(many_plan={}),dict(many_coefficients=[0]),
+                   dict(screen_seed=4),dict(soft_teacher='V'),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    with pytest.raises(ValueError):
+        ex.validate(dict(e,parents={}))
+    with pytest.raises(ValueError):
+        a.objective(x[:-1],[True,True])

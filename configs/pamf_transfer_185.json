@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-many-export-wisig-s2026092701-r185",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneManyRaw",
+    "toneManyDelta",
+    "fieldManyRaw",
+    "fieldManyDelta",
+    "toneMixManyRaw",
+    "toneMixManyDelta",
+    "fieldMixManyRaw",
+    "fieldMixManyDelta"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneManyRaw": "20270102-phase1-pamf-many-radio-wisig-m8-r184/toneManyRaw_e75",
+      "toneManyDelta": "20270102-phase1-pamf-many-radio-wisig-m8-r184/toneManyDelta_e75",
+      "fieldManyRaw": "20270102-phase1-pamf-many-radio-wisig-m8-r184/fieldManyRaw_e75",
+      "fieldManyDelta": "20270102-phase1-pamf-many-radio-wisig-m8-r184/fieldManyDelta_e75",
+      "toneMixManyRaw": "20270102-phase1-pamf-many-radio-wisig-m8-r184/toneMixManyRaw_e75",
+      "toneMixManyDelta": "20270102-phase1-pamf-many-radio-wisig-m8-r184/toneMixManyDelta_e75",
+      "fieldMixManyRaw": "20270102-phase1-pamf-many-radio-wisig-m8-r184/fieldMixManyRaw_e75",
+      "fieldMixManyDelta": "20270102-phase1-pamf-many-radio-wisig-m8-r184/fieldMixManyDelta_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}

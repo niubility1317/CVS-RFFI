@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,12 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.many_plan=many_plan
+        if many_plan is not None:
+            from .many_radio import PLANS as MANY
+            require(many_plan in MANY.values() and rank_plan is None and switch_plan is None
+                    and role_plan is not None and screen is not None and clean_fifths==2 and native_tau is not None,
+                    'Only the screened native multi-radio task')
         self.switch_plan=switch_plan
         if switch_plan is not None:
             from .matched_switch import PLANS as SWITCHES
@@ -274,6 +280,11 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exchange is not None:
             loss,detail=self.exchange.step(reader,native,i,self.native_tau)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.many_plan is not None:
+            from .many_radio import objective as many_loss
+            loss,detail=many_loss(native,self.many_plan)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.switch_plan is not None:
