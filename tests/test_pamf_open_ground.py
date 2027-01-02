@@ -3416,3 +3416,46 @@ def test_matched_switch_source_only_plan_and_export():
         ex.validate(dict(e,role='query'))
     with pytest.raises(ValueError):
         sw.support_bank(torch.zeros(1),(np.zeros(27000),np.zeros((15,6,300)),[],[],[]),None,0)
+
+
+def test_ground_challenge_roles_and_waveforms_are_isolated():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import ground_challenge as a
+    from tools.pamf_family_toggle import measure
+    q=json.loads(Path('configs/pamf_transfer_182.json').read_text())
+    a.validate(q)
+    assert len(q['models'])==21 and len(set(q['parents'].values()))==20
+    for change in [dict(role='L_s'),dict(positions=[20,110]),dict(parents={}),dict(readout='open'),
+                   dict(epochs=1),dict(populations=[1]),dict(models=['E50'])]:
+        with pytest.raises(ValueError):
+            a.validate(dict(q,**change))
+    o=np.arange(27000).reshape(15,6,300)
+    center,genuine,pool,shuffle=a.positions(o)
+    assert len(np.unique(np.concatenate([z.ravel() for z in (center,genuine,pool)])))==16200
+    assert np.array_equal(np.sort(pool,axis=-1),o[:,:,200:290].reshape(15,540))
+    with pytest.raises(ValueError):
+        a.positions(o[:,:,:70])
+    k,d=a.memory()
+    assert d.shape==(90,len(k)) and np.isfinite(d).all() and np.allclose(np.linalg.norm(d,axis=1),1)
+
+
+def test_ground_challenge_scorer_preserves_switch_partitions(tmp_path,monkeypatch):
+    from experiments.pamf_open_ground import ground_challenge as a
+    rng=np.random.default_rng(777)
+    monkeypatch.setattr(a,'PARENTS',{})
+    monkeypatch.setattr(a,'POPS',[a.POPS[0]])
+    monkeypatch.setattr(a,'PANELS',['tone'])
+    monkeypatch.setattr(a,'output',lambda _:tmp_path)
+    meta=dict(row='demo',models={'E50':{'thresholds':{'native':.6}}},panels=a.PANELS,draw=a.DRAW,
+              populations=a.POPS,updates=0,V_updates=0,U_reads=0,target_reads=0)
+    a.write(tmp_path/'freeze.json',meta)
+    a.write(tmp_path/'predicted.json',dict(meta,models=['E50']))
+    for tag,n in [('measured',7*15*6*20),('tone',7*15*90*6),('analytic',6*36*11)]:
+        np.save(tmp_path/f'E50_{tag}.npy',rng.standard_normal((n,160),dtype=np.float32))
+    a.score('demo')
+    done=a.read(tmp_path/'complete.json')
+    assert len(done['results'])==13 and len(done['simulation'])==1
+    for v in done['results']:
+        for col in ['real','proxy']:
+            assert abs(sum(v[col][k] for k in ['replacement','distractor','low','high','switch'])-100)<1e-6
