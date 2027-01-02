@@ -321,3 +321,19 @@ def test_fine_native_rows_are_bound_to_frozen_students(monkeypatch):
                       dict(policy='new'),dict(shots=5),dict(capsule='new'),dict(seed=1)):
             with pytest.raises(ValueError):
                 m.validate(dict(q,**patch))
+
+
+def test_keep_native_rows_are_bound_to_frozen_students(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    for offset, name in enumerate(m.KEEP_NAMES):
+        n=270+offset
+        q=json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text())
+        m.validate(q)
+        assert report.KEEP_GROUP[n]==(name,0)
+        assert q['ground_row']==m.KEEP_SOURCE+'/'+name+'_e75' and q['export_run']==m.KEEP_EXPORT
+        for patch in (dict(export_run=m.JOINT_EXPORT),dict(ground_row=m.TAIL),dict(open_fraction=.01),
+                      dict(second_reader=['brepel',m.BREPEL,m.CONTROL_EXPORT]),dict(build_support=True),
+                      dict(policy='new'),dict(shots=5),dict(capsule='new'),dict(seed=1)):
+            with pytest.raises(ValueError):
+                m.validate(dict(q,**patch))
