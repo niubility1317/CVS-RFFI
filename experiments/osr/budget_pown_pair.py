@@ -120,7 +120,16 @@ SWITCH_ROWS = {JAN2_PREFIX+str(174+i):(name, f'{SWITCH_SOURCE}/{name}_e75', 0)
              for i,name in enumerate(SWITCH_NAMES)}
 
 
+MANY_EXPORT = '20270102-phase1-pamf-many-export-wisig-s2026092701-r185'
+MANY_SOURCE = '20270102-phase1-pamf-many-radio-wisig-m8-r184'
+MANY_NAMES = ('toneManyRaw', 'toneManyDelta', 'fieldManyRaw', 'fieldManyDelta', 'toneMixManyRaw', 'toneMixManyDelta', 'fieldMixManyRaw', 'fieldMixManyDelta')
+MANY_ROWS = {JAN2_PREFIX+str(186+i):(name, f'{MANY_SOURCE}/{name}_e75', 0)
+             for i,name in enumerate(MANY_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in MANY_ROWS:
+        return MANY_EXPORT
     if c['run_id'] in SWITCH_ROWS:
         return SWITCH_EXPORT
     if c['run_id'] in RANK_ROWS:
@@ -156,7 +165,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS | MANY_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
