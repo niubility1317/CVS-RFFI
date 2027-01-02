@@ -113,7 +113,16 @@ RANK_ROWS = {JAN2_PREFIX+str(164+i):(name, f'{RANK_SOURCE}/{name}_e75', 0)
              for i,name in enumerate(RANK_NAMES)}
 
 
+SWITCH_EXPORT = '20270102-phase1-pamf-switch-export-wisig-s2026092701-r173'
+SWITCH_SOURCE = '20270102-phase1-pamf-matched-switch-wisig-m8-r172'
+SWITCH_NAMES = ('tonePoolRank', 'tonePoolBoth', 'fieldPoolRank', 'fieldPoolBoth', 'toneSceneRank', 'toneSceneBoth', 'fieldSceneRank', 'fieldSceneBoth')
+SWITCH_ROWS = {JAN2_PREFIX+str(174+i):(name, f'{SWITCH_SOURCE}/{name}_e75', 0)
+             for i,name in enumerate(SWITCH_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in SWITCH_ROWS:
+        return SWITCH_EXPORT
     if c['run_id'] in RANK_ROWS:
         return RANK_EXPORT
     if c['run_id'] in JOINT_ROWS:
@@ -147,7 +156,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
