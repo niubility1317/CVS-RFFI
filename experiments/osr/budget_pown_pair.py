@@ -141,7 +141,16 @@ HARMONIC_ROWS = {JAN2_PREFIX+str(210+i):(name, f'{HARMONIC_SOURCE}/{name}_e75', 
              for i,name in enumerate(HARMONIC_NAMES)}
 
 
+TWENTY_EXPORT = '20270102-phase1-pamf-twenty-export-wisig-s2026092701-r221'
+TWENTY_SOURCE = '20270102-phase1-pamf-twenty-ground-wisig-m8-r220'
+TWENTY_NAMES = ('toneCross20Lite', 'toneCross20Full', 'fieldCross20Lite', 'fieldCross20Full', 'toneDay20Lite', 'toneDay20Full', 'fieldDay20Lite', 'fieldDay20Full')
+TWENTY_ROWS = {JAN2_PREFIX+str(222+i):(name, f'{TWENTY_SOURCE}/{name}_e75', 0)
+             for i,name in enumerate(TWENTY_NAMES)}
+
+
 def expected_export(c):
+    if c['run_id'] in TWENTY_ROWS:
+        return TWENTY_EXPORT
     if c['run_id'] in HARMONIC_ROWS:
         return HARMONIC_EXPORT
     if c['run_id'] in REPEAT_ROWS:
@@ -183,7 +192,7 @@ def validate(c):
             and c['batch']==64 and c['directions']==16 and c['microbatch']==4
             and c['sensitivity_seed']==2026123019
             and (c['ground'],c['ground_row'],c['open_fraction'])==
-            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS | MANY_ROWS | REPEAT_ROWS | HARMONIC_ROWS).get(c['run_id'])
+            ({PREFIX+str(k):v for k,v in ROWS.items()} | NEW_ROWS | SECOND_ROWS | CHANNEL_ROWS | GEOMETRY_ROWS | CONTROL_ROWS | COMBINED_ROWS | ROLE_ROWS | CROSS_ROWS | PROFILE_ROWS | JOINT_ROWS | RANK_ROWS | SWITCH_ROWS | MANY_ROWS | REPEAT_ROWS | HARMONIC_ROWS | TWENTY_ROWS).get(c['run_id'])
             and not {'detector_run','policy_run','held_run','signature_run','osr_shots'}.intersection(c),
             'Wrong paired source, readout, registration or prior detector')
 
