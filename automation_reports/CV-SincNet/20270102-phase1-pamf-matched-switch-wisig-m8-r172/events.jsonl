@@ -1,0 +1,29 @@
+{"at": "2027-01-02T03:14:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-02T03:14:40+00:00", "status": "QUEUED", "note": "已核实新根、传输归档及编译。N607 调度 2692987 已在指定目录按配置运行。共享调度声明 8 行全部等待显存，尚无 GPU 子进程。设备合计余量需扣除其他进程的已申领部分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "VERIFIED 调度 2692987 的 CWD、命令和路径一致。首 6 行按登记顺序 PID/卡为 2765670/0、2766439/3、2766803/2、2768047/1、2769032/5、2769252/7，启动父子关系、命令、显存和日志从 69 至 7113 字节已读回。6 行 E50、R61 检查通过，尚有 2 行等待。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "tonePoolRank_e75"}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "tonePoolBoth_e75"}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "fieldPoolRank_e75"}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "fieldPoolBoth_e75"}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "toneSceneRank_e75"}
+{"at": "2027-01-02T04:24:34+00:00", "status": "RUNNING", "note": "原始 E50 权重、R61 教师和实际进程已核对。", "evidence": ["report.md"], "row_id": "toneSceneBoth_e75"}
+{"at": "2027-01-02T04:30:26+00:00", "status": "RUNNING", "note": "VERIFIED 后两行 fieldSceneRank、fieldSceneBoth 的 PID/卡为 2778251/4 和 2778581/6。目录、父子关系、命令、实际 GPU、日志 45242 至 57366 字节增长分别核实。E50 和 R61 通过无查询检查。8 行全部运行。", "evidence": ["report.md"], "row_id": "fieldSceneRank_e75"}
+{"at": "2027-01-02T04:30:26+00:00", "status": "RUNNING", "note": "VERIFIED 后两行 fieldSceneRank、fieldSceneBoth 的 PID/卡为 2778251/4 和 2778581/6。目录、父子关系、命令、实际 GPU、日志 45242 至 57366 字节增长分别核实。E50 和 R61 通过无查询检查。8 行全部运行。", "evidence": ["report.md"], "row_id": "fieldSceneBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "tonePoolRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "tonePoolRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "tonePoolBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "tonePoolBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldPoolRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldPoolRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldPoolBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldPoolBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneSceneRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneSceneRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneSceneBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneSceneBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldSceneRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldSceneRank_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldSceneBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldSceneBoth_e75"}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "八行原始预测及独立评分均完整。", "evidence": ["results/phase1_seven.csv"], "row_id": null}
+{"at": "2027-01-02T06:33:06+00:00", "status": "ANALYZED", "note": "8 行完成。8 个达到相对 pOwn54 的闭集参考。无缺项。", "evidence": ["results/fixed_comparison.csv"], "row_id": null}

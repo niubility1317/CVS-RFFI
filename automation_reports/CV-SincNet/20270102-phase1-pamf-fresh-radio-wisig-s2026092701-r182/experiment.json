@@ -1,0 +1,198 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 冻结原生读出的地面独立换库复核 R182",
+  "description": "源 V 三类独立身份响应和 12 组纯模拟硬件，共 21 份冻结模型。首要检查实测和虚拟查询的联合成功率，单一 V 与纯仿真分别报告。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261229-phase1-pamf-e75-long-open-wisig-m8-r44",
+    "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+    "20270102-phase1-pamf-joint-screen-wisig-m8-r152",
+    "20270102-phase1-pamf-conditional-rank-wisig-m8-r162",
+    "20270102-phase1-pamf-matched-switch-wisig-m8-r172"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定专注地面 PAMF 的开集能力训练及优化，延续源域地面评测。没有目标接触或训练。",
+  "code": {
+    "commit": "07b10b21d8fd0dedbdd33023fa57810f119e42ad",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "0 updates. F0 L calibration verification and V-only evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "Same V as R152, R162 and R172. 27000 packets. V never updates model, threshold or centers outside the current episode.",
+    "support_query_ref": "V, source cell positions 180:185 enroll measured, 185:200 measured query. Donors 200:290 used without replacement. Five plus one per virtual device.",
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source V proxy membership only. No target, U, recovery or Phase2. No threshold selection or training."
+  },
+  "checkpoint": {
+    "initialization": "Original E50 and 20 E75 students, native readout, no optimizer.",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261229-phase1-pamf-e75-long-open-wisig-m8-r44",
+      "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61",
+      "20270102-phase1-pamf-joint-screen-wisig-m8-r152",
+      "20270102-phase1-pamf-conditional-rank-wisig-m8-r162",
+      "20270102-phase1-pamf-matched-switch-wisig-m8-r172"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 Main, model seed 2026092701. Original 11100 and each student +5550 updates. Require matched physical source identities and roles at load for R44, R61, R152, R162, R172 and the same verified R44/R61 teacher sources. No U truth, target access or independent fitted head.",
+    "selection_rule": "Fixed full source controls. No fitting and no target data. Matched original L thresholds."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7, one worker under shared GPU capacity locks, peak 2048 MiB plus 1536 MiB reserve.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/run.log",
+    "local_artifact_root": "local_artifacts/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=07b10b21d8fd0dedbdd33023fa57810f119e42ad OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_182.json",
+    "stop_rule": "Stop new dispatch on illegal roles, ancestry, missing frozen features, non-finite or scoring failure. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "source_open_s2026092701/freeze.json",
+    "source_open_s2026092701/predicted.json",
+    "source_open_s2026092701/complete.json",
+    "source_open_s2026092701/<model>_<panel>.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "A",
+      "R",
+      "switch",
+      "auc",
+      "oscr",
+      "low",
+      "high",
+      "sibling AUC"
+    ],
+    "dimensions": [
+      "model",
+      "source scene",
+      "query role",
+      "virtual family",
+      "reference",
+      "population"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/source_open_s2026092701/<model>_<style>.npy",
+    "scorer_ref": "experiments.pamf_open_ground.ground_challenge.score"
+  },
+  "rows": [
+    {
+      "row_id": "source_open_s2026092701",
+      "method": "ground_challenge",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_182.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/source_open_s2026092701/freeze.json",
+      "data_overrides": {
+        "role": "V",
+        "models": [
+          "E50",
+          "brepel",
+          "pOwn54",
+          "toneFlip16",
+          "fieldFlip16",
+          "toneColPair",
+          "toneColTail",
+          "fieldColPair",
+          "fieldColTail",
+          "toneColPairGuard",
+          "toneColTailGuard",
+          "fieldColPairGuard",
+          "fieldColTailGuard",
+          "tonePoolRank",
+          "tonePoolBoth",
+          "fieldPoolRank",
+          "fieldPoolBoth",
+          "toneSceneRank",
+          "toneSceneBoth",
+          "fieldSceneRank",
+          "fieldSceneBoth"
+        ],
+        "panels": [
+          "tone",
+          "memory",
+          "rotated"
+        ],
+        "readout": "native"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": 2027010282,
+        "evaluation": 2027010282
+      },
+      "seed_notes": "Source donor permutation 2027010282, offsets +1,+2,+3. V receiver 20261016423, simulation 2026122901. Pure populations 2027010300 to 2027010311.",
+      "k": 5,
+      "scenario": "Three signal families on paired source-only galleries. 120 receiver/day pairs and six scenes, same-scene or clean reference, plus clean control.",
+      "optimizer": "none, frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "0 parameter updates. 21 frozen sources. 3 family and 12 purely analytic panels.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/source_open_s2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=07b10b21d8fd0dedbdd33023fa57810f119e42ad OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_182.json",
+      "expected_artifacts": [
+        "source_open_s2026092701/freeze.json",
+        "source_open_s2026092701/predicted.json",
+        "source_open_s2026092701/complete.json",
+        "source_open_s2026092701/<model>_<panel>.npy"
+      ]
+    }
+  ],
+  "notes": [
+    "One V split. Positions within each cell assigned solely to this paired validation. No new fitted state. Hardware populations are synthetic only."
+  ],
+  "registered_at": "2027-01-02T04:17:53+00:00"
+}

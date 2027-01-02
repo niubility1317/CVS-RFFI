@@ -111,3 +111,6 @@
 |PAMF 同包联合筛选冻结模型 R153|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-joint-export-wisig-s2026092701-r153/report.md)|
 |PAMF 原生特征按设备排序与已知保护 R162|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-conditional-rank-wisig-m8-r162/report.md)|
 |PAMF 原生特征开集对照冻结导出 R163|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-rank-export-wisig-s2026092701-r163/report.md)|
+|PAMF 地面混合身份库与同包登记移出 R172|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-matched-switch-wisig-m8-r172/report.md)|
+|PAMF 原生特征开集对照冻结导出 R173|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-switch-export-wisig-s2026092701-r173/report.md)|
+|PAMF 冻结原生读出的地面独立换库复核 R182|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-fresh-radio-wisig-s2026092701-r182/report.md)|

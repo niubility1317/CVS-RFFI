@@ -1,0 +1,4 @@
+{"at": "2027-01-02T06:28:29+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-02T06:28:48+00:00", "status": "RUNNING", "note": "已在不可覆盖目录中启动，实际进程和日志增长通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-02T06:29:28+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有冻结文件核实，独立评分完成。", "evidence": ["results/metrics.csv"], "row_id": null}
+{"at": "2027-01-02T06:29:28+00:00", "status": "ANALYZED", "note": "9 个源权重按 CPU 与 CUDA 分开核验，18 份导出通过。", "evidence": ["results/metrics.csv"], "row_id": null}
