@@ -3509,3 +3509,21 @@ def test_many_radio_gradients_and_source_plan():
         ex.validate(dict(e,parents={}))
     with pytest.raises(ValueError):
         a.objective(x[:-1],[True,True])
+
+
+def test_many_challenge_is_same_source_panel_with_only_new_students():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import many_challenge as m, ground_challenge as a
+    c=json.loads(Path('configs/pamf_transfer_194.json').read_text())
+    prev=json.loads(Path('configs/pamf_transfer_182.json').read_text())
+    m.validate(c)
+    assert len(c['models'])==9 and c['models'][1:]==list(m.PARENTS)
+    assert all(c[k]==prev[k] for k in ['positions','panels','draw','populations','readout','role'])
+    with pytest.raises(ValueError):
+        m.validate(prev)
+    with pytest.raises(ValueError):
+        a.validate(c)
+    for q in [dict(parents=prev['parents']),dict(role='L_s'),dict(readout='open'),dict(epochs=1)]:
+        with pytest.raises(ValueError):
+            m.validate(dict(c,**q))

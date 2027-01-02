@@ -43,9 +43,10 @@ DRAW = 2027010282
 POPS = list(range(2027010300,2027010312))
 
 
-def validate(c):
+def validate(c, parents=None):
+    parents = PARENTS if parents is None else parents
     require(c['role']=='V' and c['model_seed']==SEED and c['source_run']==SOURCE_RUN
-            and c['rows']==ROWS and c['models']==['E50',*PARENTS] and c['parents']==PARENTS
+            and c['rows']==ROWS and c['models']==['E50',*parents] and c['parents']==parents
             and c['positions']==[110,180,200,290] and c['panels']==PANELS and c['draw']==DRAW
             and c['populations']==POPS and c['readout']=='native' and c['steps']==c['epochs']==0,
             'Expected the V-only native enrollment challenge')
@@ -118,7 +119,8 @@ def source_panels(data, ids):
 
 
 @torch.no_grad()
-def predict(row):
+def predict(row, parents=None):
+    parents = PARENTS if parents is None else parents
     started=perf_counter()
     out=output(row)
     out.mkdir()
@@ -134,7 +136,7 @@ def predict(row):
     raw,_=native_features(reader,x[order.ravel()])
     tau=threshold(array(raw).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),tau,flush=True)
-    paths=changing_roster.source_loader(root,source,c,tau,PARENTS,True)
+    paths=changing_roster.source_loader(root,source,c,tau,parents,True)
     write(out/'freeze.json',dict(row=row,seed=SEED,models=paths,panels=PANELS,draw=DRAW,
           populations=POPS,updates=0,V_updates=0,U_reads=0,target_reads=0))
     signals={}
@@ -157,12 +159,13 @@ def predict(row):
           populations=POPS,seconds=perf_counter()-started,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
-def score(row):
+def score(row, parents=None):
+    parents = PARENTS if parents is None else parents
     from tools.pamf_registration_toggle import panel
     from tools.pamf_family_toggle import measure
     out=output(row)
     f,p=[read(out/name) for name in ('freeze.json','predicted.json')]
-    require(f['row']==p['row']==row and list(f['models'])==p['models']==['E50',*PARENTS]
+    require(f['row']==p['row']==row and list(f['models'])==p['models']==['E50',*parents]
             and f['panels']==p['panels']==PANELS and f['populations']==p['populations']==POPS
             and f['draw']==p['draw']==DRAW and f['target_reads']==f['V_updates']==f['U_reads']==f['updates']==0,
             'Incomplete source predictions')
