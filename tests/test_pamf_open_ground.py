@@ -3357,3 +3357,62 @@ def test_conditional_rank_plan_cannot_change_teacher_or_eligibility():
     for q in [dict(role='V'),dict(parents={}),dict(readout='open')]:
         with pytest.raises(ValueError):
             rank_export.validate(dict(e,**q))
+
+
+def test_switch_withdraws_only_the_current_identity_and_keeps_ties_out():
+    from experiments.pamf_open_ground import matched_switch as sw
+    gallery=torch.eye(12).expand(2,-1,-1).clone()
+    labels=torch.tensor([0,0,5,6,11])
+    q=gallery[:,labels]
+    y,success=sw.paired(q,gallery,labels,.9,True)
+    assert success.tolist()==[1.,1.,1.]
+    gallery[:,2]=gallery[:,6]
+    loss,s=sw.paired(q,gallery,labels,.9,True)
+    assert torch.allclose(s,torch.full((3,),.8)) and loss>y
+    # A positive can rank first but miss its threshold. Joint supervision must see it.
+    q=torch.tensor([[[.6,.05]]])
+    g=torch.eye(2)[None]
+    rank,z=sw.paired(q,g,torch.tensor([0]),.8,False)
+    gate,_=sw.paired(q,g,torch.tensor([0]),.8,True)
+    assert z.tolist()==[0.,1.,0.] and gate>rank
+
+
+def test_matched_switch_gradients_and_reference_selection():
+    from experiments.pamf_open_ground import matched_switch as sw, membership
+    x=torch.randn(882,160,generator=torch.Generator().manual_seed(5413),requires_grad=True)
+    loss,stats=sw.objective(x,.2,[True,True])
+    assert len(stats)==len(sw.COLUMNS)
+    loss.backward()
+    assert torch.isfinite(x.grad).all() and x.grad[48:90].abs().sum()==0
+    assert all(x.grad[a:b].norm()>0 for a,b in [(0,30),(30,48),(90,162),(162,522),(522,882)])
+    bank=object.__new__(membership.Bank)
+    bank.enabled=True
+    bank.plan=[(1,1,0),(2,0,1)]
+    bank.mask=[True,False]
+    bank.ids=torch.arange(432).expand(2,-1)
+    bank.queries=torch.zeros(3,2,432,1,1).expand(-1,-1,-1,2,256)
+    bank.mixed=None
+    bank.support=torch.ones(2,72,5,1,1).expand(-1,-1,-1,2,256)
+    bank.same_scene=torch.arange(3.).reshape(3,1,1,1,1,1).expand(-1,2,72,5,2,256)
+    assert (bank.batch(0)[432:]==1).all() and (bank.batch(1)[432:]==2).all()
+    assert (bank.batch(0)[:432]==bank.batch(1)[:432]).all()
+
+
+def test_matched_switch_source_only_plan_and_export():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r, switch_export as ex, matched_switch as sw
+    c=json.loads(Path('configs/pamf_transfer_172.json').read_text())
+    r.validate(c)
+    e=json.loads(Path('configs/pamf_transfer_173.json').read_text())
+    ex.validate(e)
+    assert list(ex.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert all(set(c['rows']).isdisjoint(group) for n,group in r.ORDERED_ROWS.items() if n!=172)
+    for q in [dict(screen={}),dict(switch_plan={}),dict(switch_coefficients=[0]),dict(virtual_support_seed=0),
+              dict(screen_seed=4),dict(soft_teacher='V'),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**q))
+    with pytest.raises(ValueError):
+        ex.validate(dict(e,role='query'))
+    with pytest.raises(ValueError):
+        sw.support_bank(torch.zeros(1),(np.zeros(27000),np.zeros((15,6,300)),[],[],[]),None,0)

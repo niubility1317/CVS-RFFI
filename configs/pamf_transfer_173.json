@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-switch-export-wisig-s2026092701-r173",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "tonePoolRank",
+    "tonePoolBoth",
+    "fieldPoolRank",
+    "fieldPoolBoth",
+    "toneSceneRank",
+    "toneSceneBoth",
+    "fieldSceneRank",
+    "fieldSceneBoth"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "tonePoolRank": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/tonePoolRank_e75",
+      "tonePoolBoth": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/tonePoolBoth_e75",
+      "fieldPoolRank": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/fieldPoolRank_e75",
+      "fieldPoolBoth": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/fieldPoolBoth_e75",
+      "toneSceneRank": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/toneSceneRank_e75",
+      "toneSceneBoth": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/toneSceneBoth_e75",
+      "fieldSceneRank": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/fieldSceneRank_e75",
+      "fieldSceneBoth": "20270102-phase1-pamf-matched-switch-wisig-m8-r172/fieldSceneBoth_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}

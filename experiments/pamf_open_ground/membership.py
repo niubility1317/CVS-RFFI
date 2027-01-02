@@ -44,7 +44,7 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None):
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None, same_scene=False):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -104,6 +104,14 @@ class Bank:
         if self.enabled:
             noise = residual[d[:, :, None], put(draws[:, :, :5])]
             self.support = packets(virtual.normalize(full[:, :, None] + noise))
+        self.same_scene=None
+        if same_scene:
+            from .matched_switch import support_bank
+            require(self.enabled and screen is not None and not mixed_support and before,
+                    'Expected the original screened enrollment task')
+            self.same_scene=support_bank(self.support,source,draws,CHANNEL)
+            original.info.update(same_support_pool=6*15*N*5,
+                                 same_support_visits=360*(5550-int(mask.sum())))
         self.mixed=None
         if mixed_support:
             from .support_channels import virtual_support
@@ -145,6 +153,8 @@ class Bank:
         if not self.enabled:
             return q
         refs=self.support if self.mixed is None or self.mask[i] else self.mixed
+        if self.same_scene is not None and not self.mask[i]:
+            refs=self.same_scene[scene]
         support = refs[a, ids[:ENROLLED]].reshape(-1, 2, 256)
         return torch.cat((q, support))
 
