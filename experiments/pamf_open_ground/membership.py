@@ -44,7 +44,9 @@ def make_draws():
 
 
 class Bank:
-    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None, same_scene=False):
+    rotation = None
+
+    def __init__(self, source, original, mask, weights, empirical_plan=None, pairing_plan=None, mixed_support=False, stable_fraction=0, role_plan=None, screen=None, screen_tau=None, same_scene=False, repeat_plan=None):
         x, order, rx, day, ids = source
         require(len(x) == len(ids) == 6300 and order.shape == (15, 6, 70)
                 and original.delta.shape == (15, N, 256)
@@ -146,7 +148,16 @@ class Bank:
                          maximum_enrollments=int(counts.max()) * self.enabled,
                          mixed_steps=int(mask.sum()) * self.enabled, sibling_flip=flip)
 
+        if repeat_plan is not None:
+            from .repeat_views import build
+            require(self.enabled and before and not mixed_support and not same_scene and screen is not None,
+                    'Expected only the original screened enrollment and clean virtual supports')
+            self.rotation=build(self,source,full,residual,draws,repeat_plan,CHANNEL)
+
     def batch(self, i):
+        if self.rotation is not None:
+            from .repeat_views import batch
+            return batch(self,i)
         scene, a, b, *_ = self.plan[i]
         ids = self.ids[i]
         q = self.queries[scene, b, ids]

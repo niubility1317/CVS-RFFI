@@ -3527,3 +3527,58 @@ def test_many_challenge_is_same_source_panel_with_only_new_students():
     for q in [dict(parents=prev['parents']),dict(role='L_s'),dict(readout='open'),dict(epochs=1)]:
         with pytest.raises(ValueError):
             m.validate(dict(c,**q))
+
+
+def test_repeated_donors_preserve_selection_and_support_isolation():
+    from experiments.pamf_open_ground import membership as m, profile_screen as ps, repeat_views as r
+    first=m.make_draws()
+    extra=r.donors(first)
+    assert extra.shape==(15,1728,3,11)
+    all_slots=np.concatenate((first,ps.extra_draws(first),extra.reshape(15,1728,33)),axis=-1)
+    assert all_slots.min()>=0 and all_slots.max()<420 and (np.diff(np.sort(all_slots,axis=-1),axis=2)>0).all()
+    copy=first.copy()
+    copy[:,:,10]=copy[:,:,0]
+    with pytest.raises(ValueError):
+        r.donors(copy[:,:8])
+
+
+def test_repeated_visits_follow_the_device_and_condition():
+    from experiments.pamf_open_ground import membership as m, repeat_views as r
+    keys=np.array([[6,2],[2,0],[1,6],[2,6],[6,2],[6,0]])
+    which,distinct,visits=r.round_robin(keys,7,4)
+    assert which.tolist()==[[0,0],[1,0],[0,1],[2,2],[3,3],[0,1]]
+    assert distinct==11 and visits==[5,3,2,2]
+    with pytest.raises(ValueError):
+        r.round_robin(np.array([[1,1]]),2,4)
+    bank=object.__new__(m.Bank)
+    bank.plan=[(0,1,0)]
+    bank.ids=torch.arange(431,-1,-1).view(1,432)
+    q=torch.arange(432).view(1,1,1,432)+1000*torch.arange(4).view(4,1,1,1)
+    s=torch.arange(432).view(1,1,432)+2000*torch.arange(4).view(4,1,1)
+    bank.rotation=(bank.ids%4,(bank.ids[:,:72]+1)%4)
+    bank.queries=q[...,None,None].expand(4,1,2,432,2,256)
+    bank.support=s[...,None,None,None].expand(4,2,432,5,2,256)
+    x=bank.batch(0)
+    assert x.shape==(792,2,256) and torch.equal(x[:432,0,0],bank.ids[0]+bank.rotation[0][0]*1000)
+    assert torch.equal(x[432:,0,0],(bank.ids[0,:72]+bank.rotation[1][0]*2000).repeat_interleave(5))
+
+
+def test_repeated_source_matrix_and_frozen_outputs():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import repeat_export as e, repeat_challenge as v, reinforce as r
+    c,d,h=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (196,197,206)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=196)
+    for change in [dict(repeat_seed=1),dict(repeat_plan={}),dict(repeat_views=1),dict(screen={}),
+                   dict(soft_teacher='V'),dict(exposure={}),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,role='V'))
+    with pytest.raises(ValueError):
+        v.validate(dict(h,role='L_s'))

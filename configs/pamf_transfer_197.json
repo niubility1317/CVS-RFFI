@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-repeat-export-wisig-s2026092701-r197",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneChanFixed",
+    "tonePackFixed",
+    "fieldChanFixed",
+    "fieldPackFixed",
+    "toneChanCycle",
+    "tonePackCycle",
+    "fieldChanCycle",
+    "fieldPackCycle"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneChanFixed": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/toneChanFixed_e75",
+      "tonePackFixed": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/tonePackFixed_e75",
+      "fieldChanFixed": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/fieldChanFixed_e75",
+      "fieldPackFixed": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/fieldPackFixed_e75",
+      "toneChanCycle": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/toneChanCycle_e75",
+      "tonePackCycle": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/tonePackCycle_e75",
+      "fieldChanCycle": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/fieldChanCycle_e75",
+      "fieldPackCycle": "20270102-phase1-pamf-repeat-views-wisig-m8-r196/fieldPackCycle_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}
