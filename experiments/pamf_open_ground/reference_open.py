@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -127,6 +127,12 @@ class OpenEpisodes:
         if relative_weights is not None and relative_weights[1]:
             self.registration=relative.Registration(self.outsiders,real.clean,real.mask)
 
+        self.conditional=None
+        if rank_plan is not None:
+            from .conditional_rank import Episode
+            require(role_plan is not None and screen is not None and screen.plan[2]==1/16,
+                    'Expected a screened source rank experiment')
+            self.conditional=Episode(rank_plan,rank_teacher,self.base.base)
         self.open_scale=screen.plan[2] if screen is not None else None
         self.exchange=None
         self.fixed_native=native_tau
@@ -261,6 +267,10 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.exchange is not None:
             loss,detail=self.exchange.step(reader,native,i,self.native_tau)
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.conditional is not None:
+            loss,detail=self.conditional.step(native,i,self.native_tau)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.empirical_plan is not None:

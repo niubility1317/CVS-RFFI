@@ -3299,3 +3299,61 @@ def test_joint_source_configuration_and_native_reader_boundaries():
     for changes in (dict(role='V'),dict(methods=['E50']),dict(parents={}),dict(readout='open')):
         with pytest.raises(ValueError):
             joint_export.validate(dict(export,**changes))
+
+
+def test_conditional_rank_uses_its_own_column_and_largest_impostors():
+    from experiments.pamf_open_ground import conditional_rank as m
+    x=torch.randn(882,160,generator=torch.Generator().manual_seed(31),requires_grad=True)
+    base,stats=m.compare(x,.9,432)
+    tail,upper=m.compare(x,.9,22)
+    assert upper[1]>stats[1] and tail>base
+    tail.backward()
+    assert x.grad[48:90].count_nonzero()==x.grad[522:].count_nonzero()==0
+    assert x.grad[30:48].norm()>0 and torch.isfinite(x.grad).all()
+    negative=x.grad[90:522].norm(dim=1)
+    assert 22<=int((negative>0).sum())<=22*6
+    # Reordering the three probes within each of the six devices preserves the loss.
+    clone=x.detach().clone()
+    clone[30:48]=x.detach()[30:48].view(6,3,160).flip(1).flatten(0,1)
+    assert torch.allclose(m.compare(clone,.9,22)[0],tail)
+    with pytest.raises(ValueError):
+        m.compare(x[:522],.9,22)
+
+
+def test_conditional_rank_guard_protects_correct_teacher_margins():
+    from experiments.pamf_open_ground import conditional_rank as m
+    y=torch.eye(160)[:6]
+    real=torch.cat([y.repeat_interleave(5,0),y.repeat_interleave(3,0)])
+    student=torch.cat([real,torch.randn(834,160)])
+    a,z=m.compare(student,.95,432,(real,.95))
+    assert z[5]==1 and z[8]==0
+    student[30]=y[0]+.5*y[1]
+    changed=student.requires_grad_()
+    loss,v=m.compare(changed,.95,432,(real,.95))
+    assert v[6]>0 and v[7]>0 and v[8]>0 and loss>a
+    loss.backward()
+    assert torch.isfinite(changed.grad).all()
+    with pytest.raises(ValueError):
+        m.compare(student,.95,432,(real.requires_grad_(),.95))
+
+
+def test_conditional_rank_plan_cannot_change_teacher_or_eligibility():
+    from pathlib import Path
+    import json
+    from experiments.pamf_open_ground import reinforce as r, conditional_rank as m, rank_export
+    c=json.loads(Path('configs/pamf_transfer_162.json').read_text())
+    e=json.loads(Path('configs/pamf_transfer_163.json').read_text())
+    r.validate(c)
+    rank_export.validate(e)
+    assert not set(c['rows']).intersection(r.EMPIRICAL)
+    assert all(set(c['rows']).isdisjoint(group) for n,group in r.ORDERED_ROWS.items() if n!=162)
+    assert list(rank_export.PARENTS.values())==[c['run_id']+'/'+name for name in c['rows']]
+    for q in [dict(rank_teacher='query'),dict(rank_plan={}),dict(rank_coefficients=[1]),
+              dict(screen_choices=[4]),dict(soft_teacher='query'),dict(steps=600),dict(exposure={})]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**q))
+    with pytest.raises(ValueError):
+        m.Episode([432,True],None,None)
+    for q in [dict(role='V'),dict(parents={}),dict(readout='open')]:
+        with pytest.raises(ValueError):
+            rank_export.validate(dict(e,**q))

@@ -1,0 +1,44 @@
+{
+  "run_id": "20270102-phase1-pamf-rank-export-wisig-s2026092701-r163",
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "reader_s2026092701"
+  ],
+  "model_seed": 2026092701,
+  "seeds": {
+    "reader_s2026092701": 2026092701
+  },
+  "methods": [
+    "E50",
+    "toneColPair",
+    "toneColTail",
+    "fieldColPair",
+    "fieldColTail",
+    "toneColPairGuard",
+    "toneColTailGuard",
+    "fieldColPairGuard",
+    "fieldColTailGuard"
+  ],
+  "devices": [
+    "cuda:0",
+    "cpu"
+  ],
+  "parents": {
+    "reader_s2026092701": {
+      "toneColPair": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/toneColPair_e75",
+      "toneColTail": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/toneColTail_e75",
+      "fieldColPair": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/fieldColPair_e75",
+      "fieldColTail": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/fieldColTail_e75",
+      "toneColPairGuard": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/toneColPairGuard_e75",
+      "toneColTailGuard": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/toneColTailGuard_e75",
+      "fieldColPairGuard": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/fieldColPairGuard_e75",
+      "fieldColTailGuard": "20270102-phase1-pamf-conditional-rank-wisig-m8-r162/fieldColTailGuard_e75"
+    }
+  },
+  "steps": 0,
+  "epochs": 0,
+  "role": "L_s",
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "readout": "native"
+}
