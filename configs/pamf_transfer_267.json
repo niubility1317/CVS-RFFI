@@ -1,0 +1,71 @@
+{
+  "run_id": "20270102-phase1-pamf-orthogonal-roster-wisig-s2026092701-r267",
+  "model_seed": 2026092701,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "rows": [
+    "receiver_gallery"
+  ],
+  "peak_mib": 2304,
+  "reserve_mib": 1280,
+  "role": "V",
+  "epochs": 0,
+  "steps": 0,
+  "draw": 2027010105,
+  "scenes": [
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "models": [
+    "E50",
+    "toneCenter10",
+    "toneCenter40",
+    "fieldCenter10",
+    "fieldCenter40",
+    "toneOrtho10",
+    "toneOrtho40",
+    "fieldOrtho10",
+    "fieldOrtho40"
+  ],
+  "parents": {
+    "toneCenter10": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/toneCenter10_e75",
+    "toneCenter40": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/toneCenter40_e75",
+    "fieldCenter10": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/fieldCenter10_e75",
+    "fieldCenter40": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/fieldCenter40_e75",
+    "toneOrtho10": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/toneOrtho10_e75",
+    "toneOrtho40": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/toneOrtho40_e75",
+    "fieldOrtho10": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/fieldOrtho10_e75",
+    "fieldOrtho40": "20270102-phase1-pamf-orthogonal-wisig-m8-r256/fieldOrtho40_e75"
+  },
+  "styles": [
+    "phaseSpread",
+    "oneTap",
+    "independentSpread"
+  ],
+  "stages": [
+    6,
+    8,
+    11,
+    16,
+    26
+  ],
+  "references": [
+    "clean_support",
+    "mixed_support"
+  ],
+  "shots": [
+    5,
+    20
+  ],
+  "readout": "native",
+  "conditions": [
+    "same5",
+    "other5",
+    "same20",
+    "other20",
+    "multi20"
+  ]
+}

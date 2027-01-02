@@ -94,7 +94,7 @@ def guard_loss(z,tau,mode):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None,twenty_plan=None,stage_plan=None,noise=None):
+    def __init__(self,row,source,steps=666,*,clean_fifths=0,exposure=None,relative_weights=None,track=False,wave=None,member=None,scene_guard=None,pairs=None,empirical_plan=None,native_tau=None,pairing_plan=None,native_plan=None,support_plan=None,geometry=None,combination=None,role_plan=None,soft_teacher=None,screen=None,rank_plan=None,rank_teacher=None,switch_plan=None,many_plan=None,repeat_plan=None,h_plan=None,twenty_plan=None,stage_plan=None,noise=None,fine_plan=None):
         self.mode=row
         self.amount,self.teacher=PLANS[row]
         self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
@@ -136,6 +136,10 @@ class OpenEpisodes:
             require(rank_plan is None and switch_plan is None and many_plan is None and repeat_plan is None
                     and h_plan is None and role_plan is not None and track and screen is not None
                     and clean_fifths==2 and native_tau is not None, 'Use K20 on screened ground episodes only')
+        self.fine_plan=fine_plan
+        if fine_plan is not None:
+            require(h_plan==[False,False] and twenty_plan is None and stage_plan is None and noise is None,
+                    'Individual virtual matching requires the HPool episode')
         self.h=None
         if h_plan is not None:
             from .harmonic_open import Objective
@@ -316,6 +320,11 @@ class OpenEpisodes:
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.h is not None:
             loss,detail=self.h.compute(native,self.native_tau,branches if self.h.branch else ())
+            extra=extra+loss
+            h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
+        if self.fine_plan is not None:
+            from .fine_identity import objective as match_individual
+            loss,detail=match_individual(native,reader.core.id_backbone.cls_head.weight,self.fine_plan)
             extra=extra+loss
             h=torch.cat((h[:-1],detail,extra.detach().reshape(1)))
         if self.many_plan is not None:

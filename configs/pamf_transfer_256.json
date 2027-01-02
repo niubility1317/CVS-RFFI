@@ -1,0 +1,530 @@
+{
+  "run_id": "20270102-phase1-pamf-orthogonal-wisig-m8-r256",
+  "rows": [
+    "toneCenter10_e75",
+    "toneCenter40_e75",
+    "fieldCenter10_e75",
+    "fieldCenter40_e75",
+    "toneOrtho10_e75",
+    "toneOrtho40_e75",
+    "fieldOrtho10_e75",
+    "fieldOrtho40_e75"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 25,
+  "steps": 5550,
+  "source_run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+  "epoch_offset": 50,
+  "step_offset": 11100,
+  "peak_mib": 7168,
+  "reserve_mib": 2048,
+  "lr": 2e-05,
+  "min_lr": 1e-06,
+  "weight": 0.0,
+  "scale": 40.0,
+  "readouts": [
+    "raw"
+  ],
+  "target_counts": [
+    126000,
+    42000
+  ],
+  "secondary": "fixed_parent_tau",
+  "virtual_weight": 0.0,
+  "virtual_seed": 2026122934,
+  "virtual_test_seed": 2026122935,
+  "virtual_devices": 36,
+  "row_seeds": {
+    "toneCenter10_e75": 2026092701,
+    "toneCenter40_e75": 2026092701,
+    "fieldCenter10_e75": 2026092701,
+    "fieldCenter40_e75": 2026092701,
+    "toneOrtho10_e75": 2026092701,
+    "toneOrtho40_e75": 2026092701,
+    "fieldOrtho10_e75": 2026092701,
+    "fieldOrtho40_e75": 2026092701
+  },
+  "fresh": [
+    2026122937,
+    2026122938,
+    2026122939
+  ],
+  "energy_floor": 1e-05,
+  "real_seed": 2026122940,
+  "reference_seed": 2026122942,
+  "real_weights": [
+    0.005,
+    0.015
+  ],
+  "teacher": "clean_12bin_STF",
+  "reference_plans": {
+    "p60b": [
+      0.01,
+      "shigh"
+    ]
+  },
+  "open_output": "open",
+  "classification_output": "native",
+  "methods": {
+    "toneCenter10_e75": "p60b",
+    "toneCenter40_e75": "p60b",
+    "fieldCenter10_e75": "p60b",
+    "fieldCenter40_e75": "p60b",
+    "toneOrtho10_e75": "p60b",
+    "toneOrtho40_e75": "p60b",
+    "fieldOrtho10_e75": "p60b",
+    "fieldOrtho40_e75": "p60b"
+  },
+  "total_epochs": 75,
+  "total_updates": 16650,
+  "real_only": "brepel",
+  "teacher_weight": 0.02,
+  "guard": {
+    "p60b": [
+      0.01,
+      0.006,
+      0,
+      false,
+      0.008
+    ]
+  },
+  "exposure": {
+    "toneCenter10_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "toneCenter40_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldCenter10_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldCenter40_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "toneOrtho10_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "toneOrtho40_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldOrtho10_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ],
+    "fieldOrtho40_e75": [
+      432,
+      1728,
+      0,
+      0.054
+    ]
+  },
+  "clean_fifths": {
+    "toneCenter10_e75": 2,
+    "toneCenter40_e75": 2,
+    "fieldCenter10_e75": 2,
+    "fieldCenter40_e75": 2,
+    "toneOrtho10_e75": 2,
+    "toneOrtho40_e75": 2,
+    "fieldOrtho10_e75": 2,
+    "fieldOrtho40_e75": 2
+  },
+  "profile_seed": 2026123050,
+  "draw_seed": 2026123150,
+  "relative": {
+    "toneCenter10_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "toneCenter40_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldCenter10_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldCenter40_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "toneOrtho10_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "toneOrtho40_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldOrtho10_e75": [
+      0.054,
+      0,
+      0
+    ],
+    "fieldOrtho40_e75": [
+      0.054,
+      0,
+      0
+    ]
+  },
+  "support_seed": 2026123053,
+  "track": {
+    "toneCenter10_e75": 1,
+    "toneCenter40_e75": 1,
+    "fieldCenter10_e75": 1,
+    "fieldCenter40_e75": 1,
+    "toneOrtho10_e75": 1,
+    "toneOrtho40_e75": 1,
+    "fieldOrtho10_e75": 1,
+    "fieldOrtho40_e75": 1
+  },
+  "member": {
+    "toneCenter10_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "toneCenter40_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldCenter10_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldCenter40_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "toneOrtho10_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "toneOrtho40_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldOrtho10_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ],
+    "fieldOrtho40_e75": [
+      1,
+      0.162,
+      0,
+      0
+    ]
+  },
+  "member_draw": 2026125059,
+  "member_channel": 2026125159,
+  "scene_guard": {
+    "toneCenter10_e75": [
+      0.054,
+      0
+    ],
+    "toneCenter40_e75": [
+      0.054,
+      0
+    ],
+    "fieldCenter10_e75": [
+      0.054,
+      0
+    ],
+    "fieldCenter40_e75": [
+      0.054,
+      0
+    ],
+    "toneOrtho10_e75": [
+      0.054,
+      0
+    ],
+    "toneOrtho40_e75": [
+      0.054,
+      0
+    ],
+    "fieldOrtho10_e75": [
+      0.054,
+      0
+    ],
+    "fieldOrtho40_e75": [
+      0.054,
+      0
+    ]
+  },
+  "combination": {
+    "toneCenter10_e75": [
+      0,
+      1
+    ],
+    "toneCenter40_e75": [
+      0,
+      1
+    ],
+    "fieldCenter10_e75": [
+      0,
+      1
+    ],
+    "fieldCenter40_e75": [
+      0,
+      1
+    ],
+    "toneOrtho10_e75": [
+      0,
+      1
+    ],
+    "toneOrtho40_e75": [
+      0,
+      1
+    ],
+    "fieldOrtho10_e75": [
+      0,
+      1
+    ],
+    "fieldOrtho40_e75": [
+      0,
+      1
+    ]
+  },
+  "parent_recipe": "pOwn54",
+  "native_tau": "E50_L_fixed",
+  "exchange": {
+    "toneCenter10_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "toneCenter40_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "fieldCenter10_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "fieldCenter40_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "toneOrtho10_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "toneOrtho40_e75": [
+      [
+        0,
+        0
+      ],
+      0,
+      0.25
+    ],
+    "fieldOrtho10_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ],
+    "fieldOrtho40_e75": [
+      [
+        0.5,
+        0.5
+      ],
+      0,
+      0.25
+    ]
+  },
+  "counterfactual_draw": 2027010228,
+  "soft_teacher": "20261231-phase1-pamf-same-scene-guard-wisig-m8-r61/pOwn54_e75",
+  "role_tau": "student_L_refresh",
+  "screen": {
+    "toneCenter10_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "toneCenter40_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldCenter10_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldCenter40_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "toneOrtho10_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "toneOrtho40_e75": [
+      "tone",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldOrtho10_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ],
+    "fieldOrtho40_e75": [
+      "field",
+      "Flip",
+      0.0625,
+      16
+    ]
+  },
+  "screen_seed": 2027010242,
+  "screen_choices": [
+    16
+  ],
+  "h_plan": {
+    "toneCenter10_e75": [
+      false,
+      false
+    ],
+    "toneCenter40_e75": [
+      false,
+      false
+    ],
+    "fieldCenter10_e75": [
+      false,
+      false
+    ],
+    "fieldCenter40_e75": [
+      false,
+      false
+    ],
+    "toneOrtho10_e75": [
+      false,
+      false
+    ],
+    "toneOrtho40_e75": [
+      false,
+      false
+    ],
+    "fieldOrtho10_e75": [
+      false,
+      false
+    ],
+    "fieldOrtho40_e75": [
+      false,
+      false
+    ]
+  },
+  "h_branches": [
+    "t_proj",
+    "f_proj",
+    "pa_proj"
+  ],
+  "h_coefficients": [
+    0.04,
+    4.0,
+    0.5
+  ],
+  "fine_plan": {
+    "toneCenter10_e75": [
+      false,
+      0.01
+    ],
+    "toneCenter40_e75": [
+      false,
+      0.04
+    ],
+    "fieldCenter10_e75": [
+      false,
+      0.01
+    ],
+    "fieldCenter40_e75": [
+      false,
+      0.04
+    ],
+    "toneOrtho10_e75": [
+      true,
+      0.01
+    ],
+    "toneOrtho40_e75": [
+      true,
+      0.04
+    ],
+    "fieldOrtho10_e75": [
+      true,
+      0.01
+    ],
+    "fieldOrtho40_e75": [
+      true,
+      0.04
+    ]
+  },
+  "fine_slope": 12.0
+}

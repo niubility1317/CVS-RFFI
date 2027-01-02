@@ -3872,3 +3872,50 @@ def test_blind_residual_plan_keeps_the_five_prefix_controls():
             obj.validate(dict(cfg,role='U_s'))
     with pytest.raises(ValueError):
         e.validate(dict(d,parents={}))
+
+
+def test_orthogonal_virtual_pairs_keep_hpool_and_receivers():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import fine_export as e, fine_challenge as v, fine_roster as a, reinforce as r
+    c,d,h,q=[json.loads(Path(f'configs/pamf_transfer_{i}.json').read_text())for i in (256,257,266,267)]
+    r.validate(c)
+    e.validate(d)
+    v.validate(h)
+    a.validate(q)
+    assert list(e.PARENTS.values())==[c['run_id']+'/'+row for row in c['rows']]
+    assert d['methods']==h['models']==q['models'] and len(d['methods'])==9
+    assert all(set(c['rows']).isdisjoint(other)for n,other in r.ORDERED_ROWS.items() if n!=256)
+    for change in [dict(fine_plan={}),dict(fine_slope=5),dict(h_plan={}),dict(h_coefficients=[1.]),
+                   dict(screen={}),dict(soft_teacher='V'),dict(steps=222)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(c,**change))
+    for obj,cfg in [(a,q),(v,h)]:
+        with pytest.raises(ValueError):
+            obj.validate(dict(cfg,role='U_s'))
+    with pytest.raises(ValueError):
+        e.validate(dict(d,parents={}))
+
+
+def test_orthogonal_virtual_loss_reacts_to_permutation_and_excludes_class_directions():
+    from experiments.pamf_open_ground import fine_identity as f
+    gen=torch.Generator().manual_seed(256)
+    w=torch.randn(6,160,generator=gen,requires_grad=True)
+    z=torch.randn(882,160,generator=gen)
+    z[522:]=z[90:162].repeat_interleave(5,dim=0)
+    z.requires_grad_()
+    loss,stats=f.objective(z,w,[True,.01])
+    loss.backward()
+    assert w.grad is None and not z.grad[:90].any()
+    assert 0<stats[8]<1 and stats[2]==stats[3]==1
+    assert torch.linalg.norm(z.grad[162:522])>0 and torch.linalg.norm(z.grad[522:])>0
+    assert (z.grad@w.detach().T).norm()<1.e-5*z.grad.norm()
+    displaced=z.detach().clone()
+    displaced[522:]=displaced[522:].roll(5,0)
+    assert f.objective(displaced,w,[True,.01])[0]>loss
+    shift=torch.randn(882,6,generator=gen)@w.detach()
+    assert torch.allclose(f.objective(z.detach()+shift,w,[True,.01])[0],loss,rtol=1e-4)
+    full=f.objective(z.detach(),w,[False,.04])
+    assert full[1][8]==1 and full[1][2]==1
+    with pytest.raises(ValueError):
+        f.objective(z[:522],w,[True,.01])
