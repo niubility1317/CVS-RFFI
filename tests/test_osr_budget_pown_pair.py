@@ -177,3 +177,19 @@ def test_joint_candidates_only_admit_frozen_native_readers(monkeypatch):
                        dict(build_support=True),dict(policy='fit'),dict(shots=10),dict(capsule='other')):
             with pytest.raises(ValueError):
                 m.validate(dict(q,**change))
+
+
+def test_rank_native_rows_are_bound_to_frozen_students(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import pamf_radio_score as report
+    for offset, name in enumerate(m.RANK_NAMES):
+        n=164+offset
+        q=json.loads(Path(f'configs/osr_pamf_rx_{n}.json').read_text())
+        m.validate(q)
+        assert report.RANK_GROUP[n]==(name,0)
+        assert q['ground_row']==m.RANK_SOURCE+'/'+name+'_e75' and q['export_run']==m.RANK_EXPORT
+        for patch in (dict(export_run=m.JOINT_EXPORT),dict(ground_row=m.TAIL),dict(open_fraction=.01),
+                      dict(second_reader=['brepel',m.BREPEL,m.CONTROL_EXPORT]),dict(build_support=True),
+                      dict(policy='new'),dict(shots=5),dict(capsule='new'),dict(seed=1)):
+            with pytest.raises(ValueError):
+                m.validate(dict(q,**patch))
