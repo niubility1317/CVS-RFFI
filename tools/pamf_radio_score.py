@@ -55,6 +55,8 @@ TWENTY=('toneCross20Lite', 'toneCross20Full', 'fieldCross20Lite', 'fieldCross20F
 TWENTY_GROUP={222+j:(name,0) for j,name in enumerate(TWENTY)}
 TRAJECTORY=('tonePath20Lite', 'tonePath20Full', 'fieldPath20Lite', 'fieldPath20Full', 'toneStay20Lite', 'toneStay20Full', 'fieldStay20Lite', 'fieldStay20Full')
 TRAJECTORY_GROUP={234+j:(name,0) for j,name in enumerate(TRAJECTORY)}
+NOISE=('toneUSingleLite', 'toneUSingleFull', 'fieldUSingleLite', 'fieldUSingleFull', 'toneUPairLite', 'toneUPairFull', 'fieldUPairLite', 'fieldUPairFull')
+NOISE_GROUP={246+j:(name,0) for j,name in enumerate(NOISE)}
 CROSS_GROUP={138:('pOwn54_then_brepel',0),139:('brepel_then_pOwn54',0)}
 PREFIX='20270101-phase2-pamf-radio-open-wisig-s2026092701-r'
 
@@ -127,7 +129,9 @@ def analyze(root,group):
         matched={102:CONTROL_GROUP[102],138:CROSS_GROUP[138],158:JOINT_GROUP[158],160:JOINT_GROUP[160]}
     if 234 in group:
         matched={102:CONTROL_GROUP[102],138:CROSS_GROUP[138],158:JOINT_GROUP[158],160:JOINT_GROUP[160]}
-    names={**RUNS,**{i:(JAN2 if 130<=i<=241 else PREFIX)+str(i) for i in (*matched,*group)}}
+    if 246 in group:
+        matched={102:CONTROL_GROUP[102],138:CROSS_GROUP[138],158:JOINT_GROUP[158],160:JOINT_GROUP[160]}
+    names={**RUNS,**{i:(JAN2 if 130<=i<=253 else PREFIX)+str(i) for i in (*matched,*group)}}
     methods={305:('E50',0),306:('pOwn54',0),307:('pOwn54',.01),**matched,**group}
     status={i:read(root/r/'summary/status.json') for i,r in names.items()}
     for i,r in status.items():
@@ -218,6 +222,10 @@ def analyze(root,group):
                 # Same 16-proposal Flip input. Bits toggle pOwn54 strength, waveform family and admission history.
                 ref=158+((i-234)&2)
                 before=(*before,102,138,ref,*(234+((i-234)^b) for b in (1,2,4)))
+            if i in NOISE_GROUP:
+                # Same 16-proposal Flip input. Bits toggle pOwn54 strength, waveform family and single or paired U residuals.
+                ref=158+((i-246)&2)
+                before=(*before,102,138,ref,*(246+((i-246)^b) for b in (1,2,4)))
             if i in CROSS_GROUP:
                 fixed=306 if i==138 else 102
                 assert all(np.array_equal(rows[n][fixed][arm][0],rows[n][i][arm][0]) for n in STAGES)
@@ -231,4 +239,4 @@ def analyze(root,group):
 
 
 if __name__=='__main__':
-    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP,110:COMBINED_GROUP,130:ROLE_GROUP,138:CROSS_GROUP,144:PROFILE_GROUP,154:JOINT_GROUP,164:RANK_GROUP,174:SWITCH_GROUP,186:MANY_GROUP,198:REPEAT_GROUP,210:HARMONIC_GROUP,222:TWENTY_GROUP,234:TRAJECTORY_GROUP}[int(sys.argv[2])]),allow_nan=False))
+    print(json.dumps(analyze(Path(sys.argv[1]),{81:FIRST_GROUP,85:SECOND_GROUP,93:CHANNEL_GROUP,98:GEOMETRY_GROUP,101:CONTROL_GROUP,110:COMBINED_GROUP,130:ROLE_GROUP,138:CROSS_GROUP,144:PROFILE_GROUP,154:JOINT_GROUP,164:RANK_GROUP,174:SWITCH_GROUP,186:MANY_GROUP,198:REPEAT_GROUP,210:HARMONIC_GROUP,222:TWENTY_GROUP,234:TRAJECTORY_GROUP,246:NOISE_GROUP}[int(sys.argv[2])]),allow_nan=False))
