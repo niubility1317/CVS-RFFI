@@ -109,3 +109,5 @@
 |PAMF 身份可重复性实验冻结模型 R143|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-profile-export-wisig-s2026092701-r143/report.md)|
 |PAMF 用注册和移出同包联合结果筛选虚拟身份 R152|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-joint-screen-wisig-m8-r152/report.md)|
 |PAMF 同包联合筛选冻结模型 R153|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-joint-export-wisig-s2026092701-r153/report.md)|
+|PAMF 原生特征按设备排序与已知保护 R162|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-conditional-rank-wisig-m8-r162/report.md)|
+|PAMF 原生特征开集对照冻结导出 R163|managed_run|[打开](../../automation_reports/CV-SincNet/20270102-phase1-pamf-rank-export-wisig-s2026092701-r163/report.md)|

@@ -1,0 +1,5 @@
+{"at": "2027-01-02T04:24:45+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-02T04:25:07+00:00", "status": "RUNNING", "note": "VERIFIED R162 的全部 8 个学生和两种教师映射已核实。归档相符，编译成功，调度 2773242，GPU 1 进程 2773278，工作目录、父子关系、命令和日志 76 至 6372 字节增长已读回。原版 E50 无查询核对通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-02T04:25:07+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "reader_s2026092701"}
+{"at": "2027-01-02T04:25:38+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有冻结文件核实，独立评分完成。", "evidence": ["results/metrics.csv"], "row_id": null}
+{"at": "2027-01-02T04:25:38+00:00", "status": "ANALYZED", "note": "9 个源权重按 CPU 与 CUDA 分开核验，18 份导出通过。", "evidence": ["results/metrics.csv"], "row_id": null}

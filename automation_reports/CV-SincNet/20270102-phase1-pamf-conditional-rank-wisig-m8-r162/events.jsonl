@@ -1,0 +1,28 @@
+{"at": "2027-01-02T02:42:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "VERIFIED 归档传输对照相同，远端编译通过。调度 2663497，登记顺序 PID/卡为 2663527/5、2663532/1、2663539/7、2663568/3、2663575/6、2663580/0、2663589/4、2663594/2。PID、CWD、命令、GPU、父子关系和日志从 584 至 5660 字节增长已读回。8 份源 E50、8 份独立 R61 和 4 份 R44 教师检查通过。启动前已将与 R71 重名的版本改为独立 Col 标识并完成定点复核。", "evidence": ["report.md"], "row_id": null}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "toneColPair_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "toneColTail_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "fieldColPair_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "fieldColTail_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "toneColPairGuard_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "toneColTailGuard_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "fieldColPairGuard_e75"}
+{"at": "2027-01-02T02:42:44+00:00", "status": "RUNNING", "note": "启动参数、真实权重检查和子进程已核对。", "evidence": ["report.md"], "row_id": "fieldColTailGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneColPair_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneColPair_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneColTail_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneColTail_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldColPair_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldColPair_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldColTail_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldColTail_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneColPairGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneColPairGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "toneColTailGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "toneColTailGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldColPairGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldColPairGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "所有预测及独立评分完整。", "evidence": ["results/phase1_seven.csv"], "row_id": "fieldColTailGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "E75、七景和独立 V 统计已核对。", "evidence": ["results/fixed_comparison.csv"], "row_id": "fieldColTailGuard_e75"}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "八行原始预测及独立评分均完整。", "evidence": ["results/phase1_seven.csv"], "row_id": null}
+{"at": "2027-01-02T04:30:39+00:00", "status": "ANALYZED", "note": "8 行完成。7 个达到相对 pOwn54 的闭集参考。无缺项。", "evidence": ["results/fixed_comparison.csv"], "row_id": null}
